@@ -1,0 +1,196 @@
+"""
+Trace Exporters
+===============
+Custom span exporters for different output formats.
+
+Currently supports:
+- FileSpanExporter: Exports to JSON file (default for evaluation)
+
+To add new exporters (e.g., for databases, APIs):
+1. Subclass SpanExporter
+2. Implement export() and shutdown()
+3. Register in get_exporter()
+"""
+
+import json
+from pathlib import Path
+from typing import Optional, List, Callable
+from datetime import datetime
+
+from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
+
+from tracing.schemas import SpanRecord, TraceSession, serialize_span
+
+
+class FileSpanExporter(SpanExporter):
+    """
+    Exports spans to a JSON file for offline evaluation.
+    
+    Features:
+    - Writes structured SpanRecord data (not raw OTel format)
+    - Supports custom transform functions for preprocessing
+    - Can group spans by trace_id into sessions
+    
+    Usage:
+        exporter = FileSpanExporter(
+            file_path="traces/latest.json",
+            group_by_session=True,
+            transform_fn=my_custom_transform
+        )
+    """
+    
+    def __init__(
+        self,
+        file_path: str = "latest_trace.json",
+        group_by_session: bool = False,
+        transform_fn: Optional[Callable[[SpanRecord], SpanRecord]] = None,
+        pretty_print: bool = True,
+    ):
+        """
+        Initialize the file exporter.
+        
+        Args:
+            file_path: Output JSON file path
+            group_by_session: If True, group spans by trace_id 
+            transform_fn: Optional function to transform each span before export
+            pretty_print: If True, format JSON with indentation
+        """
+        self.file_path = Path(file_path)
+        self.group_by_session = group_by_session
+        self.transform_fn = transform_fn
+        self.pretty_print = pretty_print
+        
+        # Internal storage
+        self._spans: List[SpanRecord] = []
+        self._sessions: dict = {}  # trace_id -> TraceSession
+        
+        # Ensure parent directory exists
+        self.file_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    def export(self, spans) -> SpanExportResult:
+        """
+        Export a batch of spans.
+        
+        Args:
+            spans: Sequence of ReadableSpan from OpenTelemetry
+            
+        Returns:
+            SpanExportResult.SUCCESS or FAILURE
+        """
+        try:
+            for otel_span in spans:
+                # Convert to our schema
+                span_record = serialize_span(otel_span)
+                
+                # Apply custom transform if provided
+                if self.transform_fn:
+                    span_record = self.transform_fn(span_record)
+                
+                self._spans.append(span_record)
+                
+                # Group by session if enabled
+                if self.group_by_session:
+                    trace_id = span_record.trace_id
+                    if trace_id not in self._sessions:
+                        self._sessions[trace_id] = TraceSession(
+                            session_id=trace_id[:16],  # Short ID
+                            trace_id=trace_id,
+                            start_time=span_record.start_time,
+                        )
+                    self._sessions[trace_id].spans.append(span_record)
+            
+            # Write to file
+            self._write_to_file()
+            
+            return SpanExportResult.SUCCESS
+            
+        except Exception as e:
+            print(f"[FileSpanExporter] Export error: {e}")
+            return SpanExportResult.FAILURE
+    
+    def _write_to_file(self):
+        """Write current data to the JSON file."""
+        if self.group_by_session:
+            # Export as sessions
+            data = {
+                "export_time": datetime.now().isoformat(),
+                "session_count": len(self._sessions),
+                "span_count": len(self._spans),
+                "sessions": [s.to_dict() for s in self._sessions.values()]
+            }
+        else:
+            # Export as flat list of spans
+            data = {
+                "export_time": datetime.now().isoformat(),
+                "span_count": len(self._spans),
+                "spans": [s.to_dict() for s in self._spans]
+            }
+        
+        indent = 2 if self.pretty_print else None
+        with open(self.file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=indent, ensure_ascii=False, default=str)
+    
+    def shutdown(self):
+        """Cleanup on shutdown."""
+        # Final write
+        self._write_to_file()
+    
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        """Force flush pending spans."""
+        self._write_to_file()
+        return True
+    
+    def clear(self):
+        """Clear all stored spans (useful between test runs)."""
+        self._spans.clear()
+        self._sessions.clear()
+    
+    def get_spans(self) -> List[SpanRecord]:
+        """Get all collected spans."""
+        return self._spans.copy()
+    
+    def get_sessions(self) -> List[TraceSession]:
+        """Get all collected sessions."""
+        return list(self._sessions.values())
+
+
+# Registry of available exporters
+_EXPORTER_REGISTRY = {
+    "file": FileSpanExporter,
+    # Add more exporters here:
+    # "console": ConsoleSpanExporter,
+    # "postgres": PostgresSpanExporter,
+    # "elasticsearch": ElasticsearchSpanExporter,
+}
+
+
+def get_exporter(
+    exporter_type: str = "file",
+    **kwargs
+) -> SpanExporter:
+    """
+    Factory function to get an exporter by type.
+    
+    Args:
+        exporter_type: One of "file", "console", etc.
+        **kwargs: Arguments passed to the exporter constructor
+        
+    Returns:
+        Configured SpanExporter instance
+        
+    Example:
+        exporter = get_exporter(
+            "file",
+            file_path="output/traces.json",
+            group_by_session=True
+        )
+    """
+    if exporter_type not in _EXPORTER_REGISTRY:
+        available = ", ".join(_EXPORTER_REGISTRY.keys())
+        raise ValueError(
+            f"Unknown exporter type: {exporter_type}. "
+            f"Available: {available}"
+        )
+    
+    exporter_class = _EXPORTER_REGISTRY[exporter_type]
+    return exporter_class(**kwargs)
