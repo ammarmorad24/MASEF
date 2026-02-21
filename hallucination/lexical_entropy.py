@@ -5,7 +5,9 @@ def calculate_character_entropy(text: str) -> float:
     """
     Calculates Shannon entropy at the character/byte level.
     Immune to sequence length inflation.
-    Normal English/JSON rarely exceeds ~4.5.
+    Normal English/JSON rarely between 4 and 5
+    Repetitive and long error messages are > 4
+    Chaotic tokens and context exceed 5
     """
     if not text:
         return 0.0
