@@ -1,890 +1,570 @@
 """
-MAS Evaluation Dashboard
-========================
-A modern, dark-mode dashboard for Multi-Agent System evaluation.
-
+MASEF Dashboard — Multi-Agent System Eval Framework
 Run with: streamlit run dashboard.py
 """
 
 import streamlit as st
-import json
-import os
-import sys
+import json, os, sys
 from pathlib import Path
 from datetime import datetime
-import plotly.express as px
 import plotly.graph_objects as go
 import pandas as pd
 
-# Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent))
-
 from layers import config
 from layers.artifact import FactTableGenerator, HallucinationMetric
 
+st.set_page_config(page_title="MASEF", page_icon="M", layout="wide",
+                   initial_sidebar_state="collapsed")
 
-# ============================================================================
-# PAGE CONFIG & CUSTOM STYLING
-# ============================================================================
-
-st.set_page_config(
-    page_title="MAS Evaluation Dashboard",
-    page_icon="🔍",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
-# Custom CSS for premium dark theme
+# ═══════════════════════════════════════════════════════════════════════════
+# CSS — Premium light theme with animations
+# ═══════════════════════════════════════════════════════════════════════════
 st.markdown("""
 <style>
-    /* Import Google Fonts */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    
-    /* Root variables */
-    :root {
-        --bg-primary: #0a0a0f;
-        --bg-secondary: #12121a;
-        --bg-card: #1a1a24;
-        --bg-card-hover: #22222e;
-        --accent-primary: #6366f1;
-        --accent-secondary: #8b5cf6;
-        --accent-success: #10b981;
-        --accent-warning: #f59e0b;
-        --accent-danger: #ef4444;
-        --text-primary: #f8fafc;
-        --text-secondary: #94a3b8;
-        --text-muted: #64748b;
-        --border-color: #2d2d3a;
-        --border-radius: 12px;
-        --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
-    }
-    
-    /* Main app background */
-    .stApp {
-        background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-        font-family: 'Inter', sans-serif;
-    }
-    
-    /* Sidebar styling */
-    [data-testid="stSidebar"] {
-        background: var(--bg-secondary) !important;
-        border-right: 1px solid var(--border-color);
-    }
-    
-    [data-testid="stSidebar"] [data-testid="stMarkdown"] {
-        color: var(--text-primary);
-    }
-    
-    /* Headers */
-    h1, h2, h3, h4, h5, h6 {
-        color: var(--text-primary) !important;
-        font-weight: 600 !important;
-    }
-    
-    /* Main content text */
-    p, span, label, .stMarkdown {
-        color: var(--text-secondary) !important;
-    }
-    
-    /* Cards/containers */
-    [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlock"] {
-        background: var(--bg-card);
-        border-radius: var(--border-radius);
-        padding: 1.5rem;
-        border: 1px solid var(--border-color);
-    }
-    
-    /* Metrics */
-    [data-testid="stMetric"] {
-        background: var(--bg-card);
-        border-radius: var(--border-radius);
-        padding: 1rem 1.5rem;
-        border: 1px solid var(--border-color);
-    }
-    
-    [data-testid="stMetricValue"] {
-        color: var(--text-primary) !important;
-        font-weight: 700 !important;
-        font-size: 2rem !important;
-    }
-    
-    [data-testid="stMetricLabel"] {
-        color: var(--text-muted) !important;
-        font-size: 0.85rem !important;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    
-    [data-testid="stMetricDelta"] {
-        font-size: 0.9rem !important;
-    }
-    
-    /* Buttons */
-    .stButton > button {
-        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)) !important;
-        color: white !important;
-        border: none !important;
-        border-radius: 8px !important;
-        padding: 0.75rem 1.5rem !important;
-        font-weight: 600 !important;
-        transition: all 0.3s ease !important;
-        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3) !important;
-    }
-    
-    .stButton > button:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4) !important;
-    }
-    
-    /* File uploader */
-    [data-testid="stFileUploader"] {
-        background: var(--bg-card) !important;
-        border: 2px dashed var(--border-color) !important;
-        border-radius: var(--border-radius) !important;
-        padding: 2rem !important;
-    }
-    
-    /* Select boxes */
-    .stSelectbox > div > div {
-        background: var(--bg-card) !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 8px !important;
-        color: var(--text-primary) !important;
-    }
-    
-    /* Tabs */
-    .stTabs [data-baseweb="tab-list"] {
-        background: var(--bg-secondary);
-        border-radius: 12px;
-        padding: 4px;
-        gap: 4px;
-    }
-    
-    .stTabs [data-baseweb="tab"] {
-        background: transparent;
-        color: var(--text-secondary);
-        border-radius: 8px;
-        padding: 0.75rem 1.5rem;
-        font-weight: 500;
-    }
-    
-    .stTabs [aria-selected="true"] {
-        background: var(--bg-card) !important;
-        color: var(--text-primary) !important;
-    }
-    
-    /* DataFrames */
-    [data-testid="stDataFrame"] {
-        background: var(--bg-card) !important;
-        border-radius: var(--border-radius) !important;
-        border: 1px solid var(--border-color) !important;
-    }
-    
-    /* Expanders */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    /* ── Base ── */
+    body, .stApp, .stMarkdown p, .stMarkdown li, label,
+    h1,h2,h3,h4,h5,h6, input, textarea, select,
+    [data-testid="stMetricValue"], [data-testid="stMetricLabel"],
+    [data-testid="stMetricDelta"], .stButton > button,
     .streamlit-expanderHeader {
-        background: var(--bg-card) !important;
-        color: var(--text-primary) !important;
-        border-radius: var(--border-radius) !important;
+        font-family: 'Inter', -apple-system, sans-serif !important;
     }
-    
-    /* Progress bars */
-    .stProgress > div > div {
-        background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary)) !important;
-        border-radius: 8px !important;
+    header[data-testid="stHeader"] { background: #FAF8F5 !important; }
+    .stApp { background: #FAF8F5 !important; }
+
+    /* ── Hide sidebar hamburger (sidebar collapsed) ── */
+    [data-testid="collapsedControl"] { display: none !important; }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
-    
-    /* Custom card class */
-    .metric-card {
-        background: var(--bg-card);
-        border-radius: var(--border-radius);
-        padding: 1.5rem;
-        border: 1px solid var(--border-color);
-        transition: all 0.3s ease;
-    }
-    
-    .metric-card:hover {
-        border-color: var(--accent-primary);
-        box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
-    }
-    
-    .success-card {
-        border-left: 4px solid var(--accent-success);
-    }
-    
-    .warning-card {
-        border-left: 4px solid var(--accent-warning);
-    }
-    
-    .danger-card {
-        border-left: 4px solid var(--accent-danger);
-    }
-    
-    /* Divider */
-    hr {
-        border: none;
-        height: 1px;
-        background: var(--border-color);
-        margin: 2rem 0;
-    }
-    
-    /* Logo/Title styling */
-    .dashboard-title {
-        font-size: 2.5rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.5rem;
-    }
-    
-    .dashboard-subtitle {
-        color: var(--text-muted);
-        font-size: 1rem;
-        margin-bottom: 2rem;
-    }
-    
-    /* Status badges */
-    .status-badge {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-    
-    .status-success {
-        background: rgba(16, 185, 129, 0.2);
-        color: var(--accent-success);
-    }
-    
-    .status-warning {
-        background: rgba(245, 158, 11, 0.2);
-        color: var(--accent-warning);
-    }
-    
-    .status-danger {
-        background: rgba(239, 68, 68, 0.2);
-        color: var(--accent-danger);
-    }
-    
-    /* Animation */
     @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; }
+        to   { opacity: 1; }
     }
-    
-    .animate-fade-in {
-        animation: fadeIn 0.5s ease-out;
+    @keyframes slideRight {
+        from { transform: scaleX(0); transform-origin: left; }
+        to   { transform: scaleX(1); transform-origin: left; }
     }
-    
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-        width: 8px;
-        height: 8px;
+    @keyframes shimmer {
+        0%   { background-position: -200% center; }
+        100% { background-position: 200% center; }
     }
-    
-    ::-webkit-scrollbar-track {
-        background: var(--bg-secondary);
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 2px 8px rgba(196,163,90,0.15); }
+        50%      { box-shadow: 0 4px 20px rgba(196,163,90,0.30); }
     }
-    
-    ::-webkit-scrollbar-thumb {
-        background: var(--border-color);
-        border-radius: 4px;
+    @keyframes countUp {
+        from { opacity: 0; transform: scale(0.8); }
+        to   { opacity: 1; transform: scale(1); }
     }
-    
-    ::-webkit-scrollbar-thumb:hover {
-        background: var(--text-muted);
+
+    /* Staggered fade-in for metric cards */
+    [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(1) [data-testid="stMetric"] { animation: fadeInUp 0.5s ease-out 0.05s both; }
+    [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(2) [data-testid="stMetric"] { animation: fadeInUp 0.5s ease-out 0.15s both; }
+    [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(3) [data-testid="stMetric"] { animation: fadeInUp 0.5s ease-out 0.25s both; }
+    [data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4) [data-testid="stMetric"] { animation: fadeInUp 0.5s ease-out 0.35s both; }
+
+    /* Charts fade in */
+    [data-testid="stPlotlyChart"] { animation: fadeIn 0.6s ease-out 0.3s both; }
+
+    /* Headings */
+    h1,h2,h3 { font-weight: 700 !important; color: #1A1A1A !important; }
+    h4,h5,h6 { font-weight: 600 !important; color: #1A1A1A !important; }
+    p, label, .stMarkdown p { color: #1A1A1A !important; }
+
+    /* ── Top nav tabs — styled as premium pill bar ── */
+    .stTabs [data-baseweb="tab-list"] {
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 5px; gap: 4px;
+        border: 1px solid #E8E0D4;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        animation: fadeInUp 0.4s ease-out both;
     }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 11px;
+        padding: 0.6rem 1.3rem;
+        font-weight: 500;
+        font-size: 0.88rem;
+        color: #777 !important;
+        transition: all 0.25s ease;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        background: rgba(196,163,90,0.06);
+        color: #1A1A1A !important;
+    }
+    .stTabs [aria-selected="true"] {
+        background: linear-gradient(135deg, #C4A35A, #A8893A) !important;
+        color: #fff !important;
+        box-shadow: 0 3px 12px rgba(196,163,90,0.3);
+    }
+    /* Hide tab bottom highlight line */
+    .stTabs [data-baseweb="tab-highlight"] { display: none !important; }
+    .stTabs [data-baseweb="tab-border"] { display: none !important; }
+
+    /* ── Metric cards ── */
+    [data-testid="stMetric"] {
+        background: #FFFFFF !important;
+        border-radius: 14px !important;
+        padding: 1.1rem 1.3rem !important;
+        border: 1px solid #E8E0D4 !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important;
+        transition: all 0.3s ease !important;
+    }
+    [data-testid="stMetric"]:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(196,163,90,0.15) !important;
+        border-color: #C4A35A !important;
+    }
+    [data-testid="stMetricValue"] {
+        font-weight: 800 !important; font-size: 1.85rem !important;
+        color: #1A1A1A !important;
+        animation: countUp 0.4s ease-out both;
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 0.74rem !important; text-transform: uppercase;
+        letter-spacing: 0.07em; color: #888 !important;
+    }
+
+    /* ── Buttons ── */
+    .stButton > button {
+        background: linear-gradient(135deg, #C4A35A 0%, #A8893A 100%) !important;
+        color: #fff !important; border: none !important;
+        border-radius: 10px !important; padding: 0.6rem 1.4rem !important;
+        font-weight: 600 !important;
+        transition: all 0.25s ease !important;
+        box-shadow: 0 3px 12px rgba(196,163,90,0.25) !important;
+    }
+    .stButton > button:hover {
+        transform: translateY(-2px) scale(1.01) !important;
+        box-shadow: 0 6px 20px rgba(196,163,90,0.4) !important;
+    }
+    .stButton > button:active {
+        transform: translateY(0) scale(0.99) !important;
+    }
+
+    /* ── DataFrames ── */
+    [data-testid="stDataFrame"] {
+        border-radius: 14px !important;
+        border: 1px solid #E8E0D4 !important;
+        overflow: hidden !important;
+        animation: fadeInUp 0.5s ease-out 0.2s both;
+    }
+
+    /* ── Select / inputs ── */
+    .stSelectbox > div > div {
+        border: 1px solid #E8E0D4 !important;
+        border-radius: 10px !important;
+        transition: border-color 0.2s ease;
+    }
+    .stSelectbox > div > div:hover { border-color: #C4A35A !important; }
+
+    [data-testid="stFileUploader"] {
+        border: 2px dashed #D5CEC4 !important;
+        border-radius: 14px !important;
+        transition: border-color 0.3s ease;
+    }
+    [data-testid="stFileUploader"]:hover { border-color: #C4A35A !important; }
+
+    /* ── Expander ── */
+    .streamlit-expanderHeader {
+        border-radius: 12px !important;
+        transition: all 0.2s ease;
+    }
+    .streamlit-expanderHeader:hover { background: rgba(196,163,90,0.05) !important; }
+
+    /* ── Progress bar ── */
+    .stProgress > div > div {
+        background: linear-gradient(90deg, #C4A35A, #D4B876) !important;
+        border-radius: 8px !important;
+        animation: slideRight 0.8s ease-out both;
+    }
+
+    /* ── Divider ── */
+    hr { border:none; height:1px; background:linear-gradient(90deg, transparent, #D5CEC4, transparent);
+         margin:1.5rem 0; animation: fadeIn 0.5s ease; }
+
+    /* ── Page header ── */
+    .mhdr {
+        animation: fadeInUp 0.45s ease-out both;
+        margin-bottom: 1.6rem;
+        padding-top: 0.5rem;
+    }
+    .mhdr h1 {
+        font-size: 2.1rem !important; font-weight: 800 !important;
+        margin: 0 !important;
+        background: linear-gradient(135deg, #1A1A1A 30%, #C4A35A 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .mhdr p {
+        font-size: 0.9rem !important; color: #888 !important;
+        margin: 0.2rem 0 0 !important;
+    }
+
+    /* ── Branding strip ── */
+    .brand-strip {
+        display: flex; align-items: center; gap: 0.6rem;
+        padding: 0.8rem 0; animation: fadeIn 0.4s ease-out both;
+    }
+    .brand-strip .logo {
+        font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em;
+        color: #C4A35A;
+    }
+    .brand-strip .sep { color: #D5CEC4; font-weight: 300; }
+    .brand-strip .sub {
+        font-size: 0.72rem; color: #999; text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    /* ── Layer pills in sidebar ── */
+    .layer-pill {
+        display: inline-block; padding: 0.3rem 0.7rem;
+        border-radius: 8px; font-size: 0.68rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.04em;
+        margin: 0.15rem;
+        transition: all 0.2s ease;
+    }
+    .layer-pill:hover { transform: translateY(-1px); }
+    .layer-active { background: rgba(196,163,90,0.12); color: #C4A35A;
+                    border: 1px solid rgba(196,163,90,0.3); }
+    .layer-pending { background: rgba(0,0,0,0.03); color: #999;
+                     border: 1px solid rgba(0,0,0,0.06); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.08); border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:rgba(0,0,0,0.15); }
 </style>
 """, unsafe_allow_html=True)
 
-
-# ============================================================================
-# HELPER FUNCTIONS
-# ============================================================================
+# ═══════════════════════════════════════════════════════════════════════════
+# Helpers
+# ═══════════════════════════════════════════════════════════════════════════
 
 def load_trace_files():
-    """Find available trace files."""
-    traces_dir = Path("traces")
-    eval_dir = Path("evaluation_output")
-    
-    trace_files = []
-    if traces_dir.exists():
-        trace_files.extend(list(traces_dir.glob("*.json")))
-    
-    # Also check layers idea demo
-    demo_dir = Path("layers idea demo")
-    if demo_dir.exists():
-        trace_files.extend(list(demo_dir.glob("*.json")))
-    
-    return trace_files
-
+    files = []
+    for d in [Path("traces"), Path("layers idea demo")]:
+        if d.exists(): files.extend(list(d.glob("*.json")))
+    return files
 
 def load_evaluation_results():
-    """Find available evaluation results."""
-    eval_dir = Path("evaluation_output")
-    
-    fact_tables = []
-    analyses = []
-    
-    if eval_dir.exists():
-        fact_tables = sorted(eval_dir.glob("fact_table_*.json"), reverse=True)
-        analyses = sorted(eval_dir.glob("hallucination_analysis_*.json"), reverse=True)
-    
-    return fact_tables, analyses
+    d = Path("evaluation_output")
+    if not d.exists(): return [], []
+    return (sorted(d.glob("fact_table_*.json"), reverse=True),
+            sorted(d.glob("hallucination_analysis_*.json"), reverse=True))
 
+CG, CY, CR, CA = "#27AE60", "#E2A93B", "#E74C3C", "#C4A35A"
+CG_BG = "rgba(39,174,96,0.13)"
+CY_BG = "rgba(226,169,59,0.13)"
+CR_BG = "rgba(231,76,60,0.13)"
+
+def _lo(**kw):
+    b = dict(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+             font=dict(color="#1A1A1A", family="Inter"))
+    b.update(kw); return b
 
 def create_groundedness_gauge(score):
-    """Create a gauge chart for groundedness score."""
-    color = "#10b981" if score >= 0.7 else "#f59e0b" if score >= 0.4 else "#ef4444"
-    
+    color = CG if score >= 0.7 else CY if score >= 0.4 else CR
     fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=score * 100,
-        number={"suffix": "%", "font": {"size": 48, "color": "#f8fafc"}},
-        gauge={
-            "axis": {"range": [0, 100], "tickcolor": "#64748b", "tickfont": {"color": "#64748b"}},
-            "bar": {"color": color},
-            "bgcolor": "#1a1a24",
-            "borderwidth": 0,
-            "steps": [
-                {"range": [0, 40], "color": "rgba(239, 68, 68, 0.2)"},
-                {"range": [40, 70], "color": "rgba(245, 158, 11, 0.2)"},
-                {"range": [70, 100], "color": "rgba(16, 185, 129, 0.2)"},
-            ],
-            "threshold": {
-                "line": {"color": "#f8fafc", "width": 2},
-                "thickness": 0.75,
-                "value": score * 100
-            }
-        }
+        mode="gauge+number", value=score * 100,
+        number={"suffix": "%", "font": {"size": 42, "color": "#1A1A1A"}},
+        gauge={"axis": {"range": [0, 100], "tickcolor": "#bbb",
+                        "tickfont": {"color": "#bbb"}},
+               "bar": {"color": color, "thickness": 0.3},
+               "bgcolor": "rgba(0,0,0,0.02)", "borderwidth": 0,
+               "steps": [{"range": [0, 40], "color": CR_BG},
+                         {"range": [40, 70], "color": CY_BG},
+                         {"range": [70, 100], "color": CG_BG}],
+               "threshold": {"line": {"color": CA, "width": 2},
+                             "thickness": 0.75, "value": score * 100}}
     ))
-    
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": "#f8fafc"},
-        margin=dict(l=30, r=30, t=30, b=30),
-        height=250
-    )
-    
+    fig.update_layout(**_lo(margin=dict(l=30, r=30, t=30, b=30), height=250))
     return fig
 
-
-def create_fact_distribution_chart(tool_count, agent_count):
-    """Create a donut chart for fact distribution."""
+def create_fact_chart(tc, ac):
     fig = go.Figure(data=[go.Pie(
         labels=["Tool Facts (Ground Truth)", "Agent Facts (To Verify)"],
-        values=[tool_count, agent_count],
-        hole=0.6,
-        marker=dict(colors=["#10b981", "#6366f1"]),
-        textinfo="label+percent",
-        textposition="outside",
-        textfont=dict(color="#f8fafc", size=12)
+        values=[tc, ac], hole=0.6,
+        marker=dict(colors=[CG, CA]),
+        textinfo="label+percent", textposition="outside",
+        textfont=dict(color="#1A1A1A", size=11)
     )])
-    
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": "#f8fafc"},
-        showlegend=False,
-        margin=dict(l=20, r=20, t=20, b=20),
-        height=300
-    )
-    
+    fig.update_layout(**_lo(showlegend=False,
+                            margin=dict(l=20, r=20, t=20, b=20), height=300))
     return fig
 
-
-def create_status_breakdown_chart(grounded, partial, ungrounded):
-    """Create a horizontal bar chart for fact status."""
+def create_status_chart(g, p, u):
+    if g + p + u == 0: return None
     fig = go.Figure()
-    
-    total = grounded + partial + ungrounded
-    if total == 0:
-        return None
-    
-    fig.add_trace(go.Bar(
-        y=["Status"],
-        x=[grounded],
-        name="Grounded",
-        orientation="h",
-        marker=dict(color="#10b981"),
-        text=[f"Grounded: {grounded}"],
-        textposition="inside",
-        textfont=dict(color="white")
-    ))
-    
-    fig.add_trace(go.Bar(
-        y=["Status"],
-        x=[partial],
-        name="Partial",
-        orientation="h",
-        marker=dict(color="#f59e0b"),
-        text=[f"Partial: {partial}"],
-        textposition="inside",
-        textfont=dict(color="white")
-    ))
-    
-    fig.add_trace(go.Bar(
-        y=["Status"],
-        x=[ungrounded],
-        name="Ungrounded",
-        orientation="h",
-        marker=dict(color="#ef4444"),
-        text=[f"Ungrounded: {ungrounded}"],
-        textposition="inside",
-        textfont=dict(color="white")
-    ))
-    
-    fig.update_layout(
-        barmode="stack",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": "#f8fafc"},
-        showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
-        margin=dict(l=20, r=20, t=40, b=20),
-        height=120,
+    for val, name, col in [(g, "Grounded", CG), (p, "Partial", CY),
+                            (u, "Ungrounded", CR)]:
+        fig.add_trace(go.Bar(
+            y=["Status"], x=[val], name=name, orientation="h",
+            marker=dict(color=col),
+            text=[f"{name}: {val}"], textposition="inside",
+            textfont=dict(color="#fff", size=12, family="Inter")
+        ))
+    fig.update_layout(**_lo(
+        barmode="stack", showlegend=True,
+        legend=dict(orientation="h", y=-0.4, xanchor="center", x=0.5,
+                    font=dict(color="#1A1A1A", size=12)),
+        margin=dict(l=20, r=20, t=10, b=50), height=140,
         xaxis=dict(showgrid=False, showticklabels=False),
-        yaxis=dict(showgrid=False, showticklabels=False)
-    )
-    
+        yaxis=dict(showgrid=False, showticklabels=False),
+    ))
     return fig
 
+def hdr(title, sub):
+    st.markdown(f'<div class="mhdr"><h1>{title}</h1><p>{sub}</p></div>',
+                unsafe_allow_html=True)
 
-# ============================================================================
-# SIDEBAR
-# ============================================================================
-
-with st.sidebar:
-    st.markdown("""
-    <div style="text-align: center; padding: 1rem 0;">
-        <h1 style="font-size: 1.5rem; margin: 0;">🔍 MAS Eval</h1>
-        <p style="color: #64748b; font-size: 0.85rem; margin: 0.5rem 0 0 0;">Multi-Agent System Evaluation</p>
+# ═══════════════════════════════════════════════════════════════════════════
+# Top branding + Layer status bar
+# ═══════════════════════════════════════════════════════════════════════════
+st.markdown("""
+<div style="display:flex; justify-content:space-between; align-items:center;
+            padding:0 0 0.6rem; animation: fadeIn 0.4s ease-out;">
+    <div class="brand-strip">
+        <span class="logo">MASEF</span>
+        <span class="sep">|</span>
+        <span class="sub">Multi-Agent System Eval Framework</span>
     </div>
-    """, unsafe_allow_html=True)
-    
-    st.divider()
-    
-    # Navigation
-    st.markdown("### Navigation")
-    page = st.radio(
-        "Select View",
-        ["🏠 Dashboard", "📊 Fact Table", "🔬 Hallucination Analysis", "⚙️ Run Evaluation"],
-        label_visibility="collapsed"
-    )
-    
-    st.divider()
-    
-    # Layer Status
-    st.markdown("### Layer Status")
-    
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("""
-        <div style="background: rgba(16, 185, 129, 0.1); padding: 0.75rem; border-radius: 8px; border-left: 3px solid #10b981;">
-            <p style="font-size: 0.75rem; color: #64748b; margin: 0;">ARTIFACT</p>
-            <p style="color: #10b981; font-weight: 600; margin: 0;">Active</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col2:
-        st.markdown("""
-        <div style="background: rgba(100, 116, 139, 0.1); padding: 0.75rem; border-radius: 8px; border-left: 3px solid #64748b;">
-            <p style="font-size: 0.75rem; color: #64748b; margin: 0;">TOOLS</p>
-            <p style="color: #64748b; font-weight: 600; margin: 0;">Pending</p>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    st.markdown("<br>", unsafe_allow_html=True)
-    
-    col1, col2 = st.columns(2)
-    with col1:
-        st.markdown("""
-        <div style="background: rgba(100, 116, 139, 0.1); padding: 0.75rem; border-radius: 8px; border-left: 3px solid #64748b;">
-            <p style="font-size: 0.75rem; color: #64748b; margin: 0;">AGENTS</p>
-            <p style="color: #64748b; font-weight: 600; margin: 0;">Pending</p>
-        </div>
-        """, unsafe_allow_html=True)
-    with col2:
-        st.markdown("""
-        <div style="background: rgba(100, 116, 139, 0.1); padding: 0.75rem; border-radius: 8px; border-left: 3px solid #64748b;">
-            <p style="font-size: 0.75rem; color: #64748b; margin: 0;">MORE</p>
-            <p style="color: #64748b; font-weight: 600; margin: 0;">+</p>
-        </div>
-        """, unsafe_allow_html=True)
-    
-    st.divider()
-    
-    st.markdown("""
-    <div style="text-align: center; color: #64748b; font-size: 0.75rem;">
-        <p>Version 1.0.0</p>
-        <p>© 2026 MAS Evaluation Framework</p>
+    <div>
+        <span class="layer-pill layer-active">Artifact Layer</span>
+        <span class="layer-pill layer-pending">Tools</span>
+        <span class="layer-pill layer-pending">Agents</span>
+        <span class="layer-pill layer-pending">System</span>
     </div>
-    """, unsafe_allow_html=True)
+</div>
+""", unsafe_allow_html=True)
 
+# ═══════════════════════════════════════════════════════════════════════════
+# Top Navigation via Tabs
+# ═══════════════════════════════════════════════════════════════════════════
+tab_dash, tab_fact, tab_hall, tab_run = st.tabs(
+    ["Dashboard", "Fact Table", "Hallucination Analysis", "Run Evaluation"])
 
-# ============================================================================
-# MAIN CONTENT
-# ============================================================================
+# ── Dashboard ────────────────────────────────────────────────────────────
+with tab_dash:
+    hdr("MASEF Dashboard",
+        "Monitor and analyze your Multi-Agent System performance")
+    _, analyses = load_evaluation_results()
 
-# Dashboard Page
-if "Dashboard" in page:
-    st.markdown("""
-    <h1 class="dashboard-title">MAS Evaluation Dashboard</h1>
-    <p class="dashboard-subtitle">Monitor and analyze your Multi-Agent System performance</p>
-    """, unsafe_allow_html=True)
-    
-    # Load latest results
-    fact_tables, analyses = load_evaluation_results()
-    
     if analyses:
-        # Load latest analysis
         with open(analyses[0], 'r') as f:
-            latest_analysis = json.load(f)
-        
-        summary = latest_analysis.get("summary", {})
-        
-        # Key Metrics Row
-        col1, col2, col3, col4 = st.columns(4)
-        
-        with col1:
-            st.metric(
-                label="TOTAL FACTS",
-                value=summary.get("total_facts", 0),
-                delta="Extracted"
-            )
-        
-        with col2:
-            groundedness = summary.get("groundedness_score", 0)
-            st.metric(
-                label="GROUNDEDNESS",
-                value=f"{groundedness:.1%}",
-                delta="Score"
-            )
-        
-        with col3:
-            hallucination_rate = summary.get("hallucination_rate", 0)
-            st.metric(
-                label="HALLUCINATION RATE",
-                value=f"{hallucination_rate:.1%}",
-                delta="Risk" if hallucination_rate > 0.3 else "Low"
-            )
-        
-        with col4:
-            st.metric(
-                label="TOPIC CLUSTERS",
-                value=summary.get("topic_clusters", 0),
-                delta="Found"
-            )
-        
+            latest = json.load(f)
+        s = latest.get("summary", {})
+
+        c1, c2, c3, c4 = st.columns(4)
+        with c1: st.metric("TOTAL FACTS", s.get("total_facts", 0), "Extracted")
+        with c2: st.metric("GROUNDEDNESS", f"{s.get('groundedness_score',0):.1%}", "Score")
+        with c3:
+            hr = s.get("hallucination_rate", 0)
+            st.metric("HALLUCINATION RATE", f"{hr:.1%}",
+                      "Risk" if hr > 0.3 else "Low")
+        with c4: st.metric("TOPIC CLUSTERS", s.get("topic_clusters", 0), "Found")
         st.divider()
-        
-        # Charts Row
-        col1, col2 = st.columns(2)
-        
-        with col1:
+
+        c1, c2 = st.columns(2)
+        with c1:
             st.markdown("### Groundedness Score")
-            st.plotly_chart(
-                create_groundedness_gauge(summary.get("groundedness_score", 0)),
-                use_container_width=True
-            )
-        
-        with col2:
+            st.plotly_chart(create_groundedness_gauge(
+                s.get("groundedness_score", 0)), use_container_width=True)
+        with c2:
             st.markdown("### Fact Distribution")
-            st.plotly_chart(
-                create_fact_distribution_chart(
-                    summary.get("unique_tool_facts", 0),
-                    summary.get("unique_agent_facts", 0)
-                ),
-                use_container_width=True
-            )
-        
-        # Status Breakdown
+            st.plotly_chart(create_fact_chart(
+                s.get("unique_tool_facts", 0),
+                s.get("unique_agent_facts", 0)), use_container_width=True)
+
         st.markdown("### Fact Status Breakdown")
-        status_chart = create_status_breakdown_chart(
-            summary.get("grounded_facts", 0),
-            summary.get("partially_grounded_facts", 0),
-            summary.get("ungrounded_facts", 0)
-        )
-        if status_chart:
-            st.plotly_chart(status_chart, use_container_width=True)
-        
-        # Potential Hallucinations
-        hallucinations = latest_analysis.get("hallucinations", [])
-        if hallucinations:
-            st.markdown("### ⚠️ Potential Hallucinations")
-            for h in hallucinations[:5]:
-                with st.expander(f"Score: {h['groundedness_score']:.2f} - {h['claim'][:60]}..."):
+        ch = create_status_chart(s.get("grounded_facts", 0),
+                                 s.get("partially_grounded_facts", 0),
+                                 s.get("ungrounded_facts", 0))
+        if ch: st.plotly_chart(ch, use_container_width=True)
+
+        hl = latest.get("hallucinations", [])
+        if hl:
+            st.markdown("### Potential Hallucinations")
+            for h in hl[:5]:
+                with st.expander(
+                    f"Score: {h['groundedness_score']:.2f}  |  "
+                    f"{h['claim'][:60]}..."
+                ):
                     st.markdown(f"**Claim:** {h['claim']}")
-                    st.markdown(f"**Groundedness Score:** {h['groundedness_score']:.2%}")
+                    st.markdown(f"**Groundedness:** {h['groundedness_score']:.2%}")
                     st.markdown(f"**Status:** {h['status']}")
-    
     else:
         st.info("No evaluation results found. Run an evaluation to see the dashboard.")
-        if st.button("🚀 Go to Run Evaluation"):
-            st.session_state.page = "⚙️ Run Evaluation"
-            st.rerun()
 
-
-# Fact Table Page
-elif "Fact Table" in page:
-    st.markdown("""
-    <h1 class="dashboard-title">📊 Fact Table</h1>
-    <p class="dashboard-subtitle">View and analyze extracted facts</p>
-    """, unsafe_allow_html=True)
-    
+# ── Fact Table ───────────────────────────────────────────────────────────
+with tab_fact:
+    hdr("Fact Table", "View and analyze extracted facts")
     fact_tables, _ = load_evaluation_results()
-    
     if fact_tables:
-        selected_file = st.selectbox(
-            "Select Fact Table",
-            fact_tables,
-            format_func=lambda x: x.name
-        )
-        
-        if selected_file:
-            with open(selected_file, 'r') as f:
+        sel = st.selectbox("Select Fact Table", fact_tables,
+                           format_func=lambda x: x.name, key="ft_sel")
+        if sel:
+            with open(sel, 'r') as f:
                 data = json.load(f)
-            
-            # Summary
-            summary = data.get("summary", {})
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.metric("Total Facts", summary.get("total_facts", 0))
-            with col2:
-                st.metric("Tool Facts", summary.get("tool_facts_count", 0))
-            with col3:
-                st.metric("Agent Facts", summary.get("agent_facts_count", 0))
-            
+            sm = data.get("summary", {})
+            c1, c2, c3 = st.columns(3)
+            with c1: st.metric("Total Facts", sm.get("total_facts", 0))
+            with c2: st.metric("Tool Facts", sm.get("tool_facts_count", 0))
+            with c3: st.metric("Agent Facts", sm.get("agent_facts_count", 0))
             st.divider()
-            
-            # Tabs for different fact types
-            tab1, tab2, tab3 = st.tabs(["🔧 Tool Facts", "🤖 Agent Facts", "📋 All Facts"])
-            
-            with tab1:
-                tool_facts = data.get("tool_facts", [])
-                if tool_facts:
-                    df = pd.DataFrame(tool_facts)
-                    st.dataframe(df, use_container_width=True)
-                else:
-                    st.info("No tool facts found")
-            
-            with tab2:
-                agent_facts = data.get("agent_facts", [])
-                if agent_facts:
-                    df = pd.DataFrame(agent_facts)
-                    st.dataframe(df, use_container_width=True)
-                else:
-                    st.info("No agent facts found")
-            
-            with tab3:
-                all_facts = data.get("all_facts", [])
-                if all_facts:
-                    df = pd.DataFrame(all_facts)
-                    st.dataframe(df, use_container_width=True)
-                else:
-                    st.info("No facts found")
+            t1, t2, t3 = st.tabs(["Tool Facts", "Agent Facts", "All Facts"])
+            for tab, key in [(t1, "tool_facts"), (t2, "agent_facts"),
+                             (t3, "all_facts")]:
+                with tab:
+                    items = data.get(key, [])
+                    if items:
+                        st.dataframe(pd.DataFrame(items),
+                                     use_container_width=True, hide_index=True)
+                    else:
+                        st.info(f"No {key.replace('_',' ')} found")
     else:
         st.info("No fact tables found. Run an evaluation first.")
 
-
-# Hallucination Analysis Page
-elif "Hallucination Analysis" in page:
-    st.markdown("""
-    <h1 class="dashboard-title">🔬 Hallucination Analysis</h1>
-    <p class="dashboard-subtitle">Detailed analysis of fact groundedness</p>
-    """, unsafe_allow_html=True)
-    
+# ── Hallucination Analysis ───────────────────────────────────────────────
+with tab_hall:
+    hdr("Hallucination Analysis", "Detailed analysis of fact groundedness")
     _, analyses = load_evaluation_results()
-    
     if analyses:
-        selected_file = st.selectbox(
-            "Select Analysis",
-            analyses,
-            format_func=lambda x: x.name
-        )
-        
-        if selected_file:
-            with open(selected_file, 'r') as f:
+        sel = st.selectbox("Select Analysis", analyses,
+                           format_func=lambda x: x.name, key="ha_sel")
+        if sel:
+            with open(sel, 'r') as f:
                 data = json.load(f)
-            
-            summary = data.get("summary", {})
-            
-            # Metrics
-            col1, col2, col3, col4 = st.columns(4)
-            with col1:
-                st.metric("Groundedness", f"{summary.get('groundedness_score', 0):.1%}")
-            with col2:
-                st.metric("Grounded", summary.get("grounded_facts", 0))
-            with col3:
-                st.metric("Partial", summary.get("partially_grounded_facts", 0))
-            with col4:
-                st.metric("Ungrounded", summary.get("ungrounded_facts", 0))
-            
+            sm = data.get("summary", {})
+            c1, c2, c3, c4 = st.columns(4)
+            with c1: st.metric("Groundedness", f"{sm.get('groundedness_score',0):.1%}")
+            with c2: st.metric("Grounded", sm.get("grounded_facts", 0))
+            with c3: st.metric("Partial", sm.get("partially_grounded_facts", 0))
+            with c4: st.metric("Ungrounded", sm.get("ungrounded_facts", 0))
             st.divider()
-            
-            # Detailed Tabs
-            tab1, tab2, tab3 = st.tabs(["📊 Groundedness Details", "📈 Clusters", "🔗 Sequences"])
-            
-            with tab1:
-                groundedness = data.get("groundedness", {})
-                fact_details = groundedness.get("fact_details", [])
-                
-                if fact_details:
-                    df = pd.DataFrame(fact_details)
-                    
-                    # Color code by status
-                    def color_status(val):
-                        if val == "grounded":
-                            return "background-color: rgba(16, 185, 129, 0.3)"
-                        elif val == "partially_grounded":
-                            return "background-color: rgba(245, 158, 11, 0.3)"
-                        else:
-                            return "background-color: rgba(239, 68, 68, 0.3)"
-                    
-                    styled_df = df.style.applymap(color_status, subset=["status"])
-                    st.dataframe(styled_df, use_container_width=True)
-            
-            with tab2:
-                clusters = data.get("clusters", [])
-                if clusters:
-                    for cluster in clusters:
-                        with st.expander(f"Cluster {cluster['cluster_id']}: {cluster['topic_summary'][:50]}..."):
-                            col1, col2 = st.columns(2)
-                            with col1:
-                                st.metric("Tool Facts", cluster.get("tool_facts_count", 0))
-                            with col2:
-                                st.metric("Agent Facts", cluster.get("agent_facts_count", 0))
-                            st.markdown(f"**Topic:** {cluster['topic_summary']}")
-                            st.markdown(f"**Fact IDs:** {cluster['fact_ids']}")
+
+            t1, t2, t3 = st.tabs(["Groundedness Details", "Clusters", "Sequences"])
+            with t1:
+                det = data.get("groundedness", {}).get("fact_details", [])
+                if det:
+                    df = pd.DataFrame(det)
+                    def cs(v):
+                        if v == "grounded": return f"background-color:{CG_BG};color:#1A1A1A"
+                        if v == "partially_grounded": return f"background-color:{CY_BG};color:#1A1A1A"
+                        return f"background-color:{CR_BG};color:#1A1A1A"
+                    st.dataframe(df.style.applymap(cs, subset=["status"]),
+                                 use_container_width=True, hide_index=True)
+            with t2:
+                cl = data.get("clusters", [])
+                if cl:
+                    for c in cl:
+                        with st.expander(f"Cluster {c['cluster_id']}: {c['topic_summary'][:50]}..."):
+                            a, b = st.columns(2)
+                            with a: st.metric("Tool Facts", c.get("tool_facts_count", 0))
+                            with b: st.metric("Agent Facts", c.get("agent_facts_count", 0))
+                            st.markdown(f"**Topic:** {c['topic_summary']}")
                 else:
                     st.info("No clusters found")
-            
-            with tab3:
-                sequences = data.get("fact_sequences", [])
-                if sequences:
-                    for seq in sequences[:10]:
-                        source = seq.get("source_fact", {})
-                        derived = seq.get("derived_facts", [])
-                        
-                        with st.expander(f"Source: {source.get('claim', 'N/A')[:50]}... → {len(derived)} derivations"):
-                            st.markdown(f"**Source:** {source.get('claim', 'N/A')}")
-                            st.markdown(f"**From:** {source.get('source', 'N/A')}")
-                            
-                            if derived:
-                                st.markdown("**Derived Facts:**")
-                                for d in derived:
-                                    st.markdown(f"- [{d.get('similarity', 0):.2f}] {d.get('claim', 'N/A')[:80]}...")
+            with t3:
+                sq = data.get("fact_sequences", [])
+                if sq:
+                    for s in sq[:10]:
+                        src = s.get("source_fact", {})
+                        der = s.get("derived_facts", [])
+                        with st.expander(f"Source: {src.get('claim','N/A')[:50]}..."):
+                            st.markdown(f"**Source:** {src.get('claim','N/A')}")
+                            st.markdown(f"**From:** {src.get('source','N/A')}")
+                            if der:
+                                st.markdown("**Derived:**")
+                                for d in der:
+                                    st.markdown(f"- [{d.get('similarity',0):.2f}] "
+                                                f"{d.get('claim','N/A')[:80]}...")
                 else:
                     st.info("No sequences found")
     else:
         st.info("No analysis files found. Run an evaluation first.")
 
-
-# Run Evaluation Page
-elif "Run Evaluation" in page:
-    st.markdown("""
-    <h1 class="dashboard-title">⚙️ Run Evaluation</h1>
-    <p class="dashboard-subtitle">Execute evaluation on MAS traces</p>
-    """, unsafe_allow_html=True)
-    
-    # Configuration
+# ── Run Evaluation ───────────────────────────────────────────────────────
+with tab_run:
+    hdr("Run Evaluation", "Execute evaluation on MAS traces")
     st.markdown("### Configuration")
-    
-    col1, col2 = st.columns(2)
-    
-    with col1:
-        # Trace file selection
-        trace_files = load_trace_files()
-        
-        trace_source = st.radio(
-            "Trace Source",
-            ["Select Existing", "Upload New"],
-            horizontal=True
-        )
-        
-        if trace_source == "Select Existing":
-            if trace_files:
-                selected_trace = st.selectbox(
-                    "Select Trace File",
-                    trace_files,
-                    format_func=lambda x: x.name
-                )
-            else:
-                st.warning("No trace files found in traces/ or layers idea demo/")
-                selected_trace = None
+    c1, c2 = st.columns(2)
+    with c1:
+        tf = load_trace_files()
+        src = st.radio("Trace Source", ["Select Existing", "Upload New"],
+                       horizontal=True, key="trace_src")
+        if src == "Select Existing":
+            selected_trace = (st.selectbox("Select Trace File", tf,
+                                           format_func=lambda x: x.name, key="tr_sel")
+                              if tf else None)
+            if not tf: st.warning("No trace files found")
         else:
-            uploaded = st.file_uploader("Upload Trace JSON", type=["json"])
-            if uploaded:
-                # Save uploaded file
-                upload_path = Path("traces") / uploaded.name
-                upload_path.parent.mkdir(exist_ok=True)
-                with open(upload_path, "wb") as f:
-                    f.write(uploaded.getbuffer())
-                selected_trace = upload_path
-                st.success(f"Uploaded: {uploaded.name}")
+            up = st.file_uploader("Upload Trace JSON", type=["json"], key="tr_up")
+            if up:
+                p = Path("traces") / up.name
+                p.parent.mkdir(exist_ok=True)
+                with open(p, "wb") as f: f.write(up.getbuffer())
+                selected_trace = p
+                st.success(f"Uploaded: {up.name}")
             else:
                 selected_trace = None
-    
-    with col2:
-        # Options
+    with c2:
         st.markdown("**Options**")
-        skip_hallucination = st.checkbox("Skip Hallucination Analysis", value=False)
-        
-        model = st.selectbox(
-            "LLM Model",
-            ["google/gemma-3-4b-it:free", "openai/gpt-4o-mini", "anthropic/claude-3-haiku"],
-            index=0
-        )
-    
+        skip_h = st.checkbox("Skip Hallucination Analysis", value=False, key="skip_h")
+        model = st.selectbox("LLM Model",
+            ["google/gemma-3-4b-it:free", "openai/gpt-4o-mini",
+             "anthropic/claude-3-haiku"], index=0, key="model_sel")
     st.divider()
-    
-    # Run Button
-    if st.button("🚀 Run Evaluation", use_container_width=True):
+
+    if st.button("Run Evaluation", use_container_width=True, key="run_btn"):
         if selected_trace:
             with st.spinner("Running evaluation..."):
                 try:
-                    # Create output directory
-                    output_dir = "evaluation_output"
-                    os.makedirs(output_dir, exist_ok=True)
-                    
-                    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                    fact_table_path = os.path.join(output_dir, f"fact_table_{timestamp}.json")
-                    analysis_path = os.path.join(output_dir, f"hallucination_analysis_{timestamp}.json")
-                    
-                    # Step 1: Generate Fact Table
-                    st.markdown("### Step 1: Generating Fact Table")
-                    progress = st.progress(0)
-                    
-                    generator = FactTableGenerator(model=model)
-                    fact_table = generator.generate_fact_table(str(selected_trace), fact_table_path)
-                    
-                    progress.progress(50)
-                    st.success(f"Fact table generated: {len(fact_table.get('all_facts', []))} facts")
-                    
-                    # Step 2: Hallucination Analysis
-                    if not skip_hallucination:
-                        st.markdown("### Step 2: Hallucination Analysis")
-                        
+                    out = "evaluation_output"
+                    os.makedirs(out, exist_ok=True)
+                    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+                    ft_p = os.path.join(out, f"fact_table_{ts}.json")
+                    an_p = os.path.join(out, f"hallucination_analysis_{ts}.json")
+                    st.markdown("### Step 1  Generating Fact Table")
+                    prog = st.progress(0)
+                    gen = FactTableGenerator(model=model)
+                    ft = gen.generate_fact_table(str(selected_trace), ft_p)
+                    prog.progress(50)
+                    st.success(f"Fact table: {len(ft.get('all_facts', []))} facts")
+                    if not skip_h:
+                        st.markdown("### Step 2  Hallucination Analysis")
                         try:
-                            metric = HallucinationMetric()
-                            analysis = metric.analyze(fact_table_path, analysis_path)
-                            
-                            progress.progress(100)
-                            
-                            summary = analysis.get("summary", {})
-                            st.success(f"Analysis complete! Groundedness: {summary.get('groundedness_score', 0):.1%}")
+                            m = HallucinationMetric()
+                            an = m.analyze(ft_p, an_p)
+                            prog.progress(100)
+                            gs = an.get("summary", {}).get("groundedness_score", 0)
+                            st.success(f"Done — Groundedness: {gs:.1%}")
                         except ImportError:
-                            st.warning("Hallucination analysis requires: pip install sentence-transformers scikit-learn")
-                            progress.progress(100)
+                            st.warning("Requires: pip install sentence-transformers scikit-learn")
+                            prog.progress(100)
                     else:
-                        progress.progress(100)
+                        prog.progress(100)
                         st.info("Hallucination analysis skipped")
-                    
                     st.balloons()
-                    
                 except Exception as e:
                     st.error(f"Error: {str(e)}")
         else:
             st.warning("Please select or upload a trace file")
+
+# ── Footer ───────────────────────────────────────────────────────────────
+st.markdown("""
+<div style="text-align:center; padding:2rem 0 1rem; animation: fadeIn 0.6s ease 0.5s both;">
+    <hr style="border:none; height:1px; background:linear-gradient(90deg, transparent, #D5CEC4, transparent); margin-bottom:1rem;">
+    <p style="font-size:0.7rem; color:#bbb !important; letter-spacing:0.05em;">
+        MASEF v1.0.0  |  Multi-Agent System Eval Framework  |  2026
+    </p>
+</div>
+""", unsafe_allow_html=True)
