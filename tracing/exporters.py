@@ -63,6 +63,7 @@ class FileSpanExporter(SpanExporter):
         # Internal storage
         self._spans: List[SpanRecord] = []
         self._sessions: dict = {}  # trace_id -> TraceSession
+        self._metadata: dict = {}  # Custom metadata (e.g. registries)
         
         # Ensure parent directory exists
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,23 +109,43 @@ class FileSpanExporter(SpanExporter):
             print(f"[FileSpanExporter] Export error: {e}")
             return SpanExportResult.FAILURE
     
+    def set_metadata(self, **metadata):
+        """
+        Attach metadata dicts to be included in the trace export.
+        
+        Use this to inject static information like agent/tool registries
+        that provide context for evaluation alongside the dynamic spans.
+        
+        Args:
+            **metadata: Key-value pairs to include at the top level of the JSON.
+                        e.g. set_metadata(agents_registry={...}, tools_registry={...})
+        """
+        self._metadata.update(metadata)
+    
     def _write_to_file(self):
         """Write current data to the JSON file."""
         if self.group_by_session:
             # Export as sessions
             data = {
                 "export_time": datetime.now().isoformat(),
+            }
+            # Inject metadata (registries) right after export_time
+            data.update(self._metadata)
+            data.update({
                 "session_count": len(self._sessions),
                 "span_count": len(self._spans),
                 "sessions": [s.to_dict() for s in self._sessions.values()]
-            }
+            })
         else:
             # Export as flat list of spans
             data = {
                 "export_time": datetime.now().isoformat(),
+            }
+            data.update(self._metadata)
+            data.update({
                 "span_count": len(self._spans),
                 "spans": [s.to_dict() for s in self._spans]
-            }
+            })
         
         indent = 2 if self.pretty_print else None
         with open(self.file_path, 'w', encoding='utf-8') as f:
@@ -144,6 +165,7 @@ class FileSpanExporter(SpanExporter):
         """Clear all stored spans (useful between test runs)."""
         self._spans.clear()
         self._sessions.clear()
+        self._metadata.clear()
     
     def get_spans(self) -> List[SpanRecord]:
         """Get all collected spans."""

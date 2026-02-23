@@ -26,9 +26,11 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from tracing import setup_tracing, shutdown_tracing
+from tracing import setup_tracing, shutdown_tracing, get_exporter_by_index
+from tracing.exporters import FileSpanExporter
 from examples import run_example, EXAMPLE_REGISTRY
 from examples.call_center.database import setup_database
+from examples.call_center.registry import build_agents_registry, build_tools_registry
 
 
 def parse_args():
@@ -127,6 +129,26 @@ def main():
         print("-" * 40)
         print(result['final_response'])
         print("-" * 40)
+        
+        # Build and inject registries into the trace
+        if not args.no_trace:
+            print("\n[5.5] Building agent & tool registries...")
+            agents_registry = build_agents_registry(
+                route_taken=result.get('route_taken'),
+            )
+            tools_registry = build_tools_registry(
+                messages=result.get('messages', []),
+            )
+            
+            # Inject into exporter
+            exporter = get_exporter_by_index(0)
+            if isinstance(exporter, FileSpanExporter):
+                exporter.set_metadata(
+                    agents_registry=agents_registry,
+                    tools_registry=tools_registry,
+                )
+                print(f"    → {agents_registry['total_agents']} agents registered")
+                print(f"    → {tools_registry['total_tools']} tools registered")
         
         if args.verbose:
             print("\n[Debug] Full message history:")
