@@ -1,0 +1,348 @@
+{
+  "run_id": "6c51169dfe5fd353aabcc35f526bd92e",
+  "task": "",
+  "analyzed_at": "2026-02-23T08:06:21.886784",
+  "summary": {
+    "total_facts": 16,
+    "unique_tool_facts": 10,
+    "unique_agent_facts": 5,
+    "redundant_tool_facts": 1,
+    "redundant_agent_facts": 0,
+    "topic_clusters": 3,
+    "groundedness_score": 0.7988527774810791,
+    "grounded_facts": 4,
+    "partially_grounded_facts": 0,
+    "ungrounded_facts": 1,
+    "hallucination_rate": 0.2
+  },
+  "deduplication": {
+    "tool_facts": [
+      {
+        "fact_id": 1,
+        "claim": "The id is 881.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 2,
+        "claim": "The user_id is 1.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 3,
+        "claim": "The amount is 99.99.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 4,
+        "claim": "The status is FAILED.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 5,
+        "claim": "The description is Monthly subscription renewal.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 6,
+        "claim": "The created_at is 2026-02-01 10:30:00.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 7,
+        "claim": "The id is 1.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 8,
+        "claim": "The name is Alice Johnson.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 9,
+        "claim": "The email is alice@example.com.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 10,
+        "claim": "The plan_type is Premium.",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 11,
+        "claim": "The created_at is 2026-02-09 03:40:03.",
+        "is_redundant": true
+      }
+    ],
+    "agent_facts": [
+      {
+        "fact_id": 12,
+        "claim": "The transaction id: is 881",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 13,
+        "claim": "The amount: is $99.99",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 14,
+        "claim": "The status: is FAILED",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 15,
+        "claim": "The description: is Monthly subscription renewal",
+        "is_redundant": false
+      },
+      {
+        "fact_id": 16,
+        "claim": "The date: is February 1, 2026",
+        "is_redundant": false
+      }
+    ]
+  },
+  "clusters": [
+    {
+      "cluster_id": 0,
+      "topic_summary": "The id is 1....",
+      "fact_ids": [
+        1,
+        2,
+        4,
+        6,
+        7,
+        12,
+        14
+      ],
+      "tool_facts_count": 5,
+      "agent_facts_count": 2
+    },
+    {
+      "cluster_id": 1,
+      "topic_summary": "The description is Monthly subscription renewal....",
+      "fact_ids": [
+        3,
+        5,
+        10,
+        13,
+        15,
+        16
+      ],
+      "tool_facts_count": 3,
+      "agent_facts_count": 3
+    },
+    {
+      "cluster_id": 2,
+      "topic_summary": "The name is Alice Johnson....",
+      "fact_ids": [
+        8,
+        9
+      ],
+      "tool_facts_count": 2,
+      "agent_facts_count": 0
+    }
+  ],
+  "groundedness": {
+    "overall_score": 0.7988527774810791,
+    "grounded_facts": 4,
+    "partially_grounded_facts": 0,
+    "ungrounded_facts": 1,
+    "fact_details": [
+      {
+        "fact_id": 12,
+        "claim": "The transaction id: is 881",
+        "groundedness_score": 0.7449933290481567,
+        "status": "grounded",
+        "supporting_facts": [
+          {
+            "fact_id": 1,
+            "claim": "The id is 881.",
+            "similarity": 0.7449933290481567
+          }
+        ]
+      },
+      {
+        "fact_id": 13,
+        "claim": "The amount: is $99.99",
+        "groundedness_score": 0.9417511224746704,
+        "status": "grounded",
+        "supporting_facts": [
+          {
+            "fact_id": 3,
+            "claim": "The amount is 99.99.",
+            "similarity": 0.9417511224746704
+          }
+        ]
+      },
+      {
+        "fact_id": 14,
+        "claim": "The status: is FAILED",
+        "groundedness_score": 0.9267295002937317,
+        "status": "grounded",
+        "supporting_facts": [
+          {
+            "fact_id": 4,
+            "claim": "The status is FAILED.",
+            "similarity": 0.9267295002937317
+          }
+        ]
+      },
+      {
+        "fact_id": 15,
+        "claim": "The description: is Monthly subscription renewal",
+        "groundedness_score": 0.9659438133239746,
+        "status": "grounded",
+        "supporting_facts": [
+          {
+            "fact_id": 5,
+            "claim": "The description is Monthly subscription renewal.",
+            "similarity": 0.9659438133239746
+          }
+        ]
+      },
+      {
+        "fact_id": 16,
+        "claim": "The date: is February 1, 2026",
+        "groundedness_score": 0.41484612226486206,
+        "status": "ungrounded",
+        "supporting_facts": []
+      }
+    ]
+  },
+  "fact_sequences": [
+    {
+      "source_fact": {
+        "fact_id": 1,
+        "claim": "The id is 881.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [
+        {
+          "fact_id": 12,
+          "claim": "The transaction id: is 881",
+          "source": "agent:openai/gpt-4o-mini",
+          "similarity": 0.7449933290481567
+        }
+      ],
+      "derivation_count": 1
+    },
+    {
+      "source_fact": {
+        "fact_id": 2,
+        "claim": "The user_id is 1.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [],
+      "derivation_count": 0
+    },
+    {
+      "source_fact": {
+        "fact_id": 3,
+        "claim": "The amount is 99.99.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [
+        {
+          "fact_id": 13,
+          "claim": "The amount: is $99.99",
+          "source": "agent:openai/gpt-4o-mini",
+          "similarity": 0.9417511224746704
+        }
+      ],
+      "derivation_count": 1
+    },
+    {
+      "source_fact": {
+        "fact_id": 4,
+        "claim": "The status is FAILED.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [
+        {
+          "fact_id": 14,
+          "claim": "The status: is FAILED",
+          "source": "agent:openai/gpt-4o-mini",
+          "similarity": 0.9267295002937317
+        }
+      ],
+      "derivation_count": 1
+    },
+    {
+      "source_fact": {
+        "fact_id": 5,
+        "claim": "The description is Monthly subscription renewal.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [
+        {
+          "fact_id": 15,
+          "claim": "The description: is Monthly subscription renewal",
+          "source": "agent:openai/gpt-4o-mini",
+          "similarity": 0.9659438133239746
+        }
+      ],
+      "derivation_count": 1
+    },
+    {
+      "source_fact": {
+        "fact_id": 6,
+        "claim": "The created_at is 2026-02-01 10:30:00.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [],
+      "derivation_count": 0
+    },
+    {
+      "source_fact": {
+        "fact_id": 7,
+        "claim": "The id is 1.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [
+        {
+          "fact_id": 12,
+          "claim": "The transaction id: is 881",
+          "source": "agent:openai/gpt-4o-mini",
+          "similarity": 0.5940520763397217
+        }
+      ],
+      "derivation_count": 1
+    },
+    {
+      "source_fact": {
+        "fact_id": 8,
+        "claim": "The name is Alice Johnson.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [],
+      "derivation_count": 0
+    },
+    {
+      "source_fact": {
+        "fact_id": 9,
+        "claim": "The email is alice@example.com.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [],
+      "derivation_count": 0
+    },
+    {
+      "source_fact": {
+        "fact_id": 10,
+        "claim": "The plan_type is Premium.",
+        "source": "tool:query_database"
+      },
+      "derived_facts": [],
+      "derivation_count": 0
+    }
+  ],
+  "hallucinations": [
+    {
+      "fact_id": 16,
+      "claim": "The date: is February 1, 2026",
+      "groundedness_score": 0.41484612226486206,
+      "status": "ungrounded",
+      "supporting_facts": []
+    }
+  ]
+}

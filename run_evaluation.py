@@ -6,9 +6,13 @@ MAS Evaluation Runner
 Main entry point for running evaluation on MAS traces.
 Generates fact tables and performs hallucination analysis.
 
+Default mode uses **algorithmic** fact extraction (no API key needed).
+Pass --use-llm to use the legacy LLM-based extraction via OpenRouter.
+
 Usage:
     python run_evaluation.py -t traces/latest_trace.json
     python run_evaluation.py -t traces/latest_trace.json --skip-hallucination
+    python run_evaluation.py -t traces/latest_trace.json --use-llm
     python run_evaluation.py -t "layers idea demo/test_trace.json" -o results/
 """
 
@@ -30,7 +34,8 @@ def run_evaluation(
     output_dir: str = None,
     skip_hallucination: bool = False,
     api_key: str = None,
-    model: str = None
+    model: str = None,
+    use_llm: bool = False
 ) -> dict:
     """
     Run full evaluation pipeline on a trace file.
@@ -39,8 +44,9 @@ def run_evaluation(
         trace_file: Path to trace JSON file
         output_dir: Output directory for results
         skip_hallucination: Skip hallucination analysis (just generate fact table)
-        api_key: OpenRouter API key (optional, uses config if not provided)
-        model: Model name for fact extraction (optional)
+        api_key: OpenRouter API key (only needed for LLM mode)
+        model: Model name for fact extraction (only needed for LLM mode)
+        use_llm: If True, use LLM-based extraction (requires API key)
     
     Returns:
         Dictionary containing evaluation results
@@ -64,13 +70,14 @@ def run_evaluation(
     print("STEP 1: Generating Fact Table")
     print("-"*40)
     
-    generator = FactTableGenerator(api_key=api_key, model=model)
+    generator = FactTableGenerator(api_key=api_key, model=model, use_llm=use_llm)
     
     try:
         fact_table = generator.generate_fact_table(trace_file, fact_table_path)
     except Exception as e:
         print(f"\n[ERROR] Error generating fact table: {e}")
-        print("\nMake sure you have set the OPENROUTER_API_KEY environment variable.")
+        if use_llm:
+            print("\nMake sure you have set the OPENROUTER_API_KEY environment variable.")
         return {"error": str(e)}
     
     results = {
@@ -167,8 +174,13 @@ Examples:
         help='Skip hallucination analysis (just generate fact table)'
     )
     parser.add_argument(
+        '--use-llm',
+        action='store_true',
+        help='Use LLM-based fact extraction (requires OPENROUTER_API_KEY)'
+    )
+    parser.add_argument(
         '-k', '--api-key',
-        help='OpenRouter API key (or set OPENROUTER_API_KEY env var)'
+        help='OpenRouter API key (only needed with --use-llm)'
     )
     parser.add_argument(
         '-m', '--model',
@@ -188,7 +200,8 @@ Examples:
         output_dir=args.output_dir,
         skip_hallucination=args.skip_hallucination,
         api_key=args.api_key,
-        model=args.model
+        model=args.model,
+        use_llm=args.use_llm
     )
 
 
