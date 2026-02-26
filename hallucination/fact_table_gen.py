@@ -53,6 +53,83 @@ class ExpectationGenerator:
         self.api_key = api_key or config.OPENROUTER_API_KEY
         self.model = model or config.MODEL_NAME
         self.base_url = "https://openrouter.ai/api/v1/chat/completions"
+        
+        # Google Gemini fallback
+        self.google_api_key = config.GOOGLE_API_KEY
+        self.google_model = getattr(config, 'GOOGLE_MODEL_NAME', 'gemini-2.0-flash')
+        self.google_base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.google_model}:generateContent"
+        
+        # Groq fallback
+        self.groq_api_key = getattr(config, 'GROQ_API_KEY', None)
+        self.groq_model = getattr(config, 'GROQ_MODEL_NAME', 'meta-llama/llama-4-scout-17b-16e-instruct')
+        
+        self._fallback_level = 0  # 0=OpenRouter, 1=Google, 2=Groq
+    
+    def _call_llm(self, prompt: str, temperature: float = 0.3) -> str:
+        """Call LLM with OpenRouter, fallback to Google Gemini, then Groq on error."""
+        # Try OpenRouter first
+        if self._fallback_level == 0 and self.api_key:
+            try:
+                response = requests.post(
+                    self.base_url,
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": self.model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": temperature
+                    },
+                    timeout=60
+                )
+                if response.status_code == 200:
+                    return response.json()['choices'][0]['message']['content']
+                else:
+                    print(f"  OpenRouter error ({response.status_code}), switching to Google Gemini...")
+                    self._fallback_level = 1
+            except Exception as e:
+                print(f"  OpenRouter failed ({e}), switching to Google Gemini...")
+                self._fallback_level = 1
+        
+        # Try Google Gemini
+        if self._fallback_level == 1 and self.google_api_key:
+            try:
+                response = requests.post(
+                    f"{self.google_base_url}?key={self.google_api_key}",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": temperature}
+                    },
+                    timeout=60
+                )
+                if response.status_code == 200:
+                    return response.json()['candidates'][0]['content']['parts'][0]['text']
+                else:
+                    print(f"  Google API error ({response.status_code}), switching to Groq...")
+                    self._fallback_level = 2
+            except Exception as e:
+                print(f"  Google API failed ({e}), switching to Groq...")
+                self._fallback_level = 2
+        
+        # Try Groq
+        if self._fallback_level >= 1 and self.groq_api_key:
+            try:
+                from groq import Groq
+                client = Groq(api_key=self.groq_api_key)
+                completion = client.chat.completions.create(
+                    model=self.groq_model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=temperature,
+                    max_completion_tokens=8192,
+                    stream=False
+                )
+                return completion.choices[0].message.content
+            except Exception as e:
+                print(f"  Groq failed ({e})")
+        
+        return ""
     
     def extract_numeric_values(self, tool_facts: List[Fact]) -> Dict[str, float]:
         """
@@ -100,7 +177,7 @@ class ExpectationGenerator:
         - Refer to variable names
         - Never compute numbers or judge correctness
         """
-        if not self.api_key:
+        if not self.api_key and not self.google_api_key:
             return []
         
         # Build context from tool facts
@@ -137,25 +214,11 @@ mean = (100 + 200) / 2  # Contains numbers
 Output ONLY the constraints, one per line:"""
 
         try:
-            response = requests.post(
-                self.base_url,
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json"
-                },
-                json={
-                    "model": self.model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.3
-                },
-                timeout=30
-            )
+            content = self._call_llm(prompt, temperature=0.3)
             
-            if response.status_code != 200:
-                print(f"  Warning: Constraint generation API error: {response.status_code}")
+            if not content:
+                print(f"  Warning: Constraint generation returned empty response")
                 return []
-            
-            content = response.json()['choices'][0]['message']['content']
             
             # Parse and filter constraints
             candidates = []
@@ -354,6 +417,89 @@ class FactTableGenerator:
         self.model = model
         self.base_url = "https://openrouter.ai/api/v1/chat/completions"
         
+        # Google Gemini fallback
+        self.google_api_key = config.GOOGLE_API_KEY
+        self.google_model = getattr(config, 'GOOGLE_MODEL_NAME', 'gemini-2.0-flash')
+        self.google_base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.google_model}:generateContent"
+        
+        # Groq fallback
+        self.groq_api_key = getattr(config, 'GROQ_API_KEY', None)
+        self.groq_model = getattr(config, 'GROQ_MODEL_NAME', 'meta-llama/llama-4-scout-17b-16e-instruct')
+        
+        self._fallback_level = 0  # 0=OpenRouter, 1=Google, 2=Groq
+    
+    def _call_llm(self, prompt: str, temperature: float = 0) -> str:
+        """
+        Call LLM with OpenRouter, fallback to Google Gemini, then Groq on error.
+        
+        Returns the response content string.
+        """
+        # Try OpenRouter first
+        if self._fallback_level == 0 and self.api_key:
+            try:
+                response = requests.post(
+                    self.base_url,
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": self.model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": temperature
+                    },
+                    timeout=60
+                )
+                
+                if response.status_code == 200:
+                    return response.json()['choices'][0]['message']['content']
+                else:
+                    print(f"  OpenRouter error ({response.status_code}), switching to Google Gemini...")
+                    self._fallback_level = 1
+            except Exception as e:
+                print(f"  OpenRouter failed ({e}), switching to Google Gemini...")
+                self._fallback_level = 1
+        
+        # Try Google Gemini
+        if self._fallback_level == 1 and self.google_api_key:
+            try:
+                response = requests.post(
+                    f"{self.google_base_url}?key={self.google_api_key}",
+                    headers={"Content-Type": "application/json"},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": temperature}
+                    },
+                    timeout=60
+                )
+                
+                if response.status_code == 200:
+                    return response.json()['candidates'][0]['content']['parts'][0]['text']
+                else:
+                    print(f"  Google API error ({response.status_code}), switching to Groq...")
+                    self._fallback_level = 2
+            except Exception as e:
+                print(f"  Google API failed ({e}), switching to Groq...")
+                self._fallback_level = 2
+        
+        # Try Groq
+        if self._fallback_level >= 1 and self.groq_api_key:
+            try:
+                from groq import Groq
+                client = Groq(api_key=self.groq_api_key)
+                completion = client.chat.completions.create(
+                    model=self.groq_model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=temperature,
+                    max_completion_tokens=8192,
+                    stream=False
+                )
+                return completion.choices[0].message.content
+            except Exception as e:
+                raise Exception(f"All APIs failed. Groq error: {e}")
+        
+        raise Exception("No API keys available")
+        
     def extract_content_from_trace(self, data: Dict[str, Any]) -> List[Dict]:
         """Extract text content from MAS trace spans."""
         contents = []
@@ -454,9 +600,9 @@ class FactTableGenerator:
         return dedup_group(tool_contents) + dedup_group(agent_contents)
     
     def extract_facts_with_llm(self, text: str) -> List[str]:
-        """Use OpenRouter LLM to extract atomic facts from text."""
-        if not self.api_key:
-            raise ValueError("OpenRouter API key not set. Set OPENROUTER_API_KEY env var or pass api_key.")
+        """Use LLM to extract atomic facts from text (OpenRouter with Google fallback)."""
+        if not self.api_key and not self.google_api_key:
+            raise ValueError("No API key set. Set OPENROUTER_API_KEY or GOOGLE_API_KEY.")
         
         prompt = """Extract all verifiable atomic facts from the following text.
 Each fact should be:
@@ -468,28 +614,9 @@ Return ONLY a JSON array of strings, each string being one fact.
 Example: ["Fact 1", "Fact 2", "Fact 3"]
 
 Text:
-"""
+""" + text
         
-        response = requests.post(
-            self.base_url,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json"
-            },
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "user", "content": prompt + text}
-                ],
-                "temperature": 0
-            }
-        )
-        
-        if response.status_code != 200:
-            raise Exception(f"API error: {response.status_code} - {response.text}")
-        
-        result = response.json()
-        content = result['choices'][0]['message']['content']
+        content = self._call_llm(prompt, temperature=0)
         
         # Parse the JSON array from response
         try:

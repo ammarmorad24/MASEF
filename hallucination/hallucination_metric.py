@@ -449,8 +449,8 @@ class HallucinationMetric:
                 }
             })
         
-        # Overall score is average groundedness
-        overall_score = float(np.mean([fs['groundedness_score'] for fs in fact_scores]))
+        # Overall score is percentage of grounded facts (count-based)
+        overall_score = grounded / max(1, len(active_agent_facts))
         
         return GroundednessResult(
             overall_score=overall_score,
