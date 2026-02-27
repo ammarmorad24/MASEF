@@ -8,7 +8,6 @@ You will receive a JSON object with a list of "interactions". Each interaction h
 - "step": sequential step number
 - "type": either "tool_call" (ground truth data) or "agent_response" (claims to verify)
 - "source": the tool name or agent/model name
-- "span_id": unique identifier for tracing
 - "input": what was sent to the tool/agent
 - "output": what the tool/agent returned
 
@@ -128,7 +127,6 @@ Return a valid JSON object with this exact structure:
       "claim": "The transaction 881 has amount 99.99.",
       "source": "tool:query_database",
       "source_type": "tool",
-      "span_id": "abc123",
       "confidence": "direct"
     },
     {
@@ -136,7 +134,6 @@ Return a valid JSON object with this exact structure:
       "claim": "The agent stated that the payment of $99.99 failed.",
       "source": "agent:gpt-4o-mini",
       "source_type": "agent",
-      "span_id": "def456",
       "confidence": "direct"
     },
     {
@@ -144,7 +141,6 @@ Return a valid JSON object with this exact structure:
       "claim": "The agent implied the refund would resolve the issue.",
       "source": "agent:gpt-4o-mini",
       "source_type": "agent",
-      "span_id": "def456",
       "confidence": "inferred"
     }
   ]
@@ -156,7 +152,7 @@ Confidence values: "direct", "inferred", or "ambiguous"
 
 - DO NOT return anything other than the JSON object. No markdown, no explanations, no commentary.
 - DO NOT skip any interaction. Process ALL of them.
-- DO NOT merge facts from different spans. Each fact must have the correct span_id.
+- DO NOT EXCEED 50 FACTS TOTAL in your response. If there are more than 50 possible facts, pick the 50 most important ones. This is a hard limit to prevent output truncation.
 - When in doubt, EXTRACT THE FACT. It is better to have a redundant fact than to miss one.
 - Number facts sequentially starting from 1.
 - Each claim must end with a period.

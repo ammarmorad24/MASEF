@@ -60,7 +60,6 @@ class FactWithEmbedding:
     claim: str
     source: str
     source_type: str  # 'tool' or 'agent'
-    span_id: str
     embedding: np.ndarray = field(default=None, repr=False)
     cluster_id: int = -1
     sequence_index: int = -1
@@ -146,7 +145,6 @@ class HallucinationMetric:
                 claim=fact['claim'],
                 source=fact['source'],
                 source_type=fact['source_type'],
-                span_id=fact['span_id'],
                 embedding=embeddings[i],
                 sequence_index=i
             ))

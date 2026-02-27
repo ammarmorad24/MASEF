@@ -31,7 +31,6 @@ class Fact:
     claim: str
     source: str
     source_type: str          # 'tool' or 'agent'
-    span_id: str
     confidence: str = 'direct'  # 'direct', 'inferred', or 'ambiguous'
 
 
@@ -54,7 +53,7 @@ class LLMFactExtractor:
     """
 
     # Maximum interactions per LLM call (to avoid token overflow)
-    MAX_INTERACTIONS_PER_BATCH = 30
+    MAX_INTERACTIONS_PER_BATCH = 3
 
     def __init__(self, model: str = None):
         """
@@ -192,14 +191,44 @@ class LLMFactExtractor:
             print("    [WARN] Could not extract JSON from LLM response.")
             print(f"    Response preview: {raw_text[:200]}...")
             return []
+            
+        # Optional quick patch for truncated arrays ending in "
+        if json_str.endswith('"'):
+            json_str += '}]}'
+        elif json_str.endswith('}'):
+            json_str += ']}'
+        elif json_str.endswith(']'):
+            json_str += '}'
 
         try:
             data = json.loads(json_str)
             print(f"    [DEBUG] Parsed JSON keys: {list(data.keys())}")
         except json.JSONDecodeError as e:
             print(f"    [WARN] Failed to parse LLM JSON: {e}")
-            print(f"    JSON preview: {json_str[:200]}...")
-            return []
+            # Try a ruthless regex extraction to salvage any complete fact objects
+            import re
+            
+            salvaged_facts = []
+            # Find anything that looks like a complete fact object: {...}
+            # We look for something starting with { and ending with } that has fact_id
+            fact_matches = re.finditer(r'\{[^{]*?"fact_id"[^{]*?\}', json_str, re.DOTALL)
+            
+            for match in fact_matches:
+                try:
+                    fact_obj = json.loads(match.group(0))
+                    salvaged_facts.append(fact_obj)
+                except json.JSONDecodeError:
+                    pass
+                    
+            if salvaged_facts:
+                print(f"    [INFO] Successfully salvaged {len(salvaged_facts)} facts via regex.")
+                data = {"facts": salvaged_facts}
+            else:
+                print(f"    JSON preview: {json_str[:200]}...")
+                with open("failed_json.txt", "w", encoding="utf-8") as dump_f:
+                    dump_f.write(json_str)
+                print("    [DEBUG] Dumped broken JSON to failed_json.txt")
+                return []
 
         # Extract facts from the parsed response
         raw_facts = data.get('facts', [])
@@ -221,7 +250,6 @@ class LLMFactExtractor:
                 claim=claim,
                 source=rf.get('source', 'unknown'),
                 source_type=rf.get('source_type', 'agent'),
-                span_id=rf.get('span_id', ''),
                 confidence=rf.get('confidence', 'direct'),
             ))
 
