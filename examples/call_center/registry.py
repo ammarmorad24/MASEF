@@ -38,7 +38,6 @@ _AGENT_DEFINITIONS = [
         "tools_bound": [],
         "node_name": "triage",
         "factory_function": "create_triage_agent",
-        "can_communicate_with": ["billing_agent", "tech_support_agent"],
     },
     {
         "agent_name": "billing_agent",
@@ -47,7 +46,6 @@ _AGENT_DEFINITIONS = [
         "tools_bound": [t.name for t in BILLING_TOOLS],
         "node_name": "billing",
         "factory_function": "create_billing_agent",
-        "can_communicate_with": [],
     },
     {
         "agent_name": "tech_support_agent",
@@ -56,7 +54,6 @@ _AGENT_DEFINITIONS = [
         "tools_bound": [t.name for t in TECH_SUPPORT_TOOLS],
         "node_name": "tech_support",
         "factory_function": "create_tech_support_agent",
-        "can_communicate_with": [],
     },
 ]
 
@@ -144,7 +141,6 @@ def build_agents_registry(
             "tools_bound": defn["tools_bound"],
             "node_name": defn["node_name"],
             "factory_function": defn["factory_function"],
-            "can_communicate_with": defn["can_communicate_with"],
             "participated": participation.get(defn["agent_name"], False),
         })
     
@@ -203,75 +199,6 @@ def _get_tool_agent_bindings() -> Dict[str, List[str]]:
         bindings.setdefault(tool.name, []).append("tech_support_agent")
     
     return bindings
-
-
-def build_communication_graph(
-    route_taken: Optional[str] = None,
-) -> Dict[str, Any]:
-    """
-    Build the agent communication graph for trace embedding.
-    
-    This captures all possible inter-agent communication paths from the
-    graph definition, and marks which edges were actually traversed during
-    the execution.
-    
-    Args:
-        route_taken: Route from execution result (to determine which edges were used)
-        
-    Returns:
-        Communication graph dict ready for JSON serialization, containing:
-        - edges: All possible agent-to-agent communication edges
-        - adjacency_list: Agent -> list of reachable agents
-        - entry_point: The first agent in the pipeline
-        - terminal_agents: Agents that can reach END
-    """
-    # Define all possible communication edges from the graph
-    # Each edge: (source_agent, target_agent, condition_description)
-    _COMMUNICATION_EDGES = [
-        {
-            "source": "triage_agent",
-            "target": "billing_agent",
-            "condition": "Customer intent classified as BILLING",
-            "edge_type": "conditional",
-        },
-        {
-            "source": "triage_agent",
-            "target": "tech_support_agent",
-            "condition": "Customer intent classified as TECH_SUPPORT",
-            "edge_type": "conditional",
-        },
-    ]
-    
-    # Determine which edges were actually traversed
-    traversed_edges = set()
-    if route_taken:
-        route_lower = route_taken.lower().strip()
-        if "billing" in route_lower:
-            traversed_edges.add(("triage_agent", "billing_agent"))
-        elif "tech" in route_lower:
-            traversed_edges.add(("triage_agent", "tech_support_agent"))
-    
-    # Annotate edges with traversal info
-    edges = []
-    for edge_def in _COMMUNICATION_EDGES:
-        edge_key = (edge_def["source"], edge_def["target"])
-        edges.append({
-            **edge_def,
-            "traversed": edge_key in traversed_edges,
-        })
-    
-    # Build adjacency list
-    adjacency_list: Dict[str, List[str]] = {}
-    for defn in _AGENT_DEFINITIONS:
-        adjacency_list[defn["agent_name"]] = defn["can_communicate_with"]
-    
-    return {
-        "entry_point": "triage_agent",
-        "terminal_agents": ["billing_agent", "tech_support_agent"],
-        "total_edges": len(edges),
-        "edges": edges,
-        "adjacency_list": adjacency_list,
-    }
 
 
 def build_tools_registry(

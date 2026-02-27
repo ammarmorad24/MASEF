@@ -6,8 +6,9 @@ Centralized configuration for the layers evaluation module.
 
 import os
 
-# Fact Extraction Mode: 'openie' (default, uses triplet-extract + spaCy)
-EXTRACTION_MODE = os.environ.get("EXTRACTION_MODE", "openie")
+# OpenRouter API Configuration
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
+MODEL_NAME = os.environ.get("OPENROUTER_MODEL", "google/gemma-3-4b-it:free")
 
 # Hallucination Detection Thresholds
 SIMILARITY_THRESHOLD = 0.85  # Threshold for considering facts as duplicates (0-1)
@@ -15,11 +16,6 @@ GROUNDEDNESS_THRESHOLD = 0.7  # Threshold for considering a fact as grounded (0-
 
 # Embedding Model
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
-
-# Knowledge Graph Settings
-KG_ENABLED = True
-KG_CONFIDENCE_THRESHOLD = 0.5   # Minimum triplet confidence to include
-KG_CONTRADICTION_MODE = "semantic" # "strict", "relaxed", or "semantic" value matching
 
 # Output Settings
 DEFAULT_OUTPUT_DIR = "evaluation_output"

@@ -30,7 +30,7 @@ from tracing import setup_tracing, shutdown_tracing, get_exporter_by_index
 from tracing.exporters import FileSpanExporter
 from examples import run_example, EXAMPLE_REGISTRY
 from examples.call_center.database import setup_database
-from examples.call_center.registry import build_agents_registry, build_tools_registry, build_communication_graph
+from examples.call_center.registry import build_agents_registry, build_tools_registry
 
 
 def parse_args():
@@ -139,9 +139,6 @@ def main():
             tools_registry = build_tools_registry(
                 messages=result.get('messages', []),
             )
-            communication_graph = build_communication_graph(
-                route_taken=result.get('route_taken'),
-            )
             
             # Inject into exporter
             exporter = get_exporter_by_index(0)
@@ -149,11 +146,9 @@ def main():
                 exporter.set_metadata(
                     agents_registry=agents_registry,
                     tools_registry=tools_registry,
-                    communication_graph=communication_graph,
                 )
                 print(f"    → {agents_registry['total_agents']} agents registered")
                 print(f"    → {tools_registry['total_tools']} tools registered")
-                print(f"    → {communication_graph['total_edges']} communication edges mapped")
         
         if args.verbose:
             print("\n[Debug] Full message history:")
