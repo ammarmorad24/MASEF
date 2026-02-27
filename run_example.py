@@ -127,7 +127,9 @@ def main():
         print(f"\n[4] Route taken: {result['route_taken']}")
         print(f"\n[5] Final Response:")
         print("-" * 40)
-        print(result['final_response'])
+        # Handle potential unicode print errors on Windows cmd
+        final_str = result['final_response']
+        print(final_str.encode('ascii', 'replace').decode('ascii'))
         print("-" * 40)
         
         # Build and inject registries into the trace

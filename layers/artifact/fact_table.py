@@ -1,23 +1,27 @@
 """
 Fact Table Generator
 ====================
-Extracts content from MAS trace JSON files and generates a fact table
-using OpenRouter API for fact extraction.
+Extracts every possible fact from MAS trace JSON files using an LLM
+(gpt-oss-120 via OpenRouter) for deep, context-aware fact extraction.
 
-Supports both:
-- OpenTelemetry/OpenInference traces (from main project)
-- Custom MAS trace format (from layers idea demo)
+Pipeline:
+  1. TraceFilter  -> strips raw trace to agent/tool I/O only
+  2. LLM prompt   -> comprehensive FastFact-style extraction prompt
+  3. LLM call     -> gpt-oss-120 processes the filtered trace
+  4. Parse        -> LLM JSON response -> Fact objects -> fact table
+
+Handles natural language, coding/math, ambiguous, and implicit facts.
 """
 
 import json
 import os
-import re
-import requests
-from typing import List, Dict, Any, Tuple, Optional
+from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime
+from pathlib import Path
 
 from layers import config
+from layers.artifact.trace_filter import TraceFilter, FilteredTrace
 
 
 @dataclass
@@ -26,389 +30,397 @@ class Fact:
     fact_id: int
     claim: str
     source: str
-    source_type: str  # 'tool' or 'agent'
+    source_type: str          # 'tool' or 'agent'
     span_id: str
+    confidence: str = 'direct'  # 'direct', 'inferred', or 'ambiguous'
 
+
+# ============================================================================
+#  LLM Fact Extractor
+# ============================================================================
+
+class LLMFactExtractor:
+    """
+    Extracts atomic facts from trace data using an LLM.
+
+    Steps:
+      1. Filter the trace to extract only agent/tool I/O
+      2. Load the fact extraction prompt
+      3. Send filtered interactions + prompt to the LLM
+      4. Parse the structured JSON response into Fact objects
+
+    For very large traces, interactions are batched to stay within
+    context window limits.
+    """
+
+    # Maximum interactions per LLM call (to avoid token overflow)
+    MAX_INTERACTIONS_PER_BATCH = 30
+
+    def __init__(self, model: str = None):
+        """
+        Initialize the LLM fact extractor.
+
+        Args:
+            model: Override the model name (default from config.FACT_LLM_MODEL)
+        """
+        self._model = model or config.FACT_LLM_MODEL
+        self._trace_filter = TraceFilter()
+        self._prompt_template = self._load_prompt()
+        self._llm = None
+
+    def _load_prompt(self) -> str:
+        """Load the fact extraction prompt from the txt file."""
+        prompt_path = Path(__file__).parent / 'process_facts_prompt.txt'
+        if not prompt_path.exists():
+            raise FileNotFoundError(
+                f"Fact extraction prompt not found at {prompt_path}. "
+                f"Please ensure process_facts_prompt.txt exists."
+            )
+        return prompt_path.read_text(encoding='utf-8')
+
+    def _get_llm(self):
+        """Lazy-load the LLM via core/llm.py patterns."""
+        if self._llm is None:
+            from core.llm import LLMConfig, get_llm
+
+            llm_config = LLMConfig.openrouter(
+                model=self._model,
+                temperature=0.0,
+                max_tokens=16000,
+            )
+            self._llm = get_llm(llm_config)
+        return self._llm
+
+    # ------------------------------------------------------------------ #
+    #  Main extraction
+    # ------------------------------------------------------------------ #
+
+    def extract_facts_from_trace(
+        self, data: Dict[str, Any], output_dir: Optional[str] = None
+    ) -> List[Fact]:
+        """
+        Extract all facts from trace data using the LLM.
+
+        Args:
+            data: Raw trace dict (loaded from JSON file)
+            output_dir: Optional directory to save the filtered trace JSON for inspection
+
+        Returns:
+            List of Fact objects
+        """
+        # Step 1: Filter the trace
+        filtered = self._trace_filter.filter_trace_from_dict(data)
+
+        if filtered.total_interactions == 0:
+            print("  [WARN] No interactions found in the trace.")
+            return []
+
+        print(f"  Filtered trace: {filtered.total_interactions} interactions")
+        
+        # Save the filtered trace for inspection if requested
+        if output_dir:
+            filtered_path = os.path.join(output_dir, "filtered_trace.json")
+            self._trace_filter.save_filtered(filtered, filtered_path)
+            print(f"  [INFO] Saved filtered trace for inspection -> {filtered_path}")
+
+        # Step 2: Batch interactions if needed
+        all_facts: List[Fact] = []
+        interactions = filtered.interactions
+        batches = self._create_batches(interactions)
+
+        print(f"  Processing in {len(batches)} batch(es)...")
+
+        for batch_idx, batch in enumerate(batches):
+            print(f"  Batch {batch_idx + 1}/{len(batches)}: "
+                  f"{len(batch)} interactions")
+
+            batch_facts = self._extract_batch(batch)
+            all_facts.extend(batch_facts)
+
+            print(f"    -> Extracted {len(batch_facts)} facts")
+
+        # Renumber facts sequentially
+        for i, fact in enumerate(all_facts, start=1):
+            fact.fact_id = i
+
+        # Deduplicate
+        all_facts = self._dedup_facts(all_facts)
+
+        return all_facts
+
+    def _create_batches(
+        self, interactions: List[Dict[str, Any]]
+    ) -> List[List[Dict[str, Any]]]:
+        """Split interactions into batches for the LLM."""
+        if len(interactions) <= self.MAX_INTERACTIONS_PER_BATCH:
+            return [interactions]
+
+        batches = []
+        for i in range(0, len(interactions), self.MAX_INTERACTIONS_PER_BATCH):
+            batches.append(
+                interactions[i:i + self.MAX_INTERACTIONS_PER_BATCH]
+            )
+        return batches
+
+    def _extract_batch(
+        self, interactions: List[Dict[str, Any]]
+    ) -> List[Fact]:
+        """Send a batch of interactions to the LLM and parse the response."""
+        llm = self._get_llm()
+
+        # Build the full prompt
+        interactions_json = json.dumps(interactions, indent=2, ensure_ascii=False)
+        full_prompt = self._prompt_template + "\n" + interactions_json
+
+        # Call the LLM
+        try:
+            response = llm.invoke(full_prompt)
+            raw_text = response.content if hasattr(response, 'content') else str(response)
+        except Exception as e:
+            print(f"    [ERROR] LLM call failed: {e}")
+            return []
+
+        # Parse the response
+        return self._parse_llm_response(raw_text)
+
+    def _parse_llm_response(self, raw_text: str) -> List[Fact]:
+        """Parse the LLM's JSON response into Fact objects."""
+        # Try to extract JSON from the response
+        json_str = self._extract_json_from_response(raw_text)
+
+        if not json_str:
+            print("    [WARN] Could not extract JSON from LLM response.")
+            print(f"    Response preview: {raw_text[:200]}...")
+            return []
+
+        try:
+            data = json.loads(json_str)
+            print(f"    [DEBUG] Parsed JSON keys: {list(data.keys())}")
+        except json.JSONDecodeError as e:
+            print(f"    [WARN] Failed to parse LLM JSON: {e}")
+            print(f"    JSON preview: {json_str[:200]}...")
+            return []
+
+        # Extract facts from the parsed response
+        raw_facts = data.get('facts', [])
+        print(f"    [DEBUG] Found {len(raw_facts)} raw facts in JSON")
+        
+        facts: List[Fact] = []
+
+        for rf in raw_facts:
+            claim = rf.get('claim', '').strip()
+            if not claim or len(claim) < 5:
+                continue
+
+            # Ensure claim ends with a period
+            if not claim.endswith('.'):
+                claim += '.'
+
+            facts.append(Fact(
+                fact_id=rf.get('fact_id', 0),
+                claim=claim,
+                source=rf.get('source', 'unknown'),
+                source_type=rf.get('source_type', 'agent'),
+                span_id=rf.get('span_id', ''),
+                confidence=rf.get('confidence', 'direct'),
+            ))
+
+        return facts
+
+    @staticmethod
+    def _extract_json_from_response(text: str) -> Optional[str]:
+        """
+        Extract a JSON object from the LLM response text.
+
+        Handles cases where the LLM wraps JSON in markdown code fences
+        or adds extra text before/after.
+        """
+        text = text.strip()
+
+        # Case 1: Clean JSON starting with {
+        if text.startswith('{'):
+            return text
+
+        # Case 2: Markdown code fence
+        if '```json' in text:
+            start = text.index('```json') + 7
+            end = text.index('```', start)
+            return text[start:end].strip()
+
+        if '```' in text:
+            start = text.index('```') + 3
+            # Skip optional language identifier on same line
+            newline = text.index('\n', start)
+            start = newline + 1
+            end = text.index('```', start)
+            return text[start:end].strip()
+
+        # Case 3: Find the first { and last }
+        first_brace = text.find('{')
+        last_brace = text.rfind('}')
+        if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
+            return text[first_brace:last_brace + 1]
+
+        return None
+
+    @staticmethod
+    def _dedup_facts(facts: List[Fact]) -> List[Fact]:
+        """Remove duplicate facts by claim text (case-insensitive)."""
+        seen: set = set()
+        unique: List[Fact] = []
+        for f in facts:
+            key = f.claim.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                unique.append(f)
+        # Renumber after dedup
+        for i, fact in enumerate(unique, start=1):
+            fact.fact_id = i
+        return unique
+
+
+# ============================================================================
+#  Fact Table Generator (main entry point)
+# ============================================================================
 
 class FactTableGenerator:
     """
     Extracts facts from MAS trace JSON and creates a fact table.
-    
-    Supports both OpenTelemetry/OpenInference format and custom MAS trace format.
+
+    Uses an LLM (gpt-oss-120) for deep, context-aware fact extraction
+    that handles natural language, code, math, and ambiguous claims.
     """
-    
-    def __init__(self, api_key: str = None, model: str = None):
+
+    def __init__(self, model: str = None):
         """
         Initialize the generator.
-        
+
         Args:
-            api_key: OpenRouter API key (or uses config/env var)
-            model: Model to use via OpenRouter
+            model: Override the LLM model name (default from config)
         """
-        self.api_key = api_key or config.OPENROUTER_API_KEY
-        self.model = model or config.MODEL_NAME
-        self.base_url = "https://openrouter.ai/api/v1/chat/completions"
-    
+        self._extractor = LLMFactExtractor(model=model)
+
     def detect_trace_format(self, data: Dict[str, Any]) -> str:
         """
         Detect the trace format based on JSON structure.
-        
+
         Returns:
             'otel' for OpenTelemetry format
             'mas' for custom MAS format
         """
-        # OpenTelemetry format has 'sessions' at top level
         if 'sessions' in data:
             return 'otel'
-        # MAS format has 'spans' with 'span_kind' attribute
         if 'spans' in data and len(data['spans']) > 0:
             first_span = data['spans'][0]
             if 'span_kind' in first_span:
                 return 'mas'
-        return 'otel'  # Default to otel
-    
-    def extract_content_from_trace(self, data: Dict[str, Any]) -> List[Dict]:
-        """Extract text content from trace, auto-detecting format."""
-        trace_format = self.detect_trace_format(data)
-        
-        if trace_format == 'otel':
-            return self._extract_from_otel_trace(data)
-        else:
-            return self._extract_from_mas_trace(data)
-    
-    def _extract_from_otel_trace(self, data: Dict[str, Any]) -> List[Dict]:
-        """Extract content from OpenTelemetry/OpenInference trace format."""
-        contents = []
-        
-        for session in data.get('sessions', []):
-            spans = session.get('spans', [])
-            
-            for span in spans:
-                openinf = span.get('openinference', {})
-                attrs = span.get('attributes', {})
-                span_kind = attrs.get('openinference.span.kind', '')
-                span_id = span.get('span_id', '')
-                
-                # Extract from tool outputs (ground truth)
-                if span_kind == 'TOOL':
-                    tool_name = openinf.get('tool_name', attrs.get('tool.name', 'unknown'))
-                    output = openinf.get('output_value', '')
-                    
-                    text = self._extract_text_from_otel_output(output)
-                    if text and len(text) > 20:
-                        contents.append({
-                            'text': text,
-                            'source': f"tool:{tool_name}",
-                            'source_type': 'tool',
-                            'span_id': span_id
-                        })
-                
-                # Extract from LLM outputs (agent-generated content)
-                elif span_kind == 'LLM':
-                    model_name = openinf.get('llm_model_name', 'unknown')
-                    output = openinf.get('output_value', '')
-                    
-                    text = self._extract_text_from_llm_output(output)
-                    if text and len(text) > 50:
-                        contents.append({
-                            'text': text,
-                            'source': f"agent:{model_name}",
-                            'source_type': 'agent',
-                            'span_id': span_id
-                        })
-        
-        return self._deduplicate(contents)
-    
-    def _extract_text_from_otel_output(self, output: str) -> str:
-        """Parse OpenTelemetry tool output JSON and extract content."""
-        try:
-            data = json.loads(output)
-            if isinstance(data, dict):
-                # Get content from tool message
-                content = data.get('content', '')
-                if content:
-                    return content
-        except json.JSONDecodeError:
-            pass
-        except:
-            pass
-        
-        # Return as-is if it's plain text
-        if output and not output.startswith('{'):
-            return output
-        return ''
-    
-    def _extract_text_from_llm_output(self, output: str) -> str:
-        """Parse LLM output JSON and extract the generated text."""
-        try:
-            data = json.loads(output)
-            if isinstance(data, dict):
-                # Navigate LLMResult structure
-                generations = data.get('generations', [[]])
-                if generations and len(generations) > 0:
-                    gen_list = generations[0]
-                    if gen_list and len(gen_list) > 0:
-                        gen = gen_list[0]
-                        # Get text directly or from message
-                        text = gen.get('text', '')
-                        if text:
-                            return text
-                        message = gen.get('message', {})
-                        if isinstance(message, dict):
-                            kwargs = message.get('kwargs', {})
-                            return kwargs.get('content', '')
-        except json.JSONDecodeError:
-            pass
-        except:
-            pass
-        return ''
-    
-    def _extract_from_mas_trace(self, data: Dict[str, Any]) -> List[Dict]:
-        """Extract content from custom MAS trace format."""
-        contents = []
-        spans = data.get('spans', [])
-        
-        for span in spans:
-            # Extract from tool outputs (ground truth)
-            if span.get('span_kind') == 'TOOL':
-                attrs = span.get('attributes', {})
-                tool_output = attrs.get('tool.output', '')
-                tool_name = attrs.get('tool.name', 'unknown')
-                
-                text = self._extract_text_from_output(tool_output)
-                if text and len(text) > 50:
-                    contents.append({
-                        'text': text,
-                        'source': f"tool:{tool_name}",
-                        'source_type': 'tool',
-                        'span_id': span.get('span_id', '')
-                    })
-            
-            # Extract from agent messages (generated content)
-            elif span.get('span_kind') == 'message':
-                attrs = span.get('attributes', {})
-                message = attrs.get('mas.message.content', '')
-                sender = attrs.get('mas.message.sender', 'unknown')
-                
-                text = self._extract_text_from_message(message)
-                if text and len(text) > 50:
-                    contents.append({
-                        'text': text,
-                        'source': f"agent:{sender}",
-                        'source_type': 'agent',
-                        'span_id': span.get('span_id', '')
-                    })
-        
-        return self._deduplicate(contents)
-    
-    def _extract_text_from_output(self, output: str) -> str:
-        """Parse tool output JSON and extract answer text."""
-        try:
-            data = json.loads(output)
-            if isinstance(data, dict):
-                # Skip errors
-                if data.get('error') or data.get('fallback'):
-                    return ''
-                return data.get('answer', '') or data.get('content', '') or data.get('text', '')
-        except json.JSONDecodeError:
-            # Try to extract answer even from malformed JSON
-            match = re.search(r'"answer"\s*:\s*"(.*?)(?:"\s*[,}]|"$)', output, re.DOTALL)
-            if match:
-                answer = match.group(1).replace('\\n', '\n').replace('\\"', '"')
-                return answer
-        except:
-            pass
-        return ''
-    
-    def _extract_text_from_message(self, message: str) -> str:
-        """Parse message JSON and extract main content."""
-        try:
-            data = json.loads(message)
-            if isinstance(data, dict):
-                if 'summary' in data:
-                    return data['summary']
-                if 'wikipedia' in data and isinstance(data['wikipedia'], dict):
-                    return data['wikipedia'].get('answer', '')
-                return data.get('answer', '') or data.get('content', '')
-        except:
-            pass
-        return ''
-    
-    def _deduplicate(self, contents: List[Dict]) -> List[Dict]:
-        """Remove duplicate content, but keep one from each source type."""
-        tool_contents = [c for c in contents if c['source_type'] == 'tool']
-        agent_contents = [c for c in contents if c['source_type'] == 'agent']
-        
-        def dedup_group(items):
-            seen = set()
-            unique = []
-            for item in items:
-                key = item['text'][:100]
-                if key not in seen:
-                    seen.add(key)
-                    unique.append(item)
-            return unique
-        
-        return dedup_group(tool_contents) + dedup_group(agent_contents)
-    
-    def extract_facts_with_llm(self, text: str) -> List[str]:
-        """Use OpenRouter LLM to extract atomic facts from text."""
-        if not self.api_key:
-            raise ValueError("OpenRouter API key not set. Set OPENROUTER_API_KEY env var or pass api_key.")
-        
-        prompt = """Extract all verifiable atomic facts from the following text.
-Each fact should be:
-- A single, self-contained statement
-- Factually verifiable (can be checked against external sources)
-- Atomic (cannot be broken down further)
+        return 'otel'
 
-Return ONLY a JSON array of strings, each string being one fact.
-Example: ["Fact 1", "Fact 2", "Fact 3"]
+    # ------------------------------------------------------------------ #
+    #  Main entry point
+    # ------------------------------------------------------------------ #
 
-Text:
-"""
-        
-        response = requests.post(
-            self.base_url,
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json"
-            },
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "user", "content": prompt + text}
-                ],
-                "temperature": 0
-            }
-        )
-        
-        if response.status_code != 200:
-            raise Exception(f"API error: {response.status_code} - {response.text}")
-        
-        result = response.json()
-        content = result['choices'][0]['message']['content']
-        
-        # Parse the JSON array from response
-        try:
-            if "```" in content:
-                content = content.split("```")[1]
-                if content.startswith("json"):
-                    content = content[4:]
-            facts = json.loads(content.strip())
-            return facts if isinstance(facts, list) else []
-        except:
-            return [line.strip().lstrip("- ").lstrip("•") 
-                    for line in content.split("\n") 
-                    if line.strip() and not line.startswith("[")]
-    
     def generate_fact_table(
-        self, 
-        input_file: str, 
+        self,
+        input_file: str,
         output_file: str = None
     ) -> Dict[str, Any]:
         """
         Generate a fact table from a trace JSON file.
-        
+
+        Uses LLM-based extraction for comprehensive fact coverage.
+
         Args:
             input_file: Path to trace JSON file
-            output_file: Optional output path (default: fact_table.json in output dir)
-            
+            output_file: Optional output path
+
         Returns:
             Fact table dictionary with tool_facts and agent_facts
         """
-        # Load trace
         with open(input_file, 'r', encoding='utf-8') as f:
             data = json.load(f)
-        
-        # Get task info
+
         trace_format = self.detect_trace_format(data)
         if trace_format == 'mas':
             task = data.get('task', {})
             task_desc = task.get('description', '')
             run_id = data.get('run_id', '')
         else:
-            # OpenTelemetry format - get from first session
             sessions = data.get('sessions', [])
             run_id = sessions[0].get('trace_id', '') if sessions else ''
-            task_desc = ''  # Not typically stored in OTEL traces
+            task_desc = ''
+
+        print(f"Using LLM fact extraction (model: {self._extractor._model})")
         
-        # Extract content
-        contents = self.extract_content_from_trace(data)
-        print(f"Found {len(contents)} content sources")
-        
-        # Extract facts from each content
-        tool_facts = []
-        agent_facts = []
-        fact_id = 1
-        
-        for content in contents:
-            print(f"  Extracting facts from {content['source']}...")
-            try:
-                facts = self.extract_facts_with_llm(content['text'])
-            except Exception as e:
-                print(f"    Warning: Failed to extract facts: {e}")
-                continue
-            
-            source_type = content['source_type']
-            
-            for claim in facts:
-                fact = Fact(
-                    fact_id=fact_id,
-                    claim=claim,
-                    source=content['source'],
-                    source_type=source_type,
-                    span_id=content['span_id']
-                )
-                if source_type == 'tool':
-                    tool_facts.append(fact)
-                else:
-                    agent_facts.append(fact)
-                fact_id += 1
-        
-        # Build output
+        output_dir = os.path.dirname(output_file) if output_file else None
+        all_facts = self._extractor.extract_facts_from_trace(data, output_dir=output_dir)
+
+        # Split into tool and agent facts
+        tool_facts = [f for f in all_facts if f.source_type == 'tool']
+        agent_facts = [f for f in all_facts if f.source_type == 'agent']
+
+        print(f"Found {len(tool_facts)} tool facts, {len(agent_facts)} agent facts")
+
+        # Count confidence levels
+        ambiguous_count = sum(1 for f in all_facts if f.confidence == 'ambiguous')
+        inferred_count = sum(1 for f in all_facts if f.confidence == 'inferred')
+
         fact_table = {
             "run_id": run_id,
             "task": task_desc,
             "generated_at": datetime.now().isoformat(),
             "trace_format": trace_format,
+            "extraction_mode": "llm",
+            "extraction_model": self._extractor._model,
             "summary": {
-                "total_facts": len(tool_facts) + len(agent_facts),
+                "total_facts": len(all_facts),
                 "tool_facts_count": len(tool_facts),
-                "agent_facts_count": len(agent_facts)
+                "agent_facts_count": len(agent_facts),
+                "ambiguous_count": ambiguous_count,
+                "inferred_count": inferred_count,
             },
             "tool_facts": [asdict(f) for f in tool_facts],
             "agent_facts": [asdict(f) for f in agent_facts],
-            "all_facts": [asdict(f) for f in tool_facts + agent_facts]
+            "all_facts": [asdict(f) for f in all_facts],
         }
-        
-        # Save if output file specified
+
         if output_file:
             os.makedirs(os.path.dirname(output_file) or '.', exist_ok=True)
             with open(output_file, 'w', encoding='utf-8') as f:
                 json.dump(fact_table, f, indent=2, ensure_ascii=False)
             print(f"\n[OK] Generated fact table -> {output_file}")
-        
+
         print(f"  Tool facts (ground truth): {len(tool_facts)}")
         print(f"  Agent facts (to verify):   {len(agent_facts)}")
-        
+        if ambiguous_count:
+            print(f"  Ambiguous facts:           {ambiguous_count}")
+        if inferred_count:
+            print(f"  Inferred facts:            {inferred_count}")
+
         return fact_table
 
+
+# ============================================================================
+#  CLI
+# ============================================================================
 
 def main():
     """CLI entry point for standalone usage."""
     import argparse
-    
-    parser = argparse.ArgumentParser(description='Generate fact table from MAS trace')
+
+    parser = argparse.ArgumentParser(
+        description='Generate fact table from MAS trace using LLM extraction'
+    )
     parser.add_argument('input', help='Input trace JSON file')
     parser.add_argument('-o', '--output', help='Output file path')
-    parser.add_argument('-m', '--model', default=config.MODEL_NAME,
-                       help=f'OpenRouter model (default: {config.MODEL_NAME})')
-    parser.add_argument('-k', '--api-key', help='OpenRouter API key')
-    
+    parser.add_argument(
+        '--model', default=None,
+        help=f'LLM model override (default: {config.FACT_LLM_MODEL})'
+    )
+
     args = parser.parse_args()
-    
-    generator = FactTableGenerator(api_key=args.api_key, model=args.model)
+
+    generator = FactTableGenerator(model=args.model)
     generator.generate_fact_table(args.input, args.output)
 
 

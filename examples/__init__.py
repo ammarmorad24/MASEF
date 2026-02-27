@@ -20,6 +20,7 @@ from typing import Dict, Callable, Any
 # Example registry for dynamic loading
 EXAMPLE_REGISTRY: Dict[str, str] = {
     "call_center": "examples.call_center",
+    "research_team": "examples.research_team",
     # Add more examples here:
     # "rag_chatbot": "examples.rag_chatbot",
     # "code_assistant": "examples.code_assistant",

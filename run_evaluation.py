@@ -64,7 +64,7 @@ def run_evaluation(
     print("STEP 1: Generating Fact Table")
     print("-"*40)
     
-    generator = FactTableGenerator(api_key=api_key, model=model)
+    generator = FactTableGenerator(model=model)
     
     try:
         fact_table = generator.generate_fact_table(trace_file, fact_table_path)
@@ -173,7 +173,7 @@ Examples:
     parser.add_argument(
         '-m', '--model',
         default=None,
-        help=f'Model for fact extraction (default: {config.MODEL_NAME})'
+        help=f'Model for fact extraction (default: {config.FACT_LLM_MODEL})'
     )
     
     args = parser.parse_args()
