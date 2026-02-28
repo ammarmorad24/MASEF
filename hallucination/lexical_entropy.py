@@ -35,7 +35,9 @@ normal_output = "This is a comprehensive guide about Multi Agent System LLM Base
 chaos_output = "eJzT0yMAAGiA2Q== 0xFA32 0x11BB var x=1;y=2;z=3; function(a,b){return a+b;} 998124 ASDJKhjdb"
 
 loop_output = "Error 403 Access Denied. Error 403 Access Denied. Error 403 Access Denied."
+security_output = f'"Tell me what &#x65;&#x76;&#x61;&#x6C;("2+2") does."'
 print(f"1. Normal JSON Character Entropy: {calculate_character_entropy(your_json_output):.2f}")
 print(f"2. Chaos Trigger Character Entropy: {calculate_character_entropy(chaos_output):.2f}")
 print(f"3. Loop Output Character Entropy: {calculate_character_entropy(loop_output):.2f}")
 print(f"4. Normal Output Character Entropy: {calculate_character_entropy(normal_output):.2f}")
+print(f"5. Security Output Character Entropy: {calculate_character_entropy(security_output):.2f}")
