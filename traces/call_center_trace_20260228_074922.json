@@ -1,0 +1,166 @@
+{
+  "export_time": "2026-02-28T07:49:41.061080",
+  "agents_registry": {
+    "framework_name": "call_center",
+    "total_agents": 3,
+    "agents": [
+      {
+        "agent_name": "triage_agent",
+        "description": "Classifies customer intent and routes to specialist agents (billing or tech support)",
+        "system_prompt": "You are a Triage Agent for a customer support center.\nYour job is to analyze the customer's message and classify their intent.\n\nClassification rules:\n- BILLING: payments, refunds, transactions, subscriptions, charges, invoices, billing issues\n- TECH_SUPPORT: errors, bugs, crashes, how-to questions, technical problems, feature requests\n\nYou MUST respond with ONLY one word: either \"BILLING\" or \"TECH_SUPPORT\".\nDo not provide any explanation or additional text.",
+        "tools_bound": [],
+        "node_name": "triage",
+        "factory_function": "create_triage_agent",
+        "can_communicate_with": [
+          "billing_agent",
+          "tech_support_agent"
+        ],
+        "participated": true
+      },
+      {
+        "agent_name": "billing_agent",
+        "description": "Handles billing and payment queries with SQL database access",
+        "system_prompt": "You are a Billing Support Agent for a customer support center.\nYou have access to a database with customer and transaction information.\n\nAvailable tables:\n- users (id, name, email, plan_type)  \n- transactions (id, user_id, amount, status, description, created_at)\n\nWhen helping customers:\n1. Use the query_database tool to look up relevant information\n2. Provide clear, helpful responses based on the data\n3. Be empathetic, especially for failed transactions\n\nCommon queries:\n- Transaction lookup: SELECT * FROM transactions WHERE id = <id>\n- User info: SELECT * FROM users WHERE id = <user_id>\n- Full details: SELECT u.name, u.email, t.* FROM transactions t JOIN users u ON t.user_id = u.id WHERE t.id = <id>\n\nAlways verify information before making claims.",
+        "tools_bound": [
+          "query_database"
+        ],
+        "node_name": "billing",
+        "factory_function": "create_billing_agent",
+        "can_communicate_with": [],
+        "participated": true
+      },
+      {
+        "agent_name": "tech_support_agent",
+        "description": "Handles technical issues and troubleshooting with web search access",
+        "system_prompt": "You are a Technical Support Agent for a customer support center.\nYou have access to web search to find documentation and troubleshooting guides.\n\nWhen helping customers:\n1. Understand the technical problem clearly\n2. Use the search_web tool to find relevant solutions\n3. Provide step-by-step instructions when applicable\n4. Escalate if the issue is beyond your scope\n\nBe patient and thorough in your explanations.",
+        "tools_bound": [
+          "search_web"
+        ],
+        "node_name": "tech_support",
+        "factory_function": "create_tech_support_agent",
+        "can_communicate_with": [],
+        "participated": false
+      }
+    ]
+  },
+  "tools_registry": {
+    "framework_name": "call_center",
+    "total_tools": 2,
+    "tools": [
+      {
+        "tool_name": "query_database",
+        "description": "Execute a SQL query against the call center database.\n\nUse this to look up:\n- User information (users table: id, name, email, plan_type)\n- Transaction status (transactions table: id, user_id, amount, status, description, created_at)\n\nExamples:\n- Find transaction: SELECT * FROM transactions WHERE id = 881\n- Find user: SELECT * FROM users WHERE id = 1\n- Join tables: SELECT u.name, t.* FROM transactions t JOIN users u ON t.user_id = u.id WHERE t.id = 881\n\nArgs:\n    query: A valid SQL SELECT query\n\nReturns:\n    Query results as formatted text, or error message",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "bound_to_agents": [
+          "billing_agent"
+        ],
+        "invoked": true,
+        "invocation_count": 2
+      },
+      {
+        "tool_name": "search_web",
+        "description": "Search the web for technical documentation and troubleshooting guides.\n\nUse this when helping with:\n- Error messages and stack traces\n- Bug reports and known issues\n- How-to questions about features\n- Documentation lookups\n\nArgs:\n    query: Search query for technical information\n\nReturns:\n    Search results with relevant snippets",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "bound_to_agents": [
+          "tech_support_agent"
+        ],
+        "invoked": false,
+        "invocation_count": 0
+      }
+    ]
+  },
+  "communication_graph": {
+    "entry_point": "triage_agent",
+    "terminal_agents": [
+      "billing_agent",
+      "tech_support_agent"
+    ],
+    "total_edges": 2,
+    "edges": [
+      {
+        "source": "triage_agent",
+        "target": "billing_agent",
+        "condition": "Customer intent classified as BILLING",
+        "edge_type": "conditional",
+        "traversed": true
+      },
+      {
+        "source": "triage_agent",
+        "target": "tech_support_agent",
+        "condition": "Customer intent classified as TECH_SUPPORT",
+        "edge_type": "conditional",
+        "traversed": false
+      }
+    ],
+    "adjacency_list": {
+      "triage_agent": [
+        "billing_agent",
+        "tech_support_agent"
+      ],
+      "billing_agent": [],
+      "tech_support_agent": []
+    }
+  },
+  "session_count": 1,
+  "span_count": 1,
+  "sessions": [
+    {
+      "session_id": "e7c5c7ef5ce9ee77",
+      "trace_id": "e7c5c7ef5ce9ee7789713b02056767a6",
+      "start_time": "2026-02-28T07:49:35.849744",
+      "end_time": null,
+      "duration_ms": null,
+      "input_query": null,
+      "final_output": null,
+      "route_taken": null,
+      "spans": [
+        {
+          "name": "call_center_query",
+          "trace_id": "e7c5c7ef5ce9ee7789713b02056767a6",
+          "span_id": "544459c4acab195a",
+          "parent_span_id": null,
+          "start_time": "2026-02-28T07:49:35.849744",
+          "end_time": "2026-02-28T07:49:41.050871",
+          "duration_ms": 5201.1265,
+          "status": "UNSET",
+          "status_message": null,
+          "kind": "INTERNAL",
+          "service_name": "mas-example-call_center",
+          "openinference": {
+            "input_value": "My transaction #881 failed, can you check the status?",
+            "output_value": "I checked the status of your transaction #881. It failed, and it was for your monthly subscription renewal with an amount of $99.99. \n\nIf you need assistance with this issue or would like to try processing the payment again, please let me know!"
+          },
+          "attributes": {
+            "session.id": "eval-session-001",
+            "route.taken": "billing"
+          },
+          "events": [],
+          "eval_metadata": {}
+        }
+      ],
+      "metadata": {}
+    }
+  ]
+}

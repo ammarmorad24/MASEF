@@ -20,7 +20,7 @@ Usage:
 from examples.call_center.graph import build_graph, execute_query
 from examples.call_center.database import setup_database
 from examples.call_center.state import CallCenterState
-from examples.call_center.registry import build_agents_registry, build_tools_registry
+from examples.call_center.registry import build_agents_registry, build_tools_registry, build_communication_graph
 
 
 def run(query: str, session_id: str = "default", **kwargs) -> dict:
@@ -49,4 +49,5 @@ __all__ = [
     "CallCenterState",
     "build_agents_registry",
     "build_tools_registry",
+    "build_communication_graph",
 ]

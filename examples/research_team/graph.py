@@ -19,6 +19,7 @@ from langgraph.graph import StateGraph, END, START
 from langgraph.types import Send
 
 from core.llm import get_llm, LLMConfig
+from opentelemetry import context as otel_context
 from tracing import get_tracer
 
 from examples.research_team.state import ResearchTeamState
@@ -28,6 +29,7 @@ from examples.research_team.agents import (
     create_writer_agent,
     create_critic_agent,
     create_db_saver_agent,
+    set_parent_context,
 )
 
 
@@ -115,6 +117,10 @@ def execute_research(
         span.set_attribute("input.value", query)
 
         graph = build_graph(llm_config)
+
+        # Store OTel context so agent nodes (including parallel Send)
+        # can attach their child spans under this parent trace.
+        set_parent_context(otel_context.get_current())
 
         initial_state = {
             "messages": [HumanMessage(content=query)],

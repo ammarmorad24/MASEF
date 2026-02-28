@@ -19,7 +19,9 @@ Usage:
 """
 
 import argparse
+import importlib
 import sys
+from datetime import datetime
 from pathlib import Path
 
 # Add project root to path for imports
@@ -29,8 +31,6 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from tracing import setup_tracing, shutdown_tracing, get_exporter_by_index
 from tracing.exporters import FileSpanExporter
 from examples import run_example, EXAMPLE_REGISTRY
-from examples.call_center.database import setup_database
-from examples.call_center.registry import build_agents_registry, build_tools_registry
 
 
 def parse_args():
@@ -72,8 +72,8 @@ Examples:
     
     parser.add_argument(
         "--trace-output", "-t",
-        default="traces/latest_trace.json",
-        help="Path for trace JSON output"
+        default=None,
+        help="Path for trace JSON output (default: traces/<example>_trace_<timestamp>.json)"
     )
     
     parser.add_argument(
@@ -95,6 +95,11 @@ def main():
     """Main entry point."""
     args = parse_args()
     
+    # Generate timestamped trace path if not provided
+    if args.trace_output is None:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        args.trace_output = f"traces/{args.example}_trace_{timestamp}.json"
+    
     print("=" * 60)
     print("MAS Evaluation Framework - Example Runner")
     print("=" * 60)
@@ -107,10 +112,20 @@ def main():
             export_path=args.trace_output,
         )
     
-    # Setup database for call_center example
-    if args.example == "call_center":
+    # Dynamically import the example's registry module
+    try:
+        registry_module = importlib.import_module(f"examples.{args.example}.registry")
+    except ImportError as e:
+        print(f"\n[WARNING] Could not import registry for '{args.example}': {e}")
+        registry_module = None
+    
+    # Run any example-specific setup (e.g. database init)
+    example_module = importlib.import_module(f"examples.{args.example}")
+    if hasattr(example_module, "setup_database"):
         print("\n[2] Setting up database...")
-        setup_database()
+        example_module.setup_database()
+    else:
+        print("\n[2] No database setup needed.")
     
     # Run example
     print(f"\n[3] Running example: {args.example}")
@@ -132,25 +147,48 @@ def main():
         print(final_str.encode('ascii', 'replace').decode('ascii'))
         print("-" * 40)
         
-        # Build and inject registries into the trace
-        if not args.no_trace:
+        # Build and inject registries into the trace (generic adapter)
+        if not args.no_trace and registry_module is not None:
             print("\n[5.5] Building agent & tool registries...")
-            agents_registry = build_agents_registry(
-                route_taken=result.get('route_taken'),
-            )
-            tools_registry = build_tools_registry(
-                messages=result.get('messages', []),
-            )
+            
+            # Build agents registry
+            if hasattr(registry_module, "build_agents_registry"):
+                agents_registry = registry_module.build_agents_registry(
+                    route_taken=result.get('route_taken'),
+                )
+            else:
+                agents_registry = {"framework_name": args.example, "total_agents": 0, "agents": []}
+            
+            # Build tools registry
+            if hasattr(registry_module, "build_tools_registry"):
+                tools_registry = registry_module.build_tools_registry(
+                    messages=result.get('messages', []),
+                )
+            else:
+                tools_registry = {"framework_name": args.example, "total_tools": 0, "tools": []}
+            
+            # Build communication graph
+            if hasattr(registry_module, "build_communication_graph"):
+                communication_graph = registry_module.build_communication_graph(
+                    route_taken=result.get('route_taken'),
+                )
+            else:
+                communication_graph = None
             
             # Inject into exporter
             exporter = get_exporter_by_index(0)
             if isinstance(exporter, FileSpanExporter):
-                exporter.set_metadata(
-                    agents_registry=agents_registry,
-                    tools_registry=tools_registry,
-                )
+                metadata = {
+                    "agents_registry": agents_registry,
+                    "tools_registry": tools_registry,
+                }
+                if communication_graph is not None:
+                    metadata["communication_graph"] = communication_graph
+                exporter.set_metadata(**metadata)
                 print(f"    → {agents_registry['total_agents']} agents registered")
                 print(f"    → {tools_registry['total_tools']} tools registered")
+                if communication_graph:
+                    print(f"    → {communication_graph.get('total_edges', 0)} communication edges")
         
         if args.verbose:
             print("\n[Debug] Full message history:")
