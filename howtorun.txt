@@ -1,11 +1,39 @@
 
-# set api key
+# ============================================================
+#  MASEF – How to Run
+# ============================================================
+
+# 1. Set API key (needed for fact extraction)
 set OPENROUTER_API_KEY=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
 
 
-# run the wanted example
+# 2. Run an example MAS to generate a trace
 python run_example.py --example research_team --query "Time Complexity Analysis of Search Algorithms in Real-World Applications"
 
 
-# run our evaluation
+# ============================================================
+#  3. Evaluation – three modes
+# ============================================================
+
+# MODE A: Extract facts only (no evaluation, just builds the fact table from a trace)
+python run_evaluation.py --facts-only -t traces/latest_trace.json
+
+# MODE B: Evaluate an existing fact table (hallucination + ROSCOE, no LLM needed)
+python run_evaluation.py --evaluate -f evaluation_output/fact_table_xxx.json
+
+# MODE C: Full pipeline – extract facts THEN evaluate, all in one shot
 python run_evaluation.py -t traces/latest_trace.json
+
+
+# ============================================================
+#  Optional flags
+# ============================================================
+
+# Change output directory
+python run_evaluation.py -t traces/latest_trace.json -o results/
+
+# Run only specific ROSCOE score groups (default is all three)
+python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic
+
+# Override the LLM model used for fact extraction
+python run_evaluation.py -t traces/latest_trace.json -m openai/gpt-4o
