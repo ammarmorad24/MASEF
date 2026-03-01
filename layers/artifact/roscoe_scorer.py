@@ -23,6 +23,7 @@ Adapted from: https://openreview.net/pdf?id=xYlJRpzZtsY
 import json
 import math
 import os
+import time
 import itertools
 from collections import defaultdict
 from datetime import datetime
@@ -43,14 +44,32 @@ def _cosine_similarity_scaled(vec1: np.ndarray, vec2: np.ndarray) -> float:
 
 
 def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[float]:
-    """For each hypo embedding, return max cosine-sim against all ref embeddings."""
-    scores = []
-    for he in hypo_emb:
-        if len(he) > 0:
-            out = [_cosine_similarity_scaled(he, re) for re in ref_emb if len(re) > 0]
-            if out:
-                scores.append(max(out))
-    return scores
+    """For each hypo embedding, return max cosine-sim against all ref embeddings.
+
+    Uses vectorized matrix multiplication instead of Python loops for
+    orders-of-magnitude speedup on large fact tables.
+    """
+    if not isinstance(ref_emb, np.ndarray) or not isinstance(hypo_emb, np.ndarray):
+        return []
+    # Handle ragged (object) arrays – fall back to loop
+    if ref_emb.dtype == object or hypo_emb.dtype == object:
+        scores = []
+        for he in hypo_emb:
+            if len(he) > 0:
+                out = [_cosine_similarity_scaled(he, re) for re in ref_emb if len(re) > 0]
+                if out:
+                    scores.append(max(out))
+        return scores
+    if ref_emb.ndim != 2 or hypo_emb.ndim != 2:
+        return []
+    if ref_emb.size == 0 or hypo_emb.size == 0:
+        return []
+    # Normalise rows
+    ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
+    hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
+    # Cosine similarity matrix → shape (H, R), scaled to [0, 1]
+    sim = (1.0 + hypo_n @ ref_n.T) / 2.0
+    return sim.max(axis=1).tolist()
 
 
 def _al_mean(alignment_scores: List[float]) -> float:
@@ -90,9 +109,13 @@ ALL_UNSUPERVISED = SEMANTIC_SCORES + INFERENCE_SCORES + LANGUAGE_SCORES
 
 # Model defaults
 DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
-NLI_MODEL_NAME = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
-PPL_MODEL_NAME = "gpt2"  # use smaller gpt2 by default for speed
+# Use a smaller, faster NLI model by default (67M vs 435M params → ~6× faster).
+# Override with nli_model= if you need the large model.
+NLI_MODEL_NAME = "typeform/distilbert-base-uncased-mnli"
+PPL_MODEL_NAME = "distilgpt2"  # 82M vs 124M params, ~2× faster than gpt2
 GRAMMAR_MODEL_NAME = "cointegrated/roberta-large-cola-krishna2020"
+# Top-k pairs to check with NLI instead of exhaustive all-pairs
+NLI_TOP_K_PAIRS = 200
 
 # Mapping sentence-transformer model → word-embedding model
 TRANSFORMER_MODELS_DICT = {
@@ -141,6 +164,9 @@ class RoscoeFactScorer:
         coherence_batch: Batch size for NLI coherence scoring.
         ppl_batch: Batch size for perplexity scoring.
         grammar_batch: Batch size for grammar scoring.
+        nli_top_k: Max number of (context, hypo) pairs to check with NLI.
+            Pairs are pre-filtered using cosine similarity from sentence
+            embeddings so only the most suspicious ones go through NLI.
     """
 
     def __init__(
@@ -150,10 +176,11 @@ class RoscoeFactScorer:
         nli_model: str = NLI_MODEL_NAME,
         ppl_model: str = PPL_MODEL_NAME,
         grammar_model: str = GRAMMAR_MODEL_NAME,
-        discourse_batch: int = 64,
-        coherence_batch: int = 16,
-        ppl_batch: int = 16,
-        grammar_batch: int = 8,
+        discourse_batch: int = 128,
+        coherence_batch: int = 64,
+        ppl_batch: int = 32,
+        grammar_batch: int = 32,
+        nli_top_k: int = NLI_TOP_K_PAIRS,
     ):
         score_groups = score_groups or ["semantic"]
         self.requested_scores: List[str] = []
@@ -191,6 +218,7 @@ class RoscoeFactScorer:
         self.coherence_batch = coherence_batch
         self.ppl_batch = ppl_batch
         self.grammar_batch = grammar_batch
+        self.nli_top_k = nli_top_k
 
     # ------------------------------------------------------------------ #
     #  Model loading helpers (lazy)
@@ -245,14 +273,19 @@ class RoscoeFactScorer:
     # ------------------------------------------------------------------ #
 
     def _embed_sentences(self, texts: List[str]) -> np.ndarray:
-        """Return L2-normalised sentence embeddings."""
+        """Return L2-normalised sentence embeddings (GPU-accelerated)."""
         self._load_sentence_model()
         if not texts:
             return np.array([[]])
         with torch.no_grad():
-            emb = self._sentence_model.encode(texts)
+            emb = self._sentence_model.encode(
+                texts,
+                device=self.device,
+                batch_size=128,
+                show_progress_bar=len(texts) > 50,
+            )
         if torch.is_tensor(emb):
-            emb = emb.numpy()
+            emb = emb.cpu().numpy()
         emb = np.array(emb, dtype=np.float32)
         norms = np.linalg.norm(emb, axis=1, keepdims=True) + 1e-10
         return emb / norms
@@ -267,27 +300,40 @@ class RoscoeFactScorer:
             [". ".join(chain.chain)]
         )[0]
 
-    def _embed_words(self, texts: List[str]) -> np.ndarray:
-        """Per-word embeddings for every text (returns object array of 2-D arrays)."""
+    def _embed_words(self, texts: List[str], batch_size: int = 32) -> np.ndarray:
+        """Per-word embeddings for every text (GPU-batched).
+
+        Processes *texts* in mini-batches of *batch_size* to avoid GPU OOM
+        while still benefiting from CUDA parallelism.
+        """
         self._load_word_model()
         if not texts:
             return np.array([[]], dtype=object)
-        encoded = self._word_tokenizer(
-            texts, truncation=True, padding=True, return_tensors="pt"
-        )["input_ids"]
-        with torch.no_grad():
-            output = self._word_model(encoded.to(self.device))
-        embeddings = []
-        pads = (encoded == self._word_tokenizer.pad_token_id).nonzero()
-        j = 0
-        for i, emb in enumerate(output[0]):
-            while j < len(pads) and pads[j][0] < i:
-                j += 1
-            if j < len(pads) and pads[j][0] == i:
-                embeddings.append(emb[1: pads[j][1] - 1].cpu().numpy())
-            else:
-                embeddings.append(emb[1:-1].cpu().numpy())
-        return np.array(embeddings, dtype=object)
+
+        all_embeddings: list = []
+        for b_start in range(0, len(texts), batch_size):
+            batch_texts = texts[b_start: b_start + batch_size]
+            encoded = self._word_tokenizer(
+                batch_texts, truncation=True, padding=True, return_tensors="pt"
+            )
+            input_ids = encoded["input_ids"].to(self.device)
+            attn_mask = encoded.get("attention_mask")
+            if attn_mask is not None:
+                attn_mask = attn_mask.to(self.device)
+
+            with torch.no_grad():
+                output = self._word_model(input_ids, attention_mask=attn_mask)
+
+            pads = (input_ids == self._word_tokenizer.pad_token_id).nonzero(as_tuple=False).cpu()
+            j = 0
+            for i, emb in enumerate(output[0]):
+                while j < len(pads) and pads[j][0] < i:
+                    j += 1
+                if j < len(pads) and pads[j][0] == i:
+                    all_embeddings.append(emb[1: pads[j][1] - 1].cpu().numpy())
+                else:
+                    all_embeddings.append(emb[1:-1].cpu().numpy())
+        return np.array(all_embeddings, dtype=object)
 
     # ------------------------------------------------------------------ #
     #  NLI helpers
@@ -307,16 +353,45 @@ class RoscoeFactScorer:
         return [p[2] for p in probs]  # index 2 = contradiction
 
     def _max_contradiction(
-        self, context_strs: List[str], hypo_strs: List[str], batch_size: int
+        self,
+        context_strs: List[str],
+        hypo_strs: List[str],
+        batch_size: int,
+        context_emb: Optional[np.ndarray] = None,
+        hypo_emb: Optional[np.ndarray] = None,
     ) -> List[float]:
-        """All-pairs contradiction probabilities, batched."""
-        all_pairs = list(itertools.product(context_strs, hypo_strs))
-        if not all_pairs:
+        """Contradiction probabilities for the most suspicious pairs.
+
+        Instead of exhaustive all-pairs (O(n×m) NLI calls), we use
+        sentence embeddings to pre-filter down to the *top-k most similar*
+        pairs — those are the ones most likely to be contradictory rather
+        than merely unrelated.  This reduces e.g. 14 000 NLI calls to ~200.
+        """
+        n_ctx, n_hyp = len(context_strs), len(hypo_strs)
+        total_pairs = n_ctx * n_hyp
+        if total_pairs == 0:
             return [0.0]
-        probs = []
+
+        # ---- decide which pairs to check ----
+        if total_pairs <= self.nli_top_k or context_emb is None or hypo_emb is None:
+            # Small enough → check all pairs (or no embeddings for filtering)
+            pairs = list(itertools.product(context_strs, hypo_strs))
+        else:
+            # Pre-filter: find top-k most similar pairs by cosine similarity
+            # (high similarity + potential contradiction = most informative)
+            c_norm = context_emb / (np.linalg.norm(context_emb, axis=1, keepdims=True) + 1e-10)
+            h_norm = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
+            sim_matrix = c_norm @ h_norm.T                        # (C, H)
+            flat_idx = np.argpartition(sim_matrix.ravel(), -self.nli_top_k)[-self.nli_top_k:]
+            ci, hi = np.unravel_index(flat_idx, sim_matrix.shape)
+            pairs = [(context_strs[c], hypo_strs[h]) for c, h in zip(ci, hi)]
+            print(f"    NLI pre-filter: {total_pairs:,} → {len(pairs)} pairs")
+
+        probs: List[float] = []
         bs = max(1, batch_size)
-        for i in range(0, len(all_pairs), bs):
-            batch = all_pairs[i: i + bs]
+        desc = f"    NLI ({len(pairs)} pairs)"
+        for i in tqdm(range(0, len(pairs), bs), desc=desc, leave=False):
+            batch = pairs[i: i + bs]
             pr, hp = zip(*batch)
             probs.extend(self._contradiction_probs(list(pr), list(hp)))
         return probs
@@ -397,9 +472,27 @@ class RoscoeFactScorer:
 
     @staticmethod
     def _repetitions(embeddings, word_level: bool = False) -> float:
-        """Max similarity of any step to its preceding steps."""
+        """Max similarity of any step to its preceding steps.
+
+        For sentence-level (word_level=False with a 2-D numpy array) this
+        uses a fully vectorized matrix approach – O(n²) as a single matmul
+        instead of nested Python loops.
+        """
         if len(embeddings) < 2:
             return 0.0
+
+        # ---- fast vectorised path for sentence-level embeddings ----
+        if not word_level and isinstance(embeddings, np.ndarray) and embeddings.ndim == 2:
+            n = len(embeddings)
+            norms = np.linalg.norm(embeddings, axis=1, keepdims=True) + 1e-10
+            normed = embeddings / norms
+            sim = (1.0 + normed @ normed.T) / 2.0  # scaled cosine ∈ [0, 1]
+            # Keep only lower triangle (j < i)
+            mask = np.tril(np.ones((n, n), dtype=bool), k=-1)
+            sim[~mask] = -np.inf
+            return float(sim[1:].max())
+
+        # ---- fallback: Python loop for word-level / ragged arrays ----
         ra_scores = []
         for i in range(1, len(embeddings)):
             if len(embeddings[i]) == 0:
@@ -495,19 +588,32 @@ class RoscoeFactScorer:
     def _compute_inference(
         self, hypo: FactChain, context: FactChain
     ) -> Dict[str, float]:
-        """Compute NLI-based inference scores."""
+        """Compute NLI-based inference scores.
+
+        Uses embedding pre-filtering to avoid exhaustive all-pairs NLI.
+        """
         scores: Dict[str, float] = {}
+
+        # Ensure embeddings exist (may already be computed by semantic step)
+        if hypo.sentence_embeddings is None:
+            self._embed_chain_sentences(hypo)
+        if context.sentence_embeddings is None:
+            self._embed_chain_sentences(context)
 
         if DISCOURSE_REPRESENTATION in self.requested_scores:
             probs = self._max_contradiction(
-                context.chain, hypo.chain, self.discourse_batch
+                context.chain, hypo.chain, self.discourse_batch,
+                context_emb=context.sentence_embeddings,
+                hypo_emb=hypo.sentence_embeddings,
             )
             scores[DISCOURSE_REPRESENTATION] = 1.0 - max(probs)
 
         if COHERENCE_STEP_VS_STEP in self.requested_scores:
             if len(hypo.chain) > 1:
                 probs = self._max_contradiction(
-                    hypo.chain, hypo.chain, self.coherence_batch
+                    hypo.chain, hypo.chain, self.coherence_batch,
+                    context_emb=hypo.sentence_embeddings,
+                    hypo_emb=hypo.sentence_embeddings,
                 )
                 scores[COHERENCE_STEP_VS_STEP] = 1.0 - max(probs)
             else:
@@ -603,27 +709,38 @@ class RoscoeFactScorer:
         hypo_chain = FactChain(hypo_claims)
 
         print(f"ROSCOE scoring: {len(hypo_claims)} agent facts vs {len(context_claims)} tool facts")
+        print(f"  Device: {self.device}"
+              f"{f'  ({torch.cuda.get_device_name(self.device)})' if self.device.type == 'cuda' else ''}")
         print(f"Score groups requested: {self.requested_scores}")
+        t_total = time.time()
 
         all_scores: Dict[str, float] = {}
 
         # --- Semantic ---
         has_semantic = any(s in SEMANTIC_SCORES for s in self.requested_scores)
         if has_semantic:
+            t0 = time.time()
             print("  Computing semantic scores...")
             all_scores.update(self._compute_semantic(hypo_chain, context_chain))
+            print(f"  Semantic done in {time.time() - t0:.1f}s")
 
         # --- Inference ---
         has_inference = any(s in INFERENCE_SCORES for s in self.requested_scores)
         if has_inference:
+            t0 = time.time()
             print("  Computing inference (NLI) scores...")
             all_scores.update(self._compute_inference(hypo_chain, context_chain))
+            print(f"  Inference done in {time.time() - t0:.1f}s")
 
         # --- Language ---
         has_language = any(s in LANGUAGE_SCORES for s in self.requested_scores)
         if has_language:
+            t0 = time.time()
             print("  Computing language scores...")
             all_scores.update(self._compute_language(hypo_chain))
+            print(f"  Language done in {time.time() - t0:.1f}s")
+
+        print(f"  Total ROSCOE scoring: {time.time() - t_total:.1f}s")
 
         # Build result
         result = {

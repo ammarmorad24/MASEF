@@ -80,7 +80,7 @@ def run_evaluation(
         dict with hallucination_analysis and roscoe_scores.
     """
     os.makedirs(output_dir, exist_ok=True)
-    roscoe_groups = roscoe_groups or ["semantic", "inference", "language"]
+    roscoe_groups = roscoe_groups or ["semantic"]
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
     analysis_path = os.path.join(output_dir, f"hallucination_analysis_{timestamp}.json")

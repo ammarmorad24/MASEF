@@ -32,8 +32,11 @@ python run_evaluation.py -t traces/latest_trace.json
 # Change output directory
 python run_evaluation.py -t traces/latest_trace.json -o results/
 
-# Run only specific ROSCOE score groups (default is all three)
+# Run only specific ROSCOE score groups (default is semantic only – fast)
 python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic
+
+# Run all ROSCOE groups (slower: loads NLI + PPL + grammar models)
+python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic inference language
 
 # Override the LLM model used for fact extraction
 python run_evaluation.py -t traces/latest_trace.json -m openai/gpt-4o
