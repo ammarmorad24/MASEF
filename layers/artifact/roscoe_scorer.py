@@ -246,6 +246,16 @@ class RoscoeFactScorer:
             )
             self._nli_model.eval().to(self.device)
 
+            # Auto-detect the contradiction label index from model config
+            # Different NLI models use different orderings:
+            #   DeBERTa-v3-large-mnli: {entailment:0, neutral:1, contradiction:2}
+            #   distilbert-base-uncased-mnli: {contradiction:0, neutral:1, entailment:2}
+            label2id = getattr(self._nli_model.config, "label2id", {})
+            # Normalise keys to lowercase for robust lookup
+            label2id_lower = {k.lower(): v for k, v in label2id.items()}
+            self._contradiction_idx = label2id_lower.get("contradiction", 2)
+            print(f"    NLI model label2id: {label2id}  → contradiction index = {self._contradiction_idx}")
+
     def _load_ppl_model(self):
         if self._ppl_model is None:
             from transformers import AutoTokenizer, AutoModelForCausalLM
@@ -350,7 +360,8 @@ class RoscoeFactScorer:
         with torch.no_grad():
             logits = self._nli_model(**inp).logits
         probs = torch.softmax(logits, -1).tolist()
-        return [p[2] for p in probs]  # index 2 = contradiction
+        idx = self._contradiction_idx
+        return [p[idx] for p in probs]
 
     def _max_contradiction(
         self,
@@ -471,6 +482,45 @@ class RoscoeFactScorer:
     # ------------------------------------------------------------------ #
 
     @staticmethod
+    def _repetitions_mean(embeddings, word_level: bool = False) -> float:
+        """Mean pairwise similarity of each step to its predecessors.
+
+        Uses the *mean* of per-step max similarities instead of the
+        global max.  This is far less sensitive to a single outlier pair
+        sharing domain vocabulary while still catching systematic repetition.
+        """
+        if len(embeddings) < 2:
+            return 0.0
+
+        # ---- fast vectorised path for sentence-level ----
+        if not word_level and isinstance(embeddings, np.ndarray) and embeddings.ndim == 2:
+            n = len(embeddings)
+            norms = np.linalg.norm(embeddings, axis=1, keepdims=True) + 1e-10
+            normed = embeddings / norms
+            sim = (1.0 + normed @ normed.T) / 2.0  # scaled cosine ∈ [0, 1]
+            # For each row i (i>=1), find max similarity to any j < i
+            per_step_max = []
+            for i in range(1, n):
+                per_step_max.append(float(sim[i, :i].max()))
+            return sum(per_step_max) / len(per_step_max)
+
+        # ---- fallback: Python loop for word-level / ragged arrays ----
+        per_step_max = []
+        for i in range(1, len(embeddings)):
+            if len(embeddings[i]) == 0:
+                continue
+            ra = 0.0
+            for j in range(i):
+                if len(embeddings[j]) == 0:
+                    continue
+                if word_level:
+                    ra = max(ra, _al_mean(_embedding_alignment(embeddings[j], embeddings[i])))
+                else:
+                    ra = max(ra, _cosine_similarity_scaled(embeddings[j], embeddings[i]))
+            per_step_max.append(ra)
+        return sum(per_step_max) / len(per_step_max) if per_step_max else 0.0
+
+    @staticmethod
     def _repetitions(embeddings, word_level: bool = False) -> float:
         """Max similarity of any step to its preceding steps.
 
@@ -571,15 +621,13 @@ class RoscoeFactScorer:
 
                 if REPETITION_WORD in self.requested_scores:
                     if len(h_we) > 1:
-                        scores[REPETITION_WORD] = 1.0 - self._repetitions(h_we, word_level=True)
+                        scores[REPETITION_WORD] = 1.0 - self._repetitions_mean(h_we, word_level=True)
                     else:
                         scores[REPETITION_WORD] = 1.0
 
         if REPETITION_SENT in self.requested_scores:
             if len(h_se) > 1:
-                scores[REPETITION_SENT] = (
-                    1.0 - self._repetitions(h_se, word_level=False)
-                ) / 2.0
+                scores[REPETITION_SENT] = 1.0 - self._repetitions_mean(h_se, word_level=False)
             else:
                 scores[REPETITION_SENT] = 1.0
 
@@ -636,13 +684,20 @@ class RoscoeFactScorer:
                 den = sum(n for _, n in ppl_list)
                 return num / den if den else 1.0
 
+            # Use log-normalised perplexity: 1 / (1 + log(PPL))
+            # This maps PPL to a [0, 1] range that is far more interpretable
+            # than raw 1/PPL (which crushes scores for non-prose text like
+            # extracted fact claims).
+            def _ppl_to_score(ppl: float) -> float:
+                return 1.0 / (1.0 + math.log(max(ppl, 1.0)))
+
             if PPL_STEP in self.requested_scores:
-                scores[PPL_STEP] = 1.0 / _weighted_mean(step_ppl)
+                scores[PPL_STEP] = _ppl_to_score(_weighted_mean(step_ppl))
             if PPL_STEP_MAX in self.requested_scores:
-                scores[PPL_STEP_MAX] = 1.0 / max(p for p, _ in step_ppl)
+                scores[PPL_STEP_MAX] = _ppl_to_score(max(p for p, _ in step_ppl))
             if PPL_CHAIN in self.requested_scores:
                 chain_ppl = self._perplexity([" ".join(hypo.chain)])
-                scores[PPL_CHAIN] = 1.0 / chain_ppl[0][0]
+                scores[PPL_CHAIN] = _ppl_to_score(chain_ppl[0][0])
 
         if need_grammar:
             grammar_probs = self._check_grammar(hypo.chain)
@@ -773,15 +828,15 @@ class RoscoeFactScorer:
         desc = {
             FAITHFUL_SENT: "How well agent facts are grounded in tool facts (sentence-level alignment)",
             FAITHFUL_WORD: "How well agent facts are grounded in tool facts (word-level alignment)",
-            REPETITION_WORD: "Absence of word-level repetition among agent facts (1 = no repetition)",
-            REPETITION_SENT: "Absence of sentence-level repetition among agent facts",
+            REPETITION_WORD: "Absence of mean word-level repetition among agent facts (1 = no repetition)",
+            REPETITION_SENT: "Absence of mean sentence-level repetition among agent facts (1 = no repetition)",
             INFORM_STEP: "Bidirectional information coverage between agent and tool facts",
             INFORM_CHAIN: "Overall semantic similarity between full agent chain and tool chain",
             DISCOURSE_REPRESENTATION: "Absence of NLI contradiction between tool and agent facts (1 = no contradiction)",
             COHERENCE_STEP_VS_STEP: "Internal coherence of agent facts – no self-contradiction (1 = fully coherent)",
-            PPL_STEP: "Inverse average perplexity of agent facts (higher = more fluent)",
-            PPL_STEP_MAX: "Inverse worst-case perplexity among agent facts",
-            PPL_CHAIN: "Inverse perplexity of the concatenated agent chain",
+            PPL_STEP: "Log-normalised fluency of agent facts: 1/(1+log(PPL)) (higher = more fluent)",
+            PPL_STEP_MAX: "Log-normalised worst-case fluency among agent facts",
+            PPL_CHAIN: "Log-normalised fluency of the concatenated agent chain",
             GRAMMAR_STEP: "Average grammatical correctness of agent facts (1 = perfect grammar)",
             GRAMMAR_STEP_MAX: "Worst-case grammatical correctness among agent facts",
         }
