@@ -114,8 +114,11 @@ DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
 NLI_MODEL_NAME = "typeform/distilbert-base-uncased-mnli"
 PPL_MODEL_NAME = "distilgpt2"  # 82M vs 124M params, ~2× faster than gpt2
 GRAMMAR_MODEL_NAME = "cointegrated/roberta-large-cola-krishna2020"
-# Top-k pairs to check with NLI instead of exhaustive all-pairs
-NLI_TOP_K_PAIRS = 200
+# Top-k pairs to check with NLI.  0 = no limit → evaluate ALL pairs.
+# The old default of 200 caused scores to be computed on a tiny subset;
+# set to 0 so every (context, hypothesis) pair goes through NLI while
+# batched processing keeps memory / time manageable.
+NLI_TOP_K_PAIRS = 0
 
 # Mapping sentence-transformer model → word-embedding model
 TRANSFORMER_MODELS_DICT = {
@@ -165,8 +168,10 @@ class RoscoeFactScorer:
         ppl_batch: Batch size for perplexity scoring.
         grammar_batch: Batch size for grammar scoring.
         nli_top_k: Max number of (context, hypo) pairs to check with NLI.
-            Pairs are pre-filtered using cosine similarity from sentence
-            embeddings so only the most suspicious ones go through NLI.
+            0 means **no limit** – every pair is evaluated (recommended).
+            If > 0, pairs are pre-filtered using cosine similarity from
+            sentence embeddings so only the most suspicious ones go
+            through NLI.
     """
 
     def __init__(
@@ -363,6 +368,24 @@ class RoscoeFactScorer:
         idx = self._contradiction_idx
         return [p[idx] for p in probs]
 
+    @staticmethod
+    def _iter_all_pairs(
+        context_strs: List[str], hypo_strs: List[str], chunk: int = 512
+    ):
+        """Yield (premise, hypothesis) pairs in memory-friendly chunks.
+
+        Instead of materializing the full Cartesian product as a list
+        (which can blow up memory for large fact tables), we yield
+        fixed-size chunks using itertools so only *chunk* pairs live
+        in memory at any time.
+        """
+        it = itertools.product(context_strs, hypo_strs)
+        while True:
+            batch = list(itertools.islice(it, chunk))
+            if not batch:
+                break
+            yield batch
+
     def _max_contradiction(
         self,
         context_strs: List[str],
@@ -371,21 +394,40 @@ class RoscoeFactScorer:
         context_emb: Optional[np.ndarray] = None,
         hypo_emb: Optional[np.ndarray] = None,
     ) -> List[float]:
-        """Contradiction probabilities for the most suspicious pairs.
+        """Contradiction probabilities for (context, hypothesis) pairs.
 
-        Instead of exhaustive all-pairs (O(n×m) NLI calls), we use
-        sentence embeddings to pre-filter down to the *top-k most similar*
-        pairs — those are the ones most likely to be contradictory rather
-        than merely unrelated.  This reduces e.g. 14 000 NLI calls to ~200.
+        When ``nli_top_k <= 0`` (the default), **every** pair is evaluated
+        through NLI – pairs are generated lazily in chunks to keep memory
+        use constant while batch inference prevents GPU/CPU hangs.
+
+        When ``nli_top_k > 0``, sentence-embedding cosine similarity is
+        used to pre-filter down to the *top-k most similar* pairs.
         """
         n_ctx, n_hyp = len(context_strs), len(hypo_strs)
         total_pairs = n_ctx * n_hyp
         if total_pairs == 0:
             return [0.0]
 
+        use_all = self.nli_top_k <= 0  # 0 means no limit → all pairs
+
         # ---- decide which pairs to check ----
-        if total_pairs <= self.nli_top_k or context_emb is None or hypo_emb is None:
-            # Small enough → check all pairs (or no embeddings for filtering)
+        if use_all or context_emb is None or hypo_emb is None:
+            # Process ALL pairs via a memory-efficient chunked generator
+            print(f"    NLI: processing all {total_pairs:,} pairs (no top-k limit)")
+            probs: List[float] = []
+            bs = max(1, batch_size)
+            processed = 0
+            for chunk in self._iter_all_pairs(context_strs, hypo_strs, chunk=bs):
+                pr, hp = zip(*chunk)
+                probs.extend(self._contradiction_probs(list(pr), list(hp)))
+                processed += len(chunk)
+                if processed % max(bs * 10, 1000) == 0 or processed == total_pairs:
+                    print(f"      NLI progress: {processed:,}/{total_pairs:,} pairs", end="\r")
+            print()  # newline after progress
+            return probs
+
+        if total_pairs <= self.nli_top_k:
+            # Small enough → check all pairs
             pairs = list(itertools.product(context_strs, hypo_strs))
         else:
             # Pre-filter: find top-k most similar pairs by cosine similarity
@@ -398,7 +440,7 @@ class RoscoeFactScorer:
             pairs = [(context_strs[c], hypo_strs[h]) for c, h in zip(ci, hi)]
             print(f"    NLI pre-filter: {total_pairs:,} → {len(pairs)} pairs")
 
-        probs: List[float] = []
+        probs = []
         bs = max(1, batch_size)
         desc = f"    NLI ({len(pairs)} pairs)"
         for i in tqdm(range(0, len(pairs), bs), desc=desc, leave=False):
