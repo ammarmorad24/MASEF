@@ -110,9 +110,10 @@ ALL_UNSUPERVISED = SEMANTIC_SCORES + INFERENCE_SCORES + LANGUAGE_SCORES
 
 # Model defaults
 DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
-# Use a smaller, faster NLI model by default (67M vs 435M params → ~6× faster).
-# Override with nli_model= if you need the large model.
-NLI_MODEL_NAME = "typeform/distilbert-base-uncased-mnli"
+# DeBERTa-v3-base fine-tuned on MNLI+FEVER+ANLI (184M params).
+# Much better 3-class calibration than distilbert — avoids
+# over-predicting "contradiction" for merely unrelated pairs.
+NLI_MODEL_NAME = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
 PPL_MODEL_NAME = "distilgpt2"  # 82M vs 124M params, ~2× faster than gpt2
 GRAMMAR_MODEL_NAME = "cointegrated/roberta-large-cola-krishna2020"
 # Top-k pairs to check with NLI.  0 = no limit → evaluate ALL pairs.
