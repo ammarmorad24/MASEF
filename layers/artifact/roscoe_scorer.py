@@ -31,6 +31,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 import torch
+from torch.cuda.amp import autocast
 from tqdm import tqdm
 
 # ---------------------------------------------------------------------------
@@ -181,8 +182,8 @@ class RoscoeFactScorer:
         nli_model: str = NLI_MODEL_NAME,
         ppl_model: str = PPL_MODEL_NAME,
         grammar_model: str = GRAMMAR_MODEL_NAME,
-        discourse_batch: int = 128,
-        coherence_batch: int = 64,
+        discourse_batch: int = 256,
+        coherence_batch: int = 256,
         ppl_batch: int = 32,
         grammar_batch: int = 32,
         nli_top_k: int = NLI_TOP_K_PAIRS,
@@ -362,29 +363,71 @@ class RoscoeFactScorer:
         inp = self._nli_tokenizer(
             premises, hypotheses, truncation=True, padding=True, return_tensors="pt"
         ).to(self.device)
+        use_amp = self.device.type == "cuda"
         with torch.no_grad():
-            logits = self._nli_model(**inp).logits
-        probs = torch.softmax(logits, -1).tolist()
-        idx = self._contradiction_idx
-        return [p[idx] for p in probs]
+            if use_amp:
+                with autocast():
+                    logits = self._nli_model(**inp).logits.float()
+            else:
+                logits = self._nli_model(**inp).logits
+        probs = torch.softmax(logits, -1)
+        return probs[:, self._contradiction_idx].tolist()
 
-    @staticmethod
-    def _iter_all_pairs(
-        context_strs: List[str], hypo_strs: List[str], chunk: int = 512
-    ):
-        """Yield (premise, hypothesis) pairs in memory-friendly chunks.
+    def _bulk_contradiction(
+        self,
+        premises: List[str],
+        hypotheses: List[str],
+        batch_size: int,
+    ) -> List[float]:
+        """GPU-optimised bulk NLI scoring.
 
-        Instead of materializing the full Cartesian product as a list
-        (which can blow up memory for large fact tables), we yield
-        fixed-size chunks using itertools so only *chunk* pairs live
-        in memory at any time.
+        1) Pre-tokenize ALL pairs in one call (CPU, fast).
+        2) Stream pre-tokenized tensors through the GPU in large batches.
+        3) Use FP16 autocast on CUDA for ~2× throughput.
+
+        This avoids the overhead of calling the tokenizer thousands of
+        times and keeps the GPU fully saturated.
         """
-        it = itertools.product(context_strs, hypo_strs)
-        while True:
-            batch = list(itertools.islice(it, chunk))
-            if not batch:
-                break
-            yield batch
+        self._load_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        # -- Step 1: tokenize everything at once (runs on CPU, very fast) --
+        all_enc = self._nli_tokenizer(
+            premises, hypotheses,
+            truncation=True, padding=True, return_tensors="pt",
+        )
+        input_ids = all_enc["input_ids"]
+        attn_mask = all_enc["attention_mask"]
+        token_type_ids = all_enc.get("token_type_ids")  # may be None
+
+        # -- Step 2: stream batches through GPU --
+        use_amp = self.device.type == "cuda"
+        idx = self._contradiction_idx
+        all_probs: List[float] = []
+        bs = max(1, batch_size)
+
+        for start in tqdm(range(0, n, bs),
+                          desc=f"    NLI ({n:,} pairs)", leave=False):
+            end = min(start + bs, n)
+            batch_inp = {
+                "input_ids": input_ids[start:end].to(self.device),
+                "attention_mask": attn_mask[start:end].to(self.device),
+            }
+            if token_type_ids is not None:
+                batch_inp["token_type_ids"] = token_type_ids[start:end].to(self.device)
+
+            with torch.no_grad():
+                if use_amp:
+                    with autocast():
+                        logits = self._nli_model(**batch_inp).logits.float()
+                else:
+                    logits = self._nli_model(**batch_inp).logits
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+        return all_probs
 
     def _max_contradiction(
         self,
@@ -393,61 +436,79 @@ class RoscoeFactScorer:
         batch_size: int,
         context_emb: Optional[np.ndarray] = None,
         hypo_emb: Optional[np.ndarray] = None,
-    ) -> List[float]:
-        """Contradiction probabilities for (context, hypothesis) pairs.
+        exclude_diagonal: bool = False,
+    ) -> np.ndarray:
+        """Per-hypothesis max contradiction probabilities.
 
-        When ``nli_top_k <= 0`` (the default), **every** pair is evaluated
-        through NLI – pairs are generated lazily in chunks to keep memory
-        use constant while batch inference prevents GPU/CPU hangs.
+        Returns an array of shape ``(n_hyp,)`` where entry *j* is the
+        **maximum** P(contradiction) that hypothesis *j* has against any
+        context sentence.  The caller can then aggregate these (e.g.
+        mean) to produce a score that is robust to outlier pairs.
 
-        When ``nli_top_k > 0``, sentence-embedding cosine similarity is
-        used to pre-filter down to the *top-k most similar* pairs.
+        When ``exclude_diagonal`` is True the (i, i) self-pair is ignored
+        (useful for coherence scoring where context == hypothesis).
+
+        All pairs are tokenized in bulk on CPU, then streamed through the
+        GPU in large batches with FP16 autocast for maximum throughput.
         """
         n_ctx, n_hyp = len(context_strs), len(hypo_strs)
         total_pairs = n_ctx * n_hyp
         if total_pairs == 0:
-            return [0.0]
+            return np.zeros(max(n_hyp, 1))
 
-        use_all = self.nli_top_k <= 0  # 0 means no limit → all pairs
+        use_all = self.nli_top_k <= 0  # 0 = evaluate every pair
 
-        # ---- decide which pairs to check ----
+        # ---- select pairs ----
         if use_all or context_emb is None or hypo_emb is None:
-            # Process ALL pairs via a memory-efficient chunked generator
-            print(f"    NLI: processing all {total_pairs:,} pairs (no top-k limit)")
-            probs: List[float] = []
-            bs = max(1, batch_size)
-            processed = 0
-            for chunk in self._iter_all_pairs(context_strs, hypo_strs, chunk=bs):
-                pr, hp = zip(*chunk)
-                probs.extend(self._contradiction_probs(list(pr), list(hp)))
-                processed += len(chunk)
-                if processed % max(bs * 10, 1000) == 0 or processed == total_pairs:
-                    print(f"      NLI progress: {processed:,}/{total_pairs:,} pairs", end="\r")
-            print()  # newline after progress
-            return probs
+            # All pairs – build flat premise/hypothesis lists
+            # ordered as (c0,h0), (c0,h1), …, (c1,h0), … so that
+            # reshaping to (n_ctx, n_hyp) is trivial.
+            print(f"    NLI: scoring {total_pairs:,} pairs")
+            all_premises: List[str] = []
+            all_hypotheses: List[str] = []
+            for c in context_strs:
+                for h in hypo_strs:
+                    all_premises.append(c)
+                    all_hypotheses.append(h)
 
-        if total_pairs <= self.nli_top_k:
-            # Small enough → check all pairs
-            pairs = list(itertools.product(context_strs, hypo_strs))
+            flat_probs = self._bulk_contradiction(
+                all_premises, all_hypotheses, batch_size
+            )
+            # Reshape to (n_ctx, n_hyp) and take per-hypo max along ctx axis
+            prob_matrix = np.array(flat_probs).reshape(n_ctx, n_hyp)
+            if exclude_diagonal and n_ctx == n_hyp:
+                np.fill_diagonal(prob_matrix, -1.0)  # ignore self
+            return prob_matrix.max(axis=0)  # shape (n_hyp,)
+
+        elif total_pairs <= self.nli_top_k:
+            all_premises = [c for c, _ in itertools.product(context_strs, hypo_strs)]
+            all_hypotheses = [h for _, h in itertools.product(context_strs, hypo_strs)]
+            flat_probs = self._bulk_contradiction(
+                all_premises, all_hypotheses, batch_size
+            )
+            prob_matrix = np.array(flat_probs).reshape(n_ctx, n_hyp)
+            if exclude_diagonal and n_ctx == n_hyp:
+                np.fill_diagonal(prob_matrix, -1.0)
+            return prob_matrix.max(axis=0)
+
         else:
-            # Pre-filter: find top-k most similar pairs by cosine similarity
-            # (high similarity + potential contradiction = most informative)
+            # Pre-filter: top-k most similar pairs by cosine similarity
             c_norm = context_emb / (np.linalg.norm(context_emb, axis=1, keepdims=True) + 1e-10)
             h_norm = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
-            sim_matrix = c_norm @ h_norm.T                        # (C, H)
+            sim_matrix = c_norm @ h_norm.T
             flat_idx = np.argpartition(sim_matrix.ravel(), -self.nli_top_k)[-self.nli_top_k:]
             ci, hi = np.unravel_index(flat_idx, sim_matrix.shape)
-            pairs = [(context_strs[c], hypo_strs[h]) for c, h in zip(ci, hi)]
-            print(f"    NLI pre-filter: {total_pairs:,} → {len(pairs)} pairs")
-
-        probs = []
-        bs = max(1, batch_size)
-        desc = f"    NLI ({len(pairs)} pairs)"
-        for i in tqdm(range(0, len(pairs), bs), desc=desc, leave=False):
-            batch = pairs[i: i + bs]
-            pr, hp = zip(*batch)
-            probs.extend(self._contradiction_probs(list(pr), list(hp)))
-        return probs
+            sel_premises = [context_strs[c] for c in ci]
+            sel_hypotheses = [hypo_strs[h] for h in hi]
+            print(f"    NLI: {total_pairs:,} → {len(sel_premises):,} pairs (top-k filter)")
+            flat_probs = self._bulk_contradiction(
+                sel_premises, sel_hypotheses, batch_size
+            )
+            # Scatter into per-hypothesis max
+            per_hypo = np.zeros(n_hyp)
+            for prob, h_idx in zip(flat_probs, hi):
+                per_hypo[h_idx] = max(per_hypo[h_idx], prob)
+            return per_hypo
 
     # ------------------------------------------------------------------ #
     #  PPL / grammar helpers
@@ -691,21 +752,26 @@ class RoscoeFactScorer:
             self._embed_chain_sentences(context)
 
         if DISCOURSE_REPRESENTATION in self.requested_scores:
-            probs = self._max_contradiction(
+            print(f"    Discourse: {len(context.chain)} ctx × {len(hypo.chain)} hypo")
+            per_hypo = self._max_contradiction(
                 context.chain, hypo.chain, self.discourse_batch,
                 context_emb=context.sentence_embeddings,
                 hypo_emb=hypo.sentence_embeddings,
             )
-            scores[DISCOURSE_REPRESENTATION] = 1.0 - max(probs)
+            # Per-step aggregation: mean of (1 - max contradiction per hypothesis)
+            # This is robust to outlier pairs unlike a single global max.
+            scores[DISCOURSE_REPRESENTATION] = float(np.mean(1.0 - per_hypo))
 
         if COHERENCE_STEP_VS_STEP in self.requested_scores:
             if len(hypo.chain) > 1:
-                probs = self._max_contradiction(
+                print(f"    Coherence: {len(hypo.chain)} × {len(hypo.chain)} self-pairs")
+                per_hypo = self._max_contradiction(
                     hypo.chain, hypo.chain, self.coherence_batch,
                     context_emb=hypo.sentence_embeddings,
                     hypo_emb=hypo.sentence_embeddings,
+                    exclude_diagonal=True,
                 )
-                scores[COHERENCE_STEP_VS_STEP] = 1.0 - max(probs)
+                scores[COHERENCE_STEP_VS_STEP] = float(np.mean(1.0 - per_hypo))
             else:
                 scores[COHERENCE_STEP_VS_STEP] = 1.0
 
