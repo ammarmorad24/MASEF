@@ -110,10 +110,10 @@ ALL_UNSUPERVISED = SEMANTIC_SCORES + INFERENCE_SCORES + LANGUAGE_SCORES
 
 # Model defaults
 DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
-# DeBERTa-v3-base fine-tuned on MNLI+FEVER+ANLI (184M params).
-# Much better 3-class calibration than distilbert — avoids
-# over-predicting "contradiction" for merely unrelated pairs.
-NLI_MODEL_NAME = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+# DeBERTa-v3-large fine-tuned on MNLI+FEVER+ANLI+LingNLI+WANLI (304M params).
+# State-of-the-art 3-class NLI — 92% acc on MNLI, best calibration on
+# entailment/neutral/contradiction.  Runs well on Colab T4 GPU with FP16.
+NLI_MODEL_NAME = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
 PPL_MODEL_NAME = "distilgpt2"  # 82M vs 124M params, ~2× faster than gpt2
 GRAMMAR_MODEL_NAME = "cointegrated/roberta-large-cola-krishna2020"
 # Top-k pairs to check with NLI.  0 = no limit → evaluate ALL pairs.
