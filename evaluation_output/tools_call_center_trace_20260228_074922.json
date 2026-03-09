@@ -1,0 +1,68 @@
+{
+  "framework_name": "call_center",
+  "export_time": "2026-02-28T07:49:41.061080",
+  "tool_profiles": {
+    "query_database": {
+      "tool_name": "query_database",
+      "description": "Execute a SQL query against the call center database.\n\nUse this to look up:\n- User information (users table: id, name, email, plan_type)\n- Transaction status (transactions table: id, user_id, amount, status, description, created_at)\n\nExamples:\n- Find transaction: SELECT * FROM transactions WHERE id = 881\n- Find user: SELECT * FROM users WHERE id = 1\n- Join tables: SELECT u.name, t.* FROM transactions t JOIN users u ON t.user_id = u.id WHERE t.id = 881\n\nArgs:\n    query: A valid SQL SELECT query\n\nReturns:\n    Query results as formatted text, or error message",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "billing_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 2
+    },
+    "search_web": {
+      "tool_name": "search_web",
+      "description": "Search the web for technical documentation and troubleshooting guides.\n\nUse this when helping with:\n- Error messages and stack traces\n- Bug reports and known issues\n- How-to questions about features\n- Documentation lookups\n\nArgs:\n    query: Search query for technical information\n\nReturns:\n    Search results with relevant snippets",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "tech_support_agent"
+      ],
+      "invoked": false,
+      "invocation_count": 0
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "e7c5c7ef5ce9ee77",
+      "trace_id": "e7c5c7ef5ce9ee7789713b02056767a6",
+      "tool_invocations": [],
+      "agent_knowledge": {},
+      "total_tool_calls": 0,
+      "successful_tool_calls": 0,
+      "failed_tool_calls": 0,
+      "total_tool_time_ms": 0
+    }
+  ],
+  "total_tools": 2,
+  "total_invoked_tools": 1,
+  "total_tool_calls": 0,
+  "total_tool_time_ms": 0,
+  "total_prompt_tokens": 0,
+  "total_completion_tokens": 0,
+  "total_tokens": 0,
+  "total_cost": 0.0
+}
