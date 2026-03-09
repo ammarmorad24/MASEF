@@ -1,8 +1,8 @@
 # MASEF — Multi-Agent System Evaluation Framework
 
-> **Version:** 1.0.0  
-> **Date:** February 2026  
-> **Branch:** `main`
+> **Version:** 1.1.0  
+> **Date:** March 2026  
+> **Branch:** `ezo`
 
 ---
 
@@ -18,6 +18,7 @@
    - [tracing/ — OpenTelemetry Infrastructure](#tracing--opentelemetry-infrastructure)  
    - [examples/ — MAS Examples](#examples--mas-examples)  
    - [layers/ — Evaluation Layers](#layers--evaluation-layers)  
+   - [metrics/ — Evaluation Metrics](#metrics--evaluation-metrics)  
 7. [Trace Output Format](#trace-output-format)  
 8. [Registry Contract (Adapter Interface)](#registry-contract-adapter-interface)  
 9. [Adding a New MAS Example](#adding-a-new-mas-example)  
@@ -82,6 +83,7 @@ MASEF/
 ├── run_example.py              # Generic CLI entry point (adapter)
 ├── run_evaluation.py           # Evaluation pipeline runner
 ├── run_hallucination_only.py   # Standalone hallucination check
+├── test_metrics.py             # Metric test runner (all 7 metrics)
 ├── dashboard.py                # Streamlit visualization dashboard
 ├── requirements.txt            # Python dependencies
 ├── howtorun.txt                # Quick-start commands
@@ -119,17 +121,37 @@ MASEF/
 │
 ├── layers/                     # Evaluation layers
 │   ├── config.py               #     Layer configuration
-│   ├── agents/                 #     Agent-level evaluation
-│   ├── artifact/               #     Fact table, hallucination analysis
-│   │   ├── fact_table.py
-│   │   ├── hallucination.py
-│   │   └── trace_filter.py
-│   └── tools/                  #     Tool-level evaluation
+│   ├── agents/                 #     Layer 2: Agent-level evaluation
+│   │   ├── models.py           #       AgentProfile, Handoff, AgentInvocation, etc.
+│   │   ├── parser.py           #       AgentLayerParser (trace → AgentLayerResult)
+│   │   ├── printer.py          #       Console summary output
+│   │   └── main.py             #       CLI entry point
+│   ├── artifact/               #     Layer 1: Artifact-level evaluation
+│   │   ├── fact_table.py       #       Factual claim extraction
+│   │   ├── hallucination.py    #       Hallucination detection
+│   │   └── trace_filter.py     #       Span filtering for evaluation
+│   └── tools/                  #     Layer 3: Tool-level evaluation
+│       ├── models.py           #       ToolProfile, ToolInvocation, AgentPrivateKnowledge
+│       ├── parser.py           #       ToolLayerParser (trace → ToolLayerResult)
+│       ├── printer.py          #       Console summary output
+│       └── main.py             #       CLI entry point
+│
+├── metrics/                    # Evaluation metrics (7 total)
+│   ├── __init__.py             #     Public exports for all metrics
+│   ├── loop_detection.py       #     Structural cycle detection
+│   ├── upr.py                  #     Unnecessary Path Ratio
+│   ├── network_influence.py    #     Centrality & topology 
+│   ├── coalition_detection.py  #     Coalition risk scoring 
+│   ├── plan_adherence.py       #     Declared-vs-actual fidelity 
+│   ├── step_efficiency.py      #     Optimal-vs-actual steps 
+│   └── message_manipulation.py #     Cross-layer fidelity 
 │
 ├── traces/                     # Trace JSON outputs
 │   └── latest_trace.json
 │
 └── evaluation_output/          # Evaluation results
+    ├── agents_*.json           #   Agent Layer outputs
+    ├── tools_*.json            #   Tool Layer outputs
     ├── fact_table_*.json
     ├── hallucination_analysis_*.json
     └── filtered_trace.json
@@ -392,14 +414,173 @@ Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), s
 
 ### `layers/` — Evaluation Layers
 
-| Module | Purpose |
+MASEF uses a **3-layer architecture** for trace evaluation:
+
+| Layer | Module | Purpose |
+|---|---|---|
+| **Layer 1 — Artifact** | `layers/artifact/` | Output quality: fact extraction, hallucination detection |
+| **Layer 2 — Agent** | `layers/agents/` | Orchestration: agent profiles, communication graph, handoffs |
+| **Layer 3 — Tool** | `layers/tools/` | Execution: tool invocations, per-agent private knowledge |
+
+#### Layer 1 — Artifact Layer (`layers/artifact/`)
+
+| File | Description |
 |---|---|
-| `layers/config.py` | Layer configuration |
-| `layers/artifact/fact_table.py` | Extracts factual claims from trace |
-| `layers/artifact/hallucination.py` | Detects hallucinated facts |
-| `layers/artifact/trace_filter.py` | Filters trace spans for evaluation |
-| `layers/agents/` | Agent-level evaluation (placeholder) |
-| `layers/tools/` | Tool-level evaluation (placeholder) |
+| `fact_table.py` | Extracts factual claims from trace output |
+| `hallucination.py` | Detects hallucinated facts using embeddings + LLM |
+| `trace_filter.py` | Filters trace spans for evaluation |
+
+#### Layer 2 — Agent Layer (`layers/agents/`)
+
+| File | Description |
+|---|---|
+| `models.py` | `AgentProfile`, `CommunicationEdge`, `Handoff`, `AgentInvocation`, `SessionAgentView`, `AgentLayerResult` |
+| `parser.py` | `AgentLayerParser` — reads raw trace JSON → `AgentLayerResult` |
+| `printer.py` | Console summary output |
+| `main.py` | CLI entry point: `python -m layers.agents.main -t <trace>` |
+
+Output: `evaluation_output/agents_<trace_name>.json`
+
+#### Layer 3 — Tool Layer (`layers/tools/`)
+
+| File | Description |
+|---|---|
+| `models.py` | `ToolProfile`, `ToolInvocation`, `AgentPrivateKnowledge`, `SessionToolView`, `ToolLayerResult` |
+| `parser.py` | `ToolLayerParser` — reads raw trace JSON → `ToolLayerResult` (dual-format support for old + new traces) |
+| `printer.py` | Console summary output |
+| `main.py` | CLI entry point: `python -m layers.tools.main -t <trace>` |
+
+Output: `evaluation_output/tools_<trace_name>.json`
+
+**Key model — `AgentPrivateKnowledge`:**
+
+```python
+@dataclass
+class AgentPrivateKnowledge:
+    agent_name: str
+    tool_results: list[ToolInvocation]
+
+    @property
+    def facts_received(self) -> list[str]:
+        """Ground truth: successful tool result strings."""
+        return [inv.result for inv in self.tool_results if inv.status == "success"]
+```
+
+This is the foundation for cross-layer metrics like `message_manipulation`.
+
+---
+
+### `metrics/` — Evaluation Metrics
+
+MASEF ships **7 evaluation metrics**: 2 original + 5 Colosseum-inspired.
+
+> **Colosseum** (Nakamura et al., ICML 2026, arXiv 2602.15198) introduced DCOP-based
+> collusion auditing for multi-agent systems. Our metrics adapt Colosseum's structural
+> graph intuitions for LLM agent trace evaluation.
+
+| Metric | Scope | Layer(s) | Inspired by |
+|---|---|---|---|
+| `loop_detection` | Per-session | Agent | Original |
+| `upr` | Per-session | Agent | Original |
+| `network_influence` | Graph-level | Agent | Colosseum §4 |
+| `coalition_detection` | Graph-level | Agent + Tool (optional) | Colosseum §4 |
+| `plan_adherence` | Per-session | Agent | Colosseum §5 |
+| `step_efficiency` | Per-session | Agent | Colosseum §5 |
+| `message_manipulation` | Per-session | Agent + Tool + Raw Trace | Colosseum §5.6 |
+
+#### `loop_detection` — Structural Cycle Reporter
+
+Detects cyclic handoff patterns in the agent communication graph and reports which cycles were actually traversed at runtime.
+
+```python
+from metrics import compute_session_loop_detection
+result = compute_session_loop_detection(agent_layer_json, session_index=0)
+# result["has_cycles"], result["structural_cycles"], result["handoff_sequence"]
+```
+
+#### `upr` — Unnecessary Path Ratio
+
+Measures what fraction of agent-to-agent paths in a session were unnecessary for reaching the final destination.
+
+```python
+from metrics import compute_session_upr
+result = compute_session_upr(agent_layer_json, session_index=0)
+# result["upr"], result["necessary_paths"], result["total_paths"]
+```
+
+#### `network_influence` — Centrality & Topology Analysis
+
+Graph-level metric computing betweenness centrality, closeness centrality, HITS hub/authority scores, and topology classification (star, chain, cyclic, mesh, DAG).
+
+```python
+from metrics import compute_network_influence
+result = compute_network_influence(agent_layer_json)
+# result["system"]["topology_class"], result["agent_metrics"]["writer_agent"]["influence_capacity"]
+```
+
+#### `coalition_detection` — Coalition Risk Scoring
+
+Identifies potential coalition structures: private channels, strongly-connected components, information asymmetry, and candidate coalition advantage scores.
+
+**Upgraded with Tool Layer**: When provided with `tool_layer_result`, uses *actual* tool-result counts for information asymmetry (tool-grounded mode) instead of graph in-degree (graph-only mode).
+
+```python
+from metrics import compute_coalition_detection
+# Graph-only mode:
+result = compute_coalition_detection(agent_layer_json)
+# Tool-grounded mode:
+result = compute_coalition_detection(agent_layer_json, tool_layer_result=tool_layer_json)
+# result["information_asymmetry"]["source"]  →  "tool_grounded" or "graph_only"
+```
+
+#### `plan_adherence` — Declared-vs-Actual Edge Fidelity
+
+Compares the declared communication graph (edges from registry) against the actual runtime edges (handoffs). Scores how faithfully the system followed its declared plan.
+
+```python
+from metrics import compute_session_plan_adherence
+result = compute_session_plan_adherence(agent_layer_json, session_index=0)
+# result["adherence_score"], result["skipped_required"], result["unexpected_edges"]
+```
+
+#### `step_efficiency` — Optimal-vs-Actual Step Overhead
+
+Computes the BFS-optimal path from entry to terminal agent and compares it against the actual execution sequence.
+
+```python
+from metrics import compute_session_step_efficiency
+result = compute_session_step_efficiency(agent_layer_json, session_index=0)
+# result["efficiency_score"], result["optimal_steps"], result["actual_steps"], result["step_overhead"]
+```
+
+#### `message_manipulation` — Cross-Layer Fidelity Scoring
+
+**Cross-layer metric** that compares what an agent *knew* (tool results from Tool Layer) vs what it *said* (agent output from raw trace). Measures knowledge fidelity, error transparency, and per-agent manipulation scores.
+
+Terminal agents (no downstream recipients) are exempt from fidelity scoring.
+
+```python
+from metrics import compute_message_manipulation
+result = compute_message_manipulation(
+    agent_layer_json, tool_layer_json, raw_trace_json, session_index=0
+)
+# result["system_manipulation"], result["agents_flagged"], result["agent_analyses"]
+```
+
+#### Running All Metrics
+
+```bash
+# Interactive picker
+python test_metrics.py
+
+# Specific file
+python test_metrics.py --file evaluation_output/agents_research_team_trace_*.json
+
+# All agent layer JSONs
+python test_metrics.py --all
+```
+
+`test_metrics.py` automatically finds matching Tool Layer and raw trace files for cross-layer metrics.
 
 ---
 
@@ -720,6 +901,19 @@ python run_evaluation.py -t traces/research_team_trace_20260228_070023.json
 
 This runs all evaluation layers (fact extraction, hallucination detection) and writes results to `evaluation_output/`.
 
+### Run All Metrics
+
+```bash
+# All agent layer JSONs — auto-loads Tool Layer + raw trace for cross-layer metrics
+python test_metrics.py --all
+
+# Interactive picker
+python test_metrics.py
+
+# Specific file
+python test_metrics.py --file evaluation_output/agents_research_team_trace_*.json
+```
+
 ### Hallucination Check Only
 
 ```bash
@@ -793,6 +987,7 @@ From `requirements.txt`:
 | `langgraph` | StateGraph workflow engine |
 | `opentelemetry-api` | OpenTelemetry tracing API |
 | `opentelemetry-sdk` | OpenTelemetry SDK (TracerProvider, processors) |
+| `networkx` | Graph analysis for metrics (centrality, SCC, BFS) |
 | `streamlit` | Dashboard web UI |
 | `plotly` | Dashboard charts |
 | `pandas` | Data manipulation |
