@@ -12,12 +12,47 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from layers import config
-from layers.artifact import FactTableGenerator
+from layers.artifact import FactTableGenerator, ArtifactLayerParser
+from layers.artifact.printer import print_summary
 from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer
-from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest
+from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("facts", "hallucination", "roscoe", "all")
+ARTIFACT_STEPS = ("parse", "facts", "hallucination", "roscoe", "all")
+
+
+def parse_artifact_trace(
+    trace_file: str | Path,
+    *,
+    output_dir: str | Path | None = None,
+    run_id: str | None = None,
+    print_json: bool = False,
+) -> dict:
+    """Parse raw trace and produce the structured Artifact Layer output."""
+    trace_path = Path(trace_file)
+    layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
+
+    parser = ArtifactLayerParser()
+    result = parser.parse_file(trace_path)
+    result_data = result.to_dict()
+
+    artifact_output_path = layout.artifact_dir / "layer_output.json"
+    write_json(artifact_output_path, result_data)
+
+    update_run_manifest(layout, trace_file=trace_path, selected_layers=["artifact"])
+
+    print(f"[OK] Artifact layer output written to {artifact_output_path}")
+    if print_json:
+        print(result.to_json())
+    else:
+        print_summary(result)
+
+    return {
+        "run_id": layout.run_id,
+        "layout": layout,
+        "output_path": str(artifact_output_path),
+        "result": result_data,
+    }
 
 
 def generate_fact_table(
@@ -127,9 +162,17 @@ def run_artifact_layer(
     run_id: str | None = None,
     model: str | None = None,
     roscoe_groups: list[str] | None = None,
+    print_json: bool = False,
 ) -> dict:
     if step not in ARTIFACT_STEPS:
         raise ValueError(f"Unsupported artifact step: {step}")
+
+    if step == "parse":
+        if not trace_file:
+            raise ValueError("Artifact parse requires a trace file.")
+        return parse_artifact_trace(
+            trace_file, output_dir=output_dir, run_id=run_id, print_json=print_json,
+        )
 
     if step in {"facts", "all"}:
         if not trace_file:
@@ -186,10 +229,11 @@ def main(argv: list[str] | None = None) -> None:
         help="ROSCOE score groups.",
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
+    parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
     args = parser.parse_args(argv)
 
-    if args.step in {"facts", "all"} and not args.trace_file:
-        parser.error("facts/all requires --trace")
+    if args.step in {"parse", "facts", "all"} and not args.trace_file:
+        parser.error("parse/facts/all requires --trace")
     if args.step in {"hallucination", "roscoe"} and not args.fact_table:
         parser.error("hallucination/roscoe requires --fact-table")
     if args.trace_file and not os.path.exists(args.trace_file):
@@ -205,6 +249,7 @@ def main(argv: list[str] | None = None) -> None:
         run_id=args.run_id,
         model=args.model,
         roscoe_groups=args.roscoe_groups,
+        print_json=args.json,
     )
 
 

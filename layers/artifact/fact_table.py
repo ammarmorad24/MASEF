@@ -21,7 +21,8 @@ from datetime import datetime
 from pathlib import Path
 
 from layers import config
-from layers.artifact.trace_filter import TraceFilter, FilteredTrace
+from layers.artifact.parser import ArtifactLayerParser
+from layers.artifact.models import ArtifactLayerResult
 
 
 @dataclass
@@ -63,7 +64,7 @@ class LLMFactExtractor:
             model: Override the model name (default from config.FACT_LLM_MODEL)
         """
         self._model = model or config.FACT_LLM_MODEL
-        self._trace_filter = TraceFilter()
+        self._parser = ArtifactLayerParser()
         self._prompt_template = self._load_prompt()
         self._llm = None
 
@@ -102,29 +103,32 @@ class LLMFactExtractor:
 
         Args:
             data: Raw trace dict (loaded from JSON file)
-            output_dir: Optional directory to save the filtered trace JSON for inspection
+            output_dir: Optional directory to save the parsed artifact JSON for inspection
 
         Returns:
             List of Fact objects
         """
-        # Step 1: Filter the trace
-        filtered = self._trace_filter.filter_trace_from_dict(data)
+        # Step 1: Parse the trace via the Artifact Layer parser
+        artifact_result = self._parser.parse(data)
 
-        if filtered.total_interactions == 0:
+        if artifact_result.total_interactions == 0:
             print("  [WARN] No interactions found in the trace.")
             return []
 
-        print(f"  Filtered trace: {filtered.total_interactions} interactions")
-        
-        # Save the filtered trace for inspection if requested
-        if output_dir:
-            filtered_path = os.path.join(output_dir, "filtered_trace.json")
-            self._trace_filter.save_filtered(filtered, filtered_path)
-            print(f"  [INFO] Saved filtered trace for inspection -> {filtered_path}")
+        print(f"  Parsed trace: {artifact_result.total_interactions} interactions "
+              f"across {artifact_result.total_sessions} session(s)")
 
-        # Step 2: Batch interactions if needed
+        # Save the parsed result for inspection if requested
+        if output_dir:
+            parsed_path = os.path.join(output_dir, "parsed_artifact.json")
+            os.makedirs(os.path.dirname(parsed_path) or '.', exist_ok=True)
+            with open(parsed_path, 'w', encoding='utf-8') as f:
+                json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
+            print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
+
+        # Step 2: Flatten interactions for LLM prompt and batch if needed
         all_facts: List[Fact] = []
-        interactions = filtered.interactions
+        interactions = artifact_result.all_interactions_flat()
         batches = self._create_batches(interactions)
 
         print(f"  Processing in {len(batches)} batch(es)...")
