@@ -126,9 +126,8 @@ Do NOT output emojis like arrows or checkmarks."""
                         tool_span.set_attribute("tool.name", "search_web")
                         tool_span.set_attribute("input.value", tool_call['args'].get('query', ''))
                         tool_msg = search_web.invoke(tool_call)
-                        # Keep output relatively short to save tokens
-                        content_str = str(tool_msg.content)[:1000]
-                        tool_span.set_attribute("output.value", content_str[:200])
+                        content_str = str(tool_msg.content)
+                        tool_span.set_attribute("output.value", content_str)
                     messages.append(ToolMessage(
                         content=content_str,
                         tool_call_id=tool_call['id']
@@ -144,7 +143,7 @@ Do NOT output emojis like arrows or checkmarks."""
                 finding_text = messages[-1].content
                 
             print(f"[Researcher {agent_id}] Completed research.")
-            span.set_attribute("output.value", finding_text[:500] if finding_text else "")
+            span.set_attribute("output.value", finding_text if finding_text else "")
             
             # Update the state with our specific ID to avoid parallel collisions
             current_findings = state.get("research_findings", {})
@@ -190,7 +189,7 @@ Part 2:
             print("[Writer] Drafting research article...")
             response = llm.invoke(messages)
             
-            span.set_attribute("output.value", response.content[:500] if response.content else "")
+            span.set_attribute("output.value", response.content if response.content else "")
             return {"draft": response.content, "next_action": "critique"}
         
     return writer_node
@@ -291,7 +290,7 @@ Draft Content:
                     with tracer.start_as_current_span("tool:save_research") as tool_span:
                         tool_span.set_attribute("tool.name", "save_research")
                         tool_msg = save_research.invoke(tool_call)
-                        tool_span.set_attribute("output.value", str(tool_msg.content)[:200])
+                        tool_span.set_attribute("output.value", str(tool_msg.content))
                     messages.append(ToolMessage(
                         content=str(tool_msg.content),
                         tool_call_id=tool_call['id']

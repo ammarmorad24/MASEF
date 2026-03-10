@@ -150,7 +150,7 @@ def execute_research(
             route_taken += " -> critic"
         route_taken += " -> db_saver"
 
-        span.set_attribute("output.value", final_response[:500] if final_response else "")
+        span.set_attribute("output.value", final_response if final_response else "")
         span.set_attribute("research.score", score)
         span.set_attribute("research.revisions", revision_count)
 

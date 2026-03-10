@@ -16,7 +16,7 @@ from typing import Optional, List
 from contextlib import contextmanager
 
 from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace import TracerProvider, SpanLimits
 from opentelemetry.sdk.trace.export import (
     SpanExporter,
     SimpleSpanProcessor,
@@ -47,6 +47,7 @@ class TracingConfig:
     use_batch_processor: bool = False  # Use SimpleSpanProcessor by default for immediate export
     batch_max_queue_size: int = 2048
     batch_max_export_batch_size: int = 512
+    max_attribute_length: int = 1_000_000
     
     # Instrumentation settings
     instrument_langchain: bool = True
@@ -99,7 +100,14 @@ def setup_tracing(
     })
     
     # Create provider
-    _tracer_provider = TracerProvider(resource=resource)
+    span_limits = SpanLimits(
+        max_attribute_length=TracingConfig.max_attribute_length,
+        max_span_attribute_length=TracingConfig.max_attribute_length,
+    )
+    _tracer_provider = TracerProvider(
+        resource=resource,
+        span_limits=span_limits,
+    )
     
     # Setup exporters
     if exporters:
@@ -135,7 +143,7 @@ def setup_tracing(
     if instrument_langchain:
         try:
             from openinference.instrumentation.langchain import LangChainInstrumentor
-            LangChainInstrumentor().instrument()
+            LangChainInstrumentor().instrument(tracer_provider=_tracer_provider)
             print("[Tracing] LangChain instrumentation enabled")
         except ImportError:
             print("[Tracing] Warning: openinference-instrumentation-langchain not installed")
