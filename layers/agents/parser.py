@@ -26,7 +26,7 @@ try:
         AgentLayerResult,
     )
 except ImportError:
-    from agent_layer.models import (
+    from layers.agents.models import (
         AgentProfile,
         CommunicationEdge,
         Handoff,

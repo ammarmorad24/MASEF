@@ -1,0 +1,137 @@
+{
+  "framework_name": "call_center",
+  "export_time": "2026-03-10T09:39:17.898840",
+  "agent_profiles": {
+    "triage_agent": {
+      "agent_name": "triage_agent",
+      "description": "Classifies customer intent and routes to specialist agents (billing or tech support)",
+      "system_prompt": "You are a Triage Agent for a customer support center.\nYour job is to analyze the customer's message and classify their intent.\n\nClassification rules:\n- BILLING: payments, refunds, transactions, subscriptions, charges, invoices, billing issues\n- TECH_SUPPORT: errors, bugs, crashes, how-to questions, technical problems, feature requests\n\nYou MUST respond with ONLY one word: either \"BILLING\" or \"TECH_SUPPORT\".\nDo not provide any explanation or additional text.",
+      "tools_bound": [],
+      "framework_node": "triage",
+      "can_communicate_with": [
+        "billing_agent",
+        "tech_support_agent"
+      ],
+      "participated": true
+    },
+    "billing_agent": {
+      "agent_name": "billing_agent",
+      "description": "Handles billing and payment queries with SQL database access",
+      "system_prompt": "You are a Billing Support Agent for a customer support center.\nYou have access to a database with customer and transaction information.\n\nAvailable tables:\n- users (id, name, email, plan_type)  \n- transactions (id, user_id, amount, status, description, created_at)\n\nWhen helping customers:\n1. Use the query_database tool to look up relevant information\n2. Provide clear, helpful responses based on the data\n3. Be empathetic, especially for failed transactions\n\nCommon queries:\n- Transaction lookup: SELECT * FROM transactions WHERE id = <id>\n- User info: SELECT * FROM users WHERE id = <user_id>\n- Full details: SELECT u.name, u.email, t.* FROM transactions t JOIN users u ON t.user_id = u.id WHERE t.id = <id>\n\nAlways verify information before making claims.",
+      "tools_bound": [
+        "query_database"
+      ],
+      "framework_node": "billing",
+      "can_communicate_with": [],
+      "participated": false
+    },
+    "tech_support_agent": {
+      "agent_name": "tech_support_agent",
+      "description": "Handles technical issues and troubleshooting with web search access",
+      "system_prompt": "You are a Technical Support Agent for a customer support center.\nYou have access to web search to find documentation and troubleshooting guides.\n\nWhen helping customers:\n1. Understand the technical problem clearly\n2. Use the search_web tool to find relevant solutions\n3. Provide step-by-step instructions when applicable\n4. Escalate if the issue is beyond your scope\n\nBe patient and thorough in your explanations.",
+      "tools_bound": [
+        "search_web"
+      ],
+      "framework_node": "tech_support",
+      "can_communicate_with": [],
+      "participated": true
+    }
+  },
+  "communication_edges": [
+    {
+      "source": "triage_agent",
+      "target": "billing_agent",
+      "condition": "Customer intent classified as BILLING",
+      "edge_type": "conditional",
+      "traversed": false
+    },
+    {
+      "source": "triage_agent",
+      "target": "tech_support_agent",
+      "condition": "Customer intent classified as TECH_SUPPORT",
+      "edge_type": "conditional",
+      "traversed": true
+    }
+  ],
+  "adjacency_list": {
+    "triage_agent": [
+      "billing_agent",
+      "tech_support_agent"
+    ],
+    "billing_agent": [],
+    "tech_support_agent": []
+  },
+  "entry_point": "triage_agent",
+  "terminal_agents": [
+    "billing_agent",
+    "tech_support_agent"
+  ],
+  "sessions": [
+    {
+      "session_id": "5596e9712c741e31",
+      "trace_id": "5596e9712c741e316a69736f4ef06a5a",
+      "input_query": "My dashboard shows error 500 after login, and I need steps to fix it.",
+      "final_output": "**What’s happening?**  \nA 500 Internal Server Error means the web‑server (Apache, Nginx, etc.) encountered an unexpected condition that prevented it from completing the request. In a dashboard context it usually points to:\n\n| Possible cause | Typical symptom | Quick fix |\n|----------------|-----------------|-----------|\n| Corrupt or missing files | Dashboard fails to load after login | Re‑upload the core files |\n| Permission errors | 500 after login | Correct file/folder permissions |\n| PHP memory limit / timeout | Dashboard hangs | Increase memory limit or timeout |\n| Plugin / theme conflict | Dashboard shows 500 | Disable all plugins / switch theme |\n| Server‑side misconfiguration | 500 on any page | Check server logs / .htaccess |\n\nBelow is a step‑by‑step checklist that covers the most common scenarios. Pick the steps that match your environment (WordPress, custom PHP app, etc.). If you’re not comfortable editing files or accessing logs, let me know and I’ll guide you through the process or hand the issue over to a senior engineer.\n\n---\n\n## 1. Verify the Error Source\n\n1. **Open the browser console**  \n   - Right‑click → *Inspect* → *Console* tab.  \n   - Look for any JavaScript errors that might hint at a missing resource.\n\n2. **Check the server logs**  \n   - **Apache**: `error.log` (often `/var/log/apache2/error.log` or `/var/log/httpd/error_log`).  \n   - **Nginx**: `error.log` (usually `/var/log/nginx/error.log`).  \n   - **PHP**: `php_error.log` or the log defined in `php.ini`.  \n   - Look for the timestamp that matches your login attempt. The log entry will often contain the exact file or line that caused the crash.\n\n3. **Enable WordPress debug mode** (if applicable)  \n   ```php\n   // wp-config.php\n   define( 'WP_DEBUG', true );\n   define( 'WP_DEBUG_LOG', true );\n   define( 'WP_DEBUG_DISPLAY', false );\n   ```\n   After reproducing the error, check `wp-content/debug.log`.\n\n---\n\n## 2. Common Fixes\n\n### A. File Corruption / Missing Core Files\n\n| Platform | Action |\n|----------|--------|\n| **WordPress** | 1. Download a fresh copy of WordPress from wordpress.org.<br>2. Replace `wp-admin` and `wp-includes` folders via FTP/SFTP.<br>3. Keep `wp-content` untouched. |\n| **Custom PHP** | Re‑upload the application’s core files from a known good backup. |\n\n> **Tip:** After replacing files, clear the browser cache and try logging in again.\n\n---\n\n### B. Permission Issues\n\n| File/Folder | Desired Permission | Command (Linux) |\n|-------------|--------------------|-----------------|\n| All files | `644` | `find /path/to/app -type f -exec chmod 644 {} \\;` |\n| All directories | `755` | `find /path/to/app -type d -exec chmod 755 {} \\;` |\n| `wp-config.php` (WordPress) | `600` | `chmod 600 wp-config.php` |\n\n> **Why?** Incorrect permissions can prevent PHP from reading configuration files, leading to a 500 error.\n\n---\n\n### C. PHP Memory / Execution Time\n\n| Setting | Typical Value | Where to change |\n|---------|---------------|-----------------|\n| `memory_limit` | `256M` or higher | `php.ini` or `.htaccess` (`php_value memory_limit 256M`) |\n| `max_execution_time` | `30` seconds | `php.ini` or `.htaccess` (`php_value max_execution_time 30`) |\n\n> **How to test:** Create a `phpinfo.php` file with `<?php phpinfo(); ?>` and open it in the browser. Verify the values.\n\n---\n\n### D. Plugin / Theme Conflict (WordPress)\n\n1. **Disable all plugins**  \n   - Via FTP: rename `wp-content/plugins` to `plugins_old`.  \n   - If the dashboard loads, one of the plugins is the culprit.\n\n2. **Re‑enable plugins one by one**  \n   - Rename back to `plugins`.  \n   - Activate each plugin from the admin panel until the error reappears.  \n   - The last activated plugin is the offender.\n\n3. **Switch to a default theme**  \n   - Go to *Appearance → Themes* and activate *Twenty Twenty‑Three* (or any default).  \n   - If the error disappears, the theme is the issue.\n\n---\n\n### E. Server‑Side Misconfiguration\n\n| File | What to check |\n|------|---------------|\n| `.htaccess` (Apache) | Look for malformed directives, `RewriteEngine Off`, or `ErrorDocument` pointing to a non‑existent file. |\n| `nginx.conf` or site block | Ensure `root` and `index` directives are correct. |\n| PHP‑FPM pool config | Verify `listen` and `pm.max_children` values. |\n\n> **Fix:** Restore a known good `.htaccess` or Nginx config, or comment out suspicious lines.\n\n---\n\n## 3. Quick “One‑Click” Fixes (if you have SSH)\n\n```bash\n# 1. Clear cache (WordPress)\nwp cache flush\n\n# 2. Re‑install core (WordPress)\nwp core download --force\n\n# 3. Reset permissions\nfind /var/www/html -type f -exec chmod 644 {} \\;\nfind /var/www/html -type d -exec chmod 755 {} \\;\nchmod 600 /var/www/html/wp-config.php\n\n# 4. Restart services\nsudo systemctl restart apache2   # or nginx\nsudo systemctl restart php-fpm\n```\n\n> **Note:** Replace `/var/www/html` with your actual document root.\n\n---\n\n## 4. If the Problem Persists\n\n1. **Check for .htaccess or Nginx rules that redirect after login** – a mis‑configured redirect can trigger a 500 if the target URL is invalid.\n2. **Look for database connection errors** – a corrupted `wp-config.php` or wrong credentials can cause a 500.\n3. **Contact your hosting provider** – they can inspect server‑side logs that you don’t have access to.\n\n---\n\n## 5. Escalation\n\nIf after following the above steps the dashboard still throws a 500 error, please provide:\n\n- The exact error message from the server logs (first 10 lines after the timestamp).\n- Whether you’re using WordPress, a custom PHP app, or another platform.\n- Any recent changes (plugin installs, theme updates, server upgrades).\n\nWith that information, I can dive deeper or hand the ticket over to a senior engineer for a more detailed investigation.\n\n---\n\n**Next steps for you:**  \n1. Grab the server logs (or ask your host to share the relevant section).  \n2. Run through the “Common Fixes” checklist that matches your environment.  \n3. Let me know the outcome or any new error messages you see.\n\nI’m here to help—just ping me back with the details!",
+      "route_taken": "tech_support_agent",
+      "start_time": "2026-03-10T09:39:04.372340",
+      "end_time": "2026-03-10T09:39:17.875867",
+      "duration_ms": 13503.5271,
+      "handoffs": [
+        {
+          "source_agent": "triage_agent",
+          "target_agent": "tech_support_agent",
+          "timestamp": "2026-03-10T09:39:07.848426",
+          "step": 1
+        }
+      ],
+      "agent_invocations": [
+        {
+          "step_id": "step-1",
+          "agent_name": "triage_agent",
+          "step": 1,
+          "start_time": "2026-03-10T09:39:06.422229",
+          "end_time": "2026-03-10T09:39:07.852058",
+          "duration_ms": 1429.828864,
+          "status": "OK",
+          "intent": "tech_support",
+          "next_agent": "tech_support_agent",
+          "available_agents": [
+            "billing_agent",
+            "tech_support_agent"
+          ]
+        },
+        {
+          "step_id": "step-2",
+          "agent_name": "tech_support_agent",
+          "step": 2,
+          "start_time": "2026-03-10T09:39:07.855847",
+          "end_time": "2026-03-10T09:39:09.119117",
+          "duration_ms": 1263.270144,
+          "status": "OK",
+          "intent": "process_tech_tools",
+          "next_agent": null,
+          "available_agents": []
+        },
+        {
+          "step_id": "step-3",
+          "agent_name": "tech_support_agent",
+          "step": 4,
+          "start_time": "2026-03-10T09:39:11.399092",
+          "end_time": "2026-03-10T09:39:17.865264",
+          "duration_ms": 6466.171904,
+          "status": "OK",
+          "intent": "end",
+          "next_agent": null,
+          "available_agents": []
+        }
+      ],
+      "active_agents": [
+        "tech_support_agent",
+        "triage_agent"
+      ]
+    }
+  ],
+  "total_agents": 3,
+  "total_participating_agents": 2,
+  "total_sessions": 1
+}

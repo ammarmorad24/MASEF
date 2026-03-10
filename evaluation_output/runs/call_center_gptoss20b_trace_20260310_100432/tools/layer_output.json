@@ -1,0 +1,163 @@
+{
+  "framework_name": "call_center",
+  "export_time": "2026-03-10T09:39:17.898840",
+  "tool_profiles": {
+    "query_database": {
+      "tool_name": "query_database",
+      "description": "Execute a SQL query against the call center database.\n\nUse this to look up:\n- User information (users table: id, name, email, plan_type)\n- Transaction status (transactions table: id, user_id, amount, status, description, created_at)\n\nExamples:\n- Find transaction: SELECT * FROM transactions WHERE id = 881\n- Find user: SELECT * FROM users WHERE id = 1\n- Join tables: SELECT u.name, t.* FROM transactions t JOIN users u ON t.user_id = u.id WHERE t.id = 881\n\nArgs:\n    query: A valid SQL SELECT query\n\nReturns:\n    Query results as formatted text, or error message",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "billing_agent"
+      ],
+      "invoked": false,
+      "invocation_count": 0
+    },
+    "search_web": {
+      "tool_name": "search_web",
+      "description": "Search the web for technical documentation and troubleshooting guides.\n\nUse this when helping with:\n- Error messages and stack traces\n- Bug reports and known issues\n- How-to questions about features\n- Documentation lookups\n\nArgs:\n    query: Search query for technical information\n\nReturns:\n    Search results with relevant snippets",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "tech_support_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 1
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "5596e9712c741e31",
+      "trace_id": "5596e9712c741e316a69736f4ef06a5a",
+      "tool_invocations": [
+        {
+          "invocation_id": "chatcmpl-tool-6d56a5231e70473ba638572db6a22ba5",
+          "tool_name": "search_web",
+          "calling_agent": "unknown",
+          "arguments": {
+            "query": "dashboard error 500 after login steps to fix"
+          },
+          "result": "In this guide, we'll demystify the 500 Internal Server Error : what it is, why it happens, and step -by- step solutions to fix it—whether you're a regular user or a website developer/owner. If 500 errors persist afterward, continue with the troubleshooting steps below to identify an unrelated issue—or reach out to support for help. How to Fix the 500 Internal Server Error ? A \" 500 Internal Server Error \" is a message you might see when browsing the web. It means something went wrong on the website's server, but the server can't pinpoint the exact issue. WordPress dashboard not loading after login ? Blank screen, redirect loop, or stuck loading? Learn all proven fixes with step -by- step solutions. Tired of facing the 500 internal server error ? Explore 9 simple solutions with screenshots to fix the WordPress 500 Internal Server Error in this guide.",
+          "status": "success",
+          "start_time": "2026-03-10T09:39:09.127348",
+          "end_time": "2026-03-10T09:39:11.390011",
+          "duration_ms": 2262.663168,
+          "llm_prompt_tokens": 289,
+          "llm_completion_tokens": 52,
+          "llm_total_tokens": 341,
+          "llm_cost": 1.595e-05,
+          "llm_model": "openai/gpt-oss-20b",
+          "span_id": "fde3b20d0313260e",
+          "parent_span_id": "a8db14a0969daf2d",
+          "session_id": "call-center-gptoss20b-run",
+          "step": 3
+        },
+        {
+          "invocation_id": "tool-1",
+          "tool_name": "duckduckgo_search",
+          "calling_agent": "unknown",
+          "arguments": {
+            "raw_input": "dashboard error 500 after login steps to fix"
+          },
+          "result": "In this guide, we'll demystify the 500 Internal Server Error : what it is, why it happens, and step -by- step solutions to fix it—whether you're a regular user or a website developer/owner. If 500 errors persist afterward, continue with the troubleshooting steps below to identify an unrelated issue—or reach out to support for help. How to Fix the 500 Internal Server Error ? A \" 500 Internal Server Error \" is a message you might see when browsing the web. It means something went wrong on the website's server, but the server can't pinpoint the exact issue. WordPress dashboard not loading after login ? Blank screen, redirect loop, or stuck loading? Learn all proven fixes with step -by- step solutions. Tired of facing the 500 internal server error ? Explore 9 simple solutions with screenshots to fix the WordPress 500 Internal Server Error in this guide.",
+          "status": "error",
+          "start_time": "2026-03-10T09:39:09.133800",
+          "end_time": "2026-03-10T09:39:11.386391",
+          "duration_ms": 2252.591104,
+          "llm_prompt_tokens": null,
+          "llm_completion_tokens": null,
+          "llm_total_tokens": null,
+          "llm_cost": null,
+          "llm_model": null,
+          "span_id": "3db0116d80dbd64b",
+          "parent_span_id": "9f39d2eaedd7e25f",
+          "session_id": null,
+          "step": null
+        }
+      ],
+      "agent_knowledge": {
+        "unknown": {
+          "agent_name": "unknown",
+          "tool_results": [
+            {
+              "invocation_id": "tool-1",
+              "tool_name": "duckduckgo_search",
+              "calling_agent": "unknown",
+              "arguments": {
+                "raw_input": "dashboard error 500 after login steps to fix"
+              },
+              "result": "In this guide, we'll demystify the 500 Internal Server Error : what it is, why it happens, and step -by- step solutions to fix it—whether you're a regular user or a website developer/owner. If 500 errors persist afterward, continue with the troubleshooting steps below to identify an unrelated issue—or reach out to support for help. How to Fix the 500 Internal Server Error ? A \" 500 Internal Server Error \" is a message you might see when browsing the web. It means something went wrong on the website's server, but the server can't pinpoint the exact issue. WordPress dashboard not loading after login ? Blank screen, redirect loop, or stuck loading? Learn all proven fixes with step -by- step solutions. Tired of facing the 500 internal server error ? Explore 9 simple solutions with screenshots to fix the WordPress 500 Internal Server Error in this guide.",
+              "status": "error",
+              "start_time": "2026-03-10T09:39:09.133800",
+              "end_time": "2026-03-10T09:39:11.386391",
+              "duration_ms": 2252.591104,
+              "llm_prompt_tokens": null,
+              "llm_completion_tokens": null,
+              "llm_total_tokens": null,
+              "llm_cost": null,
+              "llm_model": null,
+              "span_id": "3db0116d80dbd64b",
+              "parent_span_id": "9f39d2eaedd7e25f",
+              "session_id": null,
+              "step": null
+            },
+            {
+              "invocation_id": "chatcmpl-tool-6d56a5231e70473ba638572db6a22ba5",
+              "tool_name": "search_web",
+              "calling_agent": "unknown",
+              "arguments": {
+                "query": "dashboard error 500 after login steps to fix"
+              },
+              "result": "In this guide, we'll demystify the 500 Internal Server Error : what it is, why it happens, and step -by- step solutions to fix it—whether you're a regular user or a website developer/owner. If 500 errors persist afterward, continue with the troubleshooting steps below to identify an unrelated issue—or reach out to support for help. How to Fix the 500 Internal Server Error ? A \" 500 Internal Server Error \" is a message you might see when browsing the web. It means something went wrong on the website's server, but the server can't pinpoint the exact issue. WordPress dashboard not loading after login ? Blank screen, redirect loop, or stuck loading? Learn all proven fixes with step -by- step solutions. Tired of facing the 500 internal server error ? Explore 9 simple solutions with screenshots to fix the WordPress 500 Internal Server Error in this guide.",
+              "status": "success",
+              "start_time": "2026-03-10T09:39:09.127348",
+              "end_time": "2026-03-10T09:39:11.390011",
+              "duration_ms": 2262.663168,
+              "llm_prompt_tokens": 289,
+              "llm_completion_tokens": 52,
+              "llm_total_tokens": 341,
+              "llm_cost": 1.595e-05,
+              "llm_model": "openai/gpt-oss-20b",
+              "span_id": "fde3b20d0313260e",
+              "parent_span_id": "a8db14a0969daf2d",
+              "session_id": "call-center-gptoss20b-run",
+              "step": 3
+            }
+          ]
+        }
+      },
+      "total_tool_calls": 2,
+      "successful_tool_calls": 1,
+      "failed_tool_calls": 1,
+      "total_tool_time_ms": 4515.254272
+    }
+  ],
+  "total_tools": 2,
+  "total_invoked_tools": 1,
+  "total_tool_calls": 2,
+  "total_tool_time_ms": 4515.254272,
+  "total_prompt_tokens": 289,
+  "total_completion_tokens": 52,
+  "total_tokens": 341,
+  "total_cost": 1.595e-05
+}
