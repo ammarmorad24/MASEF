@@ -80,7 +80,7 @@ Currently shipped examples:
 ```
 MASEF/
 ├── run_example.py              # Generic CLI entry point (adapter)
-├── run_evaluation.py           # Evaluation pipeline runner
+├── run_evaluation.py           # Layer orchestrator (single layer or all layers)
 ├── run_hallucination_only.py   # Standalone hallucination check
 ├── dashboard.py                # Streamlit visualization dashboard
 ├── requirements.txt            # Python dependencies
@@ -118,21 +118,27 @@ MASEF/
 │       └── state.py            #     ResearchTeamState TypedDict
 │
 ├── layers/                     # Evaluation layers
+│   ├── common/                 #     Shared output layout and run metadata
 │   ├── config.py               #     Layer configuration
-│   ├── agents/                 #     Agent-level evaluation
-│   ├── artifact/               #     Fact table, hallucination analysis
+│   ├── agents/                 #     Agent-level evaluation + metrics
+│   │   └── metrics/            #       loop_detection, upr
+│   ├── artifact/               #     Facts + artifact metrics
+│   │   ├── main.py             #       facts / hallucination / roscoe / all
 │   │   ├── fact_table.py
-│   │   ├── hallucination.py
+│   │   ├── metrics/            #       hallucination, roscoe
 │   │   └── trace_filter.py
 │   └── tools/                  #     Tool-level evaluation
 │
 ├── traces/                     # Trace JSON outputs
 │   └── latest_trace.json
 │
-└── evaluation_output/          # Evaluation results
-    ├── fact_table_*.json
-    ├── hallucination_analysis_*.json
-    └── filtered_trace.json
+└── evaluation_output/          # Run-based evaluation results
+  └── runs/
+    └── <run_id>/
+      ├── manifest.json
+      ├── agents/
+      ├── tools/
+      └── artifact/
 ```
 
 ---
@@ -171,7 +177,7 @@ python run_example.py --example research_team --query "AI Ethics" --trace-output
 ### 4. Run Evaluation
 
 ```bash
-python run_evaluation.py -t traces/latest_trace.json
+python run_evaluation.py --layer all -t traces/latest_trace.json
 ```
 
 ### 5. View Dashboard

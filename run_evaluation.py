@@ -1,283 +1,125 @@
 #!/usr/bin/env python
-"""
-MAS Evaluation Runner
-=====================
+"""Top-level MASEF runner for one layer or all layers."""
 
-Two modes, controlled via CLI flags:
-
-  MODE 1 – FACTS ONLY  (--facts-only)
-    Generate the fact table from a raw trace. No evaluation.
-    python run_evaluation.py --facts-only -t traces/latest_trace.json
-
-  MODE 2 – EVALUATE  (default, or --evaluate)
-    Run hallucination analysis + ROSCOE scoring on an *existing* fact table.
-    python run_evaluation.py --evaluate -f evaluation_output/fact_table_xxx.json
-
-  You can also do BOTH in one shot (no mode flag):
-    python run_evaluation.py -t traces/latest_trace.json
-    This generates the fact table, then immediately evaluates it.
-"""
+from __future__ import annotations
 
 import argparse
 import os
 import sys
 from pathlib import Path
-from datetime import datetime
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 from layers import config
-from layers.artifact import FactTableGenerator, HallucinationMetric, RoscoeFactScorer
+from layers.agents.main import run_agent_layer
+from layers.artifact.main import ARTIFACT_STEPS, run_artifact_layer
+from layers.tools.main import run_tool_layer
 
 
-# ================================================================== #
-#  Step runners
-# ================================================================== #
-
-def generate_fact_table(
-    trace_file: str,
-    output_dir: str,
-    model: str = None,
-) -> dict:
-    """
-    STEP 1 – Extract facts from a trace file using the LLM.
-
-    Returns:
-        dict with 'fact_table' data and 'fact_table_path'.
-    """
-    os.makedirs(output_dir, exist_ok=True)
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    fact_table_path = os.path.join(output_dir, f"fact_table_{timestamp}.json")
-
-    print("=" * 60)
-    print("  FACT TABLE GENERATION")
-    print("=" * 60)
-    print(f"  Trace  : {trace_file}")
-    print(f"  Output : {fact_table_path}")
-
-    generator = FactTableGenerator(model=model)
-    fact_table = generator.generate_fact_table(trace_file, fact_table_path)
-
-    summary = fact_table.get("summary", {})
-    print(f"\n  [OK] Fact table generated -> {fact_table_path}")
-    print(f"     Total facts       : {summary.get('total_facts', 0)}")
-    print(f"     Tool facts (GT)   : {summary.get('tool_facts_count', 0)}")
-    print(f"     Agent facts       : {summary.get('agent_facts_count', 0)}")
-    print("=" * 60)
-
-    return {"fact_table": fact_table, "fact_table_path": fact_table_path}
-
-
-def run_evaluation(
-    fact_table_path: str,
-    output_dir: str,
-    roscoe_groups: list = None,
-) -> dict:
-    """
-    STEP 2+3 – Hallucination analysis + ROSCOE scoring on an existing fact table.
-
-    Returns:
-        dict with hallucination_analysis and roscoe_scores.
-    """
-    os.makedirs(output_dir, exist_ok=True)
-    roscoe_groups = roscoe_groups or ["semantic"]
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-
-    analysis_path = os.path.join(output_dir, f"hallucination_analysis_{timestamp}.json")
-    roscoe_path   = os.path.join(output_dir, f"roscoe_scores_{timestamp}.json")
-
-    print("=" * 60)
-    print("  ARTIFACT-LAYER EVALUATION")
-    print("=" * 60)
-    print(f"  Fact table : {fact_table_path}")
-    print(f"  Output     : {output_dir}")
-    print(f"  ROSCOE     : {', '.join(roscoe_groups)}")
-
-    results = {
-        "fact_table_path": fact_table_path,
-        "hallucination_analysis": None,
-        "roscoe_scores": None,
-    }
-
-    # ---- Hallucination Analysis ---- #
-    print("\n" + "-" * 50)
-    print("  STEP 1 / 2 : Hallucination Analysis")
-    print("-" * 50)
-
-    try:
-        metric = HallucinationMetric()
-        analysis = metric.analyze(fact_table_path, analysis_path)
-        metric.print_report(analysis)
-        results["hallucination_analysis"] = analysis
-        results["analysis_path"] = analysis_path
-    except ImportError as e:
-        print(f"\n[WARN] Missing dependency: pip install sentence-transformers scikit-learn")
-        print(f"  ({e})")
-    except Exception as e:
-        print(f"\n[ERROR] Hallucination analysis failed: {e}")
-
-    # ---- ROSCOE Reasoning Scores ---- #
-    print("\n" + "-" * 50)
-    print("  STEP 2 / 2 : ROSCOE Reasoning Scores")
-    print("-" * 50)
-
-    try:
-        scorer = RoscoeFactScorer(score_groups=roscoe_groups)
-        roscoe_result = scorer.score_fact_table(fact_table_path, roscoe_path)
-        scorer.print_report(roscoe_result)
-        results["roscoe_scores"] = roscoe_result
-        results["roscoe_path"] = roscoe_path
-    except ImportError as e:
-        print(f"\n[WARN] Missing dependency: pip install sentence-transformers transformers torch")
-        print(f"  ({e})")
-    except Exception as e:
-        print(f"\n[ERROR] ROSCOE scoring failed: {e}")
-
-    # ---- Summary ---- #
-    print_eval_summary(results)
-    return results
-
-
-def print_eval_summary(results: dict):
-    """Print evaluation summary."""
-    print("\n" + "=" * 60)
-    print("  EVALUATION COMPLETE")
-    print("=" * 60)
-
-    if results.get("hallucination_analysis"):
-        h = results["hallucination_analysis"].get("summary", {})
-        print(f"\n  [Hallucination] -> {results.get('analysis_path', 'N/A')}")
-        print(f"     Groundedness      : {h.get('groundedness_score', 0):.2%}")
-        print(f"     Hallucination rate: {h.get('hallucination_rate', 0):.2%}")
-        print(f"     Grounded          : {h.get('grounded_facts', 0)}")
-        print(f"     Ungrounded        : {h.get('ungrounded_facts', 0)}")
-    else:
-        print("\n  [Hallucination] -> failed (see warnings above)")
-
-    if results.get("roscoe_scores"):
-        scores = results["roscoe_scores"].get("scores", {})
-        print(f"\n  [ROSCOE] -> {results.get('roscoe_path', 'N/A')}")
-        for name, value in scores.items():
-            print(f"     {name:<30s}: {value:.4f}")
-    else:
-        print("\n  [ROSCOE] -> failed (see warnings above)")
-
-    print("\n" + "=" * 60)
-
-
-# ================================================================== #
-#  CLI
-# ================================================================== #
-
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
-        description="MASEF Artifact-Layer: fact extraction & evaluation",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Modes:
-  --facts-only   Generate fact table from a trace (no evaluation)
-  --evaluate     Run evaluation on an existing fact table
-  (neither)      Full pipeline: generate facts then evaluate
-
-Examples:
-  # 1) Extract facts only
-  python run_evaluation.py --facts-only -t traces/latest_trace.json
-
-  # 2) Evaluate an existing fact table
-  python run_evaluation.py --evaluate -f evaluation_output/fact_table_xxx.json
-
-  # 3) Full pipeline (facts + evaluation in one shot)
-  python run_evaluation.py -t traces/latest_trace.json
-
-  # 4) Full pipeline with all ROSCOE groups
-  python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic inference language
-        """,
-    )
-
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--facts-only",
-        action="store_true",
-        help="Only generate the fact table from a trace (no evaluation).",
-    )
-    mode.add_argument(
-        "--evaluate",
-        action="store_true",
-        help="Only run evaluation (hallucination + ROSCOE) on an existing fact table.",
-    )
-
-    parser.add_argument(
-        "-t", "--trace-file",
-        help="Path to trace JSON file (required for --facts-only or full pipeline).",
+        description="Run one MASEF layer or the full evaluation stack."
     )
     parser.add_argument(
-        "-f", "--fact-table",
-        help="Path to an existing fact table JSON (required for --evaluate).",
+        "--layer",
+        choices=["agents", "tools", "artifact", "all"],
+        default="all",
+        help="Which layer to run.",
     )
     parser.add_argument(
-        "-o", "--output-dir",
+        "--artifact-step",
+        choices=ARTIFACT_STEPS,
+        default="all",
+        help="Artifact sub-step when --layer artifact is selected.",
+    )
+    parser.add_argument("-t", "--trace-file", help="Trace JSON path.")
+    parser.add_argument("-f", "--fact-table", help="Existing fact table JSON path.")
+    parser.add_argument(
+        "-o",
+        "--output-dir",
         default=config.DEFAULT_OUTPUT_DIR,
-        help=f"Output directory (default: {config.DEFAULT_OUTPUT_DIR}).",
+        help=f"Output root directory (default: {config.DEFAULT_OUTPUT_DIR}).",
     )
+    parser.add_argument("--run-id", default=None, help="Reuse or force a specific run directory name.")
     parser.add_argument(
         "--roscoe-groups",
         nargs="+",
         default=["semantic", "inference", "language"],
         choices=["semantic", "inference", "language"],
-        help="ROSCOE score groups (default: all three).",
+        help="ROSCOE score groups.",
     )
     parser.add_argument(
-        "-k", "--api-key",
-        help="OpenRouter API key (or set OPENROUTER_API_KEY env var).",
+        "--agent-metrics",
+        nargs="+",
+        default=["loop_detection", "upr"],
+        choices=["loop_detection", "upr"],
+        help="Agent metrics to compute when running the agent layer.",
     )
-    parser.add_argument(
-        "-m", "--model",
-        default=None,
-        help=f"LLM model for fact extraction (default: {config.FACT_LLM_MODEL}).",
-    )
-
+    parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     args = parser.parse_args()
 
-    # -------------------------------------------------------------- #
-    #  Mode: --facts-only
-    # -------------------------------------------------------------- #
-    if args.facts_only:
+    if args.layer in {"agents", "tools", "all"}:
         if not args.trace_file:
-            parser.error("--facts-only requires -t / --trace-file")
+            parser.error("--trace-file is required for agents, tools, or all layers.")
         if not os.path.exists(args.trace_file):
-            print(f"Error: Trace file not found: {args.trace_file}")
-            sys.exit(1)
-        generate_fact_table(args.trace_file, args.output_dir, model=args.model)
-        return
+            parser.error(f"Trace file not found: {args.trace_file}")
 
-    # -------------------------------------------------------------- #
-    #  Mode: --evaluate  (on existing fact table)
-    # -------------------------------------------------------------- #
-    if args.evaluate:
-        if not args.fact_table:
-            parser.error("--evaluate requires -f / --fact-table")
-        if not os.path.exists(args.fact_table):
-            print(f"Error: Fact table not found: {args.fact_table}")
-            sys.exit(1)
-        run_evaluation(args.fact_table, args.output_dir, roscoe_groups=args.roscoe_groups)
-        return
+    if args.layer == "artifact":
+        if args.artifact_step in {"facts", "all"} and not args.trace_file:
+            parser.error("Artifact facts/all requires --trace-file.")
+        if args.artifact_step in {"hallucination", "roscoe"} and not args.fact_table:
+            parser.error("Artifact hallucination/roscoe requires --fact-table.")
+        if args.trace_file and not os.path.exists(args.trace_file):
+            parser.error(f"Trace file not found: {args.trace_file}")
+        if args.fact_table and not os.path.exists(args.fact_table):
+            parser.error(f"Fact table not found: {args.fact_table}")
 
-    # -------------------------------------------------------------- #
-    #  Default: full pipeline  (facts → evaluate)
-    # -------------------------------------------------------------- #
-    if not args.trace_file:
-        parser.error("Provide -t / --trace-file for the full pipeline, "
-                      "or use --facts-only / --evaluate for individual steps.")
-    if not os.path.exists(args.trace_file):
-        print(f"Error: Trace file not found: {args.trace_file}")
-        sys.exit(1)
+    results: dict[str, dict] = {}
 
-    # Step 1: generate fact table
-    ft_result = generate_fact_table(args.trace_file, args.output_dir, model=args.model)
+    if args.layer in {"agents", "all"}:
+        results["agents"] = run_agent_layer(
+            args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            metrics=args.agent_metrics,
+        )
+        args.run_id = results["agents"]["run_id"]
 
-    # Step 2+3: evaluate it
-    print()  # blank line between the two stages
-    run_evaluation(ft_result["fact_table_path"], args.output_dir, roscoe_groups=args.roscoe_groups)
+    if args.layer in {"tools", "all"}:
+        results["tools"] = run_tool_layer(
+            args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+        )
+        args.run_id = results["tools"]["run_id"]
+
+    if args.layer == "artifact":
+        results["artifact"] = run_artifact_layer(
+            step=args.artifact_step,
+            trace_file=args.trace_file,
+            fact_table_path=args.fact_table,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            model=args.model,
+            roscoe_groups=args.roscoe_groups,
+        )
+    elif args.layer == "all":
+        results["artifact"] = run_artifact_layer(
+            step="all",
+            trace_file=args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            model=args.model,
+            roscoe_groups=args.roscoe_groups,
+        )
+
+    if results:
+        print("\n" + "=" * 60)
+        print("  RUN COMPLETE")
+        print("=" * 60)
+        for layer_name, layer_result in results.items():
+            print(f"  {layer_name:<8} -> run_id={layer_result.get('run_id', 'n/a')}")
+        print("=" * 60)
 
 
 if __name__ == "__main__":

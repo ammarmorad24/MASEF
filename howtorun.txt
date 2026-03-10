@@ -12,31 +12,53 @@ python run_example.py --example research_team --query "Time Complexity Analysis 
 
 
 # ============================================================
-#  3. Evaluation – three modes
+#  3. Evaluation – layer-first structure
 # ============================================================
 
-# MODE A: Extract facts only (no evaluation, just builds the fact table from a trace)
-python run_evaluation.py --facts-only -t traces/latest_trace.json
+# Run all layers in one run folder
+python run_evaluation.py --layer all -t traces/latest_trace.json
 
-# MODE B: Evaluate an existing fact table (hallucination + ROSCOE, no LLM needed)
-python run_evaluation.py --evaluate -f evaluation_output/fact_table_xxx.json
+# Run only the agent layer + its metrics
+python run_evaluation.py --layer agents -t traces/latest_trace.json
 
-# MODE C: Full pipeline – extract facts THEN evaluate, all in one shot
-python run_evaluation.py -t traces/latest_trace.json
+# Run only the tool layer
+python run_evaluation.py --layer tools -t traces/latest_trace.json
+
+# Run artifact facts only
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
+
+# Run artifact hallucination only on an existing fact table
+python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json
+
+# Run artifact ROSCOE only on an existing fact table
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json
+
+# Run full artifact pipeline only
+python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
 
 
 # ============================================================
 #  Optional flags
 # ============================================================
 
-# Change output directory
-python run_evaluation.py -t traces/latest_trace.json -o results/
+# Change output root directory
+python run_evaluation.py --layer all -t traces/latest_trace.json -o results/
 
-# Run only specific ROSCOE score groups (default is semantic only – fast)
-python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic
+# Run only specific ROSCOE score groups
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json --roscoe-groups semantic
 
 # Run all ROSCOE groups (slower: loads NLI + PPL + grammar models)
-python run_evaluation.py -t traces/latest_trace.json --roscoe-groups semantic inference language
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json --roscoe-groups semantic inference language
 
 # Override the LLM model used for fact extraction
-python run_evaluation.py -t traces/latest_trace.json -m openai/gpt-4o
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json -m openai/gpt-4o
+
+
+# ============================================================
+#  4. Direct layer commands
+# ============================================================
+
+python -m layers.agents.main --trace traces/latest_trace.json
+python -m layers.tools.main --trace traces/latest_trace.json
+python -m layers.artifact.main facts --trace traces/latest_trace.json
+python -m layers.artifact.main roscoe --fact-table evaluation_output/runs/<run_id>/artifact/facts/fact_table.json

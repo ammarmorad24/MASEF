@@ -27,3 +27,4 @@ KG_CONTRADICTION_MODE = "semantic" # "strict", "relaxed", or "semantic" value ma
 
 # Output Settings
 DEFAULT_OUTPUT_DIR = "evaluation_output"
+DEFAULT_RUNS_DIR = "evaluation_output/runs"

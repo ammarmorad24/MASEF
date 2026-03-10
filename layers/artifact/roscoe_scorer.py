@@ -154,7 +154,7 @@ class RoscoeFactScorer:
     Usage::
 
         scorer = RoscoeFactScorer(score_groups=["semantic"])
-        results = scorer.score_fact_table("evaluation_output/fact_table_xxx.json")
+        results = scorer.score_fact_table("evaluation_output/runs/<run_id>/artifact/facts/fact_table.json")
         scorer.print_report(results)
 
     Args:

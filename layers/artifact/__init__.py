@@ -4,8 +4,7 @@
 # from MAS traces
 
 from layers.artifact.fact_table import FactTableGenerator, Fact
-from layers.artifact.hallucination import HallucinationMetric
-from layers.artifact.roscoe_scorer import RoscoeFactScorer
+from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer
 
 __all__ = [
     "FactTableGenerator",
