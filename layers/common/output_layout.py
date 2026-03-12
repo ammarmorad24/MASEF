@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+
+DEFAULT_OUTPUT_ROOT = Path("evaluation_output")
+
+
+@dataclass(frozen=True)
+class RunLayout:
+    output_root: Path
+    example_name: str
+    example_dir: Path
+    manifest_path: Path
+    trace_info_path: Path
+    agents_output_path: Path
+    tools_output_path: Path
+    artifact_output_path: Path
+    fact_table_path: Path
+    hallucination_path: Path
+    roscoe_path: Path
+    # Layer traces outputs (rich I/O with span linkage)
+    artifact_layer_traces_path: Path
+    agents_layer_traces_path: Path
+    tools_layer_traces_path: Path
+
+    def agent_metric_path(self, metric_name: str) -> Path:
+        return self.example_dir / f"agents_{metric_name}.json"
+
+
+def _extract_example_name(trace_file: str | Path | None = None, run_id: str | None = None) -> str:
+    if run_id:
+        return run_id
+    if not trace_file:
+        return "manual"
+    stem = Path(trace_file).stem
+    examples_dir = Path(__file__).resolve().parent.parent.parent / "examples"
+    if examples_dir.is_dir():
+        for entry in sorted(examples_dir.iterdir(), key=lambda p: len(p.name), reverse=True):
+            if entry.is_dir() and not entry.name.startswith(("_", ".")) and stem.startswith(entry.name):
+                return entry.name
+    return stem
+
+
+def _create_layout(output_root: Path, example_name: str) -> RunLayout:
+    example_dir = output_root / example_name
+    example_dir.mkdir(parents=True, exist_ok=True)
+
+    return RunLayout(
+        output_root=output_root,
+        example_name=example_name,
+        example_dir=example_dir,
+        manifest_path=example_dir / "manifest.json",
+        trace_info_path=example_dir / "trace_info.json",
+        agents_output_path=example_dir / "agents_layer_output.json",
+        tools_output_path=example_dir / "tools_layer_output.json",
+        artifact_output_path=example_dir / "artifact_layer_output.json",
+        fact_table_path=example_dir / "fact_table.json",
+        hallucination_path=example_dir / "hallucination.json",
+        roscoe_path=example_dir / "roscoe.json",
+        # Layer traces outputs
+        artifact_layer_traces_path=example_dir / "artifact_layer_traces.json",
+        agents_layer_traces_path=example_dir / "agents_layer_traces.json",
+        tools_layer_traces_path=example_dir / "tools_layer_traces.json",
+    )
+
+
+def ensure_run_layout(
+    output_root: str | Path | None = None,
+    *,
+    trace_file: str | Path | None = None,
+    run_id: str | None = None,
+) -> RunLayout:
+    root = Path(output_root) if output_root else DEFAULT_OUTPUT_ROOT
+    return _create_layout(root, _extract_example_name(trace_file=trace_file, run_id=run_id))
+
+
+def infer_run_layout(
+    artifact_path: str | Path,
+    output_root: str | Path | None = None,
+    *,
+    run_id: str | None = None,
+) -> RunLayout:
+    path = Path(artifact_path).resolve()
+    expected_root = Path(output_root).resolve() if output_root else DEFAULT_OUTPUT_ROOT.resolve()
+    example_dir = path.parent
+    if example_dir.parent == expected_root:
+        return _create_layout(expected_root, example_dir.name)
+    return ensure_run_layout(output_root=output_root, run_id=run_id)
+
+
+def write_json(path: str | Path, payload: Any) -> Path:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, ensure_ascii=False)
+    return target
+
+
+def update_run_manifest(
+    layout: RunLayout,
+    *,
+    trace_file: str | Path | None = None,
+    selected_layers: list[str] | None = None,
+    extra: dict[str, Any] | None = None,
+) -> None:
+    manifest: dict[str, Any] = {}
+    if layout.manifest_path.exists():
+        manifest = json.loads(layout.manifest_path.read_text(encoding="utf-8"))
+
+    manifest.update(
+        {
+            "example_name": layout.example_name,
+            "updated_at": datetime.now().isoformat(),
+            "trace_file": str(trace_file) if trace_file else manifest.get("trace_file"),
+            "layers": sorted(set((manifest.get("layers") or []) + (selected_layers or []))),
+            "paths": {
+                "agents": str(layout.agents_output_path),
+                "tools": str(layout.tools_output_path),
+                "artifact": str(layout.artifact_output_path),
+                "fact_table": str(layout.fact_table_path),
+                "hallucination": str(layout.hallucination_path),
+                "roscoe": str(layout.roscoe_path),
+                "artifact_layer_traces": str(layout.artifact_layer_traces_path),
+                "agents_layer_traces": str(layout.agents_layer_traces_path),
+                "tools_layer_traces": str(layout.tools_layer_traces_path),
+            },
+        }
+    )
+
+    if extra:
+        manifest.update(extra)
+
+    write_json(layout.manifest_path, manifest)
+
+    if trace_file:
+        write_json(
+            layout.trace_info_path,
+            {
+                "example_name": layout.example_name,
+                "trace_file": str(trace_file),
+                "recorded_at": datetime.now().isoformat(),
+            },
+        )

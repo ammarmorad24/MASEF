@@ -13,6 +13,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from layers import config
 from layers.artifact import FactTableGenerator, HallucinationMetric
+from layers.artifact.main import run_artifact_layer
+from layers.common.output_layout import DEFAULT_OUTPUT_ROOT, ensure_run_layout
 
 st.set_page_config(page_title="MASEF", page_icon="M", layout="wide",
                    initial_sidebar_state="collapsed")
@@ -256,10 +258,17 @@ def load_trace_files():
     return files
 
 def load_evaluation_results():
-    d = Path("evaluation_output")
-    if not d.exists(): return [], []
-    return (sorted(d.glob("fact_table_*.json"), reverse=True),
-            sorted(d.glob("hallucination_analysis_*.json"), reverse=True))
+    if not DEFAULT_OUTPUT_ROOT.exists():
+        return [], []
+    fact_tables = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/fact_table.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
+    analyses = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/hallucination.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
+    return fact_tables, analyses
 
 CG, CY, CR, CA = "#27AE60", "#E2A93B", "#E74C3C", "#C4A35A"
 CG_BG = "rgba(39,174,96,0.13)"
@@ -528,24 +537,24 @@ with tab_run:
         if selected_trace:
             with st.spinner("Running evaluation..."):
                 try:
-                    out = "evaluation_output"
-                    os.makedirs(out, exist_ok=True)
-                    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-                    ft_p = os.path.join(out, f"fact_table_{ts}.json")
-                    an_p = os.path.join(out, f"hallucination_analysis_{ts}.json")
                     st.markdown("### Step 1  Generating Fact Table")
                     prog = st.progress(0)
+                    layout = ensure_run_layout(trace_file=selected_trace)
                     gen = FactTableGenerator(model=model)
-                    ft = gen.generate_fact_table(str(selected_trace), ft_p)
+                    ft = gen.generate_fact_table(str(selected_trace), str(layout.fact_table_path))
                     prog.progress(50)
                     st.success(f"Fact table: {len(ft.get('all_facts', []))} facts")
                     if not skip_h:
                         st.markdown("### Step 2  Hallucination Analysis")
                         try:
-                            m = HallucinationMetric()
-                            an = m.analyze(ft_p, an_p)
+                            an = run_artifact_layer(
+                                step="hallucination",
+                                fact_table_path=layout.fact_table_path,
+                                run_id=layout.example_name,
+                                output_dir=config.DEFAULT_OUTPUT_DIR,
+                            )
                             prog.progress(100)
-                            gs = an.get("summary", {}).get("groundedness_score", 0)
+                            gs = an.get("hallucination_analysis", {}).get("summary", {}).get("groundedness_score", 0)
                             st.success(f"Done — Groundedness: {gs:.1%}")
                         except ImportError:
                             st.warning("Requires: pip install sentence-transformers scikit-learn")

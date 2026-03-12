@@ -7,9 +7,13 @@ Extract ALL factual claims from the provided trace interactions. You must not mi
 You will receive a JSON object with a list of "interactions". Each interaction has:
 - "step": sequential step number
 - "type": either "tool_call" (ground truth data) or "agent_response" (claims to verify)
-- "source": the tool name or agent/model name
+- "source": the tool name or agent/model name (prefixed with "tool:" or "agent:" for clarity)
 - "input": what was sent to the tool/agent
 - "output": what the tool/agent returned
+- "span_id" (optional): unique identifier for cross-layer trace linking
+
+NOTE: The "source" field is already formatted as "tool:{tool_name}" or "agent:{model_name}".
+Use this directly in your output for the "source" field of each fact.
 
 === FACT TYPES TO EXTRACT ===
 

@@ -1,0 +1,252 @@
+"""
+Loop Detection — Agent Layer Metric (Structural Reporter)
+
+Reports cyclic handoff patterns in multi-agent execution.
+Does NOT judge whether a cycle is good or bad — that requires
+cross-layer analysis (content progression, quality improvement).
+
+What it reports:
+  - Cycles: any time control returns to a previously active agent
+  - Iteration count: how many times each cycle repeats
+  - Cycle pattern: the agent sequence that repeats (e.g. [writer, critic])
+  - Terminated: whether the system broke out of the cycle
+
+Important distinctions:
+  - Same agent invoked consecutively (billing → billing → billing):
+    NOT a cycle. Normal multi-step work (ReAct pattern).
+  - A → B → A: ONE cycle occurrence (A→B pattern repeated)
+  - A → B → A → B → A: TWO cycle occurrences (same pattern stuck)
+  - A → B → A → C: NOT a stuck loop — correction/re-routing
+    (returned to A but then went somewhere NEW)
+
+Parallel execution (fan-out / fan-in):
+  - A → [B, C] → D  is NOT a loop. B and C run in parallel.
+  - The metric distinguishes parallel branches from sequential handoffs.
+
+  The Agent Layer reports the structure; other layers judge the value.
+
+Works entirely from Agent Layer output — no external data needed.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def _build_handoff_graph(session: dict) -> dict[str, list[str]]:
+    adj: dict[str, list[str]] = {}
+    handoffs = session.get("handoffs", [])
+    for hf in handoffs:
+        src = hf["source_agent"]
+        tgt = hf["target_agent"]
+        adj.setdefault(src, [])
+        if tgt not in adj[src]:
+            adj[src].append(tgt)
+    return adj
+
+
+def _detect_parallel_groups(session: dict) -> dict[str, list[str]]:
+    adj = _build_handoff_graph(session)
+    return {src: targets for src, targets in adj.items() if len(targets) >= 2}
+
+
+def _detect_fan_in(session: dict) -> dict[str, list[str]]:
+    incoming: dict[str, list[str]] = {}
+    for hf in session.get("handoffs", []):
+        tgt = hf["target_agent"]
+        src = hf["source_agent"]
+        incoming.setdefault(tgt, [])
+        if src not in incoming[tgt]:
+            incoming[tgt].append(src)
+    return {tgt: srcs for tgt, srcs in incoming.items() if len(srcs) >= 2}
+
+
+def _extract_handoff_sequence(session: dict) -> list[str]:
+    sequence: list[str] = []
+
+    invocations = session.get("agent_invocations", [])
+    if invocations:
+        for inv in invocations:
+            agent = inv["agent_name"]
+            if not sequence or sequence[-1] != agent:
+                sequence.append(agent)
+        return sequence
+
+    handoffs = session.get("handoffs", [])
+    if handoffs:
+        for hf in handoffs:
+            src = hf["source_agent"]
+            tgt = hf["target_agent"]
+            if not sequence or sequence[-1] != src:
+                sequence.append(src)
+            if not sequence or sequence[-1] != tgt:
+                sequence.append(tgt)
+        return sequence
+
+    return session.get("active_agents", [])
+
+
+def _build_execution_flow(session: dict) -> list[Any]:
+    handoff_adj = _build_handoff_graph(session)
+
+    all_sources = set()
+    all_targets = set()
+    for hf in session.get("handoffs", []):
+        all_sources.add(hf["source_agent"])
+        all_targets.add(hf["target_agent"])
+
+    starts = all_sources - all_targets
+    if not starts:
+        invocations = session.get("agent_invocations", [])
+        if invocations:
+            starts = {invocations[0]["agent_name"]}
+        elif session.get("active_agents"):
+            starts = {session["active_agents"][0]}
+        else:
+            return []
+
+    start = sorted(starts)[0]
+    flow: list[Any] = []
+    visited: set[str] = set()
+    queue = [start]
+
+    while queue:
+        current = queue.pop(0)
+        if current in visited:
+            continue
+        visited.add(current)
+
+        targets = handoff_adj.get(current, [])
+
+        if len(targets) >= 2:
+            flow.append(current)
+            parallel = [t for t in targets if t not in visited]
+            if parallel:
+                flow.append(parallel)
+                for target in parallel:
+                    visited.add(target)
+                for target in parallel:
+                    for next_target in handoff_adj.get(target, []):
+                        if next_target not in visited:
+                            queue.append(next_target)
+        elif len(targets) == 1:
+            flow.append(current)
+            if targets[0] not in visited:
+                queue.append(targets[0])
+        else:
+            flow.append(current)
+
+    return flow
+
+
+def _format_execution_flow(flow: list[Any]) -> str:
+    parts = []
+    for item in flow:
+        if isinstance(item, list):
+            parts.append("(" + " ∥ ".join(item) + ")")
+        else:
+            parts.append(item)
+    return " → ".join(parts)
+
+
+def _find_cycles(sequence: list[str]) -> list[dict[str, Any]]:
+    cycles: list[dict[str, Any]] = []
+    n = len(sequence)
+    visited: set[int] = set()
+
+    for pattern_len in range(1, n // 2 + 1):
+        i = 0
+        while i <= n - 2 * pattern_len:
+            if i in visited:
+                i += 1
+                continue
+
+            pattern = sequence[i : i + pattern_len]
+            reps = 1
+            j = i + pattern_len
+            while j + pattern_len <= n and sequence[j : j + pattern_len] == pattern:
+                reps += 1
+                j += pattern_len
+
+            if reps >= 2:
+                for idx in range(i, i + pattern_len * reps):
+                    visited.add(idx)
+                cycles.append(
+                    {
+                        "pattern": pattern,
+                        "start_index": i,
+                        "repetitions": reps,
+                        "total_agents_involved": pattern_len * reps,
+                    }
+                )
+                i = j
+            else:
+                i += 1
+
+    return cycles
+
+
+def _find_structural_cycles(adj: dict[str, list[str]]) -> list[dict[str, Any]]:
+    cycles: list[dict[str, Any]] = []
+    seen_cycles: set[tuple[str, ...]] = set()
+
+    for start in adj.keys():
+        stack: list[tuple[str, list[str]]] = [(start, [start])]
+        while stack:
+            node, path = stack.pop()
+            for neighbor in adj.get(node, []):
+                if neighbor == start and len(path) > 1:
+                    cycle_path = path + [neighbor]
+                    agents_in_cycle = cycle_path[:-1]
+                    min_idx = agents_in_cycle.index(min(agents_in_cycle))
+                    normalized = tuple(agents_in_cycle[min_idx:] + agents_in_cycle[:min_idx])
+                    if normalized not in seen_cycles:
+                        seen_cycles.add(normalized)
+                        cycles.append({"cycle": cycle_path, "length": len(cycle_path) - 1})
+                elif neighbor not in path:
+                    stack.append((neighbor, path + [neighbor]))
+
+    return cycles
+
+
+def compute_session_loop_detection(agent_layer_result: dict, session_index: int = 0) -> dict[str, Any]:
+    sessions = agent_layer_result.get("sessions", [])
+    if not (0 <= session_index < len(sessions)):
+        return {"error": f"session_index {session_index} out of range"}
+
+    session = sessions[session_index]
+    sequence = _extract_handoff_sequence(session)
+    cycles = _find_cycles(sequence)
+    total_handoffs = max(len(sequence) - 1, 0)
+
+    execution_flow = _build_execution_flow(session)
+    execution_flow_str = _format_execution_flow(execution_flow)
+    parallel_groups = _detect_parallel_groups(session)
+    fan_in_points = _detect_fan_in(session)
+
+    adj = agent_layer_result.get("adjacency_list", {})
+    structural_cycles = _find_structural_cycles(adj)
+
+    traversed_edges = set()
+    for edge in agent_layer_result.get("communication_edges", []):
+        if edge.get("traversed", False):
+            traversed_edges.add((edge["source"], edge["target"]))
+
+    for cycle in structural_cycles:
+        cycle_edges = list(zip(cycle["cycle"], cycle["cycle"][1:]))
+        cycle["traversed"] = all(edge in traversed_edges for edge in cycle_edges)
+
+    return {
+        "session_id": session.get("session_id"),
+        "handoff_sequence": sequence,
+        "total_handoffs": total_handoffs,
+        "has_cycles": len(cycles) > 0 or len(structural_cycles) > 0,
+        "cycle_count": len(cycles),
+        "cycles": cycles,
+        "structural_cycle_count": len(structural_cycles),
+        "structural_cycles": structural_cycles,
+        "execution_flow": execution_flow,
+        "execution_flow_str": execution_flow_str,
+        "parallel_groups": parallel_groups,
+        "fan_in_points": fan_in_points,
+    }

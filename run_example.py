@@ -106,7 +106,7 @@ def main():
     
     # Setup tracing
     if not args.no_trace:
-        print(f"\n[1] Setting up tracing → {args.trace_output}")
+        print(f"\n[1] Setting up tracing -> {args.trace_output}")
         setup_tracing(
             service_name=f"mas-example-{args.example}",
             export_path=args.trace_output,
@@ -185,10 +185,10 @@ def main():
                 if communication_graph is not None:
                     metadata["communication_graph"] = communication_graph
                 exporter.set_metadata(**metadata)
-                print(f"    → {agents_registry['total_agents']} agents registered")
-                print(f"    → {tools_registry['total_tools']} tools registered")
+                print(f"    -> {agents_registry['total_agents']} agents registered")
+                print(f"    -> {tools_registry['total_tools']} tools registered")
                 if communication_graph:
-                    print(f"    → {communication_graph.get('total_edges', 0)} communication edges")
+                    print(f"    -> {communication_graph.get('total_edges', 0)} communication edges")
         
         if args.verbose:
             print("\n[Debug] Full message history:")

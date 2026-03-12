@@ -1,196 +1,126 @@
 #!/usr/bin/env python
-"""
-MAS Evaluation Runner
-=====================
+"""Top-level MASEF runner for one layer or all layers."""
 
-Main entry point for running evaluation on MAS traces.
-Generates fact tables and performs hallucination analysis.
-
-Usage:
-    python run_evaluation.py -t traces/latest_trace.json
-    python run_evaluation.py -t traces/latest_trace.json --skip-hallucination
-    python run_evaluation.py -t "layers idea demo/test_trace.json" -o results/
-"""
+from __future__ import annotations
 
 import argparse
 import os
 import sys
 from pathlib import Path
-from datetime import datetime
 
-# Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 
 from layers import config
-from layers.artifact import FactTableGenerator, HallucinationMetric
+from layers.agents.main import run_agent_layer
+from layers.artifact.main import ARTIFACT_STEPS, run_artifact_layer
+from layers.tools.main import run_tool_layer
 
 
-def run_evaluation(
-    trace_file: str,
-    output_dir: str = None,
-    skip_hallucination: bool = False,
-    api_key: str = None,
-    model: str = None
-) -> dict:
-    """
-    Run full evaluation pipeline on a trace file.
-    
-    Args:
-        trace_file: Path to trace JSON file
-        output_dir: Output directory for results
-        skip_hallucination: Skip hallucination analysis (just generate fact table)
-        api_key: OpenRouter API key (optional, uses config if not provided)
-        model: Model name for fact extraction (optional)
-    
-    Returns:
-        Dictionary containing evaluation results
-    """
-    # Setup output directory
-    output_dir = output_dir or config.DEFAULT_OUTPUT_DIR
-    os.makedirs(output_dir, exist_ok=True)
-    
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    fact_table_path = os.path.join(output_dir, f"fact_table_{timestamp}.json")
-    analysis_path = os.path.join(output_dir, f"hallucination_analysis_{timestamp}.json")
-    
-    print("="*60)
-    print("MAS EVALUATION PIPELINE")
-    print("="*60)
-    print(f"\nInput trace: {trace_file}")
-    print(f"Output directory: {output_dir}")
-    
-    # Step 1: Generate fact table
-    print("\n" + "-"*40)
-    print("STEP 1: Generating Fact Table")
-    print("-"*40)
-    
-    generator = FactTableGenerator(model=model)
-    
-    try:
-        fact_table = generator.generate_fact_table(trace_file, fact_table_path)
-    except Exception as e:
-        print(f"\n[ERROR] Error generating fact table: {e}")
-        print("\nMake sure you have set the OPENROUTER_API_KEY environment variable.")
-        return {"error": str(e)}
-    
-    results = {
-        "trace_file": trace_file,
-        "fact_table_path": fact_table_path,
-        "fact_table": fact_table,
-        "hallucination_analysis": None
-    }
-    
-    if skip_hallucination:
-        print("\n[OK] Skipping hallucination analysis (--skip-hallucination)")
-        print_summary(results)
-        return results
-    
-    # Step 2: Hallucination analysis
-    print("\n" + "-"*40)
-    print("STEP 2: Hallucination Analysis")
-    print("-"*40)
-    
-    try:
-        metric = HallucinationMetric()
-        analysis = metric.analyze(fact_table_path, analysis_path)
-        metric.print_report(analysis)
-        results["hallucination_analysis"] = analysis
-        results["analysis_path"] = analysis_path
-    except ImportError as e:
-        print(f"\n[WARN] Hallucination analysis requires additional dependencies:")
-        print(f"  pip install sentence-transformers scikit-learn")
-        print(f"\nError: {e}")
-    except Exception as e:
-        print(f"\n[ERROR] Error during hallucination analysis: {e}")
-    
-    print_summary(results)
-    return results
-
-
-def print_summary(results: dict):
-    """Print a summary of the evaluation results."""
-    print("\n" + "="*60)
-    print("EVALUATION COMPLETE")
-    print("="*60)
-    
-    if "error" in results:
-        print(f"\n[FAILED] Evaluation failed: {results['error']}")
-        return
-    
-    fact_table = results.get("fact_table", {})
-    summary = fact_table.get("summary", {})
-    
-    print(f"\n[FACTS] Fact Table: {results.get('fact_table_path', 'N/A')}")
-    print(f"   - Total facts: {summary.get('total_facts', 0)}")
-    print(f"   - Tool facts (ground truth): {summary.get('tool_facts_count', 0)}")
-    print(f"   - Agent facts (to verify): {summary.get('agent_facts_count', 0)}")
-    
-    if results.get("hallucination_analysis"):
-        analysis = results["hallucination_analysis"]
-        h_summary = analysis.get("summary", {})
-        
-        print(f"\n[ANALYSIS] Hallucination Analysis: {results.get('analysis_path', 'N/A')}")
-        print(f"   - Groundedness score: {h_summary.get('groundedness_score', 0):.2%}")
-        print(f"   - Hallucination rate: {h_summary.get('hallucination_rate', 0):.2%}")
-        print(f"   - Grounded facts: {h_summary.get('grounded_facts', 0)}")
-        print(f"   - Ungrounded facts: {h_summary.get('ungrounded_facts', 0)}")
-    
-    print("\n" + "="*60)
-
-
-def main():
-    """CLI entry point."""
+def main() -> None:
     parser = argparse.ArgumentParser(
-        description='Run evaluation on MAS trace files',
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  python run_evaluation.py -t traces/latest_trace.json
-  python run_evaluation.py -t traces/latest_trace.json --skip-hallucination
-  python run_evaluation.py -t "layers idea demo/test_trace.json" -o results/
-        """
-    )
-    
-    parser.add_argument(
-        '-t', '--trace-file',
-        default='traces/latest_trace.json',
-        help='Path to trace JSON file (default: traces/latest_trace.json)'
+        description="Run one MASEF layer or the full evaluation stack."
     )
     parser.add_argument(
-        '-o', '--output-dir',
-        default=None,
-        help=f'Output directory for results (default: {config.DEFAULT_OUTPUT_DIR})'
+        "--layer",
+        choices=["agents", "tools", "artifact", "all"],
+        default="all",
+        help="Which layer to run.",
     )
     parser.add_argument(
-        '--skip-hallucination',
-        action='store_true',
-        help='Skip hallucination analysis (just generate fact table)'
+        "--artifact-step",
+        choices=ARTIFACT_STEPS,
+        default="all",
+        help="Artifact sub-step when --layer artifact is selected.",
+    )
+    parser.add_argument("-t", "--trace-file", help="Trace JSON path.")
+    parser.add_argument("-f", "--fact-table", help="Existing fact table JSON path.")
+    parser.add_argument(
+        "-o",
+        "--output-dir",
+        default=config.DEFAULT_OUTPUT_DIR,
+        help=f"Output root directory (default: {config.DEFAULT_OUTPUT_DIR}).",
+    )
+    parser.add_argument("--run-id", default=None, help="Reuse or force a specific run directory name.")
+    parser.add_argument(
+        "--roscoe-groups",
+        nargs="+",
+        default=["semantic", "inference", "language"],
+        choices=["semantic", "inference", "language"],
+        help="ROSCOE score groups.",
     )
     parser.add_argument(
-        '-k', '--api-key',
-        help='OpenRouter API key (or set OPENROUTER_API_KEY env var)'
+        "--agent-metrics",
+        nargs="+",
+        default=["loop_detection", "upr"],
+        choices=["loop_detection", "upr"],
+        help="Agent metrics to compute when running the agent layer.",
     )
-    parser.add_argument(
-        '-m', '--model',
-        default=None,
-        help=f'Model for fact extraction (default: {config.FACT_LLM_MODEL})'
-    )
-    
+    parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     args = parser.parse_args()
-    
-    # Validate trace file exists
-    if not os.path.exists(args.trace_file):
-        print(f"Error: Trace file not found: {args.trace_file}")
-        sys.exit(1)
-    
-    run_evaluation(
-        trace_file=args.trace_file,
-        output_dir=args.output_dir,
-        skip_hallucination=args.skip_hallucination,
-        api_key=args.api_key,
-        model=args.model
-    )
+
+    if args.layer in {"agents", "tools", "all"}:
+        if not args.trace_file:
+            parser.error("--trace-file is required for agents, tools, or all layers.")
+        if not os.path.exists(args.trace_file):
+            parser.error(f"Trace file not found: {args.trace_file}")
+
+    if args.layer == "artifact":
+        if args.artifact_step in {"facts", "all"} and not args.trace_file:
+            parser.error("Artifact facts/all requires --trace-file.")
+        if args.artifact_step in {"hallucination", "roscoe"} and not args.fact_table:
+            parser.error("Artifact hallucination/roscoe requires --fact-table.")
+        if args.trace_file and not os.path.exists(args.trace_file):
+            parser.error(f"Trace file not found: {args.trace_file}")
+        if args.fact_table and not os.path.exists(args.fact_table):
+            parser.error(f"Fact table not found: {args.fact_table}")
+
+    results: dict[str, dict] = {}
+
+    if args.layer in {"agents", "all"}:
+        results["agents"] = run_agent_layer(
+            args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            metrics=args.agent_metrics,
+        )
+        args.run_id = results["agents"]["run_id"]
+
+    if args.layer in {"tools", "all"}:
+        results["tools"] = run_tool_layer(
+            args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+        )
+        args.run_id = results["tools"]["run_id"]
+
+    if args.layer == "artifact":
+        results["artifact"] = run_artifact_layer(
+            step=args.artifact_step,
+            trace_file=args.trace_file,
+            fact_table_path=args.fact_table,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            model=args.model,
+            roscoe_groups=args.roscoe_groups,
+        )
+    elif args.layer == "all":
+        results["artifact"] = run_artifact_layer(
+            step="all",
+            trace_file=args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            model=args.model,
+            roscoe_groups=args.roscoe_groups,
+        )
+
+    if results:
+        print("\n" + "=" * 60)
+        print("  RUN COMPLETE")
+        print("=" * 60)
+        for layer_name, layer_result in results.items():
+            print(f"  {layer_name:<8} -> run_id={layer_result.get('run_id', 'n/a')}")
+        print("=" * 60)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -56,6 +56,10 @@ class ToolInvocation:
     session_id: Optional[str] = None
     step: Optional[int] = None
 
+    # Raw I/O (full unprocessed text for traces output)
+    raw_input: Optional[str] = None
+    raw_output: Optional[str] = None
+
 
 @dataclass
 class AgentPrivateKnowledge:

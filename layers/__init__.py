@@ -1,15 +1,7 @@
 # MAS Evaluation Layers
 # ====================
-# Three-layer evaluation framework for Multi-Agent Systems
-#
-# Layers:
-# - artifact: Fact extraction and hallucination detection
-# - tools: Tool execution analysis (future)
-# - agents: Agent behavior analysis (future)
+# Layer-first evaluation framework for Multi-Agent Systems.
 
-from layers.artifact import FactTableGenerator, HallucinationMetric
+from layers.artifact import Fact, FactTableGenerator, HallucinationMetric, RoscoeFactScorer
 
-__all__ = [
-    "FactTableGenerator",
-    "HallucinationMetric",
-]
+__all__ = ["Fact", "FactTableGenerator", "HallucinationMetric", "RoscoeFactScorer"]

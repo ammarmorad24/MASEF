@@ -26,7 +26,7 @@ class LLMConfig:
     - Local (Ollama): base_url="http://localhost:11434/v1"
     """
     # Model settings
-    model: str = "openai/gpt-4o-mini"
+    model: str = "openai/gpt-oss-20b"
     temperature: float = 0.0
     max_tokens: Optional[int] = None
     
@@ -44,7 +44,7 @@ class LLMConfig:
     @classmethod
     def openrouter(
         cls,
-        model: str = "openai/gpt-4o-mini",
+        model: str = "openai/gpt-oss-20b",
         **kwargs
     ) -> "LLMConfig":
         """Create config for OpenRouter."""

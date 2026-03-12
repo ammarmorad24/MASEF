@@ -237,6 +237,8 @@ class ToolLayerParser:
             span_id=span.get("span_id"),
             parent_span_id=span.get("parent_span_id"),
             session_id=attrs.get("session.id"),
+            raw_input=raw_input if isinstance(raw_input, str) else json.dumps(raw_input),
+            raw_output=raw_output if isinstance(raw_output, str) else json.dumps(raw_output),
             step=step,
         )
 

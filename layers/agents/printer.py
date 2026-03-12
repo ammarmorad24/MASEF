@@ -1,10 +1,8 @@
-"""
-Human-readable summary printer for Agent Layer results.
-"""
+"""Human-readable summary printer for Agent Layer results."""
 
 from __future__ import annotations
 
-from models import AgentLayerResult, SessionAgentView
+from layers.agents.models import AgentLayerResult, SessionAgentView
 
 
 def print_summary(result: AgentLayerResult) -> None:

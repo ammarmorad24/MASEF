@@ -63,6 +63,10 @@ class AgentInvocation:
     intent: Optional[str] = None              # reasoning / Chain-of-Thought behind the action
     next_agent: Optional[str] = None          # handoff target (who received control next)
     available_agents: list[str] = field(default_factory=list)  # "Roads Not Taken"
+    span_id: Optional[str] = None
+    parent_span_id: Optional[str] = None
+    input_text: Optional[str] = None
+    output_text: Optional[str] = None
 
 
 @dataclass
