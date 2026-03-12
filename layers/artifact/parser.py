@@ -34,6 +34,7 @@ class ArtifactLayerParser:
         exclude_sources: Optional[list[str]] = None,
         min_tool_output_len: int = 5,
         min_agent_output_len: int = 10,
+        capture_all: bool = False,
     ):
         if exclude_sources is None:
             self.exclude_sources = {
@@ -46,6 +47,7 @@ class ArtifactLayerParser:
         self.min_tool_output_len = min_tool_output_len
         self.min_agent_output_len = min_agent_output_len
         self.always_include_short = {"true", "false", "ok", "error", "success", "failed"}
+        self.capture_all = capture_all  # If True, skip length filtering for traces output
 
     # -----------------------------------------------------------------
     # Public API
@@ -94,9 +96,12 @@ class ArtifactLayerParser:
         root = self._find_root_span(spans)
         root_oi = root.get("openinference", {}) if root else {}
 
+        session_id = raw_session.get("session_id", "")
+        trace_id = raw_session.get("trace_id", "")
+
         session = SessionArtifactView(
-            session_id=raw_session.get("session_id", ""),
-            trace_id=raw_session.get("trace_id", ""),
+            session_id=session_id,
+            trace_id=trace_id,
             input_query=root_oi.get("input_value"),
             final_output=root_oi.get("output_value"),
         )
@@ -108,23 +113,25 @@ class ArtifactLayerParser:
             openinf = span.get("openinference", {})
             attrs = span.get("attributes", {})
             span_kind = attrs.get("openinference.span.kind", "")
+            span_id = span.get("span_id", "")
+            parent_span_id = span.get("parent_span_id", "")
 
             if span_kind == "TOOL":
-                interaction = self._parse_tool_span_otel(span, openinf, attrs)
+                interaction = self._parse_tool_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
                 if interaction is not None:
                     step += 1
                     interaction.step = step
                     entries.append(interaction)
 
             elif span_kind == "LLM":
-                interaction = self._parse_llm_span_otel(span, openinf, attrs)
+                interaction = self._parse_llm_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
                 if interaction is not None:
                     step += 1
                     interaction.step = step
                     entries.append(interaction)
 
             elif span_kind == "CHAIN":
-                interaction = self._parse_chain_span_otel(span, openinf, attrs)
+                interaction = self._parse_chain_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
                 if interaction is not None:
                     step += 1
                     interaction.step = step
@@ -141,7 +148,8 @@ class ArtifactLayerParser:
         return session
 
     def _parse_tool_span_otel(
-        self, span: dict, openinf: dict, attrs: dict
+        self, span: dict, openinf: dict, attrs: dict,
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str
     ) -> Optional[ArtifactInteraction]:
         tool_name = (
             openinf.get("tool_name")
@@ -157,19 +165,33 @@ class ArtifactLayerParser:
         if raw_output and raw_output.endswith("..."):
             raw_output = attrs.get("tool.output", raw_output)
 
-        inp = self._clean_text(raw_input, is_input=True)
-        out = self._clean_text(raw_output, is_input=False)
+        # Store raw I/O for traces, cleaned for standard output
+        raw_inp_str = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
+        raw_out_str = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
 
-        if not out or not self._should_include_length(out, self.min_tool_output_len):
+        inp = self._clean_text(raw_inp_str, is_input=True)
+        out = self._clean_text(raw_out_str, is_input=False)
+
+        # If capture_all mode, skip length filtering
+        if not self.capture_all and (not out or not self._should_include_length(out, self.min_tool_output_len)):
             return None
+        # In capture_all mode, include even if empty
+        if self.capture_all and not out:
+            out = raw_out_str
+
+        # Use "tool:" prefix for source
+        source = f"tool:{tool_name}"
 
         return ArtifactInteraction(
-            step=0, interaction_type="tool_call", source=tool_name,
+            step=0, interaction_type="tool_call", source=source,
             input_text=inp, output_text=out,
+            span_id=span_id or None, parent_span_id=parent_span_id or None,
+            session_id=session_id, trace_id=trace_id,
         )
 
     def _parse_llm_span_otel(
-        self, span: dict, openinf: dict, attrs: dict
+        self, span: dict, openinf: dict, attrs: dict,
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str
     ) -> Optional[ArtifactInteraction]:
         model_name = openinf.get("llm_model_name", "unknown_model")
         if self._is_excluded_source(model_name):
@@ -178,19 +200,30 @@ class ArtifactLayerParser:
         raw_input = openinf.get("input_value", "")
         raw_output = openinf.get("output_value", "")
 
-        inp = self._clean_llm_input(raw_input)
-        out = self._clean_text(raw_output, is_input=False)
+        raw_inp_str = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
+        raw_out_str = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
 
-        if not out or not self._should_include_length(out, self.min_agent_output_len):
+        inp = self._clean_llm_input(raw_inp_str)
+        out = self._clean_text(raw_out_str, is_input=False)
+
+        if not self.capture_all and (not out or not self._should_include_length(out, self.min_agent_output_len)):
             return None
+        if self.capture_all and not out:
+            out = raw_out_str
+
+        # Use "agent:" prefix for source
+        source = f"agent:{model_name}"
 
         return ArtifactInteraction(
-            step=0, interaction_type="agent_response", source=model_name,
+            step=0, interaction_type="agent_response", source=source,
             input_text=inp, output_text=out,
+            span_id=span_id or None, parent_span_id=parent_span_id or None,
+            session_id=session_id, trace_id=trace_id,
         )
 
     def _parse_chain_span_otel(
-        self, span: dict, openinf: dict, attrs: dict
+        self, span: dict, openinf: dict, attrs: dict,
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str
     ) -> Optional[ArtifactInteraction]:
         agent_name = openinf.get("agent_name") or span.get("name", "chain")
         if self._is_excluded_source(agent_name):
@@ -199,15 +232,25 @@ class ArtifactLayerParser:
         raw_input = openinf.get("input_value", "")
         raw_output = openinf.get("output_value", "")
 
-        inp = self._clean_text(raw_input, is_input=True)
-        out = self._clean_text(raw_output, is_input=False)
+        raw_inp_str = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
+        raw_out_str = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
 
-        if not out or not self._should_include_length(out, self.min_agent_output_len):
+        inp = self._clean_text(raw_inp_str, is_input=True)
+        out = self._clean_text(raw_out_str, is_input=False)
+
+        if not self.capture_all and (not out or not self._should_include_length(out, self.min_agent_output_len)):
             return None
+        if self.capture_all and not out:
+            out = raw_out_str
+
+        # Use "agent:" prefix for source
+        source = f"agent:{agent_name}"
 
         return ArtifactInteraction(
-            step=0, interaction_type="agent_response", source=agent_name,
+            step=0, interaction_type="agent_response", source=source,
             input_text=inp, output_text=out,
+            span_id=span_id or None, parent_span_id=parent_span_id or None,
+            session_id=session_id, trace_id=trace_id,
         )
 
     # -----------------------------------------------------------------
@@ -216,9 +259,12 @@ class ArtifactLayerParser:
 
     def _parse_mas(self, raw: dict, result: ArtifactLayerResult) -> None:
         """MAS format has a flat spans list — treated as a single session."""
+        session_id = "mas-session-0"
+        trace_id = raw.get("run_id", "")
+
         session = SessionArtifactView(
-            session_id="mas-session-0",
-            trace_id=raw.get("run_id", ""),
+            session_id=session_id,
+            trace_id=trace_id,
             input_query=raw.get("task", {}).get("description", ""),
         )
 
@@ -227,6 +273,8 @@ class ArtifactLayerParser:
 
         for span in raw.get("spans", []):
             attrs = span.get("attributes", {})
+            span_id = span.get("span_id", "")
+            parent_span_id = span.get("parent_span_id", "")
 
             if span.get("span_kind") == "TOOL":
                 tool_name = attrs.get("tool.name", "unknown_tool")
@@ -236,15 +284,25 @@ class ArtifactLayerParser:
                 raw_input = attrs.get("tool.input", "")
                 raw_output = attrs.get("tool.output", "")
 
-                inp = self._clean_text(raw_input, is_input=True)
-                out = self._clean_text(raw_output, is_input=False)
+                raw_inp_str = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
+                raw_out_str = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
 
-                if out and self._should_include_length(out, self.min_tool_output_len):
-                    step += 1
-                    entries.append(ArtifactInteraction(
-                        step=step, interaction_type="tool_call", source=tool_name,
-                        input_text=inp, output_text=out,
-                    ))
+                inp = self._clean_text(raw_inp_str, is_input=True)
+                out = self._clean_text(raw_out_str, is_input=False)
+
+                if not self.capture_all and (not out or not self._should_include_length(out, self.min_tool_output_len)):
+                    continue
+                if self.capture_all and not out:
+                    out = raw_out_str
+
+                step += 1
+                source = f"tool:{tool_name}"
+                entries.append(ArtifactInteraction(
+                    step=step, interaction_type="tool_call", source=source,
+                    input_text=inp, output_text=out,
+                    span_id=span_id or None, parent_span_id=parent_span_id or None,
+                    session_id=session_id, trace_id=trace_id,
+                ))
 
             elif span.get("span_kind") == "message":
                 sender = attrs.get("mas.message.sender", "unknown_agent")
@@ -252,14 +310,22 @@ class ArtifactLayerParser:
                     continue
 
                 raw_content = attrs.get("mas.message.content", "")
-                content = self._clean_text(raw_content, is_input=False)
+                raw_str = raw_content if isinstance(raw_content, str) else json.dumps(raw_content)
+                content = self._clean_text(raw_str, is_input=False)
 
-                if content and self._should_include_length(content, self.min_agent_output_len):
-                    step += 1
-                    entries.append(ArtifactInteraction(
-                        step=step, interaction_type="agent_response", source=sender,
-                        input_text="", output_text=content,
-                    ))
+                if not self.capture_all and (not content or not self._should_include_length(content, self.min_agent_output_len)):
+                    continue
+                if self.capture_all and not content:
+                    content = raw_str
+
+                step += 1
+                source = f"agent:{sender}"
+                entries.append(ArtifactInteraction(
+                    step=step, interaction_type="agent_response", source=source,
+                    input_text="", output_text=content,
+                    span_id=span_id or None, parent_span_id=parent_span_id or None,
+                    session_id=session_id, trace_id=trace_id,
+                ))
 
         entries = self._dedup_entries(entries)
 
@@ -367,7 +433,8 @@ class ArtifactLayerParser:
 
     @staticmethod
     def _dedup_entries(entries: list[ArtifactInteraction]) -> list[ArtifactInteraction]:
-        """Remove exact duplicate interactions within a session."""
+        """Remove exact duplicate interactions within a session.
+        Preserves span_id and parent_span_id from first occurrence."""
         seen: set[tuple[str, str, str]] = set()
         unique: list[ArtifactInteraction] = []
         new_step = 1

@@ -206,6 +206,15 @@ class AgentLayerParser:
                 profile = result.agent_profiles.get(agent_name)
                 available = profile.can_communicate_with if profile else []
 
+                # Capture span linkage and I/O text for traces
+                span_id = span.get("span_id", "")
+                parent_span_id = span.get("parent_span_id", "")
+                oi = span.get("openinference", {})
+                raw_input = oi.get("input_value", "")
+                raw_output = oi.get("output_value", "")
+                input_text = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
+                output_text = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
+
                 invocations.append(AgentInvocation(
                     step_id=f"step-{invocation_counter}",
                     agent_name=agent_name,
@@ -217,6 +226,10 @@ class AgentLayerParser:
                     intent=intent,
                     next_agent=next_agent,
                     available_agents=available,
+                    span_id=span_id or None,
+                    parent_span_id=parent_span_id or None,
+                    input_text=input_text or None,
+                    output_text=output_text or None,
                 ))
                 active_set.add(agent_name)
 

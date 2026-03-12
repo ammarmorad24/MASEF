@@ -108,27 +108,36 @@ class LLMFactExtractor:
         Returns:
             List of Fact objects
         """
-        # Step 1: Parse the trace via the Artifact Layer parser
-        artifact_result = self._parser.parse(data)
+        # Step 1: Try to load from artifact_layer_traces.json if available
+        artifact_traces = self._load_artifact_layer_traces(output_dir)
 
-        if artifact_result.total_interactions == 0:
-            print("  [WARN] No interactions found in the trace.")
-            return []
+        if artifact_traces:
+            # Use the pre-parsed artifact_layer_traces.json
+            print("  Using artifact_layer_traces.json for fact extraction")
+            interactions = self._flatten_artifact_traces(artifact_traces)
+        else:
+            # Fall back to parsing the raw trace
+            artifact_result = self._parser.parse(data)
 
-        print(f"  Parsed trace: {artifact_result.total_interactions} interactions "
-              f"across {artifact_result.total_sessions} session(s)")
+            if artifact_result.total_interactions == 0:
+                print("  [WARN] No interactions found in the trace.")
+                return []
 
-        # Save the parsed result for inspection if requested
-        if output_dir:
-            parsed_path = os.path.join(output_dir, "parsed_artifact.json")
-            os.makedirs(os.path.dirname(parsed_path) or '.', exist_ok=True)
-            with open(parsed_path, 'w', encoding='utf-8') as f:
-                json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
-            print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
+            print(f"  Parsed trace: {artifact_result.total_interactions} interactions "
+                  f"across {artifact_result.total_sessions} session(s)")
 
-        # Step 2: Flatten interactions for LLM prompt and batch if needed
+            # Save the parsed result for inspection if requested
+            if output_dir:
+                parsed_path = os.path.join(output_dir, "parsed_artifact.json")
+                os.makedirs(os.path.dirname(parsed_path) or '.', exist_ok=True)
+                with open(parsed_path, 'w', encoding='utf-8') as f:
+                    json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
+                print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
+
+            interactions = artifact_result.all_interactions_flat()
+
+        # Step 2: Batch interactions for LLM prompt and extract facts
         all_facts: List[Fact] = []
-        interactions = artifact_result.all_interactions_flat()
         batches = self._create_batches(interactions)
 
         print(f"  Processing in {len(batches)} batch(es)...")
@@ -150,6 +159,51 @@ class LLMFactExtractor:
         all_facts = self._dedup_facts(all_facts)
 
         return all_facts
+
+    @staticmethod
+    def _load_artifact_layer_traces(output_dir: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Load artifact_layer_traces.json from output directory if it exists."""
+        if not output_dir:
+            return None
+
+        traces_path = os.path.join(output_dir, "artifact_layer_traces.json")
+        if not os.path.exists(traces_path):
+            return None
+
+        try:
+            with open(traces_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, IOError):
+            return None
+
+    @staticmethod
+    def _flatten_artifact_traces(artifact_traces: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Convert artifact_layer_traces.json to LLM-compatible flat interactions.
+
+        The traces format has:
+          - span_id, source (e.g., "tool:query_database" or "agent:gpt-4o")
+          - input_text, output_text
+
+        This transforms them into the format expected by the LLM prompt:
+          - step, type, source, input, output
+        """
+        flat = []
+        step = 0
+
+        for session in artifact_traces.get("sessions", []):
+            for interaction in session.get("interactions", []):
+                step += 1
+                flat.append({
+                    "step": step,
+                    "type": interaction.get("interaction_type", ""),
+                    "source": interaction.get("source", ""),
+                    "input": interaction.get("input_text", ""),
+                    "output": interaction.get("output_text", ""),
+                    # Include span_id for cross-layer reference
+                    "span_id": interaction.get("span_id", ""),
+                })
+
+        return flat
 
     def _create_batches(
         self, interactions: List[Dict[str, Any]]
@@ -196,16 +250,8 @@ class LLMFactExtractor:
             print(f"    Response preview: {raw_text[:200]}...")
             return []
             
-        # Optional quick patch for truncated arrays ending in "
-        if json_str.endswith('"'):
-            json_str += '}]}'
-        elif json_str.endswith('}'):
-            json_str += ']}'
-        elif json_str.endswith(']'):
-            json_str += '}'
-
         try:
-            data = json.loads(json_str)
+            data = self._decode_json_payload(json_str)
             print(f"    [DEBUG] Parsed JSON keys: {list(data.keys())}")
         except json.JSONDecodeError as e:
             print(f"    [WARN] Failed to parse LLM JSON: {e}")
@@ -269,8 +315,8 @@ class LLMFactExtractor:
         """
         text = text.strip()
 
-        # Case 1: Clean JSON starting with {
-        if text.startswith('{'):
+        # Case 1: Clean JSON starting with a JSON container
+        if text.startswith('{') or text.startswith('['):
             return text
 
         # Case 2: Markdown code fence
@@ -287,13 +333,32 @@ class LLMFactExtractor:
             end = text.index('```', start)
             return text[start:end].strip()
 
-        # Case 3: Find the first { and last }
-        first_brace = text.find('{')
-        last_brace = text.rfind('}')
-        if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
-            return text[first_brace:last_brace + 1]
+        # Case 3: Find the first JSON container and return from there.
+        first_object = text.find('{')
+        first_array = text.find('[')
+        candidates = [idx for idx in (first_object, first_array) if idx != -1]
+        if candidates:
+            return text[min(candidates):]
 
         return None
+
+    @staticmethod
+    def _decode_json_payload(payload: str) -> Dict[str, Any]:
+        """Decode the first JSON value and ignore any trailing model chatter."""
+        decoder = json.JSONDecoder()
+        stripped = payload.lstrip()
+        data, end_index = decoder.raw_decode(stripped)
+
+        trailing = stripped[end_index:].strip()
+        if trailing:
+            print("    [INFO] Ignored trailing non-JSON text from LLM response.")
+
+        if isinstance(data, list):
+            return {"facts": data}
+        if isinstance(data, dict):
+            return data
+
+        raise json.JSONDecodeError("Top-level JSON must be an object or array.", payload, 0)
 
     @staticmethod
     def _dedup_facts(facts: List[Fact]) -> List[Fact]:

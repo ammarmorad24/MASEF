@@ -22,6 +22,10 @@ def run_tool_layer(
     run_id: str | None = None,
     print_json: bool = False,
 ) -> dict:
+    """Parse trace and produce unified tools_layer_traces.json.
+
+    Combines structured analysis + raw I/O + span linkage in one file.
+    """
     trace_path = Path(trace_file)
     layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
 
@@ -29,19 +33,79 @@ def run_tool_layer(
     result = parser.parse_file(trace_path)
     result_data = result.to_dict()
 
-    write_json(layout.tools_output_path, result_data)
+    # Build unified traces output with cross_link_index
+    cross_link_index = {}
+    sessions_data = []
+
+    for session in result_data.get("sessions", []):
+        invocations = []
+        for inv in session.get("tool_invocations", []):
+            inv_dict = {
+                "invocation_id": inv.get("invocation_id"),
+                "tool_name": inv.get("tool_name"),
+                "calling_agent": inv.get("calling_agent"),
+                "arguments": inv.get("arguments"),
+                "result": inv.get("result"),
+                "status": inv.get("status"),
+                "start_time": inv.get("start_time"),
+                "end_time": inv.get("end_time"),
+                "duration_ms": inv.get("duration_ms"),
+            }
+            # Span linkage
+            if inv.get("span_id"):
+                inv_dict["span_id"] = inv["span_id"]
+                cross_link_index[inv["span_id"]] = {
+                    "type": "invocation",
+                    "tool": inv.get("tool_name"),
+                    "agent": inv.get("calling_agent"),
+                }
+            if inv.get("parent_span_id"):
+                inv_dict["parent_span_id"] = inv["parent_span_id"]
+            # Raw I/O
+            if inv.get("raw_input"):
+                inv_dict["raw_input"] = inv["raw_input"]
+            if inv.get("raw_output"):
+                inv_dict["raw_output"] = inv["raw_output"]
+            invocations.append(inv_dict)
+
+        sessions_data.append({
+            "session_id": session.get("session_id"),
+            "trace_id": session.get("trace_id"),
+            "invocations": invocations,
+            "total_invocations": len(invocations),
+            "successful_invocations": sum(1 for i in invocations if i["status"] == "success"),
+            "failed_invocations": sum(1 for i in invocations if i["status"] == "error"),
+            "total_tool_time_ms": session.get("total_tool_time_ms", 0),
+        })
+
+    traces_data = {
+        "layer": "tools",
+        "framework_name": result_data.get("framework_name", ""),
+        "export_time": result_data.get("export_time", ""),
+        "total_sessions": len(sessions_data),
+        "total_invocations": sum(s["total_invocations"] for s in sessions_data),
+        "total_tools": result_data.get("total_tools", 0),
+        "total_invoked_tools": result_data.get("total_invoked_tools", 0),
+        "cross_link_index": cross_link_index,
+        "tool_profiles": result_data.get("tool_profiles", {}),
+        "sessions": sessions_data,
+    }
+
+    write_json(layout.tools_layer_traces_path, traces_data)
+    print(f"[OK] Tool layer traces written to {layout.tools_layer_traces_path}")
+
     update_run_manifest(layout, trace_file=trace_path, selected_layers=["tools"])
 
-    print(f"[OK] Tool layer output written to {layout.tools_output_path}")
     if print_json:
-        print(result.to_json())
+        import json
+        print(json.dumps(traces_data, indent=2))
     else:
         print_summary(result)
 
     return {
-        "run_id": layout.run_id,
-        "output_path": str(layout.tools_output_path),
-        "result": result_data,
+        "run_id": layout.example_name,
+        "output_path": str(layout.tools_layer_traces_path),
+        "result": traces_data,
     }
 
 

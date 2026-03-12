@@ -23,9 +23,13 @@ class ArtifactInteraction:
     """A single interaction extracted from the trace for artifact analysis."""
     step: int
     interaction_type: str       # 'tool_call' or 'agent_response'
-    source: str                 # tool name or model/agent name
+    source: str                 # e.g. "tool:query_database" or "agent:gpt-4o"
     input_text: str
     output_text: str
+    span_id: Optional[str] = None
+    parent_span_id: Optional[str] = None
+    session_id: Optional[str] = None
+    trace_id: Optional[str] = None
 
 
 @dataclass

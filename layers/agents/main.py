@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -21,18 +22,101 @@ AVAILABLE_METRICS = ("loop_detection", "upr")
 
 
 def _build_metric_payload(metric_name: str, agent_layer_data: dict) -> dict:
+    """Build metric payload from agents layer traces data.
+
+    The traces format uses 'invocations' per session, but metrics expect
+    'agent_invocations'. Build a compatible structure for metrics.
+    """
     session_results = []
     sessions = agent_layer_data.get("sessions", [])
+
+    # Convert traces format to metrics-compatible format
+    compat_data = dict(agent_layer_data)
+    compat_sessions = []
+    for session in sessions:
+        compat_session = dict(session)
+        # Traces uses 'invocations', metrics expects 'agent_invocations'
+        if "invocations" in compat_session and "agent_invocations" not in compat_session:
+            compat_session["agent_invocations"] = compat_session["invocations"]
+        compat_sessions.append(compat_session)
+    compat_data["sessions"] = compat_sessions
+
     for index, _session in enumerate(sessions):
         if metric_name == "loop_detection":
-            session_results.append(compute_session_loop_detection(agent_layer_data, session_index=index))
+            session_results.append(compute_session_loop_detection(compat_data, session_index=index))
         elif metric_name == "upr":
-            session_results.append(compute_session_upr(agent_layer_data, session_index=index))
+            session_results.append(compute_session_upr(compat_data, session_index=index))
     return {
         "metric": metric_name,
         "generated_at": datetime.now().isoformat(),
         "session_results": session_results,
     }
+
+
+def _write_agents_layer_traces(result_data: dict, layout) -> None:
+    """Write agents_layer_traces.json with span linkage for cross-layer analysis."""
+    cross_link_index = {}
+    sessions_data = []
+
+    for session in result_data.get("sessions", []):
+        invocations = []
+        for inv in session.get("agent_invocations", []):
+            inv_dict = {
+                "step_id": inv.get("step_id"),
+                "agent_name": inv.get("agent_name"),
+                "step": inv.get("step"),
+                "intent": inv.get("intent"),
+                "next_agent": inv.get("next_agent"),
+                "available_agents": inv.get("available_agents", []),
+                "status": inv.get("status"),
+            }
+            # Add span linkage fields
+            if inv.get("span_id"):
+                inv_dict["span_id"] = inv["span_id"]
+                cross_link_index[inv["span_id"]] = {
+                    "type": "invocation",
+                    "agent": inv.get("agent_name"),
+                    "step": inv.get("step"),
+                }
+            if inv.get("parent_span_id"):
+                inv_dict["parent_span_id"] = inv["parent_span_id"]
+            # Add I/O text
+            if inv.get("input_text"):
+                inv_dict["input_text"] = inv["input_text"]
+            if inv.get("output_text"):
+                inv_dict["output_text"] = inv["output_text"]
+            invocations.append(inv_dict)
+
+        sessions_data.append({
+            "session_id": session.get("session_id"),
+            "trace_id": session.get("trace_id"),
+            "input_query": session.get("input_query"),
+            "final_output": session.get("final_output"),
+            "route_taken": session.get("route_taken"),
+            "active_agents": session.get("active_agents", []),
+            "handoffs": session.get("handoffs", []),
+            "invocations": invocations,
+            "total_invocations": len(invocations),
+        })
+
+    traces_data = {
+        "layer": "agents",
+        "framework_name": result_data.get("framework_name", ""),
+        "export_time": result_data.get("export_time", ""),
+        "total_sessions": len(sessions_data),
+        "total_invocations": sum(s["total_invocations"] for s in sessions_data),
+        "cross_link_index": cross_link_index,
+        "agent_profiles": result_data.get("agent_profiles", {}),
+        "communication_graph": {
+            "entry_point": result_data.get("entry_point"),
+            "terminal_agents": result_data.get("terminal_agents", []),
+            "adjacency_list": result_data.get("adjacency_list", {}),
+        },
+        "sessions": sessions_data,
+    }
+
+    write_json(layout.agents_layer_traces_path, traces_data)
+    print(f"[OK] Agents layer traces written to {layout.agents_layer_traces_path}")
 
 
 def run_agent_layer(
@@ -50,14 +134,16 @@ def run_agent_layer(
     result = parser.parse_file(trace_path)
     result_data = result.to_dict()
 
-    write_json(layout.agents_output_path, result_data)
-    print(f"[OK] Agent layer output written to {layout.agents_output_path}")
+    # Build unified agents_layer_traces.json
+    _write_agents_layer_traces(result_data, layout)
 
+    # Compute metrics using the traces data
     selected_metrics = metrics if metrics is not None else list(AVAILABLE_METRICS)
+    traces_data = json.loads(layout.agents_layer_traces_path.read_text(encoding="utf-8"))
     metric_outputs: dict[str, str] = {}
     for metric_name in selected_metrics:
-        payload = _build_metric_payload(metric_name, result_data)
-        metric_path = layout.agents_metrics_dir / f"{metric_name}.json"
+        payload = _build_metric_payload(metric_name, traces_data)
+        metric_path = layout.agent_metric_path(metric_name)
         write_json(metric_path, payload)
         metric_outputs[metric_name] = str(metric_path)
         print(f"[OK] Agent metric written to {metric_path}")
@@ -70,15 +156,15 @@ def run_agent_layer(
     )
 
     if print_json:
-        print(result.to_json())
+        print(json.dumps(traces_data, indent=2))
     else:
         print_summary(result)
 
     return {
-        "run_id": layout.run_id,
-        "output_path": str(layout.agents_output_path),
+        "run_id": layout.example_name,
+        "output_path": str(layout.agents_layer_traces_path),
         "metric_paths": metric_outputs,
-        "result": result_data,
+        "result": traces_data,
     }
 
 

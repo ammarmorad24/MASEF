@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -28,30 +29,81 @@ def parse_artifact_trace(
     run_id: str | None = None,
     print_json: bool = False,
 ) -> dict:
-    """Parse raw trace and produce the structured Artifact Layer output."""
+    """Parse raw trace and produce the unified artifact_layer_traces.json.
+
+    Combines structured analysis + full I/O + span linkage in one file.
+    """
     trace_path = Path(trace_file)
     layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
 
-    parser = ArtifactLayerParser()
+    # Parse with capture_all=True to get ALL interactions without length filtering
+    parser = ArtifactLayerParser(capture_all=True)
     result = parser.parse_file(trace_path)
-    result_data = result.to_dict()
 
-    artifact_output_path = layout.artifact_dir / "layer_output.json"
-    write_json(artifact_output_path, result_data)
+    # Build unified traces output with cross_link_index
+    cross_link_index = {}
+    sessions_data = []
+
+    for session in result.sessions:
+        session_interactions = []
+        for interaction in session.interactions:
+            interaction_dict = {
+                "step": interaction.step,
+                "interaction_type": interaction.interaction_type,
+                "source": interaction.source,
+                "input_text": interaction.input_text,
+                "output_text": interaction.output_text,
+            }
+            if interaction.span_id:
+                interaction_dict["span_id"] = interaction.span_id
+                cross_link_index[interaction.span_id] = {
+                    "type": interaction.interaction_type,
+                    "source": interaction.source,
+                    "step": interaction.step,
+                }
+            if interaction.parent_span_id:
+                interaction_dict["parent_span_id"] = interaction.parent_span_id
+            session_interactions.append(interaction_dict)
+
+        sessions_data.append({
+            "session_id": session.session_id,
+            "trace_id": session.trace_id,
+            "input_query": session.input_query,
+            "final_output": session.final_output,
+            "interactions": session_interactions,
+            "total_interactions": len(session_interactions),
+            "tool_interactions": sum(1 for i in session_interactions if i["interaction_type"] == "tool_call"),
+            "agent_interactions": sum(1 for i in session_interactions if i["interaction_type"] == "agent_response"),
+        })
+
+    traces_data = {
+        "layer": "artifact",
+        "framework_name": result.framework_name,
+        "export_time": result.export_time,
+        "trace_format": result.trace_format,
+        "total_sessions": len(sessions_data),
+        "total_interactions": sum(s["total_interactions"] for s in sessions_data),
+        "total_tool_interactions": sum(s["tool_interactions"] for s in sessions_data),
+        "total_agent_interactions": sum(s["agent_interactions"] for s in sessions_data),
+        "cross_link_index": cross_link_index,
+        "sessions": sessions_data,
+    }
+
+    write_json(layout.artifact_layer_traces_path, traces_data)
+    print(f"[OK] Artifact layer traces written to {layout.artifact_layer_traces_path}")
 
     update_run_manifest(layout, trace_file=trace_path, selected_layers=["artifact"])
 
-    print(f"[OK] Artifact layer output written to {artifact_output_path}")
     if print_json:
-        print(result.to_json())
+        print(json.dumps(traces_data, indent=2))
     else:
         print_summary(result)
 
     return {
-        "run_id": layout.run_id,
+        "run_id": layout.example_name,
         "layout": layout,
-        "output_path": str(artifact_output_path),
-        "result": result_data,
+        "output_path": str(layout.artifact_layer_traces_path),
+        "result": traces_data,
     }
 
 
@@ -71,6 +123,11 @@ def generate_fact_table(
     print(f"  Trace  : {trace_path}")
     print(f"  Output : {layout.fact_table_path}")
 
+    # Ensure artifact_layer_traces.json exists for the fact extractor
+    if not layout.artifact_layer_traces_path.exists():
+        print("  Generating artifact_layer_traces.json first...")
+        parse_artifact_trace(trace_path, output_dir=output_dir, run_id=run_id)
+
     generator = FactTableGenerator(model=model)
     fact_table = generator.generate_fact_table(str(trace_path), str(layout.fact_table_path))
 
@@ -84,7 +141,7 @@ def generate_fact_table(
     print("=" * 60)
 
     return {
-        "run_id": layout.run_id,
+        "run_id": layout.example_name,
         "layout": layout,
         "fact_table": fact_table,
         "fact_table_path": str(layout.fact_table_path),
@@ -107,11 +164,11 @@ def run_artifact_metrics(
     print("  ARTIFACT-LAYER EVALUATION")
     print("=" * 60)
     print(f"  Fact table : {fact_table_path}")
-    print(f"  Output     : {layout.artifact_metrics_dir}")
+    print(f"  Output     : {layout.example_dir}")
     print(f"  ROSCOE     : {', '.join(roscoe_groups)}")
 
     results = {
-        "run_id": layout.run_id,
+        "run_id": layout.example_name,
         "fact_table_path": str(fact_table_path),
         "hallucination_analysis": None,
         "roscoe_scores": None,

@@ -258,17 +258,16 @@ def load_trace_files():
     return files
 
 def load_evaluation_results():
-    runs_dir = DEFAULT_OUTPUT_ROOT / "runs"
-    if not runs_dir.exists():
-        legacy_dir = Path("evaluation_output")
-        if not legacy_dir.exists():
-            return [], []
-        return (
-            sorted(legacy_dir.glob("fact_table_*.json"), reverse=True),
-            sorted(legacy_dir.glob("hallucination_analysis_*.json"), reverse=True),
-        )
-    fact_tables = sorted(runs_dir.rglob("fact_table.json"), key=lambda path: path.stat().st_mtime, reverse=True)
-    analyses = sorted(runs_dir.rglob("hallucination.json"), key=lambda path: path.stat().st_mtime, reverse=True)
+    if not DEFAULT_OUTPUT_ROOT.exists():
+        return [], []
+    fact_tables = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/fact_table.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
+    analyses = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/hallucination.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
     return fact_tables, analyses
 
 CG, CY, CR, CA = "#27AE60", "#E2A93B", "#E74C3C", "#C4A35A"
@@ -551,7 +550,7 @@ with tab_run:
                             an = run_artifact_layer(
                                 step="hallucination",
                                 fact_table_path=layout.fact_table_path,
-                                run_id=layout.run_id,
+                                run_id=layout.example_name,
                                 output_dir=config.DEFAULT_OUTPUT_DIR,
                             )
                             prog.progress(100)
