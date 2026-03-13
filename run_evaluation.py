@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from layers import config
-from layers.agents.main import run_agent_layer
+from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
 from layers.artifact.main import ARTIFACT_STEPS, run_artifact_layer
 from layers.tools.main import run_tool_layer
 
@@ -51,8 +51,8 @@ def main() -> None:
     parser.add_argument(
         "--agent-metrics",
         nargs="+",
-        default=["loop_detection", "upr"],
-        choices=["loop_detection", "upr"],
+        default=list(DEFAULT_METRICS),
+        choices=list(AVAILABLE_METRICS),
         help="Agent metrics to compute when running the agent layer.",
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")

@@ -1,0 +1,171 @@
+{
+  "metric": "td_credit",
+  "generated_at": "2026-03-13T05:22:55.858784",
+  "session_results": [
+    {
+      "agent_credits": {
+        "triage_agent": {
+          "agent_name": "triage_agent",
+          "total_credit": 0.049924,
+          "credit_per_turn": 0.049924,
+          "raw_credit": 0.019918,
+          "steps_acted": 1,
+          "avg_reward": -0.292003,
+          "avg_td_error": -0.024419,
+          "peak_credit_step": 0,
+          "credit_variance": 0.000459
+        },
+        "tech_support_agent": {
+          "agent_name": "tech_support_agent",
+          "total_credit": 0.950076,
+          "credit_per_turn": 0.475038,
+          "raw_credit": 0.379039,
+          "steps_acted": 2,
+          "avg_reward": 0.146001,
+          "avg_td_error": 0.244181,
+          "peak_credit_step": 1,
+          "credit_variance": 0.000459
+        }
+      },
+      "trajectory_detail": [
+        {
+          "step_index": 0,
+          "agent_name": "triage_agent",
+          "state_value": 0.030903,
+          "mc_return": -0.024419,
+          "reward": -0.292003,
+          "td_error": -0.024419,
+          "eligibility": 0.815655,
+          "credit": 0.019918,
+          "reward_components": {
+            "reward": -0.292003,
+            "relevance": -0.083971,
+            "novelty": 0.178067,
+            "precision": 0.81535,
+            "consistency": 0.667603,
+            "self_progress": 0.0,
+            "tool_bonus": 0.0,
+            "groundedness": 0.0
+          }
+        },
+        {
+          "step_index": 1,
+          "agent_name": "tech_support_agent",
+          "state_value": 0.043875,
+          "mc_return": 0.281667,
+          "reward": 0.085308,
+          "td_error": 0.281667,
+          "eligibility": 1.0,
+          "credit": 0.281667,
+          "reward_components": {
+            "reward": 0.085308,
+            "relevance": -0.030017,
+            "novelty": 0.341182,
+            "precision": 0.315669,
+            "consistency": 0.987466,
+            "self_progress": 0.0,
+            "tool_bonus": 0.0,
+            "groundedness": 0.0
+          }
+        },
+        {
+          "step_index": 2,
+          "agent_name": "tech_support_agent",
+          "state_value": 0.020669,
+          "mc_return": 0.206694,
+          "reward": 0.206694,
+          "td_error": 0.206694,
+          "eligibility": 0.471092,
+          "credit": 0.097372,
+          "reward_components": {
+            "reward": 0.206694,
+            "relevance": 0.0,
+            "novelty": 0.346242,
+            "precision": 0.0,
+            "consistency": 0.994464,
+            "self_progress": 0.253717,
+            "tool_bonus": 0.0,
+            "groundedness": 0.0
+          }
+        }
+      ],
+      "trajectory_length": 3,
+      "hyperparameters": {
+        "gamma": 0.95,
+        "lambda": 0.8,
+        "alpha": 0.1,
+        "embedding_model": "all-MiniLM-L6-v2"
+      },
+      "task_profile": {
+        "relevance": 0.35,
+        "novelty": 0.1,
+        "precision": 0.4,
+        "consistency": 0.15
+      },
+      "profile_name": "factual",
+      "profile_confidence": 0.54,
+      "task_query": "My dashboard shows error 500 after login, and I need steps to fix it.",
+      "summary": "TD(λ) Credit Assignment v4  (γ=0.95, λ=0.8, α=0.1)\nTrajectory: 3 steps, 2 agents\nTask profile: factual (confidence=0.54)\n  weights: {'relevance': 0.35, 'novelty': 0.1, 'precision': 0.4, 'consistency': 0.15}\n\nAgent credits (normalised):\n  tech_support_agent              0.9501  cpt=0.4750  σ²=0.0005  ████████████████████████████\n  triage_agent                    0.0499  cpt=0.0499  σ²=0.0005  █",
+      "session_id": "5596e9712c741e31",
+      "top_contributor": "tech_support_agent",
+      "sensitivity_report": {
+        "profiles": {
+          "balanced": {
+            "triage_agent": 0.0499,
+            "tech_support_agent": 0.9501
+          },
+          "research": {
+            "triage_agent": 0.0499,
+            "tech_support_agent": 0.9501
+          },
+          "factual": {
+            "triage_agent": 0.0499,
+            "tech_support_agent": 0.9501
+          },
+          "creative": {
+            "triage_agent": 0.0499,
+            "tech_support_agent": 0.9501
+          }
+        },
+        "agent_sensitivity": {
+          "tech_support_agent": {
+            "credits_by_profile": {
+              "balanced": 0.9501,
+              "research": 0.9501,
+              "factual": 0.9501,
+              "creative": 0.9501
+            },
+            "ranks_by_profile": {
+              "balanced": 1,
+              "research": 1,
+              "factual": 1,
+              "creative": 1
+            },
+            "credit_std": 0.0,
+            "rank_stable": true
+          },
+          "triage_agent": {
+            "credits_by_profile": {
+              "balanced": 0.0499,
+              "research": 0.0499,
+              "factual": 0.0499,
+              "creative": 0.0499
+            },
+            "ranks_by_profile": {
+              "balanced": 2,
+              "research": 2,
+              "factual": 2,
+              "creative": 2
+            },
+            "credit_std": 0.0,
+            "rank_stable": true
+          }
+        }
+      },
+      "lambda_ensemble": {
+        "triage_agent": 0.000459,
+        "tech_support_agent": 0.000459
+      }
+    }
+  ]
+}

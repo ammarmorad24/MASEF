@@ -12,40 +12,120 @@ if __package__ in (None, ""):
     ROOT = Path(__file__).resolve().parent.parent.parent
     sys.path.insert(0, str(ROOT))
 
-from layers.agents.metrics import compute_session_loop_detection, compute_session_upr
+from layers.agents.metrics import (
+    compute_session_coalition_detection,
+    compute_session_loop_detection,
+    compute_session_message_manipulation,
+    compute_session_network_influence,
+    compute_session_plan_adherence,
+    compute_session_step_efficiency,
+    compute_session_upr,
+)
 from layers.agents.parser import AgentLayerParser
 from layers.agents.printer import print_summary
 from layers.common import ensure_run_layout, update_run_manifest, write_json
 
 
-AVAILABLE_METRICS = ("loop_detection", "upr")
+AVAILABLE_METRICS = (
+    "loop_detection",
+    "upr",
+    "network_influence",
+    "plan_adherence",
+    "step_efficiency",
+    "coalition_detection",
+    "message_manipulation",
+)
+
+DEFAULT_METRICS = (
+    "loop_detection",
+    "upr",
+    "network_influence",
+    "plan_adherence",
+    "step_efficiency",
+    "coalition_detection",
+    "message_manipulation",
+)
 
 
-def _build_metric_payload(metric_name: str, agent_layer_data: dict) -> dict:
+def _to_metrics_compatible(agent_layer_data: dict) -> dict:
+    """Normalize traces output to the schema expected by metric functions."""
+    compat_data = dict(agent_layer_data)
+
+    communication_graph = compat_data.get("communication_graph", {})
+    if "adjacency_list" not in compat_data:
+        compat_data["adjacency_list"] = communication_graph.get("adjacency_list", {})
+    if "entry_point" not in compat_data:
+        compat_data["entry_point"] = communication_graph.get("entry_point")
+    if "terminal_agents" not in compat_data:
+        compat_data["terminal_agents"] = communication_graph.get("terminal_agents", [])
+    if "communication_edges" not in compat_data:
+        compat_data["communication_edges"] = []
+
+    sessions = compat_data.get("sessions", [])
+    compat_sessions = []
+    for session in sessions:
+        compat_session = dict(session)
+        # Traces uses 'invocations', metrics expects 'agent_invocations'.
+        if "invocations" in compat_session and "agent_invocations" not in compat_session:
+            compat_session["agent_invocations"] = compat_session["invocations"]
+        compat_sessions.append(compat_session)
+    compat_data["sessions"] = compat_sessions
+
+    return compat_data
+
+
+def _build_metric_payload(
+    metric_name: str,
+    agent_layer_data: dict,
+    *,
+    tool_layer_data: dict | None = None,
+    artifact_layer_data: dict | None = None,
+    raw_trace_data: dict | None = None,
+) -> dict:
     """Build metric payload from agents layer traces data.
 
     The traces format uses 'invocations' per session, but metrics expect
     'agent_invocations'. Build a compatible structure for metrics.
     """
     session_results = []
-    sessions = agent_layer_data.get("sessions", [])
-
-    # Convert traces format to metrics-compatible format
-    compat_data = dict(agent_layer_data)
-    compat_sessions = []
-    for session in sessions:
-        compat_session = dict(session)
-        # Traces uses 'invocations', metrics expects 'agent_invocations'
-        if "invocations" in compat_session and "agent_invocations" not in compat_session:
-            compat_session["agent_invocations"] = compat_session["invocations"]
-        compat_sessions.append(compat_session)
-    compat_data["sessions"] = compat_sessions
+    compat_data = _to_metrics_compatible(agent_layer_data)
+    sessions = compat_data.get("sessions", [])
 
     for index, _session in enumerate(sessions):
         if metric_name == "loop_detection":
             session_results.append(compute_session_loop_detection(compat_data, session_index=index))
         elif metric_name == "upr":
             session_results.append(compute_session_upr(compat_data, session_index=index))
+        elif metric_name == "network_influence":
+            session_results.append(compute_session_network_influence(compat_data, session_index=index))
+        elif metric_name == "plan_adherence":
+            session_results.append(compute_session_plan_adherence(compat_data, session_index=index))
+        elif metric_name == "step_efficiency":
+            session_results.append(compute_session_step_efficiency(compat_data, session_index=index))
+        elif metric_name == "coalition_detection":
+            session_results.append(
+                compute_session_coalition_detection(
+                    compat_data,
+                    session_index=index,
+                    tool_layer_result=tool_layer_data,
+                )
+            )
+        elif metric_name == "message_manipulation":
+            if tool_layer_data is None:
+                session_results.append({"error": "message_manipulation requires tool-layer data"})
+            else:
+                session_results.append(
+                    compute_session_message_manipulation(
+                        compat_data,
+                        tool_layer_data,
+                        raw_trace=raw_trace_data,
+                        artifact_layer_result=artifact_layer_data,
+                        session_index=index,
+                    )
+                )
+        else:
+            session_results.append({"error": f"Unsupported metric: {metric_name}"})
+
     return {
         "metric": metric_name,
         "generated_at": datetime.now().isoformat(),
@@ -107,6 +187,10 @@ def _write_agents_layer_traces(result_data: dict, layout) -> None:
         "total_invocations": sum(s["total_invocations"] for s in sessions_data),
         "cross_link_index": cross_link_index,
         "agent_profiles": result_data.get("agent_profiles", {}),
+        "entry_point": result_data.get("entry_point"),
+        "terminal_agents": result_data.get("terminal_agents", []),
+        "adjacency_list": result_data.get("adjacency_list", {}),
+        "communication_edges": result_data.get("communication_edges", []),
         "communication_graph": {
             "entry_point": result_data.get("entry_point"),
             "terminal_agents": result_data.get("terminal_agents", []),
@@ -138,11 +222,42 @@ def run_agent_layer(
     _write_agents_layer_traces(result_data, layout)
 
     # Compute metrics using the traces data
-    selected_metrics = metrics if metrics is not None else list(AVAILABLE_METRICS)
+    selected_metrics = metrics if metrics is not None else list(DEFAULT_METRICS)
     traces_data = json.loads(layout.agents_layer_traces_path.read_text(encoding="utf-8"))
+
+    needs_tool_data = any(
+        metric_name in {"coalition_detection", "message_manipulation"}
+        for metric_name in selected_metrics
+    )
+    needs_artifact_data = "message_manipulation" in selected_metrics
+    needs_raw_trace = "message_manipulation" in selected_metrics
+
+    tool_layer_data: dict | None = None
+    artifact_layer_data: dict | None = None
+    raw_trace_data: dict | None = None
+
+    if needs_tool_data:
+        from layers.tools.parser import ToolLayerParser
+
+        tool_layer_data = ToolLayerParser().parse_file(trace_path).to_dict()
+
+    if needs_artifact_data:
+        from layers.artifact.parser import ArtifactLayerParser
+
+        artifact_layer_data = ArtifactLayerParser(capture_all=True).parse_file(trace_path).to_dict()
+
+    if needs_raw_trace:
+        raw_trace_data = json.loads(trace_path.read_text(encoding="utf-8"))
+
     metric_outputs: dict[str, str] = {}
     for metric_name in selected_metrics:
-        payload = _build_metric_payload(metric_name, traces_data)
+        payload = _build_metric_payload(
+            metric_name,
+            traces_data,
+            tool_layer_data=tool_layer_data,
+            artifact_layer_data=artifact_layer_data,
+            raw_trace_data=raw_trace_data,
+        )
         metric_path = layout.agent_metric_path(metric_name)
         write_json(metric_path, payload)
         metric_outputs[metric_name] = str(metric_path)
@@ -178,7 +293,7 @@ def main(argv: list[str] | None = None) -> None:
         "--metrics",
         nargs="+",
         choices=AVAILABLE_METRICS,
-        default=list(AVAILABLE_METRICS),
+        default=list(DEFAULT_METRICS),
         help="Agent metrics to compute.",
     )
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")

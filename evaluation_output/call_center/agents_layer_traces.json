@@ -57,6 +57,35 @@
       "participated": true
     }
   },
+  "entry_point": "triage_agent",
+  "terminal_agents": [
+    "billing_agent",
+    "tech_support_agent"
+  ],
+  "adjacency_list": {
+    "triage_agent": [
+      "billing_agent",
+      "tech_support_agent"
+    ],
+    "billing_agent": [],
+    "tech_support_agent": []
+  },
+  "communication_edges": [
+    {
+      "source": "triage_agent",
+      "target": "billing_agent",
+      "condition": "Customer intent classified as BILLING",
+      "edge_type": "conditional",
+      "traversed": false
+    },
+    {
+      "source": "triage_agent",
+      "target": "tech_support_agent",
+      "condition": "Customer intent classified as TECH_SUPPORT",
+      "edge_type": "conditional",
+      "traversed": true
+    }
+  ],
   "communication_graph": {
     "entry_point": "triage_agent",
     "terminal_agents": [
