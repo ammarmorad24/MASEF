@@ -37,6 +37,21 @@ def _extract_example_name(trace_file: str | Path | None = None, run_id: str | No
         return run_id
     if not trace_file:
         return "manual"
+
+    # Prefer framework name encoded in trace payload when available.
+    # This keeps outputs stable even when the file name is generic (e.g., latest_trace.json).
+    try:
+        payload = json.loads(Path(trace_file).read_text(encoding="utf-8"))
+        framework_name = (
+            payload.get("framework_name")
+            or payload.get("agents_registry", {}).get("framework_name")
+            or payload.get("tools_registry", {}).get("framework_name")
+        )
+        if isinstance(framework_name, str) and framework_name.strip():
+            return framework_name.strip()
+    except Exception:
+        pass
+
     stem = Path(trace_file).stem
     examples_dir = Path(__file__).resolve().parent.parent.parent / "examples"
     if examples_dir.is_dir():

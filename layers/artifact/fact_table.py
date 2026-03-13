@@ -2,12 +2,12 @@
 Fact Table Generator
 ====================
 Extracts every possible fact from MAS trace JSON files using an LLM
-(gpt-oss-120 via OpenRouter) for deep, context-aware fact extraction.
+(gpt-oss-120b via OpenRouter) for deep, context-aware fact extraction.
 
 Pipeline:
   1. TraceFilter  -> strips raw trace to agent/tool I/O only
   2. LLM prompt   -> comprehensive FastFact-style extraction prompt
-  3. LLM call     -> gpt-oss-120 processes the filtered trace
+    3. LLM call     -> gpt-oss-120b processes the filtered trace
   4. Parse        -> LLM JSON response -> Fact objects -> fact table
 
 Handles natural language, coding/math, ambiguous, and implicit facts.
@@ -15,6 +15,7 @@ Handles natural language, coding/math, ambiguous, and implicit facts.
 
 import json
 import os
+import re
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, asdict
 from datetime import datetime
@@ -31,8 +32,9 @@ class Fact:
     fact_id: int
     claim: str
     source: str
-    source_type: str          # 'tool' or 'agent'
+    source_type: str          # 'tool:{name}' or 'agent:{name}'
     confidence: str = 'direct'  # 'direct', 'inferred', or 'ambiguous'
+    topic: str = ''             # topic tag for clustering (e.g. 'permissions', 'routing')
 
 
 # ============================================================================
@@ -54,7 +56,109 @@ class LLMFactExtractor:
     """
 
     # Maximum interactions per LLM call (to avoid token overflow)
-    MAX_INTERACTIONS_PER_BATCH = 3
+    MAX_INTERACTIONS_PER_BATCH = 6
+    NOISE_PATTERNS = (
+        # Trace/instrumentation metadata
+        "message id",
+        "session_id",
+        "run_id",
+        "span_id",
+        "usage_metadata",
+        "tool_calls list is empty",
+        "invalid_tool_calls list is empty",
+        "customer_id is null",
+        "customer_id",
+        "completion token count",
+        "prompt token count",
+        "total token count",
+        "reasoning token count",
+        "completion tokens",
+        "prompt tokens",
+        "total tokens",
+        "reasoning tokens",
+        "token usage",
+        "cost reported",
+        "cost of the operation",
+        "upstream inference",
+        "finish reason",
+        "model name used",
+        "model_name",
+        "content of the agent",
+        "first message in the interaction",
+        "second message in the interaction",
+        "next_action field is set",
+        "next_action is",
+        "next_action was",
+        "next_action to",
+        "session id is",
+        # Agent orchestration / routing (not domain content)
+        "routed the request to",
+        "routing to:",
+        "routing decision",
+        "set next_action to",
+        "next_action to",
+        "outputted the routing",
+        "indicated that it is routing",
+        "indicated that the request was routed",
+        "output the label",
+        "responded with the label",
+        "the input to the agent",
+        "contained a next_action field",
+        "output was \"tech_tools\"",
+        "output the string",
+        "responded with the string",
+        # Agent behavior / tool-call actions (not domain content)
+        "generated a tool call",
+        "made a tool call",
+        "invoked search_web",
+        "invoked duckduckgo",
+        "called search_web",
+        "called duckduckgo",
+        "the agent invoked",
+        "the agent called",
+        "the agent used tool",
+        "was used by the agent",
+        "the agent performed a tool call",
+        "the agent received a",
+        "the agent's next_action",
+        "performed a tool call to",
+        "received a successful tool",
+        "the tool call used",
+        "the tool call produced",
+        "the tool call id",
+        "tool call id",
+        "function name for the tool call",
+        "function type",
+        "the tool call was made with argument",
+        "input tokens",
+        "output tokens",
+        # System prompt references
+        "system prompt hidden",
+        "system_prompt",
+    )
+
+    # ---------------------------------------------------------------------- #
+    #  Orchestration regex patterns (catch broader variations)
+    # ---------------------------------------------------------------------- #
+    _ORCHESTRATION_REGEXES = [
+        re.compile(r"the (?:agent|triage)\s+\S+\s+(?:output|set|routed|indicated)", re.I),
+        re.compile(r"agent\s+\S+\s+generated\s+a\s+tool\s+call", re.I),
+        re.compile(r"tool\s+\S+\s+was\s+(?:used|called|invoked)\s+by", re.I),
+        re.compile(r"a\s+(?:web\s+)?search\s+was\s+performed\s+with", re.I),
+        re.compile(r"the\s+agent\s+(?:made|requested)\s+a\s+(?:web\s+)?search", re.I),
+        # Routing and orchestration
+        re.compile(r"(?:next_action|routing|route)\s+(?:is|was|to)\s", re.I),
+        re.compile(r"the\s+(?:agent|triage)\s+(?:received|routed|output)", re.I),
+        re.compile(r"(?:agent|tool_call|session|customer)_id", re.I),
+        # Token and cost patterns
+        re.compile(r"\d+\s+(?:prompt|completion|total|reasoning)\s+tokens?", re.I),
+        re.compile(r"(?:cost|token)\s+(?:is|was|of)\s", re.I),
+        re.compile(r"1\.\d+e-0\d", re.I),  # Scientific notation costs
+        # Tool call mechanics
+        re.compile(r"tool\s+call\s+(?:id|was|used|produced)", re.I),
+        re.compile(r"function\s+(?:name|type)\s+(?:for|of|was)", re.I),
+        re.compile(r"chatcmpl-tool-", re.I),
+    ]
 
     def __init__(self, model: str = None):
         """
@@ -108,33 +212,37 @@ class LLMFactExtractor:
         Returns:
             List of Fact objects
         """
-        # Step 1: Try to load from artifact_layer_traces.json if available
-        artifact_traces = self._load_artifact_layer_traces(output_dir)
-
-        if artifact_traces:
-            # Use the pre-parsed artifact_layer_traces.json
-            print("  Using artifact_layer_traces.json for fact extraction")
-            interactions = self._flatten_artifact_traces(artifact_traces)
+        if self._is_artifact_traces_payload(data):
+            print("  Using provided artifact_layer_traces input for fact extraction")
+            interactions = self._flatten_artifact_traces(data)
         else:
-            # Fall back to parsing the raw trace
-            artifact_result = self._parser.parse(data)
+            # Step 1: Try to load from artifact_layer_traces.json if available
+            artifact_traces = self._load_artifact_layer_traces(output_dir)
 
-            if artifact_result.total_interactions == 0:
-                print("  [WARN] No interactions found in the trace.")
-                return []
+            if artifact_traces:
+                # Use the pre-parsed artifact_layer_traces.json
+                print("  Using artifact_layer_traces.json for fact extraction")
+                interactions = self._flatten_artifact_traces(artifact_traces)
+            else:
+                # Fall back to parsing the raw trace
+                artifact_result = self._parser.parse(data)
 
-            print(f"  Parsed trace: {artifact_result.total_interactions} interactions "
-                  f"across {artifact_result.total_sessions} session(s)")
+                if artifact_result.total_interactions == 0:
+                    print("  [WARN] No interactions found in the trace.")
+                    return []
 
-            # Save the parsed result for inspection if requested
-            if output_dir:
-                parsed_path = os.path.join(output_dir, "parsed_artifact.json")
-                os.makedirs(os.path.dirname(parsed_path) or '.', exist_ok=True)
-                with open(parsed_path, 'w', encoding='utf-8') as f:
-                    json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
-                print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
+                print(f"  Parsed trace: {artifact_result.total_interactions} interactions "
+                      f"across {artifact_result.total_sessions} session(s)")
 
-            interactions = artifact_result.all_interactions_flat()
+                # Save the parsed result for inspection if requested
+                if output_dir:
+                    parsed_path = os.path.join(output_dir, "parsed_artifact.json")
+                    os.makedirs(os.path.dirname(parsed_path) or '.', exist_ok=True)
+                    with open(parsed_path, 'w', encoding='utf-8') as f:
+                        json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
+                    print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
+
+                interactions = artifact_result.all_interactions_flat()
 
         # Step 2: Batch interactions for LLM prompt and extract facts
         all_facts: List[Fact] = []
@@ -161,6 +269,19 @@ class LLMFactExtractor:
         return all_facts
 
     @staticmethod
+    def _is_artifact_traces_payload(data: Dict[str, Any]) -> bool:
+        """Check whether the input is already artifact_layer_traces.json content."""
+        if data.get("layer") != "artifact":
+            return False
+        sessions = data.get("sessions")
+        if not isinstance(sessions, list):
+            return False
+        if not sessions:
+            return True
+        first_session = sessions[0]
+        return isinstance(first_session, dict) and "interactions" in first_session
+
+    @staticmethod
     def _load_artifact_layer_traces(output_dir: Optional[str]) -> Optional[Dict[str, Any]]:
         """Load artifact_layer_traces.json from output directory if it exists."""
         if not output_dir:
@@ -177,7 +298,47 @@ class LLMFactExtractor:
             return None
 
     @staticmethod
-    def _flatten_artifact_traces(artifact_traces: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _is_model_source(source: str) -> bool:
+        """Check if a source name looks like an LLM model (e.g. 'agent:openai/gpt-oss-20b')."""
+        # Model names typically have provider/model format (contains '/')
+        if '/' in source:
+            return True
+        # Strip prefix and check the name part
+        name = source.split(':', 1)[-1] if ':' in source else source
+        # Common model name patterns
+        model_indicators = ('gpt-', 'gptoss', 'claude', 'gemini', 'llama', 'mistral')
+        return any(indicator in name.lower() for indicator in model_indicators)
+
+    @classmethod
+    def _resolve_parent_agent(
+        cls,
+        interaction: Dict[str, Any],
+        span_index: Dict[str, Dict[str, Any]]
+    ) -> str:
+        """Resolve a model-level interaction back to its parent agent name.
+
+        Walks up the parent_span_id chain until we find a non-model agent source.
+        """
+        source = interaction.get("source", "")
+        parent_span_id = interaction.get("parent_span_id", "")
+
+        # Walk up the parent chain to find a real agent name
+        visited = set()
+        while parent_span_id and parent_span_id not in visited:
+            visited.add(parent_span_id)
+            parent = span_index.get(parent_span_id)
+            if not parent:
+                break
+            parent_source = parent.get("source", "")
+            if parent_source and not cls._is_model_source(parent_source):
+                return parent_source
+            # Continue walking up
+            parent_span_id = parent.get("parent_span_id", "")
+
+        return source  # Fallback to original
+
+    @classmethod
+    def _flatten_artifact_traces(cls, artifact_traces: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Convert artifact_layer_traces.json to LLM-compatible flat interactions.
 
         The traces format has:
@@ -186,20 +347,46 @@ class LLMFactExtractor:
 
         This transforms them into the format expected by the LLM prompt:
           - step, type, source, input, output
+
+        Model-level interactions (e.g. source="agent:openai/gpt-oss-20b") are
+        resolved to their parent agent name using the cross_link_index.
+
+        The 'agent:' / 'tool:' prefix is stripped from source so the LLM
+        receives clean names like "tech_support" or "duckduckgo_search".
         """
+        # Build span_id -> interaction lookup for parent resolution
+        span_index: Dict[str, Dict[str, Any]] = {}
+        for session in artifact_traces.get("sessions", []):
+            for interaction in session.get("interactions", []):
+                span_id = interaction.get("span_id", "")
+                if span_id:
+                    span_index[span_id] = interaction
+
         flat = []
         step = 0
 
         for session in artifact_traces.get("sessions", []):
             for interaction in session.get("interactions", []):
                 step += 1
+                source = interaction.get("source", "")
+                interaction_type = interaction.get("interaction_type", "")
+
+                # Resolve model-level sources to parent agent name
+                if cls._is_model_source(source):
+                    resolved = cls._resolve_parent_agent(interaction, span_index)
+                    if resolved != source:
+                        source = resolved
+
+                # Strip agent:/tool: prefix for clean source names
+                if ':' in source:
+                    source = source.split(':', 1)[1]
+
                 flat.append({
                     "step": step,
-                    "type": interaction.get("interaction_type", ""),
-                    "source": interaction.get("source", ""),
+                    "type": interaction_type,
+                    "source": source,
                     "input": interaction.get("input_text", ""),
                     "output": interaction.get("output_text", ""),
-                    # Include span_id for cross-layer reference
                     "span_id": interaction.get("span_id", ""),
                 })
 
@@ -291,19 +478,78 @@ class LLMFactExtractor:
             if not claim or len(claim) < 5:
                 continue
 
+            if self._is_noise_claim(claim):
+                continue
+
             # Ensure claim ends with a period
             if not claim.endswith('.'):
                 claim += '.'
 
+            # Normalize source_type: ensure it's qualified (e.g. 'tool:search_web')
+            source = rf.get('source', 'unknown')
+            source_type = rf.get('source_type', 'agent')
+            source_type = self._normalize_source_type(source_type, source)
+
             facts.append(Fact(
                 fact_id=rf.get('fact_id', 0),
                 claim=claim,
-                source=rf.get('source', 'unknown'),
-                source_type=rf.get('source_type', 'agent'),
+                source=source,
+                source_type=source_type,
                 confidence=rf.get('confidence', 'direct'),
+                topic=rf.get('topic', ''),
             ))
 
         return facts
+
+    @staticmethod
+    def _normalize_source_type(source_type: str, source: str) -> str:
+        """Ensure source_type is qualified with the agent/tool name.
+
+        The LLM is prompted to return:
+          - source: just the name (e.g. "tech_support", "duckduckgo_search")
+          - source_type: qualified (e.g. "agent:tech_support", "tool:duckduckgo_search")
+
+        If the LLM already returned a qualified source_type (contains ':'), keep it.
+        If it returned bare 'tool' or 'agent', try to enrich from source.
+        Otherwise, derive the type from source if possible.
+        """
+        # If source_type is already qualified, use it as-is
+        if ':' in source_type and (source_type.startswith('tool:') or source_type.startswith('agent:')):
+            return source_type
+
+        # If source_type is bare type and source has the qualified form, use source
+        if source_type in ('tool', 'agent') and ':' in source:
+            return source
+
+        # If source itself is qualified (e.g. "agent:tech_support"), extract type from it
+        if ':' in source and (source.startswith('tool:') or source.startswith('agent:')):
+            return source
+
+        # Fallback: try to build a qualified type
+        if source_type.startswith('tool') or source_type.startswith('agent'):
+            return source_type
+
+        return f'agent:{source_type}'
+
+    @classmethod
+    def _is_noise_claim(cls, claim: str) -> bool:
+        """Drop LLM-extracted claims that are trace/orchestration metadata, not domain facts."""
+        lowered = claim.lower()
+
+        # 1. Exact substring patterns
+        if any(pattern in lowered for pattern in cls.NOISE_PATTERNS):
+            return True
+
+        # 2. Routing/control-label chatter
+        if "responded with the string" in lowered:
+            return True
+
+        # 3. Regex patterns for broader orchestration claim variations
+        for regex in cls._ORCHESTRATION_REGEXES:
+            if regex.search(lowered):
+                return True
+
+        return False
 
     @staticmethod
     def _extract_json_from_response(text: str) -> Optional[str]:
@@ -384,7 +630,7 @@ class FactTableGenerator:
     """
     Extracts facts from MAS trace JSON and creates a fact table.
 
-    Uses an LLM (gpt-oss-120) for deep, context-aware fact extraction
+    Uses an LLM (gpt-oss-120b:free by default) for deep, context-aware fact extraction
     that handles natural language, code, math, and ambiguous claims.
     """
 
@@ -452,9 +698,9 @@ class FactTableGenerator:
         output_dir = os.path.dirname(output_file) if output_file else None
         all_facts = self._extractor.extract_facts_from_trace(data, output_dir=output_dir)
 
-        # Split into tool and agent facts
-        tool_facts = [f for f in all_facts if f.source_type == 'tool']
-        agent_facts = [f for f in all_facts if f.source_type == 'agent']
+        # Split into tool and agent facts (source_type is now qualified, e.g. 'tool:search_web')
+        tool_facts = [f for f in all_facts if f.source_type.startswith('tool')]
+        agent_facts = [f for f in all_facts if f.source_type.startswith('agent')]
 
         print(f"Found {len(tool_facts)} tool facts, {len(agent_facts)} agent facts")
 

@@ -115,7 +115,20 @@ def generate_fact_table(
     model: str | None = None,
 ) -> dict:
     trace_path = Path(trace_file)
-    layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
+
+    if (
+        trace_path.name == "artifact_layer_traces.json"
+        and output_dir is None
+        and run_id is None
+        and trace_path.parent.parent.exists()
+    ):
+        # Keep outputs colocated with the provided artifact traces by default.
+        layout = ensure_run_layout(
+            output_root=trace_path.parent.parent,
+            run_id=trace_path.parent.name,
+        )
+    else:
+        layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
 
     print("=" * 60)
     print("  FACT TABLE GENERATION")
