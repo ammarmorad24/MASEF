@@ -59,7 +59,7 @@ class FactWithEmbedding:
     fact_id: int
     claim: str
     source: str
-    source_type: str  # 'tool' or 'agent'
+    source_type: str  # 'tool:{name}' or 'agent:{name}'
     embedding: np.ndarray = field(default=None, repr=False)
     cluster_id: int = -1
     sequence_index: int = -1
@@ -185,8 +185,8 @@ class HallucinationMetric:
         Deduplicate facts separately for tool and agent sources.
         Returns (tool_facts, agent_facts) with redundancy marked.
         """
-        tool_facts = [f for f in facts if f.source_type == 'tool']
-        agent_facts = [f for f in facts if f.source_type == 'agent']
+        tool_facts = [f for f in facts if f.source_type.startswith('tool')]
+        agent_facts = [f for f in facts if f.source_type.startswith('agent')]
         
         tool_facts = self.deduplicate_facts(tool_facts)
         agent_facts = self.deduplicate_facts(agent_facts)
@@ -209,8 +209,8 @@ class HallucinationMetric:
                 cluster_id=0,
                 topic_summary="All facts",
                 fact_ids=[f.fact_id for f in active_facts],
-                tool_facts_count=sum(1 for f in active_facts if f.source_type == 'tool'),
-                agent_facts_count=sum(1 for f in active_facts if f.source_type == 'agent')
+                tool_facts_count=sum(1 for f in active_facts if f.source_type.startswith('tool')),
+                agent_facts_count=sum(1 for f in active_facts if f.source_type.startswith('agent'))
             )]
         
         embeddings = np.array([f.embedding for f in active_facts])
@@ -243,8 +243,8 @@ class HallucinationMetric:
                 topic_summary=cluster_facts[representative_idx].claim[:100] + "...",
                 fact_ids=[f.fact_id for f in cluster_facts],
                 centroid=centroid,
-                tool_facts_count=sum(1 for f in cluster_facts if f.source_type == 'tool'),
-                agent_facts_count=sum(1 for f in cluster_facts if f.source_type == 'agent')
+                tool_facts_count=sum(1 for f in cluster_facts if f.source_type.startswith('tool')),
+                agent_facts_count=sum(1 for f in cluster_facts if f.source_type.startswith('agent'))
             ))
         
         return facts, cluster_infos
@@ -351,8 +351,8 @@ class HallucinationMetric:
         Track the sequence and flow of facts.
         Analyzes how information flows from tools to agents.
         """
-        tool_facts = [f for f in facts if f.source_type == 'tool' and not f.is_redundant]
-        agent_facts = [f for f in facts if f.source_type == 'agent' and not f.is_redundant]
+        tool_facts = [f for f in facts if f.source_type.startswith('tool') and not f.is_redundant]
+        agent_facts = [f for f in facts if f.source_type.startswith('agent') and not f.is_redundant]
         
         tool_facts.sort(key=lambda x: x.sequence_index)
         agent_facts.sort(key=lambda x: x.sequence_index)

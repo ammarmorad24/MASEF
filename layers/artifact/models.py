@@ -73,17 +73,62 @@ class ArtifactLayerResult:
 
     def all_interactions_flat(self) -> list[dict]:
         """Return all interactions across sessions as a flat list of dicts
-        (compatible with the LLM fact-extraction prompt format)."""
+        (compatible with the LLM fact-extraction prompt format).
+
+        Model-level interactions (e.g. source="agent:openai/gpt-oss-20b") are
+        resolved to their parent agent name using span_id/parent_span_id links.
+        """
+        # Build span_id -> source lookup for parent resolution
+        span_index: dict[str, str] = {}
+        span_parent: dict[str, str] = {}
+        for session in self.sessions:
+            for interaction in session.interactions:
+                if interaction.span_id:
+                    span_index[interaction.span_id] = interaction.source
+                    if interaction.parent_span_id:
+                        span_parent[interaction.span_id] = interaction.parent_span_id
+
+        def is_model_source(source: str) -> bool:
+            if '/' in source:
+                return True
+            name = source.split(':', 1)[-1] if ':' in source else source
+            return any(kw in name.lower() for kw in ('gpt-', 'gptoss', 'claude', 'gemini', 'llama', 'mistral'))
+
+        def resolve_parent(span_id: str) -> str:
+            """Walk up parent chain to find a non-model agent source."""
+            visited = set()
+            current_parent = span_parent.get(span_id, "")
+            while current_parent and current_parent not in visited:
+                visited.add(current_parent)
+                parent_source = span_index.get(current_parent, "")
+                if parent_source and not is_model_source(parent_source):
+                    return parent_source
+                current_parent = span_parent.get(current_parent, "")
+            return ""
+
         flat: list[dict] = []
         step = 0
         for session in self.sessions:
             for interaction in session.interactions:
                 step += 1
+                source = interaction.source
+
+                # Resolve model-level sources to parent agent
+                if is_model_source(source) and interaction.span_id:
+                    resolved = resolve_parent(interaction.span_id)
+                    if resolved:
+                        source = resolved
+
+                # Strip agent:/tool: prefix for clean source names
+                if ':' in source:
+                    source = source.split(':', 1)[1]
+
                 flat.append({
                     "step": step,
                     "type": interaction.interaction_type,
-                    "source": interaction.source,
+                    "source": source,
                     "input": interaction.input_text,
                     "output": interaction.output_text,
+                    "span_id": interaction.span_id or "",
                 })
         return flat

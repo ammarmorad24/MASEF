@@ -6,7 +6,7 @@ Centralized configuration for the layers evaluation module.
 
 import os
 
-# Fact Extraction Mode: 'llm' (uses gpt-oss-120 via OpenRouter)
+# Fact Extraction Mode: 'llm' (uses Nemotron via OpenRouter)
 EXTRACTION_MODE = "llm"
 
 # LLM model for fact extraction (OpenRouter model identifier)
