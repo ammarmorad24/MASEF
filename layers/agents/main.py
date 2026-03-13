@@ -229,7 +229,10 @@ def run_agent_layer(
         metric_name in {"coalition_detection", "message_manipulation"}
         for metric_name in selected_metrics
     )
-    needs_artifact_data = "message_manipulation" in selected_metrics
+    needs_artifact_data = any(
+        metric_name in {"message_manipulation"}
+        for metric_name in selected_metrics
+    )
     needs_raw_trace = "message_manipulation" in selected_metrics
 
     tool_layer_data: dict | None = None
