@@ -1,13 +1,17 @@
 
 # ============================================================
-#  MASEF – How to Run
+#  MASEF – How to Run (v2.0)
 # ============================================================
 
-# 1. Set API key (needed for fact extraction)
-set OPENROUTER_API_KEY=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
+# 0. Install dependencies
+pip install -r requirements.txt
+
+# 1. Set API key (needed for LLM-based fact extraction)
+set OPENROUTER_API_KEY=sk-or-v1-your-key-here
 
 
 # 2. Run an example MAS to generate a trace
+python run_example.py --example call_center --query "My transaction #881 failed"
 python run_example.py --example research_team --query "Time Complexity Analysis of Search Algorithms in Real-World Applications"
 
 
@@ -15,7 +19,7 @@ python run_example.py --example research_team --query "Time Complexity Analysis 
 #  3. Evaluation – layer-first structure
 # ============================================================
 
-# Run all layers in one run folder
+# Run all layers in one command (agents + tools + artifact)
 python run_evaluation.py --layer all -t traces/latest_trace.json
 
 # Run only the agent layer + its metrics
@@ -28,37 +32,69 @@ python run_evaluation.py --layer tools -t traces/latest_trace.json
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
 # Run artifact hallucination only on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json
+python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/<example_name>/fact_table.json
 
 # Run artifact ROSCOE only on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json
 
 # Run full artifact pipeline only
 python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
 
 
 # ============================================================
-#  Optional flags
+#  4. Optional flags
 # ============================================================
 
 # Change output root directory
 python run_evaluation.py --layer all -t traces/latest_trace.json -o results/
 
-# Run only specific ROSCOE score groups
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json --roscoe-groups semantic
+# Run only specific ROSCOE score groups (faster)
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --roscoe-groups semantic
 
 # Run all ROSCOE groups (slower: loads NLI + PPL + grammar models)
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/runs/<run_id>/artifact/facts/fact_table.json --roscoe-groups semantic inference language
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --roscoe-groups semantic inference language
+
+# Choose which agent metrics to compute
+python run_evaluation.py --layer agents -t traces/latest_trace.json --agent-metrics loop_detection upr plan_adherence
 
 # Override the LLM model used for fact extraction
-python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json -m google/gemma-3-4b-it:free
+
+# Force a specific run directory name
+python run_evaluation.py --layer all -t traces/latest_trace.json --run-id my_custom_run
 
 
 # ============================================================
-#  4. Direct layer commands
+#  5. Direct layer commands (python -m)
 # ============================================================
 
 python -m layers.agents.main --trace traces/latest_trace.json
 python -m layers.tools.main --trace traces/latest_trace.json
+python -m layers.artifact.main parse --trace traces/latest_trace.json
 python -m layers.artifact.main facts --trace traces/latest_trace.json
-python -m layers.artifact.main roscoe --fact-table evaluation_output/runs/<run_id>/artifact/facts/fact_table.json
+python -m layers.artifact.main hallucination --fact-table evaluation_output/<example_name>/fact_table.json
+python -m layers.artifact.main roscoe --fact-table evaluation_output/<example_name>/fact_table.json
+
+
+# ============================================================
+#  6. Dashboard
+# ============================================================
+
+streamlit run dashboard.py
+
+
+# ============================================================
+#  Output Structure
+# ============================================================
+#
+# evaluation_output/
+# └── <example_name>/           e.g. call_center/ or research_team/
+#     ├── manifest.json
+#     ├── trace_info.json
+#     ├── agents_layer_traces.json
+#     ├── tools_layer_traces.json
+#     ├── artifact_layer_traces.json
+#     ├── fact_table.json
+#     ├── hallucination.json
+#     ├── roscoe.json
+#     └── agents_*.json         per-metric outputs
