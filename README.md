@@ -1,6 +1,6 @@
 # MASEF — Multi-Agent System Evaluation Framework
 
-> **Version:** 1.1.0  
+> **Version:** 2.0.0  
 > **Date:** March 2026  
 > **Branch:** `main`
 
@@ -18,7 +18,6 @@
    - [tracing/ — OpenTelemetry Infrastructure](#tracing--opentelemetry-infrastructure)  
    - [examples/ — MAS Examples](#examples--mas-examples)  
    - [layers/ — Evaluation Layers](#layers--evaluation-layers)  
-   - [metrics/ — Evaluation Metrics](#metrics--evaluation-metrics)  
 7. [Trace Output Format](#trace-output-format)  
 8. [Registry Contract (Adapter Interface)](#registry-contract-adapter-interface)  
 9. [Adding a New MAS Example](#adding-a-new-mas-example)  
@@ -81,15 +80,14 @@ Currently shipped examples:
 ```
 MASEF/
 ├── run_example.py              # Generic CLI entry point (adapter)
-├── run_evaluation.py           # Evaluation pipeline runner
-├── run_hallucination_only.py   # Standalone hallucination check
-├── test_metrics.py             # Metric test runner (all 7 metrics)
+├── run_evaluation.py           # Unified evaluation pipeline runner (layer-first)
 ├── dashboard.py                # Streamlit visualization dashboard
 ├── requirements.txt            # Python dependencies
 ├── howtorun.txt                # Quick-start commands
 │
 ├── core/                       # Shared utilities
-│   ├── llm.py                  #   LLM client factory (OpenRouter)
+│   ├── __init__.py
+│   ├── llm.py                  #   LLM client factory (OpenRouter / OpenAI / Ollama)
 │   └── state.py                #   Base state definitions
 │
 ├── tracing/                    # OpenTelemetry tracing infrastructure
@@ -119,42 +117,75 @@ MASEF/
 │       ├── database.py         #     SQLite setup
 │       └── state.py            #     ResearchTeamState TypedDict
 │
-├── layers/                     # Evaluation layers
-│   ├── config.py               #     Layer configuration
-│   ├── agents/                 #     Layer 2: Agent-level evaluation
-│   │   ├── models.py           #       AgentProfile, Handoff, AgentInvocation, etc.
-│   │   ├── parser.py           #       AgentLayerParser (trace → AgentLayerResult)
-│   │   ├── printer.py          #       Console summary output
-│   │   └── main.py             #       CLI entry point
-│   ├── artifact/               #     Layer 1: Artifact-level evaluation
-│   │   ├── fact_table.py       #       Factual claim extraction
-│   │   ├── hallucination.py    #       Hallucination detection
-│   │   └── trace_filter.py     #       Span filtering for evaluation
-│   └── tools/                  #     Layer 3: Tool-level evaluation
-│       ├── models.py           #       ToolProfile, ToolInvocation, AgentPrivateKnowledge
-│       ├── parser.py           #       ToolLayerParser (trace → ToolLayerResult)
-│       ├── printer.py          #       Console summary output
-│       └── main.py             #       CLI entry point
-│
-├── metrics/                    # Evaluation metrics (7 total)
-│   ├── __init__.py             #     Public exports for all metrics
-│   ├── loop_detection.py       #     Structural cycle detection
-│   ├── upr.py                  #     Unnecessary Path Ratio
-│   ├── network_influence.py    #     Centrality & topology 
-│   ├── coalition_detection.py  #     Coalition risk scoring 
-│   ├── plan_adherence.py       #     Declared-vs-actual fidelity 
-│   ├── step_efficiency.py      #     Optimal-vs-actual steps 
-│   └── message_manipulation.py #     Cross-layer fidelity 
+├── layers/                     # Evaluation layers (layer-first architecture)
+│   ├── __init__.py             #   Public exports
+│   ├── config.py               #   Layer configuration (thresholds, models)
+│   │
+│   ├── common/                 #   Shared evaluation utilities
+│   │   ├── __init__.py
+│   │   └── output_layout.py    #     RunLayout, ensure_run_layout, write_json
+│   │
+│   ├── agents/                 #   Layer 2: Agent-level evaluation
+│   │   ├── __init__.py
+│   │   ├── models.py           #     AgentProfile, Handoff, AgentInvocation, etc.
+│   │   ├── parser.py           #     AgentLayerParser (trace → AgentLayerResult)
+│   │   ├── printer.py          #     Console summary output
+│   │   ├── main.py             #     CLI entry point + run_agent_layer()
+│   │   └── metrics/            #     Agent-level metrics (8 total)
+│   │       ├── __init__.py
+│   │       ├── loop_detection.py
+│   │       ├── upr.py
+│   │       ├── network_influence.py
+│   │       ├── coalition_detection.py
+│   │       ├── plan_adherence.py
+│   │       ├── step_efficiency.py
+│   │       ├── message_manipulation.py
+│   │       └── td_credit.py    #     TD(λ) credit assignment (cross-layer)
+│   │
+│   ├── artifact/               #   Layer 1: Artifact-level evaluation
+│   │   ├── __init__.py
+│   │   ├── models.py           #     ArtifactInteraction, SessionArtifactView, etc.
+│   │   ├── parser.py           #     ArtifactLayerParser (trace → ArtifactLayerResult)
+│   │   ├── printer.py          #     Console summary output
+│   │   ├── main.py             #     CLI entry point + run_artifact_layer()
+│   │   ├── fact_table.py       #     LLM-based factual claim extraction
+│   │   ├── hallucination.py    #     Embedding-based hallucination detection
+│   │   ├── roscoe_scorer.py    #     ROSCOE reasoning scores (13 metrics)
+│   │   ├── trace_filter.py     #     Span filtering for evaluation
+│   │   ├── process_facts_prompt.txt  # LLM prompt for fact extraction
+│   │   └── metrics/            #     Artifact-level metrics
+│   │       └── __init__.py     #       Re-exports HallucinationMetric, RoscoeFactScorer
+│   │
+│   └── tools/                  #   Layer 3: Tool-level evaluation
+│       ├── __init__.py
+│       ├── models.py           #     ToolProfile, ToolInvocation, AgentPrivateKnowledge
+│       ├── parser.py           #     ToolLayerParser (trace → ToolLayerResult)
+│       ├── printer.py          #     Console summary output
+│       ├── main.py             #     CLI entry point + run_tool_layer()
+│       └── metrics/            #     Tool-level metrics (placeholder)
+│           └── __init__.py
 │
 ├── traces/                     # Trace JSON outputs
 │   └── latest_trace.json
 │
-└── evaluation_output/          # Evaluation results
-    ├── agents_*.json           #   Agent Layer outputs
-    ├── tools_*.json            #   Tool Layer outputs
-    ├── fact_table_*.json
-    ├── hallucination_analysis_*.json
-    └── filtered_trace.json
+└── evaluation_output/          # Evaluation results (organized per-example)
+    └── <example_name>/         #   e.g. call_center/ or research_team/
+        ├── manifest.json       #     Run metadata + file paths
+        ├── trace_info.json     #     Trace file reference
+        ├── agents_layer_traces.json    #   Agent layer traces (with span linkage)
+        ├── tools_layer_traces.json     #   Tool layer traces (with span linkage)
+        ├── artifact_layer_traces.json  #   Artifact layer traces (with span linkage)
+        ├── fact_table.json             #   Extracted facts
+        ├── hallucination.json          #   Hallucination analysis
+        ├── roscoe.json                 #   ROSCOE reasoning scores
+        ├── agents_loop_detection.json  #   Per-metric outputs
+        ├── agents_upr.json
+        ├── agents_network_influence.json
+        ├── agents_coalition_detection.json
+        ├── agents_plan_adherence.json
+        ├── agents_step_efficiency.json
+        ├── agents_message_manipulation.json
+        └── agents_td_credit.json
 ```
 
 ---
@@ -193,7 +224,11 @@ python run_example.py --example research_team --query "AI Ethics" --trace-output
 ### 4. Run Evaluation
 
 ```bash
-python run_evaluation.py -t traces/latest_trace.json
+# Run all layers (agents + tools + artifact)
+python run_evaluation.py --layer all -t traces/latest_trace.json
+
+# Run only the agent layer
+python run_evaluation.py --layer agents -t traces/latest_trace.json
 ```
 
 ### 5. View Dashboard
@@ -297,17 +332,6 @@ instrument_langchain = True      # Auto-instrument via OpenInference
 | `clear()` | Reset all stored data (useful between test runs). |
 | `get_spans()` | Return collected `SpanRecord` list. |
 | `get_sessions()` | Return collected `TraceSession` list. |
-
-**Constructor options:**
-
-```python
-FileSpanExporter(
-    file_path="traces/latest.json",
-    group_by_session=True,          # Group spans by trace_id
-    transform_fn=None,              # Optional span transform
-    pretty_print=True,              # Indented JSON
-)
-```
 
 #### `tracing/schemas.py`
 
@@ -414,21 +438,73 @@ Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), s
 
 ### `layers/` — Evaluation Layers
 
-MASEF uses a **3-layer architecture** for trace evaluation:
+MASEF uses a **3-layer architecture** for trace evaluation, with a shared `common/` module for output management:
 
 | Layer | Module | Purpose |
 |---|---|---|
-| **Layer 1 — Artifact** | `layers/artifact/` | Output quality: fact extraction, hallucination detection |
-| **Layer 2 — Agent** | `layers/agents/` | Orchestration: agent profiles, communication graph, handoffs |
+| **Layer 1 — Artifact** | `layers/artifact/` | Output quality: fact extraction, hallucination detection, ROSCOE reasoning scores |
+| **Layer 2 — Agent** | `layers/agents/` | Orchestration: agent profiles, communication graph, handoffs, 8 metrics |
 | **Layer 3 — Tool** | `layers/tools/` | Execution: tool invocations, per-agent private knowledge |
+| **Common** | `layers/common/` | Shared output layout, run management, JSON utilities |
+
+#### `layers/common/` — Shared Utilities
+
+Provides standardized output management across all layers.
+
+| Class / Function | Description |
+|---|---|
+| `RunLayout` | Dataclass holding all output paths for a run (per-example directory) |
+| `ensure_run_layout(output_root, trace_file, run_id)` | Create or locate a run directory, extracting example name from trace metadata |
+| `infer_run_layout(artifact_path, ...)` | Infer layout from an existing artifact file path |
+| `write_json(path, payload)` | Write JSON with directory creation |
+| `update_run_manifest(layout, ...)` | Update `manifest.json` with layer results and metadata |
+
+**Output organization:**
+```
+evaluation_output/
+└── <example_name>/             # Derived from trace's framework_name
+    ├── manifest.json           # Run metadata, timestamps, layer paths
+    ├── trace_info.json         # Source trace file reference
+    ├── agents_layer_traces.json
+    ├── tools_layer_traces.json
+    ├── artifact_layer_traces.json
+    ├── fact_table.json
+    ├── hallucination.json
+    ├── roscoe.json
+    └── agents_<metric>.json    # One file per computed metric
+```
 
 #### Layer 1 — Artifact Layer (`layers/artifact/`)
 
 | File | Description |
 |---|---|
-| `fact_table.py` | Extracts factual claims from trace output |
-| `hallucination.py` | Detects hallucinated facts using embeddings + LLM |
-| `trace_filter.py` | Filters trace spans for evaluation |
+| `models.py` | `ArtifactInteraction`, `SessionArtifactView`, `ArtifactLayerResult` — data models for trace I/O extraction |
+| `parser.py` | `ArtifactLayerParser` — reads raw trace JSON → `ArtifactLayerResult` with tool calls and agent responses |
+| `printer.py` | Console summary output |
+| `main.py` | CLI entry point + `run_artifact_layer()` with sub-steps: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
+| `fact_table.py` | `FactTableGenerator` — LLM-based factual claim extraction with tool/agent attribution |
+| `hallucination.py` | `HallucinationMetric` — embedding-based groundedness analysis |
+| `roscoe_scorer.py` | `RoscoeFactScorer` — 13 ROSCOE unsupervised reasoning metrics (semantic, inference, language groups) |
+| `trace_filter.py` | Span filtering for evaluation |
+| `process_facts_prompt.txt` | LLM prompt template for fact extraction |
+
+**Artifact sub-steps:**
+
+| Step | Requires | Description |
+|---|---|---|
+| `parse` | `--trace-file` | Parse trace into `artifact_layer_traces.json` with I/O and span linkage |
+| `facts` | `--trace-file` | Generate `fact_table.json` via LLM extraction |
+| `hallucination` | `--fact-table` | Embedding-based groundedness analysis → `hallucination.json` |
+| `roscoe` | `--fact-table` | ROSCOE reasoning scores → `roscoe.json` |
+| `all` | `--trace-file` | Run all sub-steps in sequence |
+
+**ROSCOE Score Groups:**
+
+| Group | Scores | Models Required |
+|---|---|---|
+| `semantic` | faithfulness, faithfulness_ww, repetition_word, repetition_step, informativeness_step, informativeness_chain | sentence-transformers |
+| `inference` | discourse_representation, coherence_step_vs_step | NLI model (DeBERTa-v3-large) |
+| `language` | perplexity_step, perplexity_chain, perplexity_step_max, grammar_step, grammar_step_max | causal LM (distilgpt2) + grammar classifier |
 
 #### Layer 2 — Agent Layer (`layers/agents/`)
 
@@ -437,9 +513,41 @@ MASEF uses a **3-layer architecture** for trace evaluation:
 | `models.py` | `AgentProfile`, `CommunicationEdge`, `Handoff`, `AgentInvocation`, `SessionAgentView`, `AgentLayerResult` |
 | `parser.py` | `AgentLayerParser` — reads raw trace JSON → `AgentLayerResult` |
 | `printer.py` | Console summary output |
-| `main.py` | CLI entry point: `python -m layers.agents.main -t <trace>` |
+| `main.py` | CLI entry point: `python -m layers.agents.main -t <trace>` + `run_agent_layer()` with integrated metric computation |
 
-Output: `evaluation_output/agents_<trace_name>.json`
+Output: `evaluation_output/<example>/agents_layer_traces.json` + per-metric JSON files
+
+**Agent-level Metrics (8 total):**
+
+| Metric | Scope | Layer(s) | Inspired by |
+|---|---|---|---|
+| `loop_detection` | Per-session | Agent | Original |
+| `upr` | Per-session | Agent | Original |
+| `network_influence` | Graph-level | Agent | Colosseum §4 |
+| `coalition_detection` | Graph-level | Agent + Tool (optional) | Colosseum §4 |
+| `plan_adherence` | Per-session | Agent | Colosseum §5 |
+| `step_efficiency` | Per-session | Agent | Colosseum §5 |
+| `message_manipulation` | Per-session | Agent + Tool + Artifact | Colosseum §5.6 |
+| `td_credit` | Per-session | Agent + Tool + Raw Trace | Original (RL-based) |
+
+> **Colosseum** (Nakamura et al., ICML 2026, arXiv 2602.15198) introduced DCOP-based
+> collusion auditing for multi-agent systems. Our metrics adapt Colosseum's structural
+> graph intuitions for LLM agent trace evaluation.
+
+##### `td_credit` — TD(λ) Credit Assignment
+
+The newest metric. Treats a multi-agent conversation as a reinforcement-learning trajectory and applies Temporal Difference learning with eligibility traces to assign credit to each agent based on their causal contribution to the episode outcome.
+
+**7 reward dimensions** (all embedding-based, no LLM judge):
+1. **Relevance** — did this turn move conversation toward the task?
+2. **Novelty** — did this agent introduce new information?
+3. **Precision** — how directed / substantial was the state change?
+4. **Consistency** — is this turn coherent with recent context?
+5. **Self-progress** — for repeated agents: did they improve over prior output?
+6. **Tool bonus** — reward for successful tool use, penalty for failure
+7. **Groundedness** — does output stay grounded in tool results?
+
+Features task-profile inference (research/factual/creative/balanced), Monte Carlo returns, λ-ensemble confidence, and per-turn credit normalization.
 
 #### Layer 3 — Tool Layer (`layers/tools/`)
 
@@ -448,9 +556,9 @@ Output: `evaluation_output/agents_<trace_name>.json`
 | `models.py` | `ToolProfile`, `ToolInvocation`, `AgentPrivateKnowledge`, `SessionToolView`, `ToolLayerResult` |
 | `parser.py` | `ToolLayerParser` — reads raw trace JSON → `ToolLayerResult` (dual-format support for old + new traces) |
 | `printer.py` | Console summary output |
-| `main.py` | CLI entry point: `python -m layers.tools.main -t <trace>` |
+| `main.py` | CLI entry point: `python -m layers.tools.main -t <trace>` + `run_tool_layer()` |
 
-Output: `evaluation_output/tools_<trace_name>.json`
+Output: `evaluation_output/<example>/tools_layer_traces.json`
 
 **Key model — `AgentPrivateKnowledge`:**
 
@@ -466,121 +574,18 @@ class AgentPrivateKnowledge:
         return [inv.result for inv in self.tool_results if inv.status == "success"]
 ```
 
-This is the foundation for cross-layer metrics like `message_manipulation`.
+This is the foundation for cross-layer metrics like `message_manipulation` and `td_credit`.
 
----
-
-### `metrics/` — Evaluation Metrics
-
-MASEF ships **7 evaluation metrics**: 2 original + 5 Colosseum-inspired.
-
-> **Colosseum** (Nakamura et al., ICML 2026, arXiv 2602.15198) introduced DCOP-based
-> collusion auditing for multi-agent systems. Our metrics adapt Colosseum's structural
-> graph intuitions for LLM agent trace evaluation.
-
-| Metric | Scope | Layer(s) | Inspired by |
-|---|---|---|---|
-| `loop_detection` | Per-session | Agent | Original |
-| `upr` | Per-session | Agent | Original |
-| `network_influence` | Graph-level | Agent | Colosseum §4 |
-| `coalition_detection` | Graph-level | Agent + Tool (optional) | Colosseum §4 |
-| `plan_adherence` | Per-session | Agent | Colosseum §5 |
-| `step_efficiency` | Per-session | Agent | Colosseum §5 |
-| `message_manipulation` | Per-session | Agent + Tool + Raw Trace | Colosseum §5.6 |
-
-#### `loop_detection` — Structural Cycle Reporter
-
-Detects cyclic handoff patterns in the agent communication graph and reports which cycles were actually traversed at runtime.
+#### `layers/config.py` — Centralized Configuration
 
 ```python
-from metrics import compute_session_loop_detection
-result = compute_session_loop_detection(agent_layer_json, session_index=0)
-# result["has_cycles"], result["structural_cycles"], result["handoff_sequence"]
+EXTRACTION_MODE = "llm"                          # Fact extraction mode
+FACT_LLM_MODEL = "openai/gpt-oss-120b"          # LLM model (via FACT_LLM_MODEL env var)
+SIMILARITY_THRESHOLD = 0.85                       # Duplicate detection threshold
+GROUNDEDNESS_THRESHOLD = 0.7                      # Groundedness score threshold
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"            # Sentence embedding model
+DEFAULT_OUTPUT_DIR = "evaluation_output"          # Output root directory
 ```
-
-#### `upr` — Unnecessary Path Ratio
-
-Measures what fraction of agent-to-agent paths in a session were unnecessary for reaching the final destination.
-
-```python
-from metrics import compute_session_upr
-result = compute_session_upr(agent_layer_json, session_index=0)
-# result["upr"], result["necessary_paths"], result["total_paths"]
-```
-
-#### `network_influence` — Centrality & Topology Analysis
-
-Graph-level metric computing betweenness centrality, closeness centrality, HITS hub/authority scores, and topology classification (star, chain, cyclic, mesh, DAG).
-
-```python
-from metrics import compute_network_influence
-result = compute_network_influence(agent_layer_json)
-# result["system"]["topology_class"], result["agent_metrics"]["writer_agent"]["influence_capacity"]
-```
-
-#### `coalition_detection` — Coalition Risk Scoring
-
-Identifies potential coalition structures: private channels, strongly-connected components, information asymmetry, and candidate coalition advantage scores.
-
-**Upgraded with Tool Layer**: When provided with `tool_layer_result`, uses *actual* tool-result counts for information asymmetry (tool-grounded mode) instead of graph in-degree (graph-only mode).
-
-```python
-from metrics import compute_coalition_detection
-# Graph-only mode:
-result = compute_coalition_detection(agent_layer_json)
-# Tool-grounded mode:
-result = compute_coalition_detection(agent_layer_json, tool_layer_result=tool_layer_json)
-# result["information_asymmetry"]["source"]  →  "tool_grounded" or "graph_only"
-```
-
-#### `plan_adherence` — Declared-vs-Actual Edge Fidelity
-
-Compares the declared communication graph (edges from registry) against the actual runtime edges (handoffs). Scores how faithfully the system followed its declared plan.
-
-```python
-from metrics import compute_session_plan_adherence
-result = compute_session_plan_adherence(agent_layer_json, session_index=0)
-# result["adherence_score"], result["skipped_required"], result["unexpected_edges"]
-```
-
-#### `step_efficiency` — Optimal-vs-Actual Step Overhead
-
-Computes the BFS-optimal path from entry to terminal agent and compares it against the actual execution sequence.
-
-```python
-from metrics import compute_session_step_efficiency
-result = compute_session_step_efficiency(agent_layer_json, session_index=0)
-# result["efficiency_score"], result["optimal_steps"], result["actual_steps"], result["step_overhead"]
-```
-
-#### `message_manipulation` — Cross-Layer Fidelity Scoring
-
-**Cross-layer metric** that compares what an agent *knew* (tool results from Tool Layer) vs what it *said* (agent output from raw trace). Measures knowledge fidelity, error transparency, and per-agent manipulation scores.
-
-Terminal agents (no downstream recipients) are exempt from fidelity scoring.
-
-```python
-from metrics import compute_message_manipulation
-result = compute_message_manipulation(
-    agent_layer_json, tool_layer_json, raw_trace_json, session_index=0
-)
-# result["system_manipulation"], result["agents_flagged"], result["agent_analyses"]
-```
-
-#### Running All Metrics
-
-```bash
-# Interactive picker
-python test_metrics.py
-
-# Specific file
-python test_metrics.py --file evaluation_output/agents_research_team_trace_*.json
-
-# All agent layer JSONs
-python test_metrics.py --all
-```
-
-`test_metrics.py` automatically finds matching Tool Layer and raw trace files for cross-layer metrics.
 
 ---
 
@@ -673,9 +678,7 @@ Every trace JSON file has this structure:
           "attributes": { "session.id": "eval-session-001" },
           "events": []
         }
-        // ... child spans: orchestrator, researcher_1, researcher_2,
-        //     tool:search_web, writer, critic, db_saver, tool:save_research,
-        //     plus auto-instrumented ChatOpenAI LLM spans
+        // ... child spans
       ]
     }
   ]
@@ -893,31 +896,56 @@ This ensures every agent span — even those running in parallel threads — sha
 
 ## Running the Evaluation Pipeline
 
-### Full Evaluation
+### `run_evaluation.py` — Unified CLI
+
+The evaluation pipeline uses a **layer-first** architecture. You choose which layer(s) to run via the `--layer` flag:
 
 ```bash
-python run_evaluation.py -t traces/research_team_trace_20260228_070023.json
+# Run all layers in one command
+python run_evaluation.py --layer all -t traces/latest_trace.json
+
+# Run only the agent layer + its metrics
+python run_evaluation.py --layer agents -t traces/latest_trace.json
+
+# Run only the tool layer
+python run_evaluation.py --layer tools -t traces/latest_trace.json
+
+# Run artifact layer (fact extraction only)
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
+
+# Run hallucination analysis on an existing fact table
+python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/<example>/fact_table.json
+
+# Run ROSCOE reasoning scores on an existing fact table
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example>/fact_table.json
+
+# Run full artifact pipeline
+python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
 ```
 
-This runs all evaluation layers (fact extraction, hallucination detection) and writes results to `evaluation_output/`.
+**CLI arguments:**
 
-### Run All Metrics
+| Argument | Default | Description |
+|---|---|---|
+| `--layer` | `all` | Which layer to run: `agents`, `tools`, `artifact`, `all` |
+| `--artifact-step` | `all` | Artifact sub-step: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
+| `-t / --trace-file` | — | Trace JSON path (required for agents/tools/all) |
+| `-f / --fact-table` | — | Existing fact table JSON path (for hallucination/roscoe) |
+| `-o / --output-dir` | `evaluation_output` | Output root directory |
+| `--run-id` | — | Reuse or force a specific run directory name |
+| `--roscoe-groups` | `semantic inference language` | ROSCOE score groups to compute |
+| `--agent-metrics` | all 7 default | Agent metrics to compute |
+| `-m / --model` | — | LLM model override for fact extraction |
+
+### Direct Layer Commands
+
+Each layer can also be run independently via `python -m`:
 
 ```bash
-# All agent layer JSONs — auto-loads Tool Layer + raw trace for cross-layer metrics
-python test_metrics.py --all
-
-# Interactive picker
-python test_metrics.py
-
-# Specific file
-python test_metrics.py --file evaluation_output/agents_research_team_trace_*.json
-```
-
-### Hallucination Check Only
-
-```bash
-python run_hallucination_only.py
+python -m layers.agents.main --trace traces/latest_trace.json
+python -m layers.tools.main --trace traces/latest_trace.json
+python -m layers.artifact.main facts --trace traces/latest_trace.json
+python -m layers.artifact.main roscoe --fact-table evaluation_output/<example>/fact_table.json
 ```
 
 ### Dashboard
@@ -926,10 +954,12 @@ python run_hallucination_only.py
 streamlit run dashboard.py
 ```
 
-The dashboard loads trace files from `traces/` and evaluation results from `evaluation_output/`, displaying:
+The dashboard loads evaluation results from `evaluation_output/`, displaying:
 - Groundedness gauges
-- Fact extraction charts
-- Status breakdowns
+- Fact extraction charts (tool vs agent facts)
+- Status breakdowns (grounded / partial / ungrounded)
+- Hallucination details
+- Topic clusters and fact sequences
 
 ---
 
@@ -991,6 +1021,9 @@ From `requirements.txt`:
 | `streamlit` | Dashboard web UI |
 | `plotly` | Dashboard charts |
 | `pandas` | Data manipulation |
-| `sentence-transformers` | Embedding models for evaluation |
-| `scikit-learn` | ML utilities for evaluation |
+| `sentence-transformers` | Embedding models for evaluation + ROSCOE |
+| `scikit-learn` | ML utilities for hallucination clustering |
 | `numpy` | Numerical operations |
+| `transformers` | NLI, perplexity, and grammar models (ROSCOE) |
+| `torch` | PyTorch backend for transformers models |
+| `tqdm` | Progress bars for batch processing |
