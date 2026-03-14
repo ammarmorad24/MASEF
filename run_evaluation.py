@@ -49,6 +49,12 @@ def main() -> None:
         help="ROSCOE score groups.",
     )
     parser.add_argument(
+        "--mas-roscoe",
+        action="store_true",
+        default=False,
+        help="Enable MAS ROSCOE multi-agent collective thought scoring.",
+    )
+    parser.add_argument(
         "--agent-metrics",
         nargs="+",
         default=list(DEFAULT_METRICS),
@@ -93,6 +99,9 @@ def main() -> None:
         )
         args.run_id = results["tools"]["run_id"]
 
+    # MAS ROSCOE groups (all groups when flag is enabled)
+    mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
+
     if args.layer == "artifact":
         results["artifact"] = run_artifact_layer(
             step=args.artifact_step,
@@ -102,6 +111,7 @@ def main() -> None:
             run_id=args.run_id,
             model=args.model,
             roscoe_groups=args.roscoe_groups,
+            mas_roscoe_groups=mas_groups,
         )
     elif args.layer == "all":
         results["artifact"] = run_artifact_layer(
@@ -111,6 +121,7 @@ def main() -> None:
             run_id=args.run_id,
             model=args.model,
             roscoe_groups=args.roscoe_groups,
+            mas_roscoe_groups=mas_groups,
         )
 
     if results:

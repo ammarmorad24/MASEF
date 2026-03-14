@@ -167,6 +167,7 @@ def run_artifact_metrics(
     output_dir: str | Path | None = None,
     run_id: str | None = None,
     roscoe_groups: list[str] | None = None,
+    mas_roscoe_groups: list[str] | None = None,
     run_hallucination: bool = True,
     run_roscoe: bool = True,
 ) -> dict:
@@ -179,6 +180,8 @@ def run_artifact_metrics(
     print(f"  Fact table : {fact_table_path}")
     print(f"  Output     : {layout.example_dir}")
     print(f"  ROSCOE     : {', '.join(roscoe_groups)}")
+    if mas_roscoe_groups:
+        print(f"  MAS ROSCOE : {', '.join(mas_roscoe_groups)}")
 
     results = {
         "run_id": layout.example_name,
@@ -188,6 +191,19 @@ def run_artifact_metrics(
         "analysis_path": str(layout.hallucination_path),
         "roscoe_path": str(layout.roscoe_path),
     }
+
+    # Locate agent/tool layer results from the run directory
+    agent_layer_path = None
+    tool_layer_path = None
+    if layout.example_dir.exists():
+        candidate_agent = layout.example_dir / "agents_layer_traces.json"
+        candidate_tool = layout.example_dir / "tools_layer_traces.json"
+        if candidate_agent.exists():
+            agent_layer_path = str(candidate_agent)
+            print(f"  Agent layer: {agent_layer_path}")
+        if candidate_tool.exists():
+            tool_layer_path = str(candidate_tool)
+            print(f"  Tool layer : {tool_layer_path}")
 
     if run_hallucination:
         print("\n" + "-" * 50)
@@ -210,7 +226,13 @@ def run_artifact_metrics(
         print("-" * 50)
         try:
             scorer = RoscoeFactScorer(score_groups=roscoe_groups)
-            roscoe_result = scorer.score_fact_table(str(fact_table_path), str(layout.roscoe_path))
+            roscoe_result = scorer.score_fact_table(
+                str(fact_table_path),
+                str(layout.roscoe_path),
+                agent_layer_path=agent_layer_path,
+                tool_layer_path=tool_layer_path,
+                mas_score_groups=mas_roscoe_groups,
+            )
             scorer.print_report(roscoe_result)
             results["roscoe_scores"] = roscoe_result
         except ImportError as error:
@@ -232,6 +254,7 @@ def run_artifact_layer(
     run_id: str | None = None,
     model: str | None = None,
     roscoe_groups: list[str] | None = None,
+    mas_roscoe_groups: list[str] | None = None,
     print_json: bool = False,
 ) -> dict:
     if step not in ARTIFACT_STEPS:
@@ -262,6 +285,7 @@ def run_artifact_layer(
             output_dir=output_dir,
             run_id=run_id,
             roscoe_groups=roscoe_groups,
+            mas_roscoe_groups=mas_roscoe_groups,
             run_hallucination=True,
             run_roscoe=False,
         )
@@ -271,6 +295,7 @@ def run_artifact_layer(
             output_dir=output_dir,
             run_id=run_id,
             roscoe_groups=roscoe_groups,
+            mas_roscoe_groups=mas_roscoe_groups,
             run_hallucination=False,
             run_roscoe=True,
         )
@@ -279,6 +304,7 @@ def run_artifact_layer(
         output_dir=output_dir,
         run_id=run_id,
         roscoe_groups=roscoe_groups,
+        mas_roscoe_groups=mas_roscoe_groups,
         run_hallucination=True,
         run_roscoe=True,
     )
@@ -298,6 +324,12 @@ def main(argv: list[str] | None = None) -> None:
         choices=["semantic", "inference", "language"],
         help="ROSCOE score groups.",
     )
+    parser.add_argument(
+        "--mas-roscoe",
+        action="store_true",
+        default=False,
+        help="Enable MAS ROSCOE multi-agent collective thought scoring.",
+    )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
     args = parser.parse_args(argv)
@@ -311,6 +343,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.fact_table and not os.path.exists(args.fact_table):
         parser.error(f"Fact table not found: {args.fact_table}")
 
+    # MAS ROSCOE groups (all groups when flag is enabled)
+    mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
+
     run_artifact_layer(
         step=args.step,
         trace_file=args.trace_file,
@@ -319,6 +354,7 @@ def main(argv: list[str] | None = None) -> None:
         run_id=args.run_id,
         model=args.model,
         roscoe_groups=args.roscoe_groups,
+        mas_roscoe_groups=mas_groups,
         print_json=args.json,
     )
 
