@@ -12,7 +12,15 @@
       "Bash(python -m layers.agents.main traces/call_center_gptoss20b_trace.json 2>&1)",
       "Bash(python -m layers.tools.main traces/call_center_gptoss20b_trace.json 2>&1)",
       "Bash(python -m layers.artifact.main facts -t traces/call_center_gptoss20b_trace.json 2>&1)",
-      "Bash(export OPENROUTER_API_KEY=\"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\" && python -m layers.artifact.main facts -t traces/call_center_gptoss20b_trace.json 2>&1)"
+      "Bash(export OPENROUTER_API_KEY=\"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\" && python -m layers.artifact.main facts -t traces/call_center_gptoss20b_trace.json 2>&1)",
+      "Bash(python -m py_compile layers/artifact/mas_roscoe.py && echo \"mas_roscoe.py OK\")",
+      "Bash(python -m py_compile layers/artifact/roscoe_scorer.py && echo \"roscoe_scorer.py OK\")",
+      "Bash(python -c \"from layers.artifact.mas_roscoe import MASRoscoeScorer, compute_mas_roscoe, MAS_SCORE_GROUPS; print\\('MAS ROSCOE imports OK'\\)\")",
+      "Bash(python -c \"from layers.artifact.roscoe_scorer import RoscoeFactScorer; print\\('RoscoeFactScorer import OK'\\)\")",
+      "Bash(python -c \"from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer, MASRoscoeScorer; print\\('metrics __init__ OK'\\)\")",
+      "Bash(python run_evaluation.py --help | grep -A 5 \"mas-roscoe\")",
+      "Bash(python run_evaluation.py --help 2>&1 | head -30)",
+      "Bash(python -m layers.artifact.main --help 2>&1 | head -30)"
     ]
   }
 }

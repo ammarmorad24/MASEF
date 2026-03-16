@@ -825,6 +825,9 @@ class RoscoeFactScorer:
         self,
         fact_table_path: str,
         output_path: Optional[str] = None,
+        agent_layer_path: Optional[str] = None,
+        tool_layer_path: Optional[str] = None,
+        mas_score_groups: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Score a fact table JSON file using ROSCOE metrics.
@@ -832,6 +835,9 @@ class RoscoeFactScorer:
         Args:
             fact_table_path: Path to fact table JSON (from FactTableGenerator).
             output_path: Optional path to save the scored results.
+            agent_layer_path: Optional path to agent layer traces for MAS metrics.
+            tool_layer_path: Optional path to tool layer traces for MAS metrics.
+            mas_score_groups: MAS ROSCOE score groups to compute (None = skip).
 
         Returns:
             Dictionary with per-metric scores and metadata.
@@ -839,12 +845,32 @@ class RoscoeFactScorer:
         with open(fact_table_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        return self.score_fact_table_data(data, output_path=output_path)
+        # Load agent/tool layer results if paths provided
+        agent_layer_result = None
+        if agent_layer_path and os.path.exists(agent_layer_path):
+            with open(agent_layer_path, "r", encoding="utf-8") as f:
+                agent_layer_result = json.load(f)
+
+        tool_layer_result = None
+        if tool_layer_path and os.path.exists(tool_layer_path):
+            with open(tool_layer_path, "r", encoding="utf-8") as f:
+                tool_layer_result = json.load(f)
+
+        return self.score_fact_table_data(
+            data,
+            output_path=output_path,
+            agent_layer_result=agent_layer_result,
+            tool_layer_result=tool_layer_result,
+            mas_score_groups=mas_score_groups,
+        )
 
     def score_fact_table_data(
         self,
         data: Dict[str, Any],
         output_path: Optional[str] = None,
+        agent_layer_result: Optional[Dict[str, Any]] = None,
+        tool_layer_result: Optional[Dict[str, Any]] = None,
+        mas_score_groups: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         """
         Score a fact table dict (already loaded) using ROSCOE metrics.
@@ -852,6 +878,10 @@ class RoscoeFactScorer:
         Args:
             data: Fact table dict with ``tool_facts`` and ``agent_facts``.
             output_path: Optional path to save the scored results.
+            agent_layer_result: Optional agent layer output for MAS metrics.
+            tool_layer_result: Optional tool layer output for MAS metrics.
+            mas_score_groups: MAS ROSCOE score groups to compute.
+                None = skip MAS metrics.
 
         Returns:
             Dictionary with per-metric scores and metadata.
@@ -919,6 +949,31 @@ class RoscoeFactScorer:
             "score_descriptions": self._score_descriptions(all_scores),
         }
 
+        # --- MAS ROSCOE (Multi-Agent extensions) ---
+        if mas_score_groups is not None:
+            from layers.artifact.mas_roscoe import compute_mas_roscoe, MAS_SCORE_NAMES
+            try:
+                mas_result = compute_mas_roscoe(
+                    data,
+                    self,
+                    agent_layer_result=agent_layer_result,
+                    tool_layer_result=tool_layer_result,
+                    score_groups=mas_score_groups,
+                )
+                # Merge MAS scores into main scores
+                if mas_result.get("status") == "scored":
+                    mas_scores = mas_result.get("scores", {})
+                    all_scores.update(mas_scores)
+                    result["scores"] = all_scores
+                    result["mas_detail"] = mas_result.get("detail", {})
+                    result["mas_agents"] = mas_result.get("agents", [])
+                    result["mas_handoff_sequence"] = mas_result.get("handoff_sequence", [])
+                    # Update descriptions
+                    result["score_descriptions"] = self._score_descriptions(all_scores)
+            except Exception as e:
+                print(f"  [WARN] MAS ROSCOE scoring failed: {e}")
+                result["mas_error"] = str(e)
+
         if output_path:
             os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
             with open(output_path, "w", encoding="utf-8") as f:
@@ -948,6 +1003,18 @@ class RoscoeFactScorer:
             PPL_CHAIN: "Log-normalised fluency of the concatenated agent chain",
             GRAMMAR_STEP: "Average grammatical correctness of agent facts (1 = perfect grammar)",
             GRAMMAR_STEP_MAX: "Worst-case grammatical correctness among agent facts",
+            # MAS ROSCOE descriptions
+            "mas_paf_faithfulness": "Mean per-agent faithfulness (claims grounded in agent's own tool facts)",
+            "mas_paf_informativeness": "Mean per-agent informativeness (bidirectional coverage with own tool facts)",
+            "mas_cac_agreement": "Cross-agent agreement score (1 = no contradiction between agents)",
+            "mas_cac_contradiction": "Cross-agent contradiction rate (0 = no contradictions)",
+            "mas_pq_handoff_fidelity": "Mean handoff fidelity (how well later agents carry forward earlier facts)",
+            "mas_pq_info_loss": "Mean information loss at handoffs (1 - fidelity)",
+            "mas_cd_mean_faithfulness": "Collective mean faithfulness across all agents",
+            "mas_cd_std_faithfulness": "Std deviation of per-agent faithfulness (lower = more consistent)",
+            "mas_cd_weakest_agent": "Agent with lowest faithfulness score",
+            "mas_cd_weakest_score": "Faithfulness score of the weakest agent",
+            "mas_cd_collective_consistency": "Overall collective consistency (from cross-agent agreement)",
         }
         return {k: desc.get(k, "") for k in scores}
 
@@ -980,6 +1047,69 @@ class RoscoeFactScorer:
             for k, v in present.items():
                 desc = descs.get(k, "")
                 print(f"    {k:<30s}  {v:.4f}  – {desc}")
+
+        # MAS ROSCOE scores
+        from layers.artifact.mas_roscoe import MAS_SCORE_NAMES
+        mas_scores = {k: v for k, v in scores.items() if k in MAS_SCORE_NAMES}
+        if mas_scores:
+            mas_detail = result.get("mas_detail", {})
+            agents = result.get("mas_agents", [])
+            handoffs = result.get("mas_handoff_sequence", [])
+
+            print(f"\n  [{'MAS ROSCOE — Multi-Agent Collective Thought'}]")
+            if agents:
+                print(f"    Agents: {', '.join(agents)}")
+            if handoffs:
+                print(f"    Flow:   {' → '.join(handoffs)}")
+            print()
+
+            # Per-Agent Faithfulness
+            paf_keys = ["mas_paf_faithfulness", "mas_paf_informativeness"]
+            paf_present = {k: mas_scores[k] for k in paf_keys if k in mas_scores}
+            if paf_present:
+                print("    [Per-Agent Faithfulness]")
+                for k, v in paf_present.items():
+                    desc = descs.get(k, "")
+                    print(f"      {k:<35s}  {v:.4f}  – {desc}")
+
+                # Show individual agents
+                per_agent = mas_detail.get("per_agent_faithfulness", {})
+                for agent, metrics in per_agent.items():
+                    if metrics.get("status") == "scored":
+                        print(f"        {agent:<33s}  faith={metrics['faithfulness']:.4f}  "
+                              f"info={metrics['informativeness']:.4f}")
+
+            # Cross-Agent Consistency
+            cac_keys = ["mas_cac_agreement", "mas_cac_contradiction"]
+            cac_present = {k: mas_scores[k] for k in cac_keys if k in mas_scores}
+            if cac_present:
+                print("\n    [Cross-Agent Consistency]")
+                for k, v in cac_present.items():
+                    desc = descs.get(k, "")
+                    print(f"      {k:<35s}  {v:.4f}  – {desc}")
+
+            # Propagation Quality
+            pq_keys = ["mas_pq_handoff_fidelity", "mas_pq_info_loss"]
+            pq_present = {k: mas_scores[k] for k in pq_keys if k in pq_keys if k in mas_scores}
+            if pq_present:
+                print("\n    [Propagation Quality]")
+                for k, v in pq_present.items():
+                    desc = descs.get(k, "")
+                    print(f"      {k:<35s}  {v:.4f}  – {desc}")
+
+            # Collective Decomposition
+            cd_keys = ["mas_cd_mean_faithfulness", "mas_cd_std_faithfulness",
+                       "mas_cd_weakest_agent", "mas_cd_weakest_score",
+                       "mas_cd_collective_consistency"]
+            cd_present = {k: mas_scores[k] for k in cd_keys if k in mas_scores}
+            if cd_present:
+                print("\n    [Collective Decomposition]")
+                for k, v in cd_present.items():
+                    desc = descs.get(k, "")
+                    if isinstance(v, float):
+                        print(f"      {k:<35s}  {v:.4f}  – {desc}")
+                    else:
+                        print(f"      {k:<35s}  {v}  – {desc}")
 
         print("\n" + "=" * 65)
 

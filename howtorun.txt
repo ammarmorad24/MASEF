@@ -54,6 +54,11 @@ python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_o
 # Run all ROSCOE groups (slower: loads NLI + PPL + grammar models)
 python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --roscoe-groups semantic inference language
 
+# Enable MAS ROSCOE – Multi-Agent Collective Thought scoring
+# Extends standard ROSCOE with per-agent faithfulness, cross-agent consistency,
+# propagation quality, and collective decomposition metrics
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --mas-roscoe
+
 # Choose which agent metrics to compute
 python run_evaluation.py --layer agents -t traces/latest_trace.json --agent-metrics loop_detection upr plan_adherence
 
