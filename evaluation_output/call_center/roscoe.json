@@ -1,0 +1,120 @@
+{
+  "run_id": "5596e9712c741e316a69736f4ef06a5a",
+  "task": "",
+  "scored_at": "2026-03-15T20:54:26.927245",
+  "scorer": "ROSCOE (unsupervised)",
+  "sentence_model": "all-MiniLM-L6-v2",
+  "num_tool_facts": 9,
+  "num_agent_facts": 48,
+  "scores": {
+    "faithfulness": 0.7243681090573469,
+    "informativeness_step": 0.7844887278560135,
+    "informativeness_chain": 0.9467015266418457,
+    "faithfulness_ww": 0.8439551802492433,
+    "repetition_word": 0.1357346051300644,
+    "repetition_step": 0.1915469182298538,
+    "discourse_representation": 0.9346702377018422,
+    "coherence_step_vs_step": 0.41889931120870944,
+    "perplexity_step": 0.15505627218533605,
+    "perplexity_step_max": 0.12176437670621797,
+    "perplexity_chain": 0.21523619125649157,
+    "grammar_step": 0.8756978263457617,
+    "grammar_step_max": 0.25675350427627563,
+    "mas_paf_faithfulness": 0.7842,
+    "mas_paf_informativeness": 0.7907,
+    "mas_cac_agreement": 0.9936,
+    "mas_cac_contradiction": 0.0064,
+    "mas_pq_handoff_fidelity": 0.0,
+    "mas_pq_info_loss": 0.0,
+    "mas_cd_mean_faithfulness": 0.7842,
+    "mas_cd_std_faithfulness": 0.0625,
+    "mas_cd_weakest_agent": "tech_support",
+    "mas_cd_weakest_score": 0.7218,
+    "mas_cd_collective_consistency": 0.9936
+  },
+  "score_descriptions": {
+    "faithfulness": "How well agent facts are grounded in tool facts (sentence-level alignment)",
+    "informativeness_step": "Bidirectional information coverage between agent and tool facts",
+    "informativeness_chain": "Overall semantic similarity between full agent chain and tool chain",
+    "faithfulness_ww": "How well agent facts are grounded in tool facts (word-level alignment)",
+    "repetition_word": "Absence of mean word-level repetition among agent facts (1 = no repetition)",
+    "repetition_step": "Absence of mean sentence-level repetition among agent facts (1 = no repetition)",
+    "discourse_representation": "Absence of NLI contradiction between tool and agent facts (1 = no contradiction)",
+    "coherence_step_vs_step": "Internal coherence of agent facts – no self-contradiction (1 = fully coherent)",
+    "perplexity_step": "Log-normalised fluency of agent facts: 1/(1+log(PPL)) (higher = more fluent)",
+    "perplexity_step_max": "Log-normalised worst-case fluency among agent facts",
+    "perplexity_chain": "Log-normalised fluency of the concatenated agent chain",
+    "grammar_step": "Average grammatical correctness of agent facts (1 = perfect grammar)",
+    "grammar_step_max": "Worst-case grammatical correctness among agent facts",
+    "mas_paf_faithfulness": "Mean per-agent faithfulness (claims grounded in agent's own tool facts)",
+    "mas_paf_informativeness": "Mean per-agent informativeness (bidirectional coverage with own tool facts)",
+    "mas_cac_agreement": "Cross-agent agreement score (1 = no contradiction between agents)",
+    "mas_cac_contradiction": "Cross-agent contradiction rate (0 = no contradictions)",
+    "mas_pq_handoff_fidelity": "Mean handoff fidelity (how well later agents carry forward earlier facts)",
+    "mas_pq_info_loss": "Mean information loss at handoffs (1 - fidelity)",
+    "mas_cd_mean_faithfulness": "Collective mean faithfulness across all agents",
+    "mas_cd_std_faithfulness": "Std deviation of per-agent faithfulness (lower = more consistent)",
+    "mas_cd_weakest_agent": "Agent with lowest faithfulness score",
+    "mas_cd_weakest_score": "Faithfulness score of the weakest agent",
+    "mas_cd_collective_consistency": "Overall collective consistency (from cross-agent agreement)"
+  },
+  "mas_detail": {
+    "per_agent_faithfulness": {
+      "triage": {
+        "faithfulness": 0.8467267155647278,
+        "informativeness": 0.7994071609444089,
+        "num_claims": 1,
+        "num_ground_truth": 9,
+        "status": "scored"
+      },
+      "tech_support": {
+        "faithfulness": 0.7217647357189909,
+        "informativeness": 0.7819969384241894,
+        "num_claims": 47,
+        "num_ground_truth": 9,
+        "status": "scored"
+      }
+    },
+    "cross_agent_consistency": {
+      "pairwise": {
+        "triage_vs_tech_support": {
+          "contradiction_rate": 0.0064,
+          "agreement_score": 0.9936,
+          "agent_a_claims": 1,
+          "agent_b_claims": 47
+        }
+      },
+      "mean_agreement": 0.9936,
+      "mean_contradiction": 0.0064,
+      "num_pairs": 1,
+      "status": "scored"
+    },
+    "propagation_quality": {
+      "handoffs": [],
+      "mean_fidelity": 0.0,
+      "mean_info_loss": 0.0,
+      "num_handoffs": 0,
+      "status": "no_valid_handoffs"
+    },
+    "collective_metrics": {
+      "collective_faithfulness_mean": 0.7842,
+      "collective_faithfulness_std": 0.0625,
+      "collective_informativeness_mean": 0.7907,
+      "weakest_agent": "tech_support",
+      "weakest_faithfulness": 0.7218,
+      "strongest_agent": "triage",
+      "strongest_faithfulness": 0.8467,
+      "collective_consistency": 0.9936,
+      "num_agents": 2,
+      "status": "scored"
+    }
+  },
+  "mas_agents": [
+    "triage",
+    "tech_support"
+  ],
+  "mas_handoff_sequence": [
+    "triage_agent",
+    "tech_support_agent"
+  ]
+}

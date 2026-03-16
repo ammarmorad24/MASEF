@@ -1,0 +1,198 @@
+{
+  "run_id": "3a75ad68c6e794cfb56e7c889d8c43ca",
+  "task": "",
+  "scored_at": "2026-03-15T22:15:59.083852",
+  "scorer": "ROSCOE (unsupervised)",
+  "sentence_model": "all-MiniLM-L6-v2",
+  "num_tool_facts": 59,
+  "num_agent_facts": 342,
+  "scores": {
+    "faithfulness": 0.8179746078468902,
+    "informativeness_step": 0.8343317064306452,
+    "informativeness_chain": 0.9269248098134995,
+    "faithfulness_ww": 0.8997502777417056,
+    "repetition_word": 0.07269295686780242,
+    "repetition_step": 0.08511957762178435,
+    "discourse_representation": 0.42648893407081684,
+    "coherence_step_vs_step": 0.13540073729948038,
+    "perplexity_step": 0.15108708882616642,
+    "perplexity_step_max": 0.11416067933582352,
+    "perplexity_chain": 0.2103116332763902,
+    "grammar_step": 0.9533899144122475,
+    "grammar_step_max": 0.1921456754207611,
+    "mas_paf_faithfulness": 0.824,
+    "mas_paf_informativeness": 0.8126,
+    "mas_cac_agreement": 0.597,
+    "mas_cac_contradiction": 0.403,
+    "mas_pq_handoff_fidelity": 0.0,
+    "mas_pq_info_loss": 0.0,
+    "mas_cd_mean_faithfulness": 0.824,
+    "mas_cd_std_faithfulness": 0.0133,
+    "mas_cd_weakest_agent": "db_saver",
+    "mas_cd_weakest_score": 0.8021,
+    "mas_cd_collective_consistency": 0.597
+  },
+  "score_descriptions": {
+    "faithfulness": "How well agent facts are grounded in tool facts (sentence-level alignment)",
+    "informativeness_step": "Bidirectional information coverage between agent and tool facts",
+    "informativeness_chain": "Overall semantic similarity between full agent chain and tool chain",
+    "faithfulness_ww": "How well agent facts are grounded in tool facts (word-level alignment)",
+    "repetition_word": "Absence of mean word-level repetition among agent facts (1 = no repetition)",
+    "repetition_step": "Absence of mean sentence-level repetition among agent facts (1 = no repetition)",
+    "discourse_representation": "Absence of NLI contradiction between tool and agent facts (1 = no contradiction)",
+    "coherence_step_vs_step": "Internal coherence of agent facts – no self-contradiction (1 = fully coherent)",
+    "perplexity_step": "Log-normalised fluency of agent facts: 1/(1+log(PPL)) (higher = more fluent)",
+    "perplexity_step_max": "Log-normalised worst-case fluency among agent facts",
+    "perplexity_chain": "Log-normalised fluency of the concatenated agent chain",
+    "grammar_step": "Average grammatical correctness of agent facts (1 = perfect grammar)",
+    "grammar_step_max": "Worst-case grammatical correctness among agent facts",
+    "mas_paf_faithfulness": "Mean per-agent faithfulness (claims grounded in agent's own tool facts)",
+    "mas_paf_informativeness": "Mean per-agent informativeness (bidirectional coverage with own tool facts)",
+    "mas_cac_agreement": "Cross-agent agreement score (1 = no contradiction between agents)",
+    "mas_cac_contradiction": "Cross-agent contradiction rate (0 = no contradictions)",
+    "mas_pq_handoff_fidelity": "Mean handoff fidelity (how well later agents carry forward earlier facts)",
+    "mas_pq_info_loss": "Mean information loss at handoffs (1 - fidelity)",
+    "mas_cd_mean_faithfulness": "Collective mean faithfulness across all agents",
+    "mas_cd_std_faithfulness": "Std deviation of per-agent faithfulness (lower = more consistent)",
+    "mas_cd_weakest_agent": "Agent with lowest faithfulness score",
+    "mas_cd_weakest_score": "Faithfulness score of the weakest agent",
+    "mas_cd_collective_consistency": "Overall collective consistency (from cross-agent agreement)"
+  },
+  "mas_detail": {
+    "per_agent_faithfulness": {
+      "openai/gpt-oss-20b": {
+        "faithfulness": 0.8253775537014008,
+        "informativeness": 0.7675154449070914,
+        "num_claims": 2,
+        "num_ground_truth": 59,
+        "status": "scored"
+      },
+      "researcher_1": {
+        "faithfulness": 0.8438495066430833,
+        "informativeness": 0.8229601879353352,
+        "num_claims": 36,
+        "num_ground_truth": 59,
+        "status": "scored"
+      },
+      "researcher_2": {
+        "faithfulness": 0.8226802287957607,
+        "informativeness": 0.8170674079296538,
+        "num_claims": 39,
+        "num_ground_truth": 59,
+        "status": "scored"
+      },
+      "writer": {
+        "faithfulness": 0.8258040895828834,
+        "informativeness": 0.835106520578168,
+        "num_claims": 130,
+        "num_ground_truth": 59,
+        "status": "scored"
+      },
+      "db_saver": {
+        "faithfulness": 0.8020660669715316,
+        "informativeness": 0.8203772859347368,
+        "num_claims": 135,
+        "num_ground_truth": 59,
+        "status": "scored"
+      }
+    },
+    "cross_agent_consistency": {
+      "pairwise": {
+        "openai/gpt-oss-20b_vs_researcher_1": {
+          "contradiction_rate": 0.1013,
+          "agreement_score": 0.8987,
+          "agent_a_claims": 2,
+          "agent_b_claims": 36
+        },
+        "openai/gpt-oss-20b_vs_researcher_2": {
+          "contradiction_rate": 0.076,
+          "agreement_score": 0.924,
+          "agent_a_claims": 2,
+          "agent_b_claims": 39
+        },
+        "openai/gpt-oss-20b_vs_writer": {
+          "contradiction_rate": 0.0926,
+          "agreement_score": 0.9074,
+          "agent_a_claims": 2,
+          "agent_b_claims": 130
+        },
+        "openai/gpt-oss-20b_vs_db_saver": {
+          "contradiction_rate": 0.0945,
+          "agreement_score": 0.9055,
+          "agent_a_claims": 2,
+          "agent_b_claims": 135
+        },
+        "researcher_1_vs_researcher_2": {
+          "contradiction_rate": 0.5846,
+          "agreement_score": 0.4154,
+          "agent_a_claims": 36,
+          "agent_b_claims": 39
+        },
+        "researcher_1_vs_writer": {
+          "contradiction_rate": 0.5588,
+          "agreement_score": 0.4412,
+          "agent_a_claims": 36,
+          "agent_b_claims": 130
+        },
+        "researcher_1_vs_db_saver": {
+          "contradiction_rate": 0.5275,
+          "agreement_score": 0.4725,
+          "agent_a_claims": 36,
+          "agent_b_claims": 135
+        },
+        "researcher_2_vs_writer": {
+          "contradiction_rate": 0.6337,
+          "agreement_score": 0.3663,
+          "agent_a_claims": 39,
+          "agent_b_claims": 130
+        },
+        "researcher_2_vs_db_saver": {
+          "contradiction_rate": 0.595,
+          "agreement_score": 0.405,
+          "agent_a_claims": 39,
+          "agent_b_claims": 135
+        },
+        "writer_vs_db_saver": {
+          "contradiction_rate": 0.766,
+          "agreement_score": 0.234,
+          "agent_a_claims": 130,
+          "agent_b_claims": 135
+        }
+      },
+      "mean_agreement": 0.597,
+      "mean_contradiction": 0.403,
+      "num_pairs": 10,
+      "status": "scored"
+    },
+    "propagation_quality": {
+      "handoffs": [],
+      "mean_fidelity": 0.0,
+      "mean_info_loss": 0.0,
+      "num_handoffs": 0,
+      "status": "no_valid_handoffs"
+    },
+    "collective_metrics": {
+      "collective_faithfulness_mean": 0.824,
+      "collective_faithfulness_std": 0.0133,
+      "collective_informativeness_mean": 0.8126,
+      "weakest_agent": "db_saver",
+      "weakest_faithfulness": 0.8021,
+      "strongest_agent": "researcher_1",
+      "strongest_faithfulness": 0.8438,
+      "collective_consistency": 0.597,
+      "num_agents": 5,
+      "status": "scored"
+    }
+  },
+  "mas_agents": [
+    "openai/gpt-oss-20b",
+    "researcher_1",
+    "researcher_2",
+    "writer",
+    "db_saver"
+  ],
+  "mas_handoff_sequence": [
+    "critic_agent",
+    "db_saver_agent"
+  ]
+}
