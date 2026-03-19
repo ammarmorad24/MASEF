@@ -150,6 +150,55 @@ class FileSpanExporter(SpanExporter):
         indent = 2 if self.pretty_print else None
         with open(self.file_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=indent, ensure_ascii=False, default=str)
+
+        # Also write final output(s) to markdown for quick inspection.
+        self._write_final_outputs_markdown()
+
+    def _extract_session_final_output(self, session: TraceSession) -> Optional[str]:
+        """Extract the best available final output text from a session."""
+        # Prefer root span output (top-level query span usually has final answer).
+        for span in session.spans:
+            if span.parent_span_id is None:
+                output_value = span.openinference.output_value
+                if output_value:
+                    return str(output_value)
+
+        # Fallback: use the latest span that has output.
+        for span in reversed(session.spans):
+            output_value = span.openinference.output_value
+            if output_value:
+                return str(output_value)
+
+        return None
+
+    def _write_final_outputs_markdown(self):
+        """Write extracted final outputs into traces/final_outputs/<trace_name>.md."""
+        out_dir = Path("traces") / "final_outputs"
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        out_file = out_dir / f"{self.file_path.stem}.md"
+
+        lines = [f"# Final Outputs for {self.file_path.name}", ""]
+
+        if self._sessions:
+            sessions = list(self._sessions.values())
+            for session in sessions:
+                lines.append(f"## Session {session.session_id}")
+                lines.append("")
+                final_output = self._extract_session_final_output(session)
+                if final_output:
+                    lines.append(final_output)
+                else:
+                    lines.append("(No final output captured for this session.)")
+                lines.append("")
+                lines.append("---")
+                lines.append("")
+        else:
+            lines.append("(No session data available yet.)")
+            lines.append("")
+
+        with open(out_file, 'w', encoding='utf-8') as f:
+            f.write("\n".join(lines).rstrip() + "\n")
     
     def shutdown(self):
         """Cleanup on shutdown."""

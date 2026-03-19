@@ -116,6 +116,16 @@ class ArtifactLayerParser:
             span_id = span.get("span_id", "")
             parent_span_id = span.get("parent_span_id", "")
 
+            # Fallback: detect kind from span name if openinference.span.kind missing
+            if not span_kind:
+                span_name = span.get("name", "")
+                if span_name.startswith("tool:"):
+                    span_kind = "TOOL"
+                elif "tool:" in span_name:
+                    span_kind = "TOOL"
+                else:
+                    span_kind = "CHAIN"
+
             if span_kind == "TOOL":
                 interaction = self._parse_tool_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
                 if interaction is not None:

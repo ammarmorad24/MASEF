@@ -14,6 +14,21 @@ from typing import Optional, Dict, Any
 from langchain_openai import ChatOpenAI
 
 
+def _parse_int_env(var_name: str, default: int) -> int:
+    """Parse an int env var with a safe fallback."""
+    raw = os.getenv(var_name)
+    if not raw:
+        return default
+    try:
+        value = int(raw)
+        return value if value > 0 else default
+    except ValueError:
+        return default
+
+
+DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 5000)
+
+
 @dataclass
 class LLMConfig:
     """
@@ -26,7 +41,7 @@ class LLMConfig:
     - Local (Ollama): base_url="http://localhost:11434/v1"
     """
     # Model settings
-    model: str = "openai/gpt-oss-20b"
+    model: str = "nvidia/nemotron-3-nano-30b-a3b"
     temperature: float = 0.0
     max_tokens: Optional[int] = None
     
@@ -44,7 +59,7 @@ class LLMConfig:
     @classmethod
     def openrouter(
         cls,
-        model: str = "openai/gpt-oss-20b",
+        model: str = "nvidia/nemotron-3-nano-30b-a3b",
         **kwargs
     ) -> "LLMConfig":
         """Create config for OpenRouter."""
@@ -52,41 +67,8 @@ class LLMConfig:
             model=model,
             api_key_env_var="OPENROUTER_API_KEY",
             base_url="https://openrouter.ai/api/v1",
-            extra_headers={
-                "HTTP-Referer": "https://github.com/mas-eval-framework",
-                "X-Title": "MAS Eval Framework"
-            },
             **kwargs
         )
-    
-    @classmethod
-    def openai(
-        cls,
-        model: str = "gpt-4o-mini", 
-        **kwargs
-    ) -> "LLMConfig":
-        """Create config for direct OpenAI API."""
-        return cls(
-            model=model,
-            api_key_env_var="OPENAI_API_KEY",
-            base_url=None,  # Use default
-            **kwargs
-        )
-    
-    @classmethod
-    def local_ollama(
-        cls,
-        model: str = "llama3.2",
-        **kwargs
-    ) -> "LLMConfig":
-        """Create config for local Ollama."""
-        return cls(
-            model=model,
-            api_key_env_var=None,  # No API key needed
-            base_url="http://localhost:11434/v1",
-            **kwargs
-        )
-
 
 def get_llm(config: Optional[LLMConfig] = None) -> ChatOpenAI:
     """
@@ -141,8 +123,12 @@ def get_llm(config: Optional[LLMConfig] = None) -> ChatOpenAI:
     if config.base_url:
         kwargs["openai_api_base"] = config.base_url
     
-    if config.max_tokens:
-        kwargs["max_tokens"] = config.max_tokens
+    effective_max_tokens = config.max_tokens
+    if effective_max_tokens is None:
+        effective_max_tokens = DEFAULT_MAX_TOKENS
+
+    if effective_max_tokens:
+        kwargs["max_tokens"] = effective_max_tokens
     
     if config.extra_headers:
         kwargs["default_headers"] = config.extra_headers

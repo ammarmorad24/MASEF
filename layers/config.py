@@ -25,5 +25,13 @@ KG_ENABLED = True
 KG_CONFIDENCE_THRESHOLD = 0.5   # Minimum triplet confidence to include
 KG_CONTRADICTION_MODE = "semantic" # "strict", "relaxed", or "semantic" value matching
 
+# Code Evaluation Settings
+CODE_EVAL_MODEL = os.environ.get("CODE_EVAL_MODEL", "openai/gpt-oss-120b")
+CODE_EVAL_JUDGE_TEMPERATURE = 0.0
+CODE_EVAL_TEST_TEMPERATURE = 0.2
+CODE_EVAL_MAX_CODE_LENGTH = 5000
+CODE_EVAL_TEST_TIMEOUT = 30  # seconds
+CODE_EVAL_SUPPORTED_LANGUAGES = ['python', 'py', 'javascript', 'js', 'typescript', 'ts']
+
 # Output Settings
 DEFAULT_OUTPUT_DIR = "evaluation_output"
