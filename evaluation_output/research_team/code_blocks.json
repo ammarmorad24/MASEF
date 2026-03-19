@@ -1,0 +1,272 @@
+[
+  {
+    "code_id": 1,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "\"sub_topics\": [\n        \"Implement five distinct search algorithms in Python, including code for each algorithm\",\n        \"Provide a detailed explanation of each algorithm after its corresponding code\"\n    ]",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 2,
+    "fact_id": 31,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "for i, value in enumerate(arr):\n        if value == target:\n            return i\n    return -1",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 3,
+    "fact_id": 33,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 4,
+    "fact_id": 35,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "if visited is None:\n        visited = set()\n    visited.add(start)\n    for neighbor in graph.get(start, []):\n        if neighbor not in visited:\n            dfs(graph, neighbor, visited)\n    return visited",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 5,
+    "fact_id": 35,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "visited = set()\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if node not in visited:\n            visited.add(node)\n            queue.extend(graph.get(node, []))\n    return visited",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 6,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "def __init__(self, parent_i, parent_j, g, h):\n        self.parent_i = parent_i\n        self.parent_j = parent_j\n        self.g = g\n        self.h = h\n        self.f = g + h",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 7,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "rows, cols = len(grid), len(grid[0])\n    start_i, start_j = start\n    goal_i, goal_j = goal\n    open_list = []\n    start_cell = Cell(start_i, start_j, 0, heuristic(start, goal))\n    heapq.heappush(open_list, (start_cell.f, start_cell))\n    came_from = {}\n    g_score = [[float('inf')] * cols for _ in range(rows)]\n    g_score[start_i][start_j] = 0\n    directions = [(-1,0), (1,0), (0,-1), (0,1)]\n    while open_list:\n        f, current = heapq.heappop(open_list)\n        i, j = current.parent_i, current.parent_j\n        if (i, j) == goal:\n            path = []\n            while (i, j) in came_from:\n                i, j = came_from[(i, j)]\n                path.append((i, j))\n            path.append(start)\n            return path[::-1]\n        for di, dj in directions:\n            ni, nj = i + di, j + dj\n            if is_valid(ni, nj, rows, cols) and grid[ni][nj] == 0:\n                tentative_g = g_score[i][j] + 1\n                if tentative_g < g_score[ni][nj]:\n                    came_from[(ni, nj)] = (i, j)\n                    g_score[ni][nj] = tentative_g\n                    h = heuristic((ni, nj), goal)\n                    neighbor = Cell(ni, nj, tentative_g, h)\n                    heapq.heappush(open_list, (neighbor.f, neighbor))\n    return []",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 8,
+    "fact_id": 110,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        # Last i elements are already in place\n        for j in range(0, n - i - 1):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]   # swap\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 9,
+    "fact_id": 112,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def selection_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        # Find the index of the minimum element in the remaining unsorted part\n        min_idx = i\n        for j in range(i + 1, n):\n            if arr[j] < arr[min_idx]:\n                min_idx = j\n        # Swap the found minimum element with the first unsorted element\n        arr[i], arr[min_idx] = arr[min_idx], arr[i]\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 10,
+    "fact_id": 114,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def insertion_sort(arr):\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        # Shift elements of the sorted segment forward until the correct location for key is found\n        while j >= 0 and arr[j] > key:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 11,
+    "fact_id": 116,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def merge_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    # Merge the two sorted halves\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 12,
+    "fact_id": 118,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def quick_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quick_sort(left) + middle + quick_sort(right)",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 13,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def heapify(arr, n, i):\n    largest = i\n    left = 2 * i + 1\n    right = 2 * i + 2\n    if left < n and arr[left] > arr[largest]:\n        largest = left\n    if right < n and arr[right] > arr[largest]:\n        largest = right\n    if largest != i:\n        arr[i], arr[largest] = arr[largest], arr[i]\n        heapify(arr, n, largest)\n\ndef heap_sort(arr):\n    n = len(arr)\n    # Build a max heap\n    for i in range(n // 2 - 1, -1, -1):\n        heapify(arr, n, i)\n    # Extract elements from the heap one by one\n    for i in range(n - 1, 0, -1):\n        arr[0], arr[i] = arr[i], arr[0]   # move current max to end\n        heapify(arr, i, 0)\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 14,
+    "fact_id": 31,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def linear_search(arr, target):\n    for i, val in enumerate(arr):\n        if val == target:\n            return i   # index of target found\n    return -1        # not found",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 15,
+    "fact_id": 33,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def binary_search(arr, target):\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 16,
+    "fact_id": 31,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def linear_search(arr, target):\n    \"\"\"Return the index of *target* in *arr* or -1 if not found.\"\"\"\n    for i, value in enumerate(arr):\n        if value == target:\n            return i\n    return -1",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 17,
+    "fact_id": 33,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def binary_search(arr, target):\n    \"\"\"Assumes *arr* is sorted; returns index of *target* or -1.\"\"\"\n    left, right = 0, len(arr) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 18,
+    "fact_id": 35,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def dfs(graph, start, visited=None):\n    \"\"\"Traverse a graph depth‑first; returns the set of visited nodes.\"\"\"\n    if visited is None:\n        visited = set()\n    visited.add(start)\n    for neighbor in graph.get(start, []):\n        if neighbor not in visited:\n            dfs(graph, neighbor, visited)\n    return visited",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 19,
+    "fact_id": 37,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "from collections import deque\n\ndef bfs(graph, start):\n    \"\"\"Traverse a graph breadth‑first; returns the set of visited nodes.\"\"\"\n    visited = set()\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if node not in visited:\n            visited.add(node)\n            queue.extend(graph.get(node, []))\n    return visited",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 20,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "import heapq\n\nclass Cell:\n    def __init__(self, parent_i, parent_j, g, h):\n        self.parent_i = parent_i\n        self.parent_j = parent_j\n        self.g = g          # cost from start\n        self.h = h          # heuristic estimate to goal\n        self.f = g + h      # total cost\n\ndef is_valid(row, col, rows, cols):\n    return 0 <= row < rows and 0 <= col < cols\n\ndef heuristic(a, b):\n    \"\"\"Manhattan distance heuristic.\"\"\"\n    return abs(a[0] - b[0]) + abs(a[1] - b[1])\n\ndef a_star(grid, start, goal):\n    \"\"\"A* path‑finding on a 2‑D grid (0 = traversable, 1 = obstacle).\"\"\"\n    rows, cols = len(grid), len(grid[0])\n    start_i, start_j = start\n    goal_i, goal_j = goal\n\n    open_list = []\n    start_cell = Cell(start_i, start_j, 0, heuristic(start, goal))\n    heapq.heappush(open_list, (start_cell.f, start_cell))\n    came_from = {}\n    g_score = [[float('inf')] * cols for _ in range(rows)]\n    g_score[start_i][start_j] = 0\n\n    directions = [(-1,0), (1,0), (0,-1), (0,1)]\n    while open_list:\n        f, current = heapq.heappop(open_list)\n        i, j = current.parent_i, current.parent_j\n\n        if (i, j) == goal:\n            # reconstruct path\n            path = []\n            while (i, j) in came_from:\n                i, j = came_from[(i, j)]\n                path.append((i, j))\n            path.append(start)\n            return path[::-1]\n\n        for di, dj in directions:\n            ni, nj = i + di, j + dj\n            if is_valid(ni, nj, rows, cols) and grid[ni][nj] == 0:\n                tentative_g = g_score[i][j] + 1\n                if tentative_g < g_score[ni][nj]:\n                    came_from[(ni, nj)] = (i, j)\n                    g_score[ni][nj] = tentative_g\n                    h = heuristic((ni, nj), goal)\n                    neighbor = Cell(ni, nj, tentative_g, h)\n                    heapq.heappush(open_list, (neighbor.f, neighbor))\n    return []   # no path found",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 21,
+    "fact_id": 110,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def bubble_sort(arr):\n    \"\"\"In‑place, stable sort with O(n²) worst‑case time.\"\"\"\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n - i - 1):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 22,
+    "fact_id": 112,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def selection_sort(arr):\n    \"\"\"Place the smallest remaining element at each position.\"\"\"\n    n = len(arr)\n    for i in range(n):\n        min_idx = i\n        for j in range(i + 1, n):\n            if arr[j] < arr[min_idx]:\n                min_idx = j\n        arr[i], arr[min_idx] = arr[min_idx], arr[i]\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 23,
+    "fact_id": 114,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def insertion_sort(arr):\n    \"\"\"Builds the sorted array one element at a time.\"\"\"\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and arr[j] > key:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 24,
+    "fact_id": 116,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def merge_sort(arr):\n    \"\"\"Divide‑and‑conquer sort with guaranteed O(n log n) time.\"\"\"\n    if len(arr) <= 1:\n        return arr\n    mid = len(arr) // 2\n    left  = merge_sort(arr[:mid])\n    right = merge_sort(arr[mid:])\n    merged = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i]); i += 1\n        else:\n            merged.append(right[j]); j += 1\n    merged.extend(left[i:]); merged.extend(right[j:])\n    return merged",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 25,
+    "fact_id": 118,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def quick_sort(arr):\n    \"\"\"Recursive partition‑based sort with average O(n log n) time.\"\"\"\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left  = [x for x in arr if x <  pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x >  pivot]\n    return quick_sort(left) + middle + quick_sort(right)",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 26,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "python",
+    "code": "def heapify(arr, n, i):\n    \"\"\"Maintain max‑heap property for subtree rooted at i.\"\"\"\n    largest = i\n    left = 2 * i + 1\n    right = 2 * i + 2\n    if left < n and arr[left] > arr[largest]:\n        largest = left\n    if right < n and arr[right] > arr[largest]:\n        largest = right\n    if largest != i:\n        arr[i], arr[largest] = arr[largest], arr[i]\n        heapify(arr, n, largest)\n\ndef heap_sort(arr):\n    \"\"\"Construct a max‑heap then repeatedly extract the maximum.\"\"\"\n    n = len(arr)\n    # Build max‑heap\n    for i in range(n // 2 - 1, -1, -1):\n        heapify(arr, n, i)\n    # Extract elements\n    for i in range(n - 1, 0, -1):\n        arr[0], arr[i] = arr[i], arr[0]   # move max to end\n        heapify(arr, i, 0)\n    return arr",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  },
+  {
+    "code_id": 27,
+    "fact_id": 0,
+    "source": "agent:nvidia/nemotron-3-nano-30b-a3b",
+    "source_type": "agent_response",
+    "description": "Code block extracted from trace",
+    "language": "unknown",
+    "code": "\"score\": 9,\n    \"critique\": \"The draft is well‑structured, technically accurate, and professionally written. It provides clear, self‑contained Python implementations for each of the five search algorithms and six sorting algorithms, accompanied by concise explanations of operational principles, time‑complexity, space usage, stability, and typical use‑cases. A comparative table succinctly summarizes key properties, and the concluding section ties everything together with practical guidance. Minor improvements could include more explicit discussion of edge cases (e.g., duplicate keys in sorting) and a brief note on Python’s built‑in sort for context, but overall the content meets the requested depth and coherence.\",\n    \"approved\": true",
+    "context": "agent:nvidia/nemotron-3-nano-30b-a3b"
+  }
+]

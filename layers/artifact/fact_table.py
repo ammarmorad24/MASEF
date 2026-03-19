@@ -190,7 +190,7 @@ class LLMFactExtractor:
             llm_config = LLMConfig.openrouter(
                 model=self._model,
                 temperature=0.0,
-                max_tokens=16000,
+                max_tokens=None,
             )
             self._llm = get_llm(llm_config)
         return self._llm

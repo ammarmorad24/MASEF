@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from layers import config
 from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
-from layers.artifact.main import ARTIFACT_STEPS, run_artifact_layer
+from layers.artifact.main import ARTIFACT_STEPS, CODE_EVAL_MODES, run_artifact_layer
 from layers.tools.main import run_tool_layer
 
 
@@ -62,6 +62,24 @@ def main() -> None:
         help="Agent metrics to compute when running the agent layer.",
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
+    parser.add_argument(
+        "--code-eval-mode",
+        choices=CODE_EVAL_MODES,
+        default="judge",
+        help="Code evaluation mode: judge, tests, or full (default: judge).",
+    )
+    parser.add_argument(
+        "--code-blocks",
+        dest="code_blocks_file",
+        default=None,
+        help="Pre-extracted code blocks JSON file (skip extraction from trace).",
+    )
+    parser.add_argument(
+        "--code-eval-benchmarks",
+        action="store_true",
+        default=False,
+        help="Include benchmark metrics (complexity, security) in code eval.",
+    )
     args = parser.parse_args()
 
     if args.layer in {"agents", "tools", "all"}:
@@ -75,6 +93,8 @@ def main() -> None:
             parser.error("Artifact facts/all requires --trace-file.")
         if args.artifact_step in {"hallucination", "roscoe"} and not args.fact_table:
             parser.error("Artifact hallucination/roscoe requires --fact-table.")
+        if args.artifact_step == "code_eval" and not args.trace_file and not args.code_blocks_file:
+            parser.error("Artifact code_eval requires --trace-file or --code-blocks.")
         if args.trace_file and not os.path.exists(args.trace_file):
             parser.error(f"Trace file not found: {args.trace_file}")
         if args.fact_table and not os.path.exists(args.fact_table):
@@ -112,6 +132,9 @@ def main() -> None:
             model=args.model,
             roscoe_groups=args.roscoe_groups,
             mas_roscoe_groups=mas_groups,
+            code_eval_mode=args.code_eval_mode,
+            code_blocks_file=args.code_blocks_file,
+            code_eval_benchmarks=args.code_eval_benchmarks,
         )
     elif args.layer == "all":
         results["artifact"] = run_artifact_layer(

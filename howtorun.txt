@@ -6,13 +6,12 @@
 # 0. Install dependencies
 pip install -r requirements.txt
 
-# 1. Set API key (needed for LLM-based fact extraction)
-set OPENROUTER_API_KEY=ssk-or-v1-a20de548756f422ee37eb1f320a1cd69b0bd75f5441c1364c7769fc9e0cc79de
-
+# 1. Set API key
+set OPENROUTER_API_KEY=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
 
 # 2. Run an example MAS to generate a trace
 python run_example.py --example call_center --query "My transaction #881 failed"
-python run_example.py --example research_team --query "Time Complexity Analysis of Search Algorithms in Real-World Applications"
+python run_example.py --example research_team --query "Implement in python different 5 search algorithms and explain each one after its code"
 
 
 # ============================================================
@@ -20,7 +19,7 @@ python run_example.py --example research_team --query "Time Complexity Analysis 
 # ============================================================
 
 # Run all layers in one command (agents + tools + artifact)
-python run_evaluation.py --layer all -t traces/latest_trace.json
+python run_evaluation.py --layer all -t traces/research_team_trace_20260318_231524.json
 
 # Run only the agent layer + its metrics
 python run_evaluation.py --layer agents -t traces/latest_trace.json
@@ -39,6 +38,31 @@ python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_o
 
 # Run full artifact pipeline only
 python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
+
+
+# ============================================================
+#  3b. Code Evaluation (standalone)
+# ============================================================
+
+# Extract code blocks from traces and run LLM-as-Judge only (default)
+python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
+
+# Run tests-only (generate + execute unit tests)
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode tests -t traces/latest_trace.json
+
+# Run both judge + tests
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode full -t traces/latest_trace.json
+
+# Run on pre-extracted code blocks JSON (skip trace extraction)
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode judge --code-blocks evaluation_output/<example_name>/code_blocks.json
+
+# Include benchmark metrics (cyclomatic complexity, security scan)
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode judge --code-eval-benchmarks -t traces/latest_trace.json
+
+# Direct python -m invocation
+python -m layers.artifact.main code_eval -t traces/latest_trace.json
+python -m layers.artifact.main code_eval --code-eval-mode tests -t traces/latest_trace.json
+python -m layers.artifact.main code_eval --code-eval-mode full -t traces/latest_trace.json
 
 
 # ============================================================
@@ -102,4 +126,10 @@ streamlit run dashboard.py
 #     ├── fact_table.json
 #     ├── hallucination.json
 #     ├── roscoe.json
+#     ├── code_blocks.json      extracted code blocks (linked to fact_ids)
+#     ├── code_eval/
+#     │   ├── judge_scores.json
+#     │   ├── test_results.json
+#     │   ├── benchmark_scores.json
+#     │   └── code_eval_summary.json
 #     └── agents_*.json         per-metric outputs

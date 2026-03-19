@@ -14,12 +14,15 @@ if __package__ in (None, ""):
 
 from layers import config
 from layers.artifact import FactTableGenerator, ArtifactLayerParser
+from layers.artifact.code_blocks import CodeBlock, extract_code_blocks, write_code_blocks_json
+from layers.artifact.code_eval import CodeEvaluator
 from layers.artifact.printer import print_summary
 from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer
 from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("parse", "facts", "hallucination", "roscoe", "all")
+ARTIFACT_STEPS = ("parse", "facts", "hallucination", "roscoe", "code_eval", "all")
+CODE_EVAL_MODES = ("judge", "tests", "full")
 
 
 def parse_artifact_trace(
@@ -245,6 +248,152 @@ def run_artifact_metrics(
     return results
 
 
+def _find_matching_fact_id(code: str, facts: list[dict]) -> int:
+    """Find the fact_id whose claim best matches the given code block.
+
+    Checks whether a meaningful snippet of the code appears inside a fact claim.
+    Returns 0 when no fact references the code.
+    """
+    if not facts:
+        return 0
+
+    # Try progressively smaller code snippets for matching
+    code_lines = [l.strip() for l in code.split('\n') if l.strip() and not l.strip().startswith('#')]
+    if not code_lines:
+        return 0
+
+    # Build candidate snippets to search for in fact claims
+    snippets = []
+    # First line (usually def/import)
+    if code_lines:
+        snippets.append(code_lines[0])
+    # First 2 lines
+    if len(code_lines) >= 2:
+        snippets.append(' '.join(code_lines[:2]))
+    # First 3 lines
+    if len(code_lines) >= 3:
+        snippets.append(' '.join(code_lines[:3]))
+
+    for snippet in snippets:
+        for fact in facts:
+            claim = fact.get('claim', '')
+            if snippet in claim:
+                return fact.get('fact_id', 0)
+
+    return 0
+
+
+def run_code_eval(
+    trace_file: str | Path | None = None,
+    *,
+    code_blocks_file: str | Path | None = None,
+    output_dir: str | Path | None = None,
+    run_id: str | None = None,
+    mode: str = "judge",
+    model: str | None = None,
+    include_benchmarks: bool = False,
+) -> dict:
+    """Run code evaluation on code blocks extracted from traces or loaded from a file.
+
+    Args:
+        trace_file: Trace JSON to extract code blocks from.
+        code_blocks_file: Pre-extracted code blocks JSON (skips extraction).
+        output_dir: Output root directory.
+        run_id: Run directory name.
+        mode: 'judge', 'tests', or 'full'.
+        model: LLM model override for judge/test generation.
+        include_benchmarks: Also compute benchmark metrics (complexity, security).
+    """
+    if not trace_file and not code_blocks_file:
+        raise ValueError("code_eval requires either --trace or --code-blocks.")
+
+    # Determine output layout
+    layout = ensure_run_layout(output_root=output_dir, trace_file=trace_file, run_id=run_id)
+    output_dir_str = str(layout.example_dir)
+
+    # Load or extract code blocks
+    if code_blocks_file:
+        code_blocks = CodeBlock.load_from_json(code_blocks_file) if hasattr(CodeBlock, 'load_from_json') else None
+        if code_blocks is None:
+            from layers.artifact.code_blocks import load_code_blocks_json
+            code_blocks = load_code_blocks_json(code_blocks_file)
+        print(f"  Loaded {len(code_blocks)} code blocks from {code_blocks_file}")
+    else:
+        # Ensure artifact_layer_traces.json exists
+        if not layout.artifact_layer_traces_path.exists():
+            print("  Generating artifact_layer_traces.json first...")
+            parse_artifact_trace(trace_file, output_dir=output_dir, run_id=run_id)
+
+        with open(layout.artifact_layer_traces_path, 'r', encoding='utf-8') as f:
+            traces = json.load(f)
+
+        # Load fact table for fact_id linking if it exists
+        all_facts = []
+        if layout.fact_table_path.exists():
+            with open(layout.fact_table_path, 'r', encoding='utf-8') as f:
+                fact_data = json.load(f)
+            all_facts = fact_data.get('tool_facts', []) + fact_data.get('agent_facts', [])
+            print(f"  Fact table loaded ({len(all_facts)} facts) for code-to-fact linking")
+
+        seen = set()
+        code_blocks = []
+        code_id = 0
+        for session in traces.get('sessions', []):
+            for interaction in session.get('interactions', []):
+                text = interaction.get('output_text', '')
+                if not text:
+                    continue
+                blocks = extract_code_blocks(text)
+                for b in blocks:
+                    code = b['code'].strip()
+                    if code not in seen and len(code) > 20:
+                        seen.add(code)
+                        code_id += 1
+                        # Find matching fact_id by checking if code snippets appear in fact claims
+                        matched_fact_id = _find_matching_fact_id(code, all_facts)
+                        code_blocks.append(CodeBlock(
+                            code_id=code_id,
+                            fact_id=matched_fact_id,
+                            source=interaction.get('source', 'unknown'),
+                            source_type=interaction.get('interaction_type', 'unknown'),
+                            description='Code block extracted from trace',
+                            language=b.get('language', 'unknown'),
+                            code=code,
+                            context=interaction.get('source', ''),
+                        ))
+
+        # Save extracted code blocks for reference
+        write_code_blocks_json(code_blocks, layout.example_dir / 'code_blocks.json')
+        linked = sum(1 for cb in code_blocks if cb.fact_id > 0)
+        print(f"  Extracted {len(code_blocks)} unique code blocks ({linked} linked to facts)")
+
+    # Filter to supported languages
+    from layers import config
+    supported = config.CODE_EVAL_SUPPORTED_LANGUAGES
+    python_blocks = [cb for cb in code_blocks if cb.language in supported or cb.language == 'unknown']
+    print(f"  Evaluating {len(python_blocks)} code block(s) in mode '{mode}'")
+
+    evaluator = CodeEvaluator(mode=mode, judge_model=model, include_benchmarks=include_benchmarks)
+    summary = evaluator.evaluate(
+        python_blocks,
+        run_id=layout.example_name,
+        output_dir=output_dir_str,
+    )
+
+    update_run_layout = layout
+    update_run_manifest(layout, trace_file=trace_file, selected_layers=["artifact"])
+
+    return {
+        "run_id": layout.example_name,
+        "layout": layout,
+        "mode": mode,
+        "total_code_blocks": summary.total_code_blocks,
+        "overall_judge_score": summary.overall_judge_score,
+        "overall_test_score": summary.overall_test_score,
+        "summary": summary.to_dict(),
+    }
+
+
 def run_artifact_layer(
     *,
     step: str,
@@ -255,6 +404,9 @@ def run_artifact_layer(
     model: str | None = None,
     roscoe_groups: list[str] | None = None,
     mas_roscoe_groups: list[str] | None = None,
+    code_eval_mode: str = "judge",
+    code_blocks_file: str | Path | None = None,
+    code_eval_benchmarks: bool = False,
     print_json: bool = False,
 ) -> dict:
     if step not in ARTIFACT_STEPS:
@@ -265,6 +417,17 @@ def run_artifact_layer(
             raise ValueError("Artifact parse requires a trace file.")
         return parse_artifact_trace(
             trace_file, output_dir=output_dir, run_id=run_id, print_json=print_json,
+        )
+
+    if step == "code_eval":
+        return run_code_eval(
+            trace_file=trace_file,
+            code_blocks_file=code_blocks_file,
+            output_dir=output_dir,
+            run_id=run_id,
+            mode=code_eval_mode,
+            model=model,
+            include_benchmarks=code_eval_benchmarks,
         )
 
     if step in {"facts", "all"}:
@@ -332,16 +495,38 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
+    parser.add_argument(
+        "--code-eval-mode",
+        choices=CODE_EVAL_MODES,
+        default="judge",
+        help="Code evaluation mode: judge, tests, or full (default: judge).",
+    )
+    parser.add_argument(
+        "--code-blocks",
+        dest="code_blocks_file",
+        default=None,
+        help="Pre-extracted code blocks JSON file (skip extraction from trace).",
+    )
+    parser.add_argument(
+        "--code-eval-benchmarks",
+        action="store_true",
+        default=False,
+        help="Include benchmark metrics (complexity, security) in code eval.",
+    )
     args = parser.parse_args(argv)
 
     if args.step in {"parse", "facts", "all"} and not args.trace_file:
         parser.error("parse/facts/all requires --trace")
     if args.step in {"hallucination", "roscoe"} and not args.fact_table:
         parser.error("hallucination/roscoe requires --fact-table")
+    if args.step == "code_eval" and not args.trace_file and not args.code_blocks_file:
+        parser.error("code_eval requires --trace or --code-blocks")
     if args.trace_file and not os.path.exists(args.trace_file):
         parser.error(f"Trace file not found: {args.trace_file}")
     if args.fact_table and not os.path.exists(args.fact_table):
         parser.error(f"Fact table not found: {args.fact_table}")
+    if args.code_blocks_file and not os.path.exists(args.code_blocks_file):
+        parser.error(f"Code blocks file not found: {args.code_blocks_file}")
 
     # MAS ROSCOE groups (all groups when flag is enabled)
     mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
@@ -355,6 +540,9 @@ def main(argv: list[str] | None = None) -> None:
         model=args.model,
         roscoe_groups=args.roscoe_groups,
         mas_roscoe_groups=mas_groups,
+        code_eval_mode=args.code_eval_mode,
+        code_blocks_file=args.code_blocks_file,
+        code_eval_benchmarks=args.code_eval_benchmarks,
         print_json=args.json,
     )
 

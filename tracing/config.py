@@ -47,7 +47,8 @@ class TracingConfig:
     use_batch_processor: bool = False  # Use SimpleSpanProcessor by default for immediate export
     batch_max_queue_size: int = 2048
     batch_max_export_batch_size: int = 512
-    max_attribute_length: int = 1_000_000
+    # Allow very large LLM inputs/outputs to be stored without truncation.
+    max_attribute_length: int = 4_000_000
     
     # Instrumentation settings
     instrument_langchain: bool = True

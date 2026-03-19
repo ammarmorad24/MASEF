@@ -47,7 +47,7 @@ def search_web(query: str) -> str:
         return f"Search error: {str(e)}. Try rephrasing your query."
 
 @tool
-def save_research(topic: str, sub_topics: str, content: str, score: int, revision_count: int) -> str:
+def save_research(topic: str, sub_topics: str, content: str, score: int = 0, revision_count: int = 0) -> str:
     """
     Save a completed research paper to the database.
 
