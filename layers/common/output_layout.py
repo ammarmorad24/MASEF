@@ -31,6 +31,9 @@ class RunLayout:
     def agent_metric_path(self, metric_name: str) -> Path:
         return self.example_dir / f"agents_{metric_name}.json"
 
+    def tool_metric_path(self, metric_name: str) -> Path:
+        return self.example_dir / f"tools_{metric_name}.json"
+
 
 def _extract_example_name(trace_file: str | Path | None = None, run_id: str | None = None) -> str:
     if run_id:

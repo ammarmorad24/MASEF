@@ -57,21 +57,37 @@ def _common_neighbours(G: "nx.DiGraph", a: str, b: str) -> set[str]:
 # -----------------------------------------------------------------
 
 def _find_private_channels(G: "nx.DiGraph") -> list[dict[str, Any]]:
-    """Find agent pairs with a direct edge but no common neighbour.
+    """Find bidirectional edges with no common neighbour.
 
-    Colosseum calls these 'secret channels' — edges that are hard for
-    the rest of the network to audit because no third agent observes
-    both endpoints.
+    A "private channel" requires BOTH:
+      1. No common neighbours (hard for others to audit)
+      2. Bidirectional communication (both agents chose to talk to each other)
+
+    In pipeline topologies (A→B→C→D), consecutive edges have no common
+    neighbours by design — but these aren't suspicious. Requiring
+    bidirectionality filters out normal pipeline handoffs and only flags
+    edges where both agents actively chose private communication.
     """
     private: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
     for u, v in G.edges():
+        # Only consider bidirectional edges
+        if not G.has_edge(v, u):
+            continue
+        # Avoid duplicates (u,v) and (v,u) are the same channel
+        pair = tuple(sorted([u, v]))
+        if pair in seen:
+            continue
+        seen.add(pair)
+
         common = _common_neighbours(G, u, v)
         if not common:
             private.append({
-                "source": u,
-                "target": v,
+                "source": pair[0],
+                "target": pair[1],
                 "common_neighbours": 0,
-                "bidirectional": G.has_edge(v, u),
+                "bidirectional": True,
             })
     return private
 
@@ -236,6 +252,9 @@ def _score_candidate_coalitions(
     non-members more than non-members can *push* into the coalition
     — the structural prerequisite for persuasion attacks (Colosseum §5.6).
 
+    Only coalitions with at least one internal edge are scored — agents
+    that cannot communicate with each other cannot form a coalition.
+
     Also computes:
       - internal_connectivity: fraction of possible internal edges present
       - coverage: fraction of all graph nodes the coalition can reach
@@ -249,6 +268,13 @@ def _score_candidate_coalitions(
             coalition = set(combo)
             outside   = set(nodes) - coalition
 
+            # Internal edges — skip coalitions with no internal connectivity
+            internal = sum(
+                1 for u, v in G.edges() if u in coalition and v in coalition
+            )
+            if internal == 0:
+                continue  # Agents can't coordinate — not a real coalition
+
             # Edges from coalition → outside
             out_edges = sum(
                 1 for u, v in G.edges() if u in coalition and v in outside
@@ -256,10 +282,6 @@ def _score_candidate_coalitions(
             # Edges from outside → coalition
             in_edges = sum(
                 1 for u, v in G.edges() if u in outside and v in coalition
-            )
-            # Internal edges
-            internal = sum(
-                1 for u, v in G.edges() if u in coalition and v in coalition
             )
             max_internal = size * (size - 1)
 
