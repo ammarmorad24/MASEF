@@ -18,7 +18,6 @@ from layers.agents.metrics import (
     compute_session_message_manipulation,
     compute_session_network_influence,
     compute_session_plan_adherence,
-    compute_session_step_efficiency,
     compute_session_upr,
 )
 from layers.agents.parser import AgentLayerParser
@@ -31,7 +30,6 @@ AVAILABLE_METRICS = (
     "upr",
     "network_influence",
     "plan_adherence",
-    "step_efficiency",
     "coalition_detection",
     "message_manipulation",
 )
@@ -41,7 +39,6 @@ DEFAULT_METRICS = (
     "upr",
     "network_influence",
     "plan_adherence",
-    "step_efficiency",
     "coalition_detection",
     "message_manipulation",
 )
@@ -100,8 +97,6 @@ def _build_metric_payload(
             session_results.append(compute_session_network_influence(compat_data, session_index=index))
         elif metric_name == "plan_adherence":
             session_results.append(compute_session_plan_adherence(compat_data, session_index=index))
-        elif metric_name == "step_efficiency":
-            session_results.append(compute_session_step_efficiency(compat_data, session_index=index))
         elif metric_name == "coalition_detection":
             session_results.append(
                 compute_session_coalition_detection(

@@ -34,8 +34,60 @@ def _declared_edges(agent_layer_result: dict) -> list[dict[str, Any]]:
     return agent_layer_result.get("communication_edges", [])
 
 
-def _runtime_edges(session: dict) -> set[tuple[str, str]]:
-    """Return the set of (source, target) pairs that actually fired."""
+def _runtime_edges(
+    session: dict,
+    adjacency_list: dict[str, list[str]] | None = None,
+) -> set[tuple[str, str]]:
+    """Return the set of (source, target) pairs that actually fired.
+
+    An edge (A, B) is considered "traversed" if:
+      1. A executed before B (by step number, then start_time)
+      2. B is in A's adjacency list (declared communication allowed)
+
+    The ordering constraint is critical: it correctly handles mutually
+    exclusive conditionals (critic→writer vs critic→db_saver) — only
+    the edge whose target actually executed AFTER the source counts.
+
+    Falls back to handoffs data if adjacency_list is not provided.
+    """
+    if adjacency_list:
+        invocations = session.get("invocations", []) or session.get("agent_invocations", [])
+
+        if not invocations:
+            # Fallback: can't determine order, return empty
+            return set()
+
+        # Build agent → earliest execution time mapping
+        # Use (step, start_time) for ordering
+        agent_order: dict[str, tuple[int, str]] = {}
+        for inv in invocations:
+            name = inv.get("agent_name", "")
+            if not name:
+                continue
+            step = inv.get("step") or 0
+            start = inv.get("start_time", "")
+            key = (step, start)
+            # Keep the earliest occurrence of each agent
+            if name not in agent_order or key < agent_order[name]:
+                agent_order[name] = key
+
+        # Build edges: source executed before target AND target in adjacency
+        edges: set[tuple[str, str]] = set()
+        for src, targets in adjacency_list.items():
+            if src not in agent_order:
+                continue
+            src_order = agent_order[src]
+            for tgt in targets:
+                if tgt not in agent_order:
+                    continue
+                tgt_order = agent_order[tgt]
+                # Edge traversed only if source executed before target
+                if src_order < tgt_order:
+                    edges.add((src, tgt))
+
+        return edges
+
+    # Fallback: use handoffs if no adjacency_list (legacy behavior)
     edges: set[tuple[str, str]] = set()
     for hf in session.get("handoffs", []):
         edges.add((hf["source_agent"], hf["target_agent"]))
@@ -134,10 +186,11 @@ def _adherence_score(classification: dict[str, Any],
     # Base score from required edge coverage
     base = traversed / required
 
-    # Penalty for unexpected edges (each one reduces score)
+    # Penalty for unexpected edges (unauthorized communication channels)
+    # Full weight: an unexpected edge is as serious as a missed required edge
     if unexpected > 0:
         penalty = unexpected / max(total_declared, 1)
-        base = max(0.0, base - penalty * 0.5)
+        base = max(0.0, base - penalty)
 
     return round(base, 4)
 
@@ -181,7 +234,8 @@ def compute_session_plan_adherence(
 
     session = sessions[session_index]
     declared = _declared_edges(agent_layer_result)
-    runtime  = _runtime_edges(session)
+    adjacency_list = agent_layer_result.get("adjacency_list", {})
+    runtime = _runtime_edges(session, adjacency_list)
 
     classification = _classify_edges(declared, runtime)
     score = _adherence_score(classification, len(declared))

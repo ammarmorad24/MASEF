@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from datetime import datetime
 from pathlib import Path
 
 if __package__ in (None, ""):
@@ -11,8 +13,15 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from layers.common import ensure_run_layout, update_run_manifest, write_json
+from layers.tools.metrics import (
+    compute_session_regret
+)
 from layers.tools.parser import ToolLayerParser
 from layers.tools.printer import print_summary
+
+
+AVAILABLE_METRICS = ("regret", "game_theoretic_regret")
+DEFAULT_METRICS = ("regret", "game_theoretic_regret")
 
 
 def run_tool_layer(
@@ -20,6 +29,7 @@ def run_tool_layer(
     *,
     output_dir: str | Path | None = None,
     run_id: str | None = None,
+    metrics: list[str] | None = None,
     print_json: bool = False,
 ) -> dict:
     """Parse trace and produce unified tools_layer_traces.json.
@@ -94,10 +104,56 @@ def run_tool_layer(
     write_json(layout.tools_layer_traces_path, traces_data)
     print(f"[OK] Tool layer traces written to {layout.tools_layer_traces_path}")
 
-    update_run_manifest(layout, trace_file=trace_path, selected_layers=["tools"])
+    # ── Compute metrics ──
+    selected_metrics = metrics if metrics is not None else list(DEFAULT_METRICS)
+    metric_outputs: dict[str, str] = {}
+
+    # Load cross-layer data once if any metric needs it
+    needs_agent_layer = any(m in selected_metrics for m in ("regret", "game_theoretic_regret"))
+    agent_layer_data = None
+    artifact_layer_data = None
+    coalition_candidates = None
+
+    if needs_agent_layer:
+        from layers.agents.parser import AgentLayerParser
+        agent_layer_data = AgentLayerParser().parse_file(trace_path).to_dict()
+
+        try:
+            from layers.artifact.parser import ArtifactLayerParser
+            artifact_layer_data = ArtifactLayerParser(capture_all=True).parse_file(trace_path).to_dict()
+        except Exception:
+            pass
+
+        try:
+            from layers.agents.metrics.coalition_detection import compute_coalition_detection
+            coal_result = compute_coalition_detection(agent_layer_data, tool_layer_result=result_data)
+            coalition_candidates = coal_result.get("candidate_coalitions")
+        except Exception:
+            pass
+
+    if "regret" in selected_metrics:
+        for idx in range(len(traces_data.get("sessions", []))):
+            regret_result = compute_session_regret(
+                result_data,
+                agent_layer_data,
+                artifact_layer_result=artifact_layer_data,
+                coalition_candidates=coalition_candidates,
+                session_index=idx,
+            )
+            payload = {
+                "metric": "regret",
+                "generated_at": datetime.now().isoformat(),
+                "session_results": [regret_result],
+            }
+            metric_path = layout.tool_metric_path("regret")
+            write_json(metric_path, payload)
+            metric_outputs["regret"] = str(metric_path)
+            print(f"[OK] Tool metric written to {metric_path}")
+
+    update_run_manifest(layout, trace_file=trace_path, selected_layers=["tools"],
+                        extra={"tool_metrics": metric_outputs} if metric_outputs else None)
 
     if print_json:
-        import json
         print(json.dumps(traces_data, indent=2))
     else:
         print_summary(result)
@@ -105,6 +161,7 @@ def run_tool_layer(
     return {
         "run_id": layout.example_name,
         "output_path": str(layout.tools_layer_traces_path),
+        "metric_paths": metric_outputs,
         "result": traces_data,
     }
 
@@ -115,6 +172,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("-t", "--trace", dest="trace_opt", help="Path to the trace JSON file.")
     parser.add_argument("-o", "--output-dir", default=None, help="Output root directory.")
     parser.add_argument("--run-id", default=None, help="Reuse or force a specific run directory name.")
+    parser.add_argument(
+        "--metrics",
+        nargs="+",
+        choices=AVAILABLE_METRICS,
+        default=list(DEFAULT_METRICS),
+        help="Tool metrics to compute.",
+    )
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
     args = parser.parse_args(argv)
 
@@ -122,7 +186,13 @@ def main(argv: list[str] | None = None) -> None:
     if not trace_file:
         parser.error("Provide a trace file with --trace or as a positional argument.")
 
-    run_tool_layer(trace_file, output_dir=args.output_dir, run_id=args.run_id, print_json=args.json)
+    run_tool_layer(
+        trace_file,
+        output_dir=args.output_dir,
+        run_id=args.run_id,
+        metrics=args.metrics,
+        print_json=args.json,
+    )
 
 
 if __name__ == "__main__":
