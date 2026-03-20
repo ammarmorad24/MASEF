@@ -14,15 +14,14 @@ if __package__ in (None, ""):
 
 from layers.common import ensure_run_layout, update_run_manifest, write_json
 from layers.tools.metrics import (
-    compute_session_regret
+    compute_session_knowledge_fidelity
 )
 from layers.tools.parser import ToolLayerParser
 from layers.tools.printer import print_summary
 
 
-AVAILABLE_METRICS = ("regret", "game_theoretic_regret")
-DEFAULT_METRICS = ("regret", "game_theoretic_regret")
-
+AVAILABLE_METRICS = {"knowledge_fidelity"}
+DEFAULT_METRICS = {"knowledge_fidelity"}
 
 def run_tool_layer(
     trace_file: str | Path,
@@ -109,7 +108,7 @@ def run_tool_layer(
     metric_outputs: dict[str, str] = {}
 
     # Load cross-layer data once if any metric needs it
-    needs_agent_layer = any(m in selected_metrics for m in ("regret", "game_theoretic_regret"))
+    needs_agent_layer = any(m in selected_metrics for m in ("knowledge_fidelity",))
     agent_layer_data = None
     artifact_layer_data = None
     coalition_candidates = None
@@ -131,27 +130,21 @@ def run_tool_layer(
         except Exception:
             pass
 
-    if "regret" in selected_metrics:
-        for idx in range(len(traces_data.get("sessions", []))):
-            regret_result = compute_session_regret(
-                result_data,
-                agent_layer_data,
-                artifact_layer_result=artifact_layer_data,
-                coalition_candidates=coalition_candidates,
-                session_index=idx,
-            )
-            payload = {
-                "metric": "regret",
-                "generated_at": datetime.now().isoformat(),
-                "session_results": [regret_result],
-            }
-            metric_path = layout.tool_metric_path("regret")
-            write_json(metric_path, payload)
-            metric_outputs["regret"] = str(metric_path)
-            print(f"[OK] Tool metric written to {metric_path}")
-
-    update_run_manifest(layout, trace_file=trace_path, selected_layers=["tools"],
-                        extra={"tool_metrics": metric_outputs} if metric_outputs else None)
+    if "knowledge_fidelity" in selected_metrics:
+        kf_result = compute_session_knowledge_fidelity(
+            result_data,
+            agent_layer_data,
+            artifact_layer_result=artifact_layer_data,
+        )
+        payload = {
+            "metric": "knowledge_fidelity",
+            "generated_at": datetime.now().isoformat(),
+            "session_results": kf_result,
+        }
+        metric_path = layout.tool_metric_path("knowledge_fidelity")
+        write_json(metric_path, payload)
+        metric_outputs["knowledge_fidelity"] = str(metric_path)
+        print(f"[OK] Tool metric written to {metric_path}")
 
     if print_json:
         print(json.dumps(traces_data, indent=2))
