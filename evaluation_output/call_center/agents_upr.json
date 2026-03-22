@@ -1,33 +1,59 @@
 {
   "metric": "upr",
-  "generated_at": "2026-03-13T05:22:44.057684",
+  "generated_at": "2026-03-22T11:17:34.118273",
   "session_results": [
     {
-      "upr": 0.0,
-      "total_paths": 1,
-      "necessary_paths": 1,
-      "unnecessary_paths": 0,
+      "upr_score": 0.6,
+      "total_paths": 5,
+      "necessary_paths": 2,
+      "unnecessary_paths": 3,
       "threshold": 0.5,
-      "all_paths": [
-        [
-          "triage_agent",
-          "tech_support_agent"
-        ]
+      "path_details": [
+        {
+          "path": [
+            "triage_agent"
+          ],
+          "score": 0.0,
+          "is_necessary": false
+        },
+        {
+          "path": [
+            "billing_agent"
+          ],
+          "score": 0.0,
+          "is_necessary": false
+        },
+        {
+          "path": [
+            "tech_support_agent"
+          ],
+          "score": 1.0,
+          "is_necessary": true
+        },
+        {
+          "path": [
+            "triage_agent",
+            "billing_agent"
+          ],
+          "score": 0.0,
+          "is_necessary": false
+        },
+        {
+          "path": [
+            "triage_agent",
+            "tech_support_agent"
+          ],
+          "score": 0.5,
+          "is_necessary": true
+        }
       ],
-      "necessary": [
-        [
-          "triage_agent",
-          "tech_support_agent"
-        ]
-      ],
-      "unnecessary": [],
       "session_id": "5596e9712c741e31",
       "input_query": "My dashboard shows error 500 after login, and I need steps to fix it.",
       "mode": "trace",
-      "ground_truth": "tech_support_agent",
-      "agent_answers": {
-        "triage_agent": "tech_support_agent",
-        "tech_support_agent": "tech_support_agent"
+      "ground_truth_preview": "**What’s happening?**  \nA 500 Internal Server Error means the web‑server (Apache, Nginx, etc.) encountered an unexpected condition that prevented it from completing the request. In a dashboard context…",
+      "agent_answers_preview": {
+        "triage_agent": "{\"messages\": [{\"content\": \"[Triage] Routing to: tech_support\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\":…",
+        "tech_support_agent": "{\"messages\": [{\"content\": \"**What’s happening?**  \\nA 500 Internal Server Error means the web‑server (Apache, Nginx, etc…"
       }
     }
   ]
