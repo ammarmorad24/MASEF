@@ -14,6 +14,7 @@ if __package__ in (None, ""):
 
 from layers.agents.metrics import (
     compute_session_coalition_detection,
+    compute_session_information_diversity,
     compute_session_loop_detection,
     compute_session_message_manipulation,
     compute_session_network_influence,
@@ -32,6 +33,7 @@ AVAILABLE_METRICS = (
     "plan_adherence",
     "coalition_detection",
     "message_manipulation",
+    "information_diversity",
 )
 
 DEFAULT_METRICS = (
@@ -41,6 +43,7 @@ DEFAULT_METRICS = (
     "plan_adherence",
     "coalition_detection",
     "message_manipulation",
+    "information_diversity",
 )
 
 
@@ -118,6 +121,10 @@ def _build_metric_payload(
                         session_index=index,
                     )
                 )
+        elif metric_name == "information_diversity":
+            session_results.append(
+                compute_session_information_diversity(compat_data, session_index=index)
+            )
         else:
             session_results.append({"error": f"Unsupported metric: {metric_name}"})
 
