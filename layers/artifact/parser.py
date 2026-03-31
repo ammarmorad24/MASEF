@@ -47,7 +47,11 @@ class ArtifactLayerParser:
         self.min_tool_output_len = min_tool_output_len
         self.min_agent_output_len = min_agent_output_len
         self.always_include_short = {"true", "false", "ok", "error", "success", "failed"}
-        self.capture_all = capture_all  # If True, skip length filtering for traces output
+        self.capture_all = capture_all
+
+        # Populated at parse()-time directly from the trace JSON
+        self.agent_names: set[str] = set()
+        self.tool_names: set[str] = set()
 
     # -----------------------------------------------------------------
     # Public API
@@ -59,6 +63,33 @@ class ArtifactLayerParser:
         return self.parse(raw)
 
     def parse(self, raw: dict[str, Any]) -> ArtifactLayerResult:
+        # Build registry sets directly from the trace JSON so that
+        # _resolve_name_via_registry can map raw model/impl names to
+        # their registered agent node_name / tool_name equivalents.
+        self.agent_names = {
+            a["agent_name"]
+            for a in raw.get("agents", [])
+            if a.get("agent_name")
+        }
+        # Also support the older nested agents_registry format
+        self.agent_names |= {
+            a["node_name"]
+            for a in raw.get("agents_registry", {}).get("agents", [])
+            if a.get("node_name")
+        }
+
+        self.tool_names = {
+            t["tool_name"]
+            for t in raw.get("tools", [])
+            if t.get("tool_name")
+        }
+        # Also support the older nested tools_registry format
+        self.tool_names |= {
+            t["tool_name"]
+            for t in raw.get("tools_registry", {}).get("tools", [])
+            if t.get("tool_name")
+        }
+
         trace_format = self._detect_format(raw)
 
         result = ArtifactLayerResult(
@@ -92,6 +123,13 @@ class ArtifactLayerParser:
     def _parse_otel_session(self, raw_session: dict) -> SessionArtifactView:
         spans = raw_session.get("spans", [])
 
+        # Build span index: span_id -> span dict for parent resolution
+        span_index: dict[str, dict] = {}
+        for span in spans:
+            sid = span.get("span_id", "")
+            if sid:
+                span_index[sid] = span
+
         # Find root span for input/output
         root = self._find_root_span(spans)
         root_oi = root.get("openinference", {}) if root else {}
@@ -109,6 +147,15 @@ class ArtifactLayerParser:
         entries: list[ArtifactInteraction] = []
         step = 0
 
+        # Build a set of span names that already have an explicit CHAIN kind.
+        # No-kind spans whose name duplicates a CHAIN span are LangGraph
+        # envelope wrappers and should be skipped to avoid duplicate entries.
+        explicit_chain_names: set[str] = {
+            s.get("name", "")
+            for s in spans
+            if s.get("attributes", {}).get("openinference.span.kind", "") == "CHAIN"
+        }
+
         for span in spans:
             openinf = span.get("openinference", {})
             attrs = span.get("attributes", {})
@@ -119,29 +166,41 @@ class ArtifactLayerParser:
             # Fallback: detect kind from span name if openinference.span.kind missing
             if not span_kind:
                 span_name = span.get("name", "")
-                if span_name.startswith("tool:"):
+                if span_name.startswith("tool:") or "tool:" in span_name:
                     span_kind = "TOOL"
-                elif "tool:" in span_name:
-                    span_kind = "TOOL"
+                elif span_name in explicit_chain_names:
+                    # This is a no-kind wrapper span that duplicates an
+                    # existing CHAIN span — skip to avoid duplicate entries.
+                    continue
                 else:
+                    # Unique no-kind span (e.g. root span) — treat as CHAIN
                     span_kind = "CHAIN"
 
             if span_kind == "TOOL":
-                interaction = self._parse_tool_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
+                interaction = self._parse_tool_span_otel(
+                    span, openinf, attrs, span_id, parent_span_id,
+                    session_id, trace_id, span_index,
+                )
                 if interaction is not None:
                     step += 1
                     interaction.step = step
                     entries.append(interaction)
 
             elif span_kind == "LLM":
-                interaction = self._parse_llm_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
+                interaction = self._parse_llm_span_otel(
+                    span, openinf, attrs, span_id, parent_span_id,
+                    session_id, trace_id, span_index,
+                )
                 if interaction is not None:
                     step += 1
                     interaction.step = step
                     entries.append(interaction)
 
             elif span_kind == "CHAIN":
-                interaction = self._parse_chain_span_otel(span, openinf, attrs, span_id, parent_span_id, session_id, trace_id)
+                interaction = self._parse_chain_span_otel(
+                    span, openinf, attrs, span_id, parent_span_id,
+                    session_id, trace_id, span_index,
+                )
                 if interaction is not None:
                     step += 1
                     interaction.step = step
@@ -159,13 +218,42 @@ class ArtifactLayerParser:
 
     def _parse_tool_span_otel(
         self, span: dict, openinf: dict, attrs: dict,
-        span_id: str, parent_span_id: str, session_id: str, trace_id: str
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str,
+        span_index: dict[str, dict] | None = None,
     ) -> Optional[ArtifactInteraction]:
         tool_name = (
             openinf.get("tool_name")
             or attrs.get("tool.name")
             or span.get("name", "unknown_tool")
         )
+
+        # Step 1: check if the raw tool_name is already in the tools registry.
+        # Step 2: if not, walk up the parent chain to find a matching tools registry name.
+        # Step 3: if still not found, try the agents registry via parent chain.
+        if tool_name not in self.tool_names:
+            if span_index and parent_span_id:
+                resolved = self._resolve_name_via_registry(
+                    parent_span_id, span_index, self.tool_names,
+                )
+                if resolved:
+                    tool_name = resolved
+                else:
+                    # Last resort: check parent chain against agent names
+                    resolved_agent = self._resolve_name_via_registry(
+                        parent_span_id, span_index, self.agent_names,
+                    )
+                    if resolved_agent:
+                        tool_name = resolved_agent
+        else:
+            # Already in registry — use as-is, but also try a more specific
+            # parent-chain match in case the span name is a generic alias
+            if span_index and parent_span_id:
+                resolved = self._resolve_name_via_registry(
+                    parent_span_id, span_index, self.tool_names,
+                )
+                if resolved:
+                    tool_name = resolved
+
         if self._is_excluded_source(tool_name):
             return None
 
@@ -175,21 +263,17 @@ class ArtifactLayerParser:
         if raw_output and raw_output.endswith("..."):
             raw_output = attrs.get("tool.output", raw_output)
 
-        # Store raw I/O for traces, cleaned for standard output
         raw_inp_str = raw_input if isinstance(raw_input, str) else json.dumps(raw_input)
         raw_out_str = raw_output if isinstance(raw_output, str) else json.dumps(raw_output)
 
         inp = self._clean_text(raw_inp_str, is_input=True)
         out = self._clean_text(raw_out_str, is_input=False)
 
-        # If capture_all mode, skip length filtering
         if not self.capture_all and (not out or not self._should_include_length(out, self.min_tool_output_len)):
             return None
-        # In capture_all mode, include even if empty
         if self.capture_all and not out:
             out = raw_out_str
 
-        # Use "tool:" prefix for source
         source = f"tool:{tool_name}"
 
         return ArtifactInteraction(
@@ -201,10 +285,32 @@ class ArtifactLayerParser:
 
     def _parse_llm_span_otel(
         self, span: dict, openinf: dict, attrs: dict,
-        span_id: str, parent_span_id: str, session_id: str, trace_id: str
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str,
+        span_index: dict[str, dict] | None = None,
     ) -> Optional[ArtifactInteraction]:
         model_name = openinf.get("llm_model_name", "unknown_model")
-        if self._is_excluded_source(model_name):
+
+        # Walk up the parent chain and replace the raw model identifier
+        # with the first matching name found in the agents registry.
+        # Pattern: LangChain -> {Agent}(CHAIN) -> LLM
+        # e.g. openai/gpt-4o -> parent CHAIN "critic_agent" -> use "critic_agent"
+        agent_name = model_name
+        if span_index and parent_span_id:
+            resolved = self._resolve_name_via_registry(
+                parent_span_id, span_index, self.agent_names,
+            )
+            if resolved:
+                agent_name = resolved
+            elif model_name not in self.agent_names:
+                # model name is not a registered agent name — use parent span name
+                # as a best-effort label if no registry match found
+                parent_span = span_index.get(parent_span_id)
+                if parent_span:
+                    parent_name = parent_span.get("name", "")
+                    if parent_name and not self._is_excluded_source(parent_name):
+                        agent_name = parent_name
+
+        if self._is_excluded_source(agent_name):
             return None
 
         raw_input = openinf.get("input_value", "")
@@ -221,8 +327,7 @@ class ArtifactLayerParser:
         if self.capture_all and not out:
             out = raw_out_str
 
-        # Use "agent:" prefix for source
-        source = f"agent:{model_name}"
+        source = f"agent:{agent_name}"
 
         return ArtifactInteraction(
             step=0, interaction_type="agent_response", source=source,
@@ -233,9 +338,22 @@ class ArtifactLayerParser:
 
     def _parse_chain_span_otel(
         self, span: dict, openinf: dict, attrs: dict,
-        span_id: str, parent_span_id: str, session_id: str, trace_id: str
+        span_id: str, parent_span_id: str, session_id: str, trace_id: str,
+        span_index: dict[str, dict] | None = None,
     ) -> Optional[ArtifactInteraction]:
         agent_name = openinf.get("agent_name") or span.get("name", "chain")
+
+        # Step 1: if the span's own name is already a registered agent name, use it.
+        # Step 2: if not, walk up the parent chain to find a registered agent name.
+        # Step 3: if still not found, keep the raw span name as fallback.
+        if agent_name not in self.agent_names:
+            if span_index and parent_span_id:
+                resolved = self._resolve_name_via_registry(
+                    parent_span_id, span_index, self.agent_names,
+                )
+                if resolved:
+                    agent_name = resolved
+
         if self._is_excluded_source(agent_name):
             return None
 
@@ -253,7 +371,6 @@ class ArtifactLayerParser:
         if self.capture_all and not out:
             out = raw_out_str
 
-        # Use "agent:" prefix for source
         source = f"agent:{agent_name}"
 
         return ArtifactInteraction(
@@ -281,13 +398,39 @@ class ArtifactLayerParser:
         entries: list[ArtifactInteraction] = []
         step = 0
 
-        for span in raw.get("spans", []):
+        # Build span index for parent resolution in MAS format
+        spans = raw.get("spans", [])
+        span_index: dict[str, dict] = {}
+        for span in spans:
+            sid = span.get("span_id", "")
+            if sid:
+                span_index[sid] = span
+
+        for span in spans:
             attrs = span.get("attributes", {})
             span_id = span.get("span_id", "")
             parent_span_id = span.get("parent_span_id", "")
 
             if span.get("span_kind") == "TOOL":
                 tool_name = attrs.get("tool.name", "unknown_tool")
+
+                # Step 1: check if the raw tool_name is already in the tools registry.
+                # Step 2: if not, walk up parent chain to find a matching registry name.
+                # Step 3: if still not found, try agents registry via parent chain.
+                if tool_name not in self.tool_names:
+                    if parent_span_id:
+                        resolved = self._resolve_name_via_registry(
+                            parent_span_id, span_index, self.tool_names,
+                        )
+                        if resolved:
+                            tool_name = resolved
+                        else:
+                            resolved_agent = self._resolve_name_via_registry(
+                                parent_span_id, span_index, self.agent_names,
+                            )
+                            if resolved_agent:
+                                tool_name = resolved_agent
+
                 if self._is_excluded_source(tool_name):
                     continue
 
@@ -316,6 +459,17 @@ class ArtifactLayerParser:
 
             elif span.get("span_kind") == "message":
                 sender = attrs.get("mas.message.sender", "unknown_agent")
+
+                # Step 1: check if the sender is already a registered agent name.
+                # Step 2: if not, walk up parent chain to find a matching agent name.
+                if sender not in self.agent_names:
+                    if parent_span_id:
+                        resolved = self._resolve_name_via_registry(
+                            parent_span_id, span_index, self.agent_names,
+                        )
+                        if resolved:
+                            sender = resolved
+
                 if self._is_excluded_source(sender):
                     continue
 
@@ -345,6 +499,40 @@ class ArtifactLayerParser:
         session.agent_interactions = sum(1 for e in entries if e.interaction_type == "agent_response")
 
         result.sessions.append(session)
+
+    # -----------------------------------------------------------------
+    # Registry-Based Name Resolution
+    # -----------------------------------------------------------------
+
+    def _resolve_name_via_registry(
+        self,
+        parent_span_id: str,
+        span_index: dict[str, dict],
+        registry_names: set[str],
+    ) -> str:
+        """Walk up the parent_span_id chain and return the first span name
+        that exists in registry_names (agents or tools registry).
+
+        Stops immediately if parent_span_id is None/empty.
+        Returns "" if nothing in the chain matches the registry.
+
+        Tree shape examples:
+            LangChain -> Agent(CHAIN) -> LLM   : LLM resolves to agent_name
+            LangChain -> Tool(CHAIN)  -> TOOL  : TOOL resolves to tool_name
+        """
+        visited: set[str] = set()
+        current = parent_span_id
+        while current and current not in visited:
+            visited.add(current)
+            span = span_index.get(current)
+            if span is None:
+                break
+            name = span.get("name", "")
+            if name in registry_names:
+                return name
+            # Stop climbing if parent_span_id is null/missing
+            current = span.get("parent_span_id") or ""
+        return ""
 
     # -----------------------------------------------------------------
     # Text Cleaning Helpers
