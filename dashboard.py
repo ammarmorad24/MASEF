@@ -270,6 +270,20 @@ def load_evaluation_results():
     )
     return fact_tables, analyses
 
+def load_profile_files():
+    """Return sorted lists of agents_layer_traces.json and tools_layer_traces.json."""
+    if not DEFAULT_OUTPUT_ROOT.exists():
+        return [], []
+    agents_files = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/agents_layer_traces.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
+    tools_files = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/tools_layer_traces.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True,
+    )
+    return agents_files, tools_files
+
 CG, CY, CR, CA = "#27AE60", "#E2A93B", "#E74C3C", "#C4A35A"
 CG_BG = "rgba(39,174,96,0.13)"
 CY_BG = "rgba(226,169,59,0.13)"
@@ -358,8 +372,8 @@ st.markdown("""
 # ═══════════════════════════════════════════════════════════════════════════
 # Top Navigation via Tabs
 # ═══════════════════════════════════════════════════════════════════════════
-tab_dash, tab_fact, tab_hall, tab_run = st.tabs(
-    ["Dashboard", "Fact Table", "Hallucination Analysis", "Run Evaluation"])
+tab_dash, tab_fact, tab_hall, tab_agents, tab_run = st.tabs(
+    ["Dashboard", "Fact Table", "Hallucination Analysis", "Agents & Tools", "Run Evaluation"])
 
 # ── Dashboard ────────────────────────────────────────────────────────────
 with tab_dash:
@@ -469,7 +483,7 @@ with tab_hall:
                         if v == "grounded": return f"background-color:{CG_BG};color:#1A1A1A"
                         if v == "partially_grounded": return f"background-color:{CY_BG};color:#1A1A1A"
                         return f"background-color:{CR_BG};color:#1A1A1A"
-                    st.dataframe(df.style.applymap(cs, subset=["status"]),
+                    st.dataframe(df.style.map(cs, subset=["status"]),
                                  use_container_width=True, hide_index=True)
             with t2:
                 cl = data.get("clusters", [])
@@ -500,6 +514,103 @@ with tab_hall:
                     st.info("No sequences found")
     else:
         st.info("No analysis files found. Run an evaluation first.")
+
+# ── Agents & Tools ───────────────────────────────────────────────────────
+with tab_agents:
+    hdr("Agents & Tools", "View agent and tool profiles from evaluation runs")
+    agents_files, tools_files = load_profile_files()
+
+    if not agents_files and not tools_files:
+        st.info("No profile files found. Run an evaluation with the agents or tools layer first.")
+    else:
+        # Run selector — derive from agents files (or tools files as fallback)
+        all_runs = {p.parent.name: p.parent for p in agents_files + tools_files}
+        run_names = sorted(all_runs.keys())
+        selected_run = st.selectbox("Select Evaluation Run", run_names, key="prof_run")
+        run_dir = all_runs[selected_run]
+
+        st.divider()
+
+        # ── Agent Profiles ───────────────────────────────────────────────
+        agents_path = run_dir / "agents_layer_traces.json"
+        if agents_path.exists():
+            with open(agents_path, "r") as f:
+                agents_data = json.load(f)
+
+            profiles = agents_data.get("agent_profiles", {})
+            entry_point = agents_data.get("entry_point", "")
+
+            st.markdown("## Agent Profiles")
+            total_agents = len(profiles)
+            participated = sum(1 for p in profiles.values() if p.get("participated"))
+            c1, c2, c3 = st.columns(3)
+            with c1: st.metric("Total Agents", total_agents)
+            with c2: st.metric("Participated", participated)
+            with c3: st.metric("Entry Point", entry_point or "—")
+            st.divider()
+
+            for agent_name, profile in profiles.items():
+                participated_flag = profile.get("participated", False)
+                status_icon = "🟢" if participated_flag else "⚪"
+                status_label = "Participated" if participated_flag else "Not Participated"
+                with st.expander(f"{status_icon} {agent_name}  —  {status_label}"):
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        st.markdown(f"**Description:** {profile.get('description', '—')}")
+                        tools_bound = profile.get("tools_bound", [])
+                        st.markdown(f"**Tools Bound:** {', '.join(tools_bound) if tools_bound else 'None'}")
+                        can_comm = profile.get("can_communicate_with", [])
+                        st.markdown(f"**Can Communicate With:** {', '.join(can_comm) if can_comm else 'None'}")
+                    with col2:
+                        st.markdown(f"**Framework Node:** `{profile.get('framework_node', '—')}`")
+                        st.markdown(f"**Participated:** {'Yes' if participated_flag else 'No'}")
+                    system_prompt = profile.get("system_prompt", "")
+                    if system_prompt:
+                        st.markdown("**System Prompt:**")
+                        st.code(system_prompt, language="text")
+        else:
+            st.info("No agents_layer_traces.json found for this run.")
+
+        st.divider()
+
+        # ── Tool Profiles ────────────────────────────────────────────────
+        tools_path = run_dir / "tools_layer_traces.json"
+        if tools_path.exists():
+            with open(tools_path, "r") as f:
+                tools_data = json.load(f)
+
+            tool_profiles = tools_data.get("tool_profiles", {})
+
+            st.markdown("## Tool Profiles")
+            total_tools = len(tool_profiles)
+            invoked_tools = sum(1 for t in tool_profiles.values() if t.get("invoked"))
+            total_invocations = sum(t.get("invocation_count", 0) for t in tool_profiles.values())
+            c1, c2, c3 = st.columns(3)
+            with c1: st.metric("Total Tools", total_tools)
+            with c2: st.metric("Invoked Tools", invoked_tools)
+            with c3: st.metric("Total Invocations", total_invocations)
+            st.divider()
+
+            for tool_name, profile in tool_profiles.items():
+                invoked_flag = profile.get("invoked", False)
+                inv_count = profile.get("invocation_count", 0)
+                status_icon = "🟢" if invoked_flag else "⚪"
+                status_label = f"Invoked ({inv_count}x)" if invoked_flag else "Not Invoked"
+                with st.expander(f"{status_icon} {tool_name}  —  {status_label}"):
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        st.markdown(f"**Description:** {profile.get('description', '—')}")
+                        bound_agents = profile.get("bound_to_agents", [])
+                        st.markdown(f"**Bound to Agents:** {', '.join(bound_agents) if bound_agents else 'None'}")
+                    with col2:
+                        st.markdown(f"**Invoked:** {'Yes' if invoked_flag else 'No'}")
+                        st.markdown(f"**Invocation Count:** {inv_count}")
+                    params = profile.get("parameters", {})
+                    if params:
+                        st.markdown("**Parameters (JSON Schema):**")
+                        st.json(params)
+        else:
+            st.info("No tools_layer_traces.json found for this run.")
 
 # ── Run Evaluation ───────────────────────────────────────────────────────
 with tab_run:
