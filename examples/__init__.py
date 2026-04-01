@@ -21,6 +21,7 @@ from typing import Dict, Callable, Any
 EXAMPLE_REGISTRY: Dict[str, str] = {
     "call_center": "examples.call_center",
     "research_team": "examples.research_team",
+    "consensus_council": "examples.consensus_council",
     # Add more examples here:
     # "rag_chatbot": "examples.rag_chatbot",
     # "code_assistant": "examples.code_assistant",
