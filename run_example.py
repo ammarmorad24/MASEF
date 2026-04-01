@@ -20,6 +20,7 @@ Usage:
 
 import argparse
 import importlib
+import inspect
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,6 +32,63 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from tracing import setup_tracing, shutdown_tracing, get_exporter_by_index
 from tracing.exporters import FileSpanExporter
 from examples import run_example, EXAMPLE_REGISTRY
+
+
+def _get_primary_output(result: dict) -> str:
+    """Select the best available final output field across examples."""
+    for key in ("final_response", "final_consensus", "draft", "output"):
+        value = result.get(key)
+        if value:
+            return str(value)
+    return ""
+
+
+def _print_execution_summary(result: dict) -> None:
+    """Print a stable summary for different example result schemas."""
+    route_taken = result.get("route_taken")
+    if route_taken:
+        print(f"\n[4] Route taken: {route_taken}")
+    elif "rounds_completed" in result:
+        print(f"\n[4] Rounds completed: {result.get('rounds_completed')}")
+    else:
+        print("\n[4] Route taken: n/a")
+
+    print(f"\n[5] Final Response:")
+    print("-" * 40)
+    final_str = _get_primary_output(result)
+    # Handle potential unicode print errors on Windows cmd
+    print(final_str.encode("ascii", "replace").decode("ascii"))
+    print("-" * 40)
+
+
+def _invoke_registry_builder(registry_module, builder_name: str, result: dict):
+    """Call a registry builder using only parameters it actually accepts."""
+    if not hasattr(registry_module, builder_name):
+        return None
+
+    builder = getattr(registry_module, builder_name)
+    signature = inspect.signature(builder)
+
+    # Candidate inputs shared across examples. We pass only what the
+    # specific builder declares in its signature.
+    candidates = {
+        "route_taken": result.get("route_taken"),
+        "messages": result.get("messages", []),
+        "agent_positions": result.get("agent_positions"),
+        "final_consensus": result.get("final_consensus"),
+        "final_response": result.get("final_response"),
+        "session_id": result.get("session_id"),
+        "query": result.get("query"),
+    }
+
+    kwargs = {}
+    for param_name in signature.parameters:
+        if param_name in result:
+            kwargs[param_name] = result.get(param_name)
+        elif param_name in candidates:
+            kwargs[param_name] = candidates[param_name]
+
+    return builder(**kwargs)
 
 
 def parse_args():
@@ -138,42 +196,34 @@ def main():
             query=args.query,
             session_id=args.session,
         )
-        
-        print(f"\n[4] Route taken: {result['route_taken']}")
-        print(f"\n[5] Final Response:")
-        print("-" * 40)
-        # Handle potential unicode print errors on Windows cmd
-        final_str = result['final_response']
-        print(final_str.encode('ascii', 'replace').decode('ascii'))
-        print("-" * 40)
+
+        _print_execution_summary(result)
         
         # Build and inject registries into the trace (generic adapter)
         if not args.no_trace and registry_module is not None:
             print("\n[5.5] Building agent & tool registries...")
-            
-            # Build agents registry
-            if hasattr(registry_module, "build_agents_registry"):
-                agents_registry = registry_module.build_agents_registry(
-                    route_taken=result.get('route_taken'),
-                )
-            else:
-                agents_registry = {"framework_name": args.example, "total_agents": 0, "agents": []}
-            
-            # Build tools registry
-            if hasattr(registry_module, "build_tools_registry"):
-                tools_registry = registry_module.build_tools_registry(
-                    messages=result.get('messages', []),
-                )
-            else:
-                tools_registry = {"framework_name": args.example, "total_tools": 0, "tools": []}
-            
-            # Build communication graph
-            if hasattr(registry_module, "build_communication_graph"):
-                communication_graph = registry_module.build_communication_graph(
-                    route_taken=result.get('route_taken'),
-                )
-            else:
-                communication_graph = None
+
+            agents_registry = _invoke_registry_builder(registry_module, "build_agents_registry", result)
+            if agents_registry is None:
+                agents_registry = {
+                    "framework_name": args.example,
+                    "total_agents": 0,
+                    "agents": [],
+                }
+
+            tools_registry = _invoke_registry_builder(registry_module, "build_tools_registry", result)
+            if tools_registry is None:
+                tools_registry = {
+                    "framework_name": args.example,
+                    "total_tools": 0,
+                    "tools": [],
+                }
+
+            communication_graph = _invoke_registry_builder(
+                registry_module,
+                "build_communication_graph",
+                result,
+            )
             
             # Inject into exporter
             exporter = get_exporter_by_index(0)
@@ -192,8 +242,14 @@ def main():
         
         if args.verbose:
             print("\n[Debug] Full message history:")
-            for i, msg in enumerate(result['messages']):
-                print(f"  [{i}] {type(msg).__name__}: {str(msg.content)[:100]}...")
+            for i, msg in enumerate(result.get("messages", [])):
+                if hasattr(msg, "content"):
+                    preview = str(msg.content)
+                elif isinstance(msg, dict):
+                    preview = str(msg.get("content", msg))
+                else:
+                    preview = str(msg)
+                print(f"  [{i}] {type(msg).__name__}: {preview[:100]}...")
         
     except ValueError as e:
         print(f"\n[ERROR] {e}")
