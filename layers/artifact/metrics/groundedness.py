@@ -1,5 +1,5 @@
 """
-Hallucination Metric Module
+Groundedness Metric Module
 ===========================
 
 Uses embeddings to:
@@ -90,9 +90,9 @@ class ClusterInfo:
     agent_facts_count: int = 0
 
 
-class HallucinationMetric:
+class GroundednessMetric:
     """
-    Comprehensive hallucination detection using embeddings.
+    Comprehensive groundedness (hallucination) detection using embeddings.
     
     Features:
     - Semantic deduplication of facts

@@ -1,6 +1,6 @@
 # Artifact Layer
 # ==============
-# Fact extraction, hallucination detection, and ROSCOE reasoning metrics
+# Fact extraction, groundedness detection, and ROSCOE reasoning metrics
 # from MAS traces
 
 from layers.artifact.models import (
@@ -8,9 +8,9 @@ from layers.artifact.models import (
     SessionArtifactView,
     ArtifactLayerResult,
 )
-from layers.artifact.parser import ArtifactLayerParser
-from layers.artifact.fact_table import FactTableGenerator, Fact
-from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer
+from layers.artifact.processing import ArtifactLayerParser
+from layers.artifact.fact_extraction import FactTableGenerator, Fact
+from layers.artifact.metrics import GroundednessMetric, RoscoeFactScorer
 
 __all__ = [
     "ArtifactInteraction",
@@ -19,6 +19,6 @@ __all__ = [
     "ArtifactLayerParser",
     "FactTableGenerator",
     "Fact",
-    "HallucinationMetric",
+    "GroundednessMetric",
     "RoscoeFactScorer",
 ]

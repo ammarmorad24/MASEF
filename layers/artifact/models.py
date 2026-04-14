@@ -59,6 +59,10 @@ class ArtifactLayerResult:
     # Per-session views
     sessions: list[SessionArtifactView] = field(default_factory=list)
 
+    # System-level context (Roles and Constraints)
+    system_prompts: dict[str, str] = field(default_factory=dict)
+    task_description: str = ""
+
     # System-wide aggregates
     total_sessions: int = 0
     total_interactions: int = 0

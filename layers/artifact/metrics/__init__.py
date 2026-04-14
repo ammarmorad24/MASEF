@@ -1,5 +1,4 @@
-from layers.artifact.hallucination import HallucinationMetric
-from layers.artifact.roscoe_scorer import RoscoeFactScorer
-from layers.artifact.mas_roscoe import MASRoscoeScorer
+from layers.artifact.metrics.groundedness import GroundednessMetric
+from layers.artifact.roscoe import RoscoeFactScorer, MASRoscoeScorer
 
-__all__ = ["HallucinationMetric", "RoscoeFactScorer", "MASRoscoeScorer"]
+__all__ = ["GroundednessMetric", "RoscoeFactScorer", "MASRoscoeScorer"]

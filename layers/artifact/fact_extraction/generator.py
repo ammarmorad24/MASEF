@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 from layers import config
-from layers.artifact.parser import ArtifactLayerParser
+from layers.artifact.processing import ArtifactLayerParser
 from layers.artifact.models import ArtifactLayerResult
 
 
@@ -174,11 +174,11 @@ class LLMFactExtractor:
 
     def _load_prompt(self) -> str:
         """Load the fact extraction prompt from the txt file."""
-        prompt_path = Path(__file__).parent / 'process_facts_prompt.txt'
+        prompt_path = Path(__file__).parent / 'prompt.txt'
         if not prompt_path.exists():
             raise FileNotFoundError(
                 f"Fact extraction prompt not found at {prompt_path}. "
-                f"Please ensure process_facts_prompt.txt exists."
+                f"Please ensure prompt.txt exists."
             )
         return prompt_path.read_text(encoding='utf-8')
 
@@ -243,6 +243,29 @@ class LLMFactExtractor:
                     print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
 
                 interactions = artifact_result.all_interactions_flat()
+
+                # INJECT SYSTEM PROMPTS AS SPECIAL INTERACTIONS
+                system_interactions = []
+                if artifact_result.task_description:
+                    system_interactions.append({
+                        "step": 0,
+                        "type": "system_prompt",
+                        "source": "global",
+                        "input": "Global Task / MAS Mission",
+                        "output": artifact_result.task_description
+                    })
+                
+                for agent_name, prompt in artifact_result.system_prompts.items():
+                    system_interactions.append({
+                        "step": 0,
+                        "type": "system_prompt",
+                        "source": agent_name,
+                        "input": f"System Prompt (Role/Constraints) for {agent_name}",
+                        "output": prompt
+                    })
+                
+                # Combine system prompts at the beginning
+                interactions = system_interactions + interactions
 
         # Step 2: Batch interactions for LLM prompt and extract facts
         all_facts: List[Fact] = []
@@ -698,11 +721,12 @@ class FactTableGenerator:
         output_dir = os.path.dirname(output_file) if output_file else None
         all_facts = self._extractor.extract_facts_from_trace(data, output_dir=output_dir)
 
-        # Split into tool and agent facts (source_type is now qualified, e.g. 'tool:search_web')
+        # Split into tool, agent, and system facts
         tool_facts = [f for f in all_facts if f.source_type.startswith('tool')]
         agent_facts = [f for f in all_facts if f.source_type.startswith('agent')]
+        system_facts = [f for f in all_facts if f.source_type.startswith('system')]
 
-        print(f"Found {len(tool_facts)} tool facts, {len(agent_facts)} agent facts")
+        print(f"Found {len(tool_facts)} tool facts, {len(agent_facts)} agent facts, {len(system_facts)} system facts")
 
         # Count confidence levels
         ambiguous_count = sum(1 for f in all_facts if f.confidence == 'ambiguous')
@@ -719,11 +743,13 @@ class FactTableGenerator:
                 "total_facts": len(all_facts),
                 "tool_facts_count": len(tool_facts),
                 "agent_facts_count": len(agent_facts),
+                "system_facts_count": len(system_facts),
                 "ambiguous_count": ambiguous_count,
                 "inferred_count": inferred_count,
             },
             "tool_facts": [asdict(f) for f in tool_facts],
             "agent_facts": [asdict(f) for f in agent_facts],
+            "system_facts": [asdict(f) for f in system_facts],
             "all_facts": [asdict(f) for f in all_facts],
         }
 

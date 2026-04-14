@@ -1,6 +1,6 @@
 
 # ============================================================
-#  MASEF – How to Run (v2.0)
+#  MASEF – How to Run (v2.1)
 # ============================================================
 
 # 0. Install dependencies
@@ -15,7 +15,7 @@ python run_example.py --example research_team --query "Implement in python diffe
 
 
 # ============================================================
-#  3. Evaluation – layer-first structure
+#  3. Evaluation – Layered Architecture
 # ============================================================
 
 # Run all layers in one command (agents + tools + artifact)
@@ -27,109 +27,77 @@ python run_evaluation.py --layer agents -t traces/latest_trace.json
 # Run only the tool layer
 python run_evaluation.py --layer tools -t traces/latest_trace.json
 
-# Run artifact facts only
+
+# ============================================================
+#  4. Artifact Layer Evaluation (Individual Steps)
+# ============================================================
+
+# STEP 1: Parse raw trace into structured artifact traces
+python run_evaluation.py --layer artifact --artifact-step parse -t traces/latest_trace.json
+
+# STEP 2: Extract task-domain facts using LLM (Generates fact_table.json)
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
-# Run artifact hallucination only on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/<example_name>/fact_table.json
+# STEP 3: Analyze Groundedness (formerly hallucination)
+# (Requires fact_table.json)
+python run_evaluation.py --layer artifact --artifact-step groundedness -f evaluation_output/<run_id>/fact_table.json
 
-# Run artifact ROSCOE only on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json
+# STEP 4: Compute ROSCOE Reasoning Scores
+# (Requires fact_table.json. Uses upgraded high-performance models: BGE-Large + DeBERTa-v3)
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<run_id>/fact_table.json
 
-# Run full artifact pipeline only
+# STEP 5: Code Evaluation (Extract blocks + Judge/Test)
+python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
+
+
+# ============================================================
+#  5. Artifact Layer (Automated Pipeline)
+# ============================================================
+
+# Run the FULL Artifact pipeline sequentially:
+# Facts -> Code Extraction/Eval -> Groundedness -> ROSCOE
 python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
 
 
 # ============================================================
-#  3b. Code Evaluation (standalone)
-# ============================================================
-
-# Extract code blocks from traces and run LLM-as-Judge only (default)
-python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
-
-# Run tests-only (generate + execute unit tests)
-python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode tests -t traces/latest_trace.json
-
-# Run both judge + tests
-python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode full -t traces/latest_trace.json
-
-# Run on pre-extracted code blocks JSON (skip trace extraction)
-python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode judge --code-blocks evaluation_output/<example_name>/code_blocks.json
-
-# Include benchmark metrics (cyclomatic complexity, security scan)
-python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode judge --code-eval-benchmarks -t traces/latest_trace.json
-
-# Direct python -m invocation
-python -m layers.artifact.main code_eval -t traces/latest_trace.json
-python -m layers.artifact.main code_eval --code-eval-mode tests -t traces/latest_trace.json
-python -m layers.artifact.main code_eval --code-eval-mode full -t traces/latest_trace.json
-
-
-# ============================================================
-#  4. Optional flags
+#  6. Advanced Flags & Configuration
 # ============================================================
 
 # Change output root directory
 python run_evaluation.py --layer all -t traces/latest_trace.json -o results/
 
-# Run only specific ROSCOE score groups (faster)
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --roscoe-groups semantic
-
-# Run all ROSCOE groups (slower: loads NLI + PPL + grammar models)
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --roscoe-groups semantic inference language
+# Run only specific ROSCOE score groups (semantic, inference)
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<run_id>/fact_table.json --roscoe-groups semantic
 
 # Enable MAS ROSCOE – Multi-Agent Collective Thought scoring
-# Extends standard ROSCOE with per-agent faithfulness, cross-agent consistency,
-# propagation quality, and collective decomposition metrics
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example_name>/fact_table.json --mas-roscoe
+# Computes per-agent faithfulness, cross-agent consistency, and handoff fidelity
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<run_id>/fact_table.json --mas-roscoe
 
-# Choose which agent metrics to compute
-python run_evaluation.py --layer agents -t traces/latest_trace.json --agent-metrics loop_detection upr plan_adherence
+# Code Evaluation Modes: judge (default), tests, or full
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode full -t traces/latest_trace.json
 
-# Override the LLM model used for fact extraction
+# Override LLM for fact extraction
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json -m google/gemma-3-4b-it:free
 
-# Force a specific run directory name
-python run_evaluation.py --layer all -t traces/latest_trace.json --run-id my_custom_run
-
 
 # ============================================================
-#  5. Direct layer commands (python -m)
+#  7. Dashboard
 # ============================================================
 
-python -m layers.agents.main --trace traces/latest_trace.json
-python -m layers.tools.main --trace traces/latest_trace.json
-python -m layers.artifact.main parse --trace traces/latest_trace.json
-python -m layers.artifact.main facts --trace traces/latest_trace.json
-python -m layers.artifact.main hallucination --fact-table evaluation_output/<example_name>/fact_table.json
-python -m layers.artifact.main roscoe --fact-table evaluation_output/<example_name>/fact_table.json
-
-
-# ============================================================
-#  6. Dashboard
-# ============================================================
-
+# Visualize all results in the interactive dashboard
 streamlit run dashboard.py
 
 
 # ============================================================
-#  Output Structure
+#  Artifact Output Structure (evaluation_output/<run_id>/)
 # ============================================================
 #
-# evaluation_output/
-# └── <example_name>/           e.g. call_center/ or research_team/
-#     ├── manifest.json
-#     ├── trace_info.json
-#     ├── agents_layer_traces.json
-#     ├── tools_layer_traces.json
-#     ├── artifact_layer_traces.json
-#     ├── fact_table.json
-#     ├── hallucination.json
-#     ├── roscoe.json
-#     ├── code_blocks.json      extracted code blocks (linked to fact_ids)
-#     ├── code_eval/
-#     │   ├── judge_scores.json
-#     │   ├── test_results.json
-#     │   ├── benchmark_scores.json
-#     │   └── code_eval_summary.json
-#     └── agents_*.json         per-metric outputs
+# ├── artifact_layer_traces.json  # Structured trace data
+# ├── fact_table.json             # Extracted atomic facts
+# ├── groundedness.json           # Groundedness analysis (hallucination)
+# ├── roscoe.json                 # Reasoning scores
+# ├── code_blocks.json            # Extracted code snippets
+# └── code_eval/                  # Detailed code assessment
+#     ├── judge_scores.json
+#     ├── test_results.json
+#     └── benchmark_scores.json

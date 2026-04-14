@@ -96,7 +96,16 @@ class ArtifactLayerParser:
             framework_name=raw.get("agents_registry", {}).get("framework_name", ""),
             export_time=raw.get("export_time", ""),
             trace_format=trace_format,
+            task_description=raw.get("task", {}).get("description", ""),
         )
+
+        # Extract system prompts from agent registry
+        registry_agents = raw.get("agents", []) or raw.get("agents_registry", {}).get("agents", [])
+        for a in registry_agents:
+            name = a.get("agent_name") or a.get("node_name")
+            sys_p = a.get("system_prompt")
+            if name and sys_p:
+                result.system_prompts[name] = sys_p
 
         if trace_format == "otel":
             self._parse_otel(raw, result)
