@@ -56,7 +56,7 @@ class LLMFactExtractor:
     """
 
     # Maximum interactions per LLM call (to avoid token overflow)
-    MAX_INTERACTIONS_PER_BATCH = 6
+    MAX_INTERACTIONS_PER_BATCH = 3
     NOISE_PATTERNS = (
         # Trace/instrumentation metadata
         "message id",
@@ -464,7 +464,7 @@ class LLMFactExtractor:
 
         if not json_str:
             print("    [WARN] Could not extract JSON from LLM response.")
-            print(f"    Response preview: {raw_text[:200]}...")
+            print(f"    Raw Response (first 500 chars): {raw_text[:500]}...")
             return []
             
         try:
