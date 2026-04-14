@@ -541,33 +541,28 @@ class LLMFactExtractor:
 
     @staticmethod
     def _normalize_source_type(source_type: str, source: str) -> str:
-        """Ensure source_type is qualified with the agent/tool name.
-
-        The LLM is prompted to return:
-          - source: just the name (e.g. "tech_support", "duckduckgo_search")
-          - source_type: qualified (e.g. "agent:tech_support", "tool:duckduckgo_search")
-
-        If the LLM already returned a qualified source_type (contains ':'), keep it.
-        If it returned bare 'tool' or 'agent', try to enrich from source.
-        Otherwise, derive the type from source if possible.
-        """
+        """Ensure source_type is qualified with the agent/tool/system name."""
         # If source_type is already qualified, use it as-is
-        if ':' in source_type and (source_type.startswith('tool:') or source_type.startswith('agent:')):
+        valid_prefixes = ('tool:', 'agent:', 'system:')
+        if ':' in source_type and any(source_type.startswith(p) for p in valid_prefixes):
             return source_type
 
         # If source_type is bare type and source has the qualified form, use source
-        if source_type in ('tool', 'agent') and ':' in source:
+        if source_type in ('tool', 'agent', 'system') and ':' in source:
             return source
 
-        # If source itself is qualified (e.g. "agent:tech_support"), extract type from it
-        if ':' in source and (source.startswith('tool:') or source.startswith('agent:')):
+        # If source itself is qualified, extract type from it
+        if ':' in source and any(source.startswith(p) for p in valid_prefixes):
             return source
 
         # Fallback: try to build a qualified type
-        if source_type.startswith('tool') or source_type.startswith('agent'):
+        if source_type.startswith('tool') or source_type.startswith('agent') or source_type.startswith('system'):
+            # Ensure it has a colon if it's just the prefix
+            if source_type in ('tool', 'agent', 'system'):
+                return f"{source_type}:{source}"
             return source_type
 
-        return f'agent:{source_type}'
+        return f'agent:{source}'
 
     @classmethod
     def _is_noise_claim(cls, claim: str) -> bool:
