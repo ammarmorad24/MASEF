@@ -565,7 +565,7 @@ def main():
     if not args.output:
         args.output = args.input.replace('.json', '_analysis.json')
     
-    metric = HallucinationMetric(
+    metric = GroundednessMetric(
         embedding_model=args.model,
         groundedness_threshold=args.threshold,
         similarity_threshold=args.similarity,

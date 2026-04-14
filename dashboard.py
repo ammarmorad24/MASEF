@@ -12,7 +12,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 from layers import config
-from layers.artifact import FactTableGenerator, HallucinationMetric
+from layers.artifact import FactTableGenerator, GroundednessMetric
 from layers.artifact.main import run_artifact_layer
 from layers.common.output_layout import DEFAULT_OUTPUT_ROOT, ensure_run_layout
 

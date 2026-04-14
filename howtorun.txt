@@ -7,11 +7,11 @@
 pip install -r requirements.txt
 
 # 1. Set API key
-set OPENROUTER_API_KEY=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
+export OPENROUTER_API_KEY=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
 
 # 2. Run an example MAS to generate a trace
 python run_example.py --example call_center --query "My transaction #881 failed"
-python run_example.py --example research_team --query "Implement in python different 5 search algorithms and explain each one after its code"
+python run_example.py --example research_team --query "Search about rApps and its usecases"
 
 
 # ============================================================
@@ -33,8 +33,7 @@ python run_evaluation.py --layer tools -t traces/latest_trace.json
 # ============================================================
 
 # STEP 1: Parse raw trace into structured artifact traces
-python run_evaluation.py --layer artifact --artifact-step parse -t traces/latest_trace.json
-
+python run_evaluation.py --layer artifact --artifact-step parse -t traces/research_team_trace_20260414_132714.json
 # STEP 2: Extract task-domain facts using LLM (Generates fact_table.json)
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
