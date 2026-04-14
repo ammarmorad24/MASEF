@@ -26,7 +26,7 @@ def _parse_int_env(var_name: str, default: int) -> int:
         return default
 
 
-DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 5000)
+DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 2000)
 
 
 @dataclass
