@@ -242,30 +242,7 @@ class LLMFactExtractor:
                         json.dump(artifact_result.to_dict(), f, indent=2, ensure_ascii=False)
                     print(f"  [INFO] Saved parsed artifact for inspection -> {parsed_path}")
 
-                interactions = artifact_result.all_interactions_flat()
-
-                # INJECT SYSTEM PROMPTS AS SPECIAL INTERACTIONS
-                system_interactions = []
-                if artifact_result.task_description:
-                    system_interactions.append({
-                        "step": 0,
-                        "type": "system_prompt",
-                        "source": "global",
-                        "input": "Global Task / MAS Mission",
-                        "output": artifact_result.task_description
-                    })
-                
-                for agent_name, prompt in artifact_result.system_prompts.items():
-                    system_interactions.append({
-                        "step": 0,
-                        "type": "system_prompt",
-                        "source": agent_name,
-                        "input": f"System Prompt (Role/Constraints) for {agent_name}",
-                        "output": prompt
-                    })
-                
-                # Combine system prompts at the beginning
-                interactions = system_interactions + interactions
+                interactions = self._flatten_artifact_traces(artifact_result.to_dict())
 
         # Step 2: Batch interactions for LLM prompt and extract facts
         all_facts: List[Fact] = []
@@ -362,22 +339,7 @@ class LLMFactExtractor:
 
     @classmethod
     def _flatten_artifact_traces(cls, artifact_traces: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Convert artifact_layer_traces.json to LLM-compatible flat interactions.
-
-        The traces format has:
-          - span_id, source (e.g., "tool:query_database" or "agent:gpt-4o")
-          - input_text, output_text
-
-        This transforms them into the format expected by the LLM prompt:
-          - step, type, source, input, output
-
-        Model-level interactions (e.g. source="agent:openai/gpt-oss-20b") are
-        resolved to their parent agent name using the cross_link_index.
-
-        The 'agent:' / 'tool:' prefix is stripped from source so the LLM
-        receives clean names like "tech_support" or "duckduckgo_search".
-        """
-        # Build span_id -> interaction lookup for parent resolution
+        """Convert artifact_layer_traces.json to LLM-compatible flat interactions."""
         span_index: Dict[str, Dict[str, Any]] = {}
         for session in artifact_traces.get("sessions", []):
             for interaction in session.get("interactions", []):
@@ -386,8 +348,29 @@ class LLMFactExtractor:
                     span_index[span_id] = interaction
 
         flat = []
-        step = 0
+        
+        # 1. INJECT SYSTEM PROMPTS
+        task_desc = artifact_traces.get("task_description", "")
+        if task_desc:
+            flat.append({
+                "step": 0,
+                "type": "system_prompt",
+                "source": "global",
+                "input": "Global Task / MAS Mission",
+                "output": task_desc
+            })
 
+        system_prompts = artifact_traces.get("system_prompts", {})
+        for agent_name, prompt in system_prompts.items():
+            flat.append({
+                "step": 0,
+                "type": "system_prompt",
+                "source": agent_name,
+                "input": f"System Prompt (Role/Constraints) for {agent_name}",
+                "output": prompt
+            })
+
+        step = 0
         for session in artifact_traces.get("sessions", []):
             for interaction in session.get("interactions", []):
                 step += 1
