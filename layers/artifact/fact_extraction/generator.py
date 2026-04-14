@@ -435,13 +435,20 @@ class LLMFactExtractor:
         """Send a batch of interactions to the LLM and parse the response."""
         llm = self._get_llm()
 
-        # Build the full prompt
+        # Build the interactions block
         interactions_json = json.dumps(interactions, indent=2, ensure_ascii=False)
-        full_prompt = self._prompt_template + "\n" + interactions_json
+        
+        # Use a system message to enforce format
+        from langchain_core.messages import SystemMessage, HumanMessage
+        
+        messages = [
+            SystemMessage(content=self._prompt_template),
+            HumanMessage(content=f"EXTRACT FACTS FROM THESE INTERACTIONS. RETURN JSON ONLY:\n\n{interactions_json}")
+        ]
 
         # Call the LLM
         try:
-            response = llm.invoke(full_prompt)
+            response = llm.invoke(messages)
             raw_text = response.content if hasattr(response, 'content') else str(response)
         except Exception as e:
             print(f"    [ERROR] LLM call failed: {e}")
@@ -578,36 +585,30 @@ class LLMFactExtractor:
     def _extract_json_from_response(text: str) -> Optional[str]:
         """
         Extract a JSON object from the LLM response text.
-
-        Handles cases where the LLM wraps JSON in markdown code fences
-        or adds extra text before/after.
         """
         text = text.strip()
 
-        # Case 1: Clean JSON starting with a JSON container
-        if text.startswith('{') or text.startswith('['):
-            return text
-
-        # Case 2: Markdown code fence
+        # Case 1: Markdown code fence
         if '```json' in text:
-            start = text.index('```json') + 7
-            end = text.index('```', start)
-            return text[start:end].strip()
+            try:
+                start = text.index('```json') + 7
+                end = text.index('```', start)
+                return text[start:end].strip()
+            except ValueError:
+                pass
 
-        if '```' in text:
-            start = text.index('```') + 3
-            # Skip optional language identifier on same line
-            newline = text.index('\n', start)
-            start = newline + 1
-            end = text.index('```', start)
-            return text[start:end].strip()
+        # Case 2: Brute-force find the outermost braces
+        first_brace = text.find('{')
+        last_brace = text.rfind('}')
+        
+        if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
+            return text[first_brace:last_brace + 1].strip()
 
-        # Case 3: Find the first JSON container and return from there.
-        first_object = text.find('{')
-        first_array = text.find('[')
-        candidates = [idx for idx in (first_object, first_array) if idx != -1]
-        if candidates:
-            return text[min(candidates):]
+        # Case 3: Brute-force find the outermost brackets (if list)
+        first_bracket = text.find('[')
+        last_bracket = text.rfind(']')
+        if first_bracket != -1 and last_bracket != -1 and last_bracket > first_bracket:
+            return text[first_bracket:last_bracket + 1].strip()
 
         return None
 
