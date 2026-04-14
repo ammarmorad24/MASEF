@@ -443,7 +443,7 @@ class LLMFactExtractor:
         
         messages = [
             SystemMessage(content=self._prompt_template),
-            HumanMessage(content=f"EXTRACT FACTS FROM THESE INTERACTIONS. RETURN JSON ONLY:\n\n{interactions_json}")
+            HumanMessage(content=f"EXTRACT FACTS FROM THESE INTERACTIONS. RETURN ONLY A VALID JSON OBJECT AS SPECIFIED IN THE PROMPT. DO NOT ADD ANY OTHER TEXT.\n\nINTERACTIONS:\n{interactions_json}\n\nFINAL REMINDER: YOUR ENTIRE RESPONSE MUST BE A SINGLE JSON OBJECT.")
         ]
 
         # Call the LLM
