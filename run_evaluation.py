@@ -11,9 +11,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from layers import config
-from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
+from layers.agents.main import (
+    AVAILABLE_METRICS as AGENT_AVAILABLE_METRICS,
+    DEFAULT_METRICS as AGENT_DEFAULT_METRICS,
+    run_agent_layer,
+)
 from layers.artifact.main import ARTIFACT_STEPS, CODE_EVAL_MODES, run_artifact_layer
-from layers.tools.main import run_tool_layer
+from layers.common.mast import run_mast_from_trace
+from layers.tools.main import (
+    AVAILABLE_METRICS as TOOL_AVAILABLE_METRICS,
+    DEFAULT_METRICS as TOOL_DEFAULT_METRICS,
+    run_tool_layer,
+)
 
 
 def main() -> None:
@@ -22,9 +31,15 @@ def main() -> None:
     )
     parser.add_argument(
         "--layer",
-        choices=["agents", "tools", "artifact", "all"],
+        choices=["agents", "tools", "artifact", "common", "all"],
         default="all",
         help="Which layer to run.",
+    )
+    parser.add_argument(
+        "--common-step",
+        choices=["mast"],
+        default="mast",
+        help="Common sub-step when --layer common is selected.",
     )
     parser.add_argument(
         "--artifact-step",
@@ -57,9 +72,16 @@ def main() -> None:
     parser.add_argument(
         "--agent-metrics",
         nargs="+",
-        default=list(DEFAULT_METRICS),
-        choices=list(AVAILABLE_METRICS),
+        default=list(AGENT_DEFAULT_METRICS),
+        choices=list(AGENT_AVAILABLE_METRICS),
         help="Agent metrics to compute when running the agent layer.",
+    )
+    parser.add_argument(
+        "--tool-metrics",
+        nargs="+",
+        default=list(TOOL_DEFAULT_METRICS),
+        choices=list(TOOL_AVAILABLE_METRICS),
+        help="Tool metrics to compute when running the tool layer.",
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     parser.add_argument(
@@ -82,9 +104,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if args.layer in {"agents", "tools", "all"}:
+    if args.layer in {"agents", "tools", "common", "all"}:
         if not args.trace_file:
-            parser.error("--trace-file is required for agents, tools, or all layers.")
+            parser.error("--trace-file is required for agents, tools, common, or all layers.")
         if not os.path.exists(args.trace_file):
             parser.error(f"Trace file not found: {args.trace_file}")
 
@@ -116,8 +138,17 @@ def main() -> None:
             args.trace_file,
             output_dir=args.output_dir,
             run_id=args.run_id,
+            metrics=args.tool_metrics,
         )
         args.run_id = results["tools"]["run_id"]
+
+    if args.layer in {"common", "all"} and args.common_step == "mast":
+        results["common"] = run_mast_from_trace(
+            trace_file=args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+        )
+        args.run_id = results["common"]["run_id"]
 
     # MAS ROSCOE groups (all groups when flag is enabled)
     mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
