@@ -14,8 +14,6 @@ Metric groups (all reference-free / unsupervised):
                            informativeness_step
   Semantic Similarity (SS): informativeness_chain, repetition_step
   Logical Inference  (LI): discourse_representation, coherence_step_vs_step
-  Language Coherence (LC): perplexity_step, perplexity_chain,
-                           perplexity_step_max, grammar_step, grammar_step_max
 
 Adapted from: https://openreview.net/pdf?id=xYlJRpzZtsY
 """
@@ -87,17 +85,11 @@ REPETITION_WORD = "repetition_word"
 REPETITION_SENT = "repetition_step"
 INFORM_STEP = "informativeness_step"
 INFORM_CHAIN = "informativeness_chain"
-
 # Logical Inference (NLI)
 DISCOURSE_REPRESENTATION = "discourse_representation"
 COHERENCE_STEP_VS_STEP = "coherence_step_vs_step"
 
-# Language Coherence
-PPL_STEP = "perplexity_step"
-PPL_STEP_MAX = "perplexity_step_max"
-PPL_CHAIN = "perplexity_chain"
-GRAMMAR_STEP = "grammar_step"
-GRAMMAR_STEP_MAX = "grammar_step_max"
+
 
 # Groups
 SEMANTIC_SCORES = [
@@ -105,8 +97,7 @@ SEMANTIC_SCORES = [
     INFORM_STEP, INFORM_CHAIN,
 ]
 INFERENCE_SCORES = [DISCOURSE_REPRESENTATION, COHERENCE_STEP_VS_STEP]
-LANGUAGE_SCORES = [PPL_STEP, PPL_CHAIN, PPL_STEP_MAX, GRAMMAR_STEP, GRAMMAR_STEP_MAX]
-ALL_UNSUPERVISED = SEMANTIC_SCORES + INFERENCE_SCORES + LANGUAGE_SCORES
+ALL_UNSUPERVISED = SEMANTIC_SCORES + INFERENCE_SCORES
 
 # Model defaults
 DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
@@ -114,8 +105,6 @@ DEFAULT_SENTENCE_MODEL = "all-MiniLM-L6-v2"
 # State-of-the-art 3-class NLI — 92% acc on MNLI, best calibration on
 # entailment/neutral/contradiction.  Runs well on Colab T4 GPU with FP16.
 NLI_MODEL_NAME = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
-PPL_MODEL_NAME = "distilgpt2"  # 82M vs 124M params, ~2× faster than gpt2
-GRAMMAR_MODEL_NAME = "cointegrated/roberta-large-cola-krishna2020"
 # Top-k pairs to check with NLI.  0 = no limit → evaluate ALL pairs.
 # The old default of 200 caused scores to be computed on a tiny subset;
 # set to 0 so every (context, hypothesis) pair goes through NLI while
@@ -159,16 +148,12 @@ class RoscoeFactScorer:
 
     Args:
         score_groups: Which groups to compute. Any combination of
-            ``["semantic", "inference", "language"]``.
-            Default ``["semantic"]`` (fast, no NLI / PPL models needed).
+            ``["semantic", "inference"]``.
+            Default ``["semantic"]`` (fast, no NLI models needed).
         sentence_model: Sentence-transformer model name.
         nli_model: NLI model for inference scores.
-        ppl_model: Causal LM for perplexity scores.
-        grammar_model: Grammar classifier model.
         discourse_batch: Batch size for NLI discourse scoring.
         coherence_batch: Batch size for NLI coherence scoring.
-        ppl_batch: Batch size for perplexity scoring.
-        grammar_batch: Batch size for grammar scoring.
         nli_top_k: Max number of (context, hypo) pairs to check with NLI.
             0 means **no limit** – every pair is evaluated (recommended).
             If > 0, pairs are pre-filtered using cosine similarity from
@@ -181,12 +166,8 @@ class RoscoeFactScorer:
         score_groups: Optional[List[str]] = None,
         sentence_model: str = DEFAULT_SENTENCE_MODEL,
         nli_model: str = NLI_MODEL_NAME,
-        ppl_model: str = PPL_MODEL_NAME,
-        grammar_model: str = GRAMMAR_MODEL_NAME,
         discourse_batch: int = 256,
         coherence_batch: int = 256,
-        ppl_batch: int = 32,
-        grammar_batch: int = 32,
         nli_top_k: int = NLI_TOP_K_PAIRS,
     ):
         score_groups = score_groups or ["semantic"]
@@ -196,10 +177,8 @@ class RoscoeFactScorer:
                 self.requested_scores.extend(SEMANTIC_SCORES)
             elif g == "inference":
                 self.requested_scores.extend(INFERENCE_SCORES)
-            elif g == "language":
-                self.requested_scores.extend(LANGUAGE_SCORES)
             else:
-                raise ValueError(f"Unknown score group '{g}'. Use semantic/inference/language.")
+                raise ValueError(f"Unknown score group '{g}'. Use semantic/inference.")
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -209,22 +188,14 @@ class RoscoeFactScorer:
         self._word_tokenizer = None
         self._nli_model = None
         self._nli_tokenizer = None
-        self._ppl_model = None
-        self._ppl_tokenizer = None
         self._ce_loss = None
-        self._grmr_model = None
-        self._grmr_tokenizer = None
 
         # config
         self._sentence_model_name = sentence_model
         self._word_model_name = TRANSFORMER_MODELS_DICT.get(sentence_model)
         self._nli_model_name = nli_model
-        self._ppl_model_name = ppl_model
-        self._grammar_model_name = grammar_model
         self.discourse_batch = discourse_batch
         self.coherence_batch = coherence_batch
-        self.ppl_batch = ppl_batch
-        self.grammar_batch = grammar_batch
         self.nli_top_k = nli_top_k
 
     # ------------------------------------------------------------------ #
@@ -262,28 +233,6 @@ class RoscoeFactScorer:
             label2id_lower = {k.lower(): v for k, v in label2id.items()}
             self._contradiction_idx = label2id_lower.get("contradiction", 2)
             print(f"    NLI model label2id: {label2id}  → contradiction index = {self._contradiction_idx}")
-
-    def _load_ppl_model(self):
-        if self._ppl_model is None:
-            from transformers import AutoTokenizer, AutoModelForCausalLM
-            tok = AutoTokenizer.from_pretrained(self._ppl_model_name, add_prefix_space=True)
-            if tok.pad_token is None:
-                tok.pad_token = tok.eos_token
-            self._ppl_tokenizer = tok
-            self._ppl_model = AutoModelForCausalLM.from_pretrained(
-                self._ppl_model_name
-            ).eval().to(self.device)
-            self._ce_loss = torch.nn.CrossEntropyLoss(
-                reduction="none", ignore_index=tok.pad_token_id
-            )
-
-    def _load_grammar_model(self):
-        if self._grmr_model is None:
-            from transformers import AutoTokenizer, AutoModelForSequenceClassification
-            self._grmr_tokenizer = AutoTokenizer.from_pretrained(self._grammar_model_name)
-            self._grmr_model = AutoModelForSequenceClassification.from_pretrained(
-                self._grammar_model_name
-            ).eval().to(self.device)
 
     # ------------------------------------------------------------------ #
     #  Embedding helpers
@@ -511,75 +460,6 @@ class RoscoeFactScorer:
                 per_hypo[h_idx] = max(per_hypo[h_idx], prob)
             return per_hypo
 
-    # ------------------------------------------------------------------ #
-    #  PPL / grammar helpers
-    # ------------------------------------------------------------------ #
-
-    def _cross_entropy_batch(self, batch: List[str]) -> List[Tuple[float, int]]:
-        enc = self._ppl_tokenizer(batch, return_tensors="pt", padding=True)
-        input_ids = enc.input_ids
-        attn = enc.attention_mask
-
-        token_counts = attn.sum(-1).tolist()
-        bos = torch.tensor([[self._ppl_tokenizer.bos_token_id]] * input_ids.size(0))
-        input_ids = torch.cat([bos, input_ids], dim=1)
-        attn = torch.cat([torch.ones(bos.size(), dtype=torch.int64), attn], dim=1)
-
-        max_len = self._ppl_model.config.n_positions
-        stride = max_len // 2
-        bsz = input_ids.size(0)
-        nlls = []
-        total_scored = 0
-        end_loc = 0
-
-        for idx in range(0, input_ids.size(1), stride):
-            beg = max(idx + stride - max_len, 0)
-            end_loc = min(idx + stride, input_ids.size(1))
-            inp = input_ids[:, beg:end_loc].to(self.device)
-            mask = attn[:, beg:end_loc].to(self.device)
-            target_len = end_loc - idx
-            label = inp.clone()
-            label[:, :-target_len] = self._ce_loss.ignore_index
-
-            with torch.no_grad():
-                out = self._ppl_model(inp, attention_mask=mask, labels=label)
-                shift_logits = out.logits[..., :-1, :].contiguous()
-                shift_labels = label[..., 1:].contiguous()
-                loss = self._ce_loss(
-                    shift_logits.view(-1, shift_logits.size(-1)),
-                    shift_labels.view(-1),
-                )
-                loss = loss.view(bsz, -1)
-                new_tokens = mask[:, 1:][:, -target_len:].sum(-1)
-                nlls.append(loss.sum(-1))
-                total_scored = total_scored + new_tokens if isinstance(total_scored, int) and total_scored == 0 else total_scored + new_tokens
-
-        return list(zip(
-            (torch.stack(nlls, dim=1).sum(-1) / total_scored).tolist(),
-            token_counts,
-        ))
-
-    def _perplexity(self, steps: List[str]) -> List[Tuple[float, int]]:
-        self._load_ppl_model()
-        results = []
-        for i in range(0, len(steps), self.ppl_batch):
-            results.extend(self._cross_entropy_batch(steps[i: i + self.ppl_batch]))
-        return [(math.exp(ce), n) for ce, n in results]
-
-    def _check_grammar(self, steps: List[str]) -> List[float]:
-        """Return P(grammatically correct) for each step."""
-        self._load_grammar_model()
-        results = []
-        for i in range(0, len(steps), self.grammar_batch):
-            batch = steps[i: i + self.grammar_batch]
-            enc = self._grmr_tokenizer(
-                batch, return_tensors="pt", padding=True, truncation=True
-            ).to(self.device)
-            with torch.no_grad():
-                logits = self._grmr_model(**enc).logits
-                probs = torch.softmax(logits, dim=-1)
-            results.extend(probs[:, 0].tolist())  # 0 = correct
-        return results
 
     # ------------------------------------------------------------------ #
     #  Repetition helper
@@ -778,44 +658,6 @@ class RoscoeFactScorer:
 
         return scores
 
-    def _compute_language(self, hypo: FactChain) -> Dict[str, float]:
-        """Compute perplexity and grammar scores."""
-        scores: Dict[str, float] = {}
-
-        need_ppl = any(s in self.requested_scores for s in [PPL_STEP, PPL_CHAIN, PPL_STEP_MAX])
-        need_grammar = any(s in self.requested_scores for s in [GRAMMAR_STEP, GRAMMAR_STEP_MAX])
-
-        if need_ppl:
-            step_ppl = self._perplexity(hypo.chain)
-
-            def _weighted_mean(ppl_list):
-                num = sum(p * n for p, n in ppl_list)
-                den = sum(n for _, n in ppl_list)
-                return num / den if den else 1.0
-
-            # Use log-normalised perplexity: 1 / (1 + log(PPL))
-            # This maps PPL to a [0, 1] range that is far more interpretable
-            # than raw 1/PPL (which crushes scores for non-prose text like
-            # extracted fact claims).
-            def _ppl_to_score(ppl: float) -> float:
-                return 1.0 / (1.0 + math.log(max(ppl, 1.0)))
-
-            if PPL_STEP in self.requested_scores:
-                scores[PPL_STEP] = _ppl_to_score(_weighted_mean(step_ppl))
-            if PPL_STEP_MAX in self.requested_scores:
-                scores[PPL_STEP_MAX] = _ppl_to_score(max(p for p, _ in step_ppl))
-            if PPL_CHAIN in self.requested_scores:
-                chain_ppl = self._perplexity([" ".join(hypo.chain)])
-                scores[PPL_CHAIN] = _ppl_to_score(chain_ppl[0][0])
-
-        if need_grammar:
-            grammar_probs = self._check_grammar(hypo.chain)
-            if GRAMMAR_STEP in self.requested_scores:
-                scores[GRAMMAR_STEP] = sum(grammar_probs) / len(grammar_probs)
-            if GRAMMAR_STEP_MAX in self.requested_scores:
-                scores[GRAMMAR_STEP_MAX] = min(grammar_probs)
-
-        return scores
 
     # ------------------------------------------------------------------ #
     #  Public API
@@ -926,14 +768,6 @@ class RoscoeFactScorer:
             all_scores.update(self._compute_inference(hypo_chain, context_chain))
             print(f"  Inference done in {time.time() - t0:.1f}s")
 
-        # --- Language ---
-        has_language = any(s in LANGUAGE_SCORES for s in self.requested_scores)
-        if has_language:
-            t0 = time.time()
-            print("  Computing language scores...")
-            all_scores.update(self._compute_language(hypo_chain))
-            print(f"  Language done in {time.time() - t0:.1f}s")
-
         print(f"  Total ROSCOE scoring: {time.time() - t_total:.1f}s")
 
         # Build result
@@ -998,11 +832,6 @@ class RoscoeFactScorer:
             INFORM_CHAIN: "Overall semantic similarity between full agent chain and tool chain",
             DISCOURSE_REPRESENTATION: "Absence of NLI contradiction between tool and agent facts (1 = no contradiction)",
             COHERENCE_STEP_VS_STEP: "Internal coherence of agent facts – no self-contradiction (1 = fully coherent)",
-            PPL_STEP: "Log-normalised fluency of agent facts: 1/(1+log(PPL)) (higher = more fluent)",
-            PPL_STEP_MAX: "Log-normalised worst-case fluency among agent facts",
-            PPL_CHAIN: "Log-normalised fluency of the concatenated agent chain",
-            GRAMMAR_STEP: "Average grammatical correctness of agent facts (1 = perfect grammar)",
-            GRAMMAR_STEP_MAX: "Worst-case grammatical correctness among agent facts",
             # MAS ROSCOE descriptions
             "mas_paf_faithfulness": "Mean per-agent faithfulness (claims grounded in agent's own tool facts)",
             "mas_paf_informativeness": "Mean per-agent informativeness (bidirectional coverage with own tool facts)",
@@ -1037,7 +866,6 @@ class RoscoeFactScorer:
         groups = [
             ("Semantic Alignment / Similarity", SEMANTIC_SCORES),
             ("Logical Inference (NLI)", INFERENCE_SCORES),
-            ("Language Coherence", LANGUAGE_SCORES),
         ]
         for group_name, group_keys in groups:
             present = {k: scores[k] for k in group_keys if k in scores}
@@ -1131,7 +959,7 @@ def main():
         "-g", "--groups",
         nargs="+",
         default=["semantic"],
-        choices=["semantic", "inference", "language"],
+        choices=["semantic", "inference"],
         help="Score groups to compute (default: semantic)",
     )
     parser.add_argument(
@@ -1139,11 +967,7 @@ def main():
         default=DEFAULT_SENTENCE_MODEL,
         help=f"Sentence-transformer model (default: {DEFAULT_SENTENCE_MODEL})",
     )
-    parser.add_argument(
-        "--ppl-model",
-        default=PPL_MODEL_NAME,
-        help=f"Causal LM for perplexity (default: {PPL_MODEL_NAME})",
-    )
+
 
     args = parser.parse_args()
 
@@ -1153,7 +977,6 @@ def main():
     scorer = RoscoeFactScorer(
         score_groups=args.groups,
         sentence_model=args.model,
-        ppl_model=args.ppl_model,
     )
     result = scorer.score_fact_table(args.input, args.output)
     scorer.print_report(result)

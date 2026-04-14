@@ -175,7 +175,7 @@ def run_artifact_metrics(
     run_roscoe: bool = True,
 ) -> dict:
     layout = infer_run_layout(fact_table_path, output_root=output_dir, run_id=run_id)
-    roscoe_groups = roscoe_groups or ["semantic", "inference", "language"]
+    roscoe_groups = roscoe_groups or ["semantic", "inference"]
 
     print("=" * 60)
     print("  ARTIFACT-LAYER EVALUATION")
@@ -483,8 +483,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--roscoe-groups",
         nargs="+",
-        default=["semantic", "inference", "language"],
-        choices=["semantic", "inference", "language"],
+        default=["semantic", "inference"],
+        choices=["semantic", "inference"],
         help="ROSCOE score groups.",
     )
     parser.add_argument(

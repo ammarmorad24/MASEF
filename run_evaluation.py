@@ -44,8 +44,8 @@ def main() -> None:
     parser.add_argument(
         "--roscoe-groups",
         nargs="+",
-        default=["semantic", "inference", "language"],
-        choices=["semantic", "inference", "language"],
+        default=["semantic", "inference"],
+        choices=["semantic", "inference"],
         help="ROSCOE score groups.",
     )
     parser.add_argument(

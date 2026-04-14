@@ -504,7 +504,6 @@ evaluation_output/
 |---|---|---|
 | `semantic` | faithfulness, faithfulness_ww, repetition_word, repetition_step, informativeness_step, informativeness_chain | sentence-transformers |
 | `inference` | discourse_representation, coherence_step_vs_step | NLI model (DeBERTa-v3-large) |
-| `language` | perplexity_step, perplexity_chain, perplexity_step_max, grammar_step, grammar_step_max | causal LM (distilgpt2) + grammar classifier |
 
 #### Layer 2 — Agent Layer (`layers/agents/`)
 
@@ -1024,6 +1023,6 @@ From `requirements.txt`:
 | `sentence-transformers` | Embedding models for evaluation + ROSCOE |
 | `scikit-learn` | ML utilities for hallucination clustering |
 | `numpy` | Numerical operations |
-| `transformers` | NLI, perplexity, and grammar models (ROSCOE) |
+| `transformers` | NLI models (ROSCOE) |
 | `torch` | PyTorch backend for transformers models |
 | `tqdm` | Progress bars for batch processing |
