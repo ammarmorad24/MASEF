@@ -461,45 +461,53 @@ class LLMFactExtractor:
         """Parse the LLM's JSON response into Fact objects."""
         # Try to extract JSON from the response
         json_str = self._extract_json_from_response(raw_text)
+        data = None
 
-        if not json_str:
-            print("    [WARN] Could not extract JSON from LLM response.")
-            print(f"    Raw Response (first 500 chars): {raw_text[:500]}...")
-            return []
-            
-        try:
-            data = self._decode_json_payload(json_str)
-            print(f"    [DEBUG] Parsed JSON keys: {list(data.keys())}")
-        except json.JSONDecodeError as e:
-            print(f"    [WARN] Failed to parse LLM JSON: {e}")
-            # Try a ruthless regex extraction to salvage any complete fact objects
+        if json_str:
+            try:
+                data = self._decode_json_payload(json_str)
+                print(f"    [DEBUG] Parsed JSON keys: {list(data.keys())}")
+            except json.JSONDecodeError as e:
+                print(f"    [WARN] Failed to parse LLM JSON: {e}")
+
+        # If we have no data yet (either json_str was None or parsing failed), 
+        # try a ruthless regex extraction on the RAW text.
+        if not data or not data.get('facts'):
             import re
-            
-            salvaged_facts = []
-            # Find anything that looks like a complete fact object: {...}
-            # We look for something starting with { and ending with } that has fact_id
-            fact_matches = re.finditer(r'\{[^{]*?"fact_id"[^{]*?\}', json_str, re.DOTALL)
+            salvaged_raw = []
+            # Find anything that looks like a fact-like object: {"fact_id": 1, "claim": "..."}
+            # We look for "claim" as the anchor.
+            fact_matches = re.finditer(r'\{[^{]*?"claim"[^{]*?\}', raw_text, re.DOTALL)
             
             for match in fact_matches:
                 try:
-                    fact_obj = json.loads(match.group(0))
-                    salvaged_facts.append(fact_obj)
-                except json.JSONDecodeError:
-                    pass
+                    # Clean the match (sometimes it has weird trailing stuff)
+                    candidate = match.group(0)
+                    # Simple balancer to ensure valid braces
+                    if candidate.count('{') == candidate.count('}'):
+                        fact_obj = json.loads(candidate)
+                        salvaged_raw.append(fact_obj)
+                except Exception:
+                    continue
                     
-            if salvaged_facts:
-                print(f"    [INFO] Successfully salvaged {len(salvaged_facts)} facts via regex.")
-                data = {"facts": salvaged_facts}
+            if salvaged_raw:
+                print(f"    [INFO] Successfully salvaged {len(salvaged_raw)} facts via regex from raw text.")
+                data = {"facts": salvaged_raw}
             else:
-                print(f"    JSON preview: {json_str[:200]}...")
-                with open("failed_json.txt", "w", encoding="utf-8") as dump_f:
-                    dump_f.write(json_str)
-                print("    [DEBUG] Dumped broken JSON to failed_json.txt")
+                if not json_str:
+                    print("    [WARN] Could not find any JSON-like structure in response.")
+                
+                # Log the failure for debugging
+                log_path = "fact_extraction_error.log"
+                with open(log_path, "a", encoding="utf-8") as f:
+                    f.write(f"\n\n=== FAILED RESPONSE AT {datetime.now()} ===\n")
+                    f.write(raw_text)
+                print(f"    [DEBUG] Logged failed response to {log_path}")
                 return []
 
         # Extract facts from the parsed response
         raw_facts = data.get('facts', [])
-        print(f"    [DEBUG] Found {len(raw_facts)} raw facts in JSON")
+        print(f"    [DEBUG] Found {len(raw_facts)} raw facts in total")
         
         facts: List[Fact] = []
 
