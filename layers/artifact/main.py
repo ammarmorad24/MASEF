@@ -85,6 +85,8 @@ def parse_artifact_trace(
         "framework_name": result.framework_name,
         "export_time": result.export_time,
         "trace_format": result.trace_format,
+        "task_description": result.task_description,
+        "system_prompts": result.system_prompts,
         "total_sessions": len(sessions_data),
         "total_interactions": sum(s["total_interactions"] for s in sessions_data),
         "total_tool_interactions": sum(s["tool_interactions"] for s in sessions_data),
