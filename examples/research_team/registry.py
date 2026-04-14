@@ -29,14 +29,20 @@ from examples.research_team.agents import (
 
 
 # =============================================================================
-# Agent Definitions (static metadata)
+# Agent Definitions (detailed metadata for evaluation)
 # =============================================================================
 
 _AGENT_DEFINITIONS = [
     {
         "agent_name": "orchestrator_agent",
         "description": "Lead Project Manager — divides the research topic into sub-topics for parallel investigation",
-        "system_prompt": "Breaks a broad topic into EXACTLY 2 focused sub-topics for the researchers.",
+        "system_prompt": """You are the Lead Project Manager for a research team.
+Your task is to take a broad research topic and break it down into EXACTLY 2 distinct, focused sub-topics for your two researchers to investigate in parallel.
+
+Return ONLY a JSON object with this exact structure, nothing else:
+{
+    "sub_topics": ["<Sub-topic 1>", "<Sub-topic 2>"]
+}""",
         "tools_bound": [],
         "node_name": "orchestrator",
         "factory_function": "create_orchestrator_agent",
@@ -45,7 +51,10 @@ _AGENT_DEFINITIONS = [
     {
         "agent_name": "researcher_1_agent",
         "description": "Researcher 1 — searches the web and gathers facts on the first sub-topic",
-        "system_prompt": "Uses search_web tool to research an assigned sub-topic, then summarises findings.",
+        "system_prompt": """You are Researcher 1. Your assigned sub-topic will be provided.
+You MUST use the search_web tool to gather factual information about this topic.
+Perform at least 1 search. Then, summarize your findings.
+Do NOT output emojis like arrows or checkmarks.""",
         "tools_bound": [t.name for t in RESEARCHER_TOOLS],
         "node_name": "researcher_1",
         "factory_function": "create_researcher_agent",
@@ -54,7 +63,10 @@ _AGENT_DEFINITIONS = [
     {
         "agent_name": "researcher_2_agent",
         "description": "Researcher 2 — searches the web and gathers facts on the second sub-topic",
-        "system_prompt": "Uses search_web tool to research an assigned sub-topic, then summarises findings.",
+        "system_prompt": """You are Researcher 2. Your assigned sub-topic will be provided.
+You MUST use the search_web tool to gather factual information about this topic.
+Perform at least 1 search. Then, summarize your findings.
+Do NOT output emojis like arrows or checkmarks.""",
         "tools_bound": [t.name for t in RESEARCHER_TOOLS],
         "node_name": "researcher_2",
         "factory_function": "create_researcher_agent",
@@ -63,7 +75,8 @@ _AGENT_DEFINITIONS = [
     {
         "agent_name": "writer_agent",
         "description": "Lead Writer — synthesises research findings into a cohesive article",
-        "system_prompt": "Combines parallel research results into a polished draft.",
+        "system_prompt": """You are the Lead Writer. Your task is to synthesize research into a cohesive article.
+Address previous critiques if provided. Ensure professional formatting and smooth transitions between findings.""",
         "tools_bound": [],
         "node_name": "writer",
         "factory_function": "create_writer_agent",
@@ -72,7 +85,20 @@ _AGENT_DEFINITIONS = [
     {
         "agent_name": "critic_agent",
         "description": "Chief Editor — reviews the draft on accuracy, structure, and clarity (scores 1-10)",
-        "system_prompt": "Evaluates the draft and returns a JSON score / critique / approved flag.",
+        "system_prompt": """You are the Chief Editor and Critic. 
+Review the draft provided.
+
+Evaluate it on:
+1. Accuracy and Depth (based on logical cohesion)
+2. Structure and Flow
+3. Clarity and Professional Tone
+
+Return ONLY a JSON object with this exact structure:
+{
+    "score": <integer from 1-10>,
+    "critique": "<detailed feedback on what needs to be fixed or 'Perfect' if score >= 8>",
+    "approved": <boolean, true if score >= 8>
+}""",
         "tools_bound": [],
         "node_name": "critic",
         "factory_function": "create_critic_agent",
@@ -81,7 +107,9 @@ _AGENT_DEFINITIONS = [
     {
         "agent_name": "db_saver_agent",
         "description": "Database Archiver — persists the approved research paper via save_research tool",
-        "system_prompt": "Uses save_research tool to archive the final paper.",
+        "system_prompt": """You are the Database Archiver.
+The research paper has been approved. You MUST use the `save_research` tool to save it.
+Include the Topic, Sub-topics, Score, and Revisions in your submission.""",
         "tools_bound": [t.name for t in DB_SAVER_TOOLS],
         "node_name": "db_saver",
         "factory_function": "create_db_saver_agent",
