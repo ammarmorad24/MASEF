@@ -13,13 +13,14 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from layers.common import ensure_run_layout, update_run_manifest, write_json
-from layers.tools.metrics import compute_session_knowledge_fidelity
-from layers.tools.metrics.tft import run_tft_from_trace
+from layers.tools.metrics import (
+    compute_session_knowledge_fidelity
+)
 from layers.tools.parser import ToolLayerParser
 from layers.tools.printer import print_summary
 
 
-AVAILABLE_METRICS = {"knowledge_fidelity", "tft"}
+AVAILABLE_METRICS = {"knowledge_fidelity"}
 DEFAULT_METRICS = {"knowledge_fidelity"}
 
 def run_tool_layer(
@@ -104,12 +105,10 @@ def run_tool_layer(
 
     # ── Compute metrics ──
     selected_metrics = metrics if metrics is not None else list(DEFAULT_METRICS)
-    # Normalize legacy aliases.
-    selected_metrics = ["tft" if m in ("tools_mast", "tools_tft") else m for m in selected_metrics]
     metric_outputs: dict[str, str] = {}
 
     # Load cross-layer data once if any metric needs it
-    needs_agent_layer = "knowledge_fidelity" in selected_metrics
+    needs_agent_layer = any(m in selected_metrics for m in ("knowledge_fidelity",))
     agent_layer_data = None
     artifact_layer_data = None
     coalition_candidates = None
@@ -146,14 +145,6 @@ def run_tool_layer(
         write_json(metric_path, payload)
         metric_outputs["knowledge_fidelity"] = str(metric_path)
         print(f"[OK] Tool metric written to {metric_path}")
-
-    if "tft" in selected_metrics:
-        tft_result = run_tft_from_trace(
-            trace_file=trace_path,
-            output_dir=output_dir,
-            run_id=layout.example_name,
-        )
-        metric_outputs["tft"] = tft_result["metric_path"]
 
     if print_json:
         print(json.dumps(traces_data, indent=2))
