@@ -56,7 +56,7 @@ class LLMFactExtractor:
     """
 
     # Maximum interactions per LLM call (to avoid token overflow)
-    MAX_INTERACTIONS_PER_BATCH = 3
+    MAX_INTERACTIONS_PER_BATCH = 2
     NOISE_PATTERNS = (
         # Trace/instrumentation metadata
         "message id",

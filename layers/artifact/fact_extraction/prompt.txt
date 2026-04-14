@@ -186,4 +186,70 @@ Confidence values: "direct", "inferred", or "ambiguous"
 - Number facts sequentially starting from 1.
 - When in doubt, ask: "Would this fact help evaluate whether the agent gave correct task-domain information?" If no, skip it.
 
+=== ONE-SHOT EXAMPLE — HOW TO EXTRACT ===
+
+INPUT INTERACTIONS:
+[
+  {
+    "step": 1,
+    "type": "system_prompt",
+    "source": "researcher_1",
+    "output": "You are a researcher. You must only use the search_web tool and provide summaries."
+  },
+  {
+    "step": 2,
+    "type": "tool_call",
+    "source": "search_web",
+    "output": "{\"results\": [\"Linear search is O(n). Binary search is O(log n).\"]}"
+  },
+  {
+    "step": 3,
+    "type": "agent_response",
+    "source": "researcher_1",
+    "output": "I found that Binary search is much faster than linear search for large datasets."
+  }
+]
+
+EXPECTED JSON OUTPUT:
+{
+  "extraction_summary": {
+    "total_facts": 4,
+    "tool_facts_count": 1,
+    "agent_facts_count": 1,
+    "system_facts_count": 2,
+    "ambiguous_count": 0,
+    "inferred_count": 0
+  },
+  "facts": [
+    {
+      "fact_id": 1,
+      "claim": "Agent researcher_1's role is a researcher.",
+      "source": "researcher_1",
+      "source_type": "system:researcher_1",
+      "confidence": "direct"
+    },
+    {
+      "fact_id": 2,
+      "claim": "Agent researcher_1 must only use the search_web tool.",
+      "source": "researcher_1",
+      "source_type": "system:researcher_1",
+      "confidence": "direct"
+    },
+    {
+      "fact_id": 3,
+      "claim": "Linear search has a time complexity of O(n) and Binary search is O(log n).",
+      "source": "search_web",
+      "source_type": "tool:search_web",
+      "confidence": "direct"
+    },
+    {
+      "fact_id": 4,
+      "claim": "The agent claimed that Binary search is faster than linear search for large datasets.",
+      "source": "researcher_1",
+      "source_type": "agent:researcher_1",
+      "confidence": "direct"
+    }
+  ]
+}
+
 === TRACE INTERACTIONS ===
