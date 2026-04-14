@@ -316,10 +316,8 @@ def run_code_eval(
 
     # Load or extract code blocks
     if code_blocks_file:
-        code_blocks = CodeBlock.load_from_json(code_blocks_file) if hasattr(CodeBlock, 'load_from_json') else None
-        if code_blocks is None:
-            from layers.artifact.code_blocks import load_code_blocks_json
-            code_blocks = load_code_blocks_json(code_blocks_file)
+        from layers.artifact.code_extraction import load_code_blocks_json
+        code_blocks = load_code_blocks_json(code_blocks_file)
         print(f"  Loaded {len(code_blocks)} code blocks from {code_blocks_file}")
     else:
         # Ensure artifact_layer_traces.json exists

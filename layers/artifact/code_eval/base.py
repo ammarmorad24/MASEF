@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Optional
 
 from layers import config
-from layers.artifact.code_blocks import CodeBlock, load_code_blocks_json
+from layers.artifact.code_extraction import CodeBlock
 
 
 # ============================================================================
