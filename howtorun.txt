@@ -30,9 +30,6 @@ python run_evaluation.py --layer tools -t traces/latest_trace.json
 # Run artifact facts only
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
-# Run common MAST only
-python run_evaluation.py --layer common --common-step mast -t traces/latest_trace.json
-
 # Run artifact hallucination only on an existing fact table
 python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/<example_name>/fact_table.json
 
@@ -88,12 +85,6 @@ python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_o
 
 # Choose which agent metrics to compute
 python run_evaluation.py --layer agents -t traces/latest_trace.json --agent-metrics loop_detection upr plan_adherence
-
-# Choose which tool metrics to compute (tools_mast only)
-python run_evaluation.py --layer tools -t traces/latest_trace.json --tool-metrics tft
-
-# Run multiple tool metrics together
-python run_evaluation.py --layer tools -t traces/latest_trace.json --tool-metrics knowledge_fidelity tft
 
 # Override the LLM model used for fact extraction
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json -m google/gemma-3-4b-it:free
