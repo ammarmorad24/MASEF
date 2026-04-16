@@ -24,14 +24,13 @@ import re
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from openai import OpenAI
 
 if __package__ in (None, ""):
-    ROOT = Path(__file__).resolve().parent.parent.parent
+    ROOT = Path(__file__).resolve().parent.parent.parent.parent
     sys.path.insert(0, str(ROOT))
-
 from layers.common.output_layout import ensure_run_layout, write_json
 
 try:
@@ -86,18 +85,49 @@ def _is_partial_result(result: Any, threshold: int) -> bool:
     text = str(result).strip()
     if len(text) < threshold:
         return True
-    if text.endswith("...") or text.endswith("…"):
-        return True
+    # Check for truncation signals at the end of the text.
+    # Each pattern is anchored to end-of-string with optional trailing whitespace.
     truncation_patterns = [
-        r"\.\.\.$",
-        r"\[truncated\]",
-        r"\[cut off\]",
-        r"\.{3}\s*$",
+        r"\.{2,}\s*$",        # 2 or more dots: "..", "...", "......", etc.
+        r"…+\s*$",            # unicode ellipsis (one or more)
+        r"\[truncated\]\s*$", # explicit truncation marker
+        r"\[cut\s+off\]\s*$", # explicit cut-off marker
     ]
     for pat in truncation_patterns:
         if re.search(pat, text, re.IGNORECASE):
             return True
     return False
+
+
+
+_ACTION_RESULT_PATTERNS = re.compile(
+    r"(?:saved|created|deleted|removed|updated|written|stored|recorded|uploaded|"
+    r"completed|finished|done|submitted|sent|published|inserted|added)"
+    r"\s*(?:successfully|ok|complete)?",
+    re.IGNORECASE,
+)
+_ACTION_NAME_PATTERNS = re.compile(
+    r"^(?:save|create|delete|remove|update|write|store|record|upload|"
+    r"submit|publish|insert|add|send|post|put|patch|register|commit|push|sync)[_\w]*$",
+    re.IGNORECASE,
+)
+
+
+def _is_action_result(tool_name: str | None, result: Any) -> bool:
+    """Return True if this is a side-effect / action tool (save, create, delete, …).
+
+    Checks tool name first (no length restriction), then falls back to
+    inspecting the result text for short action-confirmation phrases.
+    These tools are NOT expected to return rich content, so flagging them
+    for T1.3 (partial) or T2.1 (semantic failure) would be a false positive.
+    """
+    text = str(result).strip()
+    if len(text) > 200:
+        return False
+
+    if tool_name and _ACTION_NAME_PATTERNS.search(str(tool_name)):
+        return True
+    return bool(_ACTION_RESULT_PATTERNS.search(text))
 
 
 def _rule_based_detection(
@@ -109,19 +139,20 @@ def _rule_based_detection(
 
     for inv in invocations:
         span = inv.get("span_id", inv.get("invocation_id", "?"))
-        status = (inv.get("status") or "").lower()
+        status = (inv.get("status") or "")
         result = inv.get("result")
         tool_name = inv.get("tool_name", "?")
-
-        flags: dict[str, bool] = {
-            "T1.1": status == "error",
-            "T1.2": status == "success" and _is_empty_result(result),
-            "T1.3": (
-                status == "success"
+        
+        flags: dict[str, bool] = {}
+        if status == "error":
+            flags["T1.1"] = True
+        if status != "error" and _is_empty_result(result):
+            flags["T1.2"] = True
+        if (status == "success"
                 and not _is_empty_result(result)
-                and _is_partial_result(result, threshold)
-            ),
-        }
+                and not _is_action_result(tool_name, result)
+                and _is_partial_result(result, threshold)):
+            flags["T1.3"] = True
 
         if any(flags.values()):
             results[span] = {
@@ -166,35 +197,46 @@ def _embedding_detection(
     """Runs cosine similarity between each result and the task query.
 
     Low similarity → candidate T2.1 (semantic failure).
-    Only runs on invocations with non-empty successful results.
+    Computes scores for all successful invocations with non-empty content.
+    Falls back to raw_output if result is empty.
     """
-    candidates = [
-        inv for inv in invocations
-        if (inv.get("status") or "").lower() == "success"
-        and not _is_empty_result(inv.get("result"))
-    ]
+    candidates = []
+    for inv in invocations:
+        if (inv.get("status") or "").lower() != "success":
+            continue
+        # Use result first, fall back to raw_output
+        content = inv.get("result") or inv.get("raw_output") or ""
+        if _is_empty_result(content):
+            continue
+        # We no longer skip action tools here so we can capture their similarity scores,
+        # but we will guard against flagging them for T2.1 below.
+        candidates.append((inv, str(content)))
+
     if not candidates:
         return {}
 
     model = _load_sentence_model(model_name)
 
-    texts = [task_query] + [str(inv.get("result", ""))[:1000] for inv in candidates]
+    texts = [task_query] + [content for _, content in candidates]
     embeddings = model.encode(texts, convert_to_numpy=True)
 
     query_vec = embeddings[0]
     results: dict[str, dict[str, Any]] = {}
 
-    for i, inv in enumerate(candidates):
+    for i, (inv, _content) in enumerate(candidates):
         span = inv.get("span_id", inv.get("invocation_id", "?"))
         result_vec = embeddings[i + 1]
         sim = _cosine_similarity(query_vec, result_vec)
-        if sim < threshold:
-            results[span] = {
-                "tool_name": inv.get("tool_name", "?"),
-                "semantic_similarity": round(sim, 4),
-                "threshold": threshold,
-                "T2.1": True,
-            }
+
+        results[span] = {
+            "tool_name": inv.get("tool_name", "?"),
+            "semantic_similarity": round(sim, 4),
+            "threshold": threshold
+        }
+
+        # Do not flag T2.1 if this was an action tool confirmation message
+        if sim < threshold and not _is_action_result(inv.get("tool_name"), _content):
+            results[span]["T2.1"] = True
 
     return results
 
@@ -206,10 +248,12 @@ def _get_tool_inventory_text(tools_layer: dict) -> str:
     for name, profile in tools_layer.get("tool_profiles", {}).items():
         status = "invoked" if profile.get("invoked") else "NEVER invoked"
         bound = profile.get("bound_to_agents", [])
-        desc = (profile.get("description") or "")[:200].replace("\n", " ")
-        params = json.dumps(
-            profile.get("parameters", {}).get("properties", {})
-        )[:200]
+        desc = (profile.get("description") or "").replace("\n", " ")
+        #desc = (profile.get("description") or "")[:200].replace("\n", " ")
+        # params = json.dumps(
+        #     profile.get("parameters", {}).get("properties", {})
+        # )[:200]
+        params = json.dumps(profile.get("parameters", {}).get("properties", {}))
         lines.append(
             f"  [{name}] ({status})\n"
             f"    Bound to  : {', '.join(bound)}\n"
@@ -231,10 +275,21 @@ def _get_invocations_text(
         tool = inv.get("tool_name", "?")
         agent = inv.get("calling_agent", "?")
         args = json.dumps(inv.get("arguments", {}))[:300]
+        #args = json.dumps(inv.get("arguments", {})) # for full args, but the research papers are huge 
         dur = inv.get("duration_ms", 0)
-        result = str(inv.get("result", ""))[:400]
+        result_raw = inv.get("result", "")
+        #result = str(result_raw)[:400]
+        result = str(result_raw)
 
         pre_tags: list[str] = []
+
+        # Tag action/side-effect tools so the LLM judge skips content checks
+        if _is_action_result(tool, result_raw):
+            pre_tags.append(
+                "[ACTION TOOL — result is a confirmation message, not content. "
+                "Do NOT flag T1.3 or T2.1 for this invocation.]"
+            )
+
         rule = rule_flags.get(span, {})
         if rule.get("flags", {}).get("T1.1"):
             pre_tags.append("[PRE-DETECTED: T1.1 Loud Failure]")
@@ -258,7 +313,7 @@ def _get_invocations_text(
             f"  {tool} | span={span} | {status} | {dur:.0f}ms | called by {agent}"
             f"{pre_block}\n"
             f"    Arguments : {args}\n"
-            f"    Result    : {result}..."
+            f"    Result    : {result}"
         )
     return "\n".join(lines)
 
@@ -292,10 +347,9 @@ def _build_narrative(
     for span, data in embedding_flags.items():
         emb_summary_lines.append(
             f"  span={span} ({data.get('tool_name', '?')}) → "
-            f"similarity={data.get('semantic_similarity', '?')}"
+            f"similarity={data.get('semantic_similarity', 0)}"
         )
     emb_summary = "\n".join(emb_summary_lines) if emb_summary_lines else "  None detected."
-
     return f"""
 === TOOLS FAILURE TAXONOMY (TFT) EVALUATION TRACE ===
 Framework  : {tools_layer.get('framework_name', artifact_layer.get('framework_name', '?'))}
@@ -365,7 +419,7 @@ def _parse_judge_response(
         cleaned = cleaned[:-2]
 
     summary = "Could not extract summary."
-    match = re.search(r"A\.\s*(.*?)(?=B\.|$)", cleaned, re.IGNORECASE | re.DOTALL)
+    match = re.search(r"A\.\s*(.*?)(?=B\.|C\.|$)", cleaned, re.IGNORECASE | re.DOTALL)
     if match:
         summary = match.group(1).strip()
 
@@ -457,7 +511,9 @@ _RISK_THRESHOLDS = {"low": 2, "medium": 5, "high": 9}
 
 def _compute_risk_summary(detected_failures: dict[str, dict]) -> dict:
     score = sum(_RISK_WEIGHTS.get(mid, 1) for mid in detected_failures)
-    if score <= _RISK_THRESHOLDS["low"]:
+    if score == 0:
+        level = "none"
+    elif score <= _RISK_THRESHOLDS["low"]:
         level = "low"
     elif score <= _RISK_THRESHOLDS["medium"]:
         level = "medium"
@@ -552,19 +608,46 @@ def compute_session_tft(
                 "risk": meta.get("risk", "?"),
             }
 
+    # LLM-confirmed failure modes (session-level). Used for T2.1 per-span attribution.
+    # T3.1, T3.2, T2.2 stay at session level only — no reliable per-span mapping.
+    llm_only_failures: set[str] = {
+        mode_id
+        for mode_id, detected in raw.get("failure_modes", {}).items()
+        if detected
+    }
+
     invocation_summary: list[dict] = []
     for inv in all_invocations:
         span = inv.get("span_id", inv.get("invocation_id", "?"))
         inv_failures: list[str] = []
 
+        # 1. Rule-based pre-detections (T1.x) — per span, precise attribution
         rule = rule_flags.get(span, {})
         for k, v in rule.get("flags", {}).items():
             if v:
                 inv_failures.append(k)
 
+        # 2. Embedding pre-detections (T2.1) — per span, precise attribution
         emb = embedding_flags.get(span, {})
         if emb.get("T2.1"):
             inv_failures.append("T2.1")
+
+        result_raw = inv.get("result", "")
+        is_action = _is_action_result(inv.get("tool_name"), result_raw)
+        sim_score = emb.get("semantic_similarity")
+
+        # 3. LLM-confirmed T2.1: attribute to spans whose similarity is below
+        #    threshold even if embedding alone didn't flag them (LLM overrides).
+        #    Skip action tools — they're not content-returning tools.
+        if "T2.1" in llm_only_failures and "T2.1" not in inv_failures:
+            if not is_action and sim_score is not None and sim_score < config.semantic_threshold:
+                inv_failures.append("T2.1")
+
+        # NOTE: T3.1, T3.2, T2.2 are LLM session-level verdicts with no reliable
+        # per-span attribution. Broadcasting them to all spans is misleading, so
+        # they live only in the top-level detected_failures dict.
+
+        inv_failures.sort()
 
         invocation_summary.append({
             "span_id": span,
@@ -574,9 +657,23 @@ def compute_session_tft(
             "duration_ms": inv.get("duration_ms", 0),
             "detected_failures": inv_failures,
             "semantic_similarity": embedding_flags.get(span, {}).get(
-                "semantic_similarity", None
+                "semantic_similarity"
             ),
         })
+
+
+
+    # Exclude action tools from embedding_pre_detection output — they have
+    # similarity scores only for display in invocation_summary, not as T2.1 signals.
+    embedding_pre_detection_output = {
+        span: data
+        for span, data in embedding_flags.items()
+        if not any(
+            inv.get("span_id", inv.get("invocation_id")) == span
+            and _is_action_result(inv.get("tool_name"), inv.get("result", ""))
+            for inv in all_invocations
+        )
+    }
 
     return {
         "session_id": session_id,
@@ -588,7 +685,7 @@ def compute_session_tft(
         "total_detected": len(detected_failures),
         "risk_summary": _compute_risk_summary(detected_failures),
         "rule_pre_detection": rule_flags,
-        "embedding_pre_detection": embedding_flags,
+        "embedding_pre_detection": embedding_pre_detection_output,
         "narrative_length": len(narrative),
         "raw_annotation": raw,
     }

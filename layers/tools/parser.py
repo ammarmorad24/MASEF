@@ -53,6 +53,10 @@ class ToolLayerParser:
         # Aggregate totals
         result.total_tool_calls = sum(s.total_tool_calls for s in result.sessions)
         result.total_tool_time_ms = sum(s.total_tool_time_ms for s in result.sessions)
+        
+        # Calculate final total of unique tools invoked
+        result.total_invoked_tools = sum(1 for p in result.tool_profiles.values() if p.invoked)
+
         for s in result.sessions:
             for inv in s.tool_invocations:
                 if inv.llm_prompt_tokens:
@@ -74,7 +78,6 @@ class ToolLayerParser:
         registry = raw.get("tools_registry", {})
         result.total_tools = registry.get("total_tools", 0)
 
-        invoked_count = 0
         for tool_raw in registry.get("tools", []):
             name = tool_raw["tool_name"]
             profile = ToolProfile(
@@ -82,14 +85,10 @@ class ToolLayerParser:
                 description=tool_raw.get("description", ""),
                 parameters=tool_raw.get("parameters", {}),
                 bound_to_agents=tool_raw.get("bound_to_agents", []),
-                invoked=tool_raw.get("invoked", False),
-                invocation_count=tool_raw.get("invocation_count", 0),
+                invoked=False,
+                invocation_count=0,
             )
             result.tool_profiles[name] = profile
-            if profile.invoked:
-                invoked_count += 1
-
-        result.total_invoked_tools = invoked_count
 
     # -----------------------------------------------------------------
     # Session Parsing
@@ -142,13 +141,47 @@ class ToolLayerParser:
             # Also check flat attributes for tool call info
             self._extract_llm_tool_calls_from_attrs(span, llm_tool_calls)
 
-        # 4. Parse each TOOL span into a ToolInvocation
-        invocation_counter = 0
-        for span in tool_spans:
-            invocation_counter += 1
+        # 4. Parse and De-duplicate TOOL spans
+        # Some exporters produce multiple spans for a single logical tool call.
+        raw_invocations = []
+        for i, span in enumerate(tool_spans):
+            # Pass i+1 as a temporary counter
             inv = self._parse_tool_span(
-                span, span_map, node_to_agent, llm_tool_calls, invocation_counter
+                span, span_map, node_to_agent, llm_tool_calls, i + 1
             )
+            raw_invocations.append(inv)
+
+        # Sort by start_time to ensure consistent de-duplication
+        raw_invocations.sort(key=lambda x: x.start_time or "")
+
+        seen_calls: dict[tuple, ToolInvocation] = {}
+        for inv in raw_invocations:
+            # Fuzzy time: truncate to ~10ms precision to catch overlapping spans
+            # "2024-01-01T12:00:00.123456" -> "2024-01-01T12:00:00.12"
+            t = inv.start_time or ""
+            fuzzy_time = t[:22]
+            key = (inv.calling_agent, inv.tool_name, fuzzy_time)
+
+            if key in seen_calls:
+                existing = seen_calls[key]
+                # Prefer the invocation that has a structured ID or more metadata
+                is_better = (
+                    (not inv.invocation_id.startswith("tool-") and existing.invocation_id.startswith("tool-")) or
+                    (inv.llm_total_tokens and not existing.llm_total_tokens)
+                )
+                if is_better:
+                    seen_calls[key] = inv
+            else:
+                seen_calls[key] = inv
+
+        # Final sorted list of unique invocations
+        final_invocations = sorted(seen_calls.values(), key=lambda x: x.start_time or "")
+
+        for i, inv in enumerate(final_invocations, 1):
+            # Re-assign sequential fallback IDs if needed
+            if inv.invocation_id.startswith("tool-"):
+                inv.invocation_id = f"tool-{i}"
+
             session.tool_invocations.append(inv)
 
             # Accumulate per-agent knowledge
@@ -157,8 +190,21 @@ class ToolLayerParser:
                 session.agent_knowledge[agent] = AgentPrivateKnowledge(agent_name=agent)
             session.agent_knowledge[agent].tool_results.append(inv)
 
-        # Sort by start_time
-        session.tool_invocations.sort(key=lambda inv: inv.start_time or "")
+            # Update tool profiles with actual invocation data
+            if inv.tool_name in result.tool_profiles:
+                profile = result.tool_profiles[inv.tool_name]
+                profile.invoked = True
+                profile.invocation_count += 1
+            else:
+                new_profile = ToolProfile(
+                    tool_name=inv.tool_name,
+                    description="[Discovered from trace]",
+                    parameters={},
+                    bound_to_agents=[],
+                    invoked=True,
+                    invocation_count=1
+                )
+                result.tool_profiles[inv.tool_name] = new_profile
 
         # Aggregates
         session.total_tool_calls = len(session.tool_invocations)
@@ -202,6 +248,22 @@ class ToolLayerParser:
 
         # Parse output result and status
         result_str, status = self._parse_tool_result(raw_output)
+
+        # If the output content did not give us a definitive status,
+        # fall back to the span's native status field from the trace.
+        if status == "unknown":
+            span_status = (span.get("status") or "").lower()
+            if span_status in ("ok", "unset", ""):
+                status = "success"
+            elif span_status == "error":
+                status = "error"
+            else:
+                # status_message may carry 'ERROR' etc.
+                status_msg = (span.get("status_message") or "").lower()
+                if "error" in status_msg:
+                    status = "error"
+                else:
+                    status = "success"  # safe default once all else fails
 
         # Resolve calling agent from metadata
         calling_agent = self._resolve_calling_agent(span, span_map, node_to_agent, meta)
@@ -262,9 +324,9 @@ class ToolLayerParser:
         name = span.get("name", "")
         if name.startswith("tool:"):
             return True
-        # Format B — openinference.tool_name present (and not an agent span)
+        # Format B — openinference.tool_name present
         oi = span.get("openinference", {})
-        if oi.get("tool_name") and name.startswith("tool:"):
+        if oi.get("tool_name"):
             return True
         return False
 
@@ -314,14 +376,25 @@ class ToolLayerParser:
 
     @staticmethod
     def _parse_tool_result(raw_output: str) -> tuple[str, str]:
-        """Parse the tool output, returning (result_text, status)."""
+        """Parse the tool output, returning (result_text, status).
+
+        Status resolution order:
+          1. 'status' key inside the output JSON dict  → use it verbatim
+          2. Key absent / output empty / not JSON      → return 'unknown'
+             Caller will then use the span's native status field.
+        """
         if not raw_output:
-            return "", "error"
+            # Empty output — we cannot determine status from content alone.
+            # Return 'unknown' so the caller selects the span's native status.
+            return "", "unknown"
         try:
             parsed = json.loads(raw_output) if isinstance(raw_output, str) else raw_output
             if isinstance(parsed, dict):
                 content = parsed.get("content", "")
-                status = parsed.get("status", "success")
+                # If the tool explicitly provided a "status" key, use it.
+                # If the key is absent, return "unknown" — the caller will use
+                # the span's native status field as the authoritative fallback.
+                status = parsed.get("status", "unknown")
                 return content, status
         except (json.JSONDecodeError, TypeError):
             pass
@@ -329,7 +402,7 @@ class ToolLayerParser:
         lower = raw_output.lower()
         if "error" in lower or "exception" in lower or "traceback" in lower:
             return raw_output, "error"
-        return raw_output, "success"
+        return raw_output, "unknown"
 
     @staticmethod
     def _extract_tool_call_id(raw_output: str) -> Optional[str]:

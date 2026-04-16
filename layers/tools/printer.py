@@ -34,10 +34,11 @@ def print_summary(result: ToolLayerResult) -> None:
     print("  TOOL PROFILES")
     print(thin)
     for name, profile in result.tool_profiles.items():
-        inv_str = f"{profile.invocation_count}x" if profile.invoked else "NOT INVOKED"
-        print(f"  * {name}  [{inv_str}]")
+        inv_str = f"{profile.invocation_count}x" if profile.invocation_count > 0 else "NOT INVOKED"
+        print(f"==========\n  * {name}  [{inv_str}]")
         print(f"    Bound to: {profile.bound_to_agents}")
-        desc_short = (profile.description[:80] + "...") if len(profile.description) > 80 else profile.description
+        # desc_short = (profile.description[:80] + "...") if len(profile.description) > 80 else profile.description
+        desc_short = profile.description
         print(f"    Desc    : {desc_short}")
     print()
 
