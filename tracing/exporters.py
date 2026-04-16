@@ -99,6 +99,23 @@ class FileSpanExporter(SpanExporter):
                             start_time=span_record.start_time,
                         )
                     self._sessions[trace_id].spans.append(span_record)
+                    
+                    # Update session timing from spans
+                    session = self._sessions[trace_id]
+                    if span_record.end_time:
+                        if not session.end_time or span_record.end_time > session.end_time:
+                            session.end_time = span_record.end_time
+                    if span_record.start_time:
+                        if not session.start_time or span_record.start_time < session.start_time:
+                            session.start_time = span_record.start_time
+                    if session.start_time and session.end_time:
+                        try:
+                            from datetime import datetime
+                            start_dt = datetime.fromisoformat(session.start_time)
+                            end_dt = datetime.fromisoformat(session.end_time)
+                            session.duration_ms = (end_dt - start_dt).total_seconds() * 1000
+                        except (ValueError, TypeError):
+                            pass
             
             # Write to file
             self._write_to_file()

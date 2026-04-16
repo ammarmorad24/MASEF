@@ -225,6 +225,28 @@ def main():
                 result,
             )
             
+            # ── Update tool invocation counts from collected spans ──
+            exporter = get_exporter_by_index(0)
+            if isinstance(exporter, FileSpanExporter):
+                tool_invocation_counts: dict[str, int] = {}
+                for span_rec in exporter.get_spans():
+                    tool_name = span_rec.openinference.tool_name
+                    if tool_name:
+                        tool_invocation_counts[tool_name] = tool_invocation_counts.get(tool_name, 0) + 1
+                    # Also check attributes for tool.name
+                    attr_tool = span_rec.attributes.get("tool.name")
+                    if attr_tool and attr_tool != tool_name:
+                        tool_invocation_counts[attr_tool] = tool_invocation_counts.get(attr_tool, 0) + 1
+
+                if tool_invocation_counts:
+                    for tool_entry in tools_registry.get("tools", []):
+                        tname = tool_entry.get("tool_name", "")
+                        count = tool_invocation_counts.get(tname, 0)
+                        if count > 0:
+                            tool_entry["invoked"] = True
+                            tool_entry["invocation_count"] = count
+                    print(f"    -> Tool invocation counts updated: {tool_invocation_counts}")
+
             # Inject into exporter
             exporter = get_exporter_by_index(0)
             if isinstance(exporter, FileSpanExporter):
@@ -253,9 +275,9 @@ def main():
         
     except ValueError as e:
         print(f"\n[ERROR] {e}")
-        print("\nTo run this example, set your API key:")
-        print("  set OPENROUTER_API_KEY=your-api-key  (Windows)")
-        print("  export OPENROUTER_API_KEY=your-api-key  (Linux/Mac)")
+        print("\nPlease ensure your API key environment variable is set correctly.")
+        print("For Google AI Studio: export GOOGLE_API_KEY=your-key")
+        print("For OpenRouter: export OPENROUTER_API_KEY=your-key")
         return 1
     
     except Exception as e:

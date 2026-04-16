@@ -7,7 +7,10 @@
 pip install -r requirements.txt
 
 # 1. Set API key
+export GOOGLE_API_KEY=AIzaSyBbOWwFI62c6ZEDJ-dqvhpvkg-eJv3ScjQ
 export OPENROUTER_API_KEY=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
+export OPENROUTER_API_KEY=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
+export OPENROUTER_API_KEY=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
 
 # 2. Run an example MAS to generate a trace
 python run_example.py --example call_center --query "My transaction #881 failed"
@@ -33,9 +36,10 @@ python run_evaluation.py --layer tools -t traces/latest_trace.json
 # ============================================================
 
 # STEP 1: Parse raw trace into structured artifact traces
-python run_evaluation.py --layer artifact --artifact-step parse -t traces/research_team_trace_20260414_132714.json
+python run_evaluation.py --layer artifact --artifact-step parse -t traces/research_team_trace_20260416_221852.json
+
 # STEP 2: Extract task-domain facts using LLM (Generates fact_table.json)
-python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
+python run_evaluation.py --layer artifact --artifact-step facts -t evaluation_output/research_team/artifact_layer_traces.json
 
 # STEP 3: Analyze Groundedness (formerly hallucination)
 # (Requires fact_table.json)

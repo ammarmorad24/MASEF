@@ -58,6 +58,10 @@ def parse_artifact_trace(
                 "input_text": interaction.input_text,
                 "output_text": interaction.output_text,
             }
+            if interaction.thinking_text:
+                interaction_dict["thinking_text"] = interaction.thinking_text
+            if interaction.context_tools:
+                interaction_dict["context_tools"] = interaction.context_tools
             if interaction.span_id:
                 interaction_dict["span_id"] = interaction.span_id
                 cross_link_index[interaction.span_id] = {
@@ -245,9 +249,6 @@ def run_artifact_metrics(
             print(f"  ({error})")
         except Exception as error:
             print(f"\n[ERROR] ROSCOE scoring failed: {error}")
-
-    update_run_manifest(layout, selected_layers=["artifact"])
-    return results
 
     update_run_manifest(layout, selected_layers=["artifact"])
     return results
@@ -567,10 +568,6 @@ def main(argv: list[str] | None = None) -> None:
         code_eval_benchmarks=args.code_eval_benchmarks,
         print_json=args.json,
     )
-
-
-if __name__ == "__main__":
-    main()
 
 
 if __name__ == "__main__":

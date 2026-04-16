@@ -148,6 +148,14 @@ def setup_tracing(
             print("[Tracing] LangChain instrumentation enabled")
         except ImportError:
             print("[Tracing] Warning: openinference-instrumentation-langchain not installed")
+
+        try:
+            from openinference.instrumentation.google_genai import GoogleGenAIInstrumentor
+            GoogleGenAIInstrumentor().instrument(tracer_provider=_tracer_provider)
+            print("[Tracing] Google GenAI instrumentation enabled")
+        except ImportError:
+            # Silence if not using Google
+            pass
     
     _is_initialized = True
     print(f"[Tracing] Initialized with {len(_exporters)} exporter(s)")
