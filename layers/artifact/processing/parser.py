@@ -168,6 +168,9 @@ class ArtifactLayerParser:
             trace_id=trace_id,
             input_query=root_oi.get("input_value"),
             final_output=root_oi.get("output_value"),
+            start_time=root.get("start_time") if root else None,
+            end_time=root.get("end_time") if root else None,
+            duration_ms=root.get("duration_ms") if root else None,
         )
 
         entries: list[ArtifactInteraction] = []
@@ -246,7 +249,9 @@ class ArtifactLayerParser:
                     step += 1
                     interaction.step = step
                     entries.append(interaction)
-                    recent_tool_outputs.append(f"Tool Result ({interaction.source}): {interaction.output_text}")
+                    tc_out = f"Tool Result ({interaction.source}): {interaction.output_text}"
+                    if tc_out not in recent_tool_outputs:
+                        recent_tool_outputs.append(tc_out)
 
             elif span_kind == "LLM":
                 # DEDUPLICATION: GenerateContent with a sibling
@@ -474,7 +479,9 @@ class ArtifactLayerParser:
                     session_id=session_id, trace_id=trace_id,
                 )
                 entries.append(interaction)
-                recent_tool_outputs.append(f"Tool Result ({interaction.source}): {interaction.output_text}")
+                tc_out = f"Tool Result ({interaction.source}): {interaction.output_text}"
+                if tc_out not in recent_tool_outputs:
+                    recent_tool_outputs.append(tc_out)
 
             elif span.get("span_kind") == "message":
                 sender = attrs.get("mas.message.sender", "unknown_agent")
@@ -503,27 +510,62 @@ class ArtifactLayerParser:
     # LLM Output Extraction — Thinking vs Final Text
     # -----------------------------------------------------------------
 
+    def _extract_tool_calls_from_attrs(self, attrs: dict) -> str:
+        tool_calls: list[dict[str, str]] = []
+        for attr_key, attr_val in attrs.items():
+            m2 = re.match(
+                r"llm\.output_messages\.\d+\.message\.tool_calls\.(\d+)\.tool_call\.function\.(name|arguments)",
+                attr_key,
+            )
+            if m2:
+                idx = int(m2.group(1))
+                field = m2.group(2)
+                while len(tool_calls) <= idx:
+                    tool_calls.append({})
+                tool_calls[idx][field] = str(attr_val)
+        
+        tc_summaries = []
+        for tc in tool_calls:
+            name = tc.get("name", "")
+            args = tc.get("arguments", "")
+            if name:
+                summary = f"[Tool Call: {name}({args})]"
+                if summary not in tc_summaries:
+                    tc_summaries.append(summary)
+        return "\n".join(tc_summaries)
+
     def _extract_llm_output(self, raw_output: str, attrs: dict) -> tuple[str, str]:
         """Extract (final_text, thinking_text) from an LLM span.
 
         Strategy (ordered by reliability):
-        1. Use structured attributes (llm.output_messages.*.message.contents.*)
+        1. Parse the raw output_value JSON and separate thinking/text parts.
+        2. Use structured attributes (llm.output_messages.*.message.contents.*)
            to separate thinking parts from text parts.
-        2. Parse the raw output_value JSON and separate thinking/text parts.
         3. Fall back to _clean_text.
         """
+        # ── Strategy 1: Parse the raw output_value JSON ──
+        if raw_output:
+            final, thinking = self._parse_structured_output(raw_output)
+            if final or thinking:
+                # Only add attribute-based tool calls if the structured
+                # output didn't already include them
+                if "[Tool Call:" not in final:
+                    tool_call_text = self._extract_tool_calls_from_attrs(attrs)
+                    if tool_call_text and not final:
+                        final = tool_call_text
+                    elif tool_call_text:
+                        final = f"{final}\n\n{tool_call_text}"
+                return final, thinking
+
         thinking_parts: list[str] = []
         text_parts: list[str] = []
-        tool_call_text: str = ""
+        tool_call_text: str = self._extract_tool_calls_from_attrs(attrs)
 
-        # ── Strategy 1: Use span attributes for structured content ──
+        # ── Strategy 2: Use span attributes for structured content ──
         # Attributes like:
         #   llm.output_messages.0.message.contents.0.message_content.text
         #   llm.output_messages.0.message.contents.0.message_content.type
-        #   llm.output_messages.0.message.tool_calls.0.tool_call.function.name
-        #   llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments
         content_map: dict[int, dict[str, str]] = {}
-        tool_calls: list[dict[str, str]] = {}
 
         for attr_key, attr_val in attrs.items():
             # Parse content parts: llm.output_messages.0.message.contents.N.message_content.{text,type}
@@ -536,20 +578,6 @@ class ArtifactLayerParser:
                 field = m.group(2)
                 content_map.setdefault(idx, {})[field] = str(attr_val)
                 continue
-
-            # Parse tool calls
-            m2 = re.match(
-                r"llm\.output_messages\.\d+\.message\.tool_calls\.(\d+)\.tool_call\.function\.(name|arguments)",
-                attr_key,
-            )
-            if m2:
-                idx = int(m2.group(1))
-                field = m2.group(2)
-                if isinstance(tool_calls, dict):
-                    tool_calls = []
-                while len(tool_calls) <= idx:
-                    tool_calls.append({})
-                tool_calls[idx][field] = str(attr_val)
 
         if content_map:
             # We have structured content parts — separate thinking from text
@@ -571,16 +599,6 @@ class ArtifactLayerParser:
                 else:
                     text_parts.append(part_text)
 
-        # Build tool call summary
-        if isinstance(tool_calls, list) and tool_calls:
-            tc_summaries = []
-            for tc in tool_calls:
-                name = tc.get("name", "")
-                args = tc.get("arguments", "")
-                if name:
-                    tc_summaries.append(f"[Tool Call: {name}({args})]")
-            tool_call_text = "\n".join(tc_summaries)
-
         # If we got useful structured content, return it
         if text_parts:
             final = "\n\n".join(text_parts)
@@ -588,14 +606,6 @@ class ArtifactLayerParser:
                 final = f"{final}\n\n{tool_call_text}" if final else tool_call_text
             thinking = "\n\n".join(thinking_parts) if thinking_parts else ""
             return final, thinking
-
-        # ── Strategy 2: Parse the raw output_value JSON ──
-        if raw_output:
-            final, thinking = self._parse_structured_output(raw_output)
-            if final or thinking:
-                if tool_call_text and not final:
-                    final = tool_call_text
-                return final, thinking
 
         # ── Strategy 3: Fallback to _clean_text ──
         cleaned = self._clean_text(raw_output, is_input=False)
@@ -846,6 +856,9 @@ class ArtifactLayerParser:
         for pattern in _ROUTING_PATTERNS:
             if pattern in text:
                 return True
+        # Exact matches for LangGraph routing strings
+        if text.strip().lower() in {"db_saver", "writer", "research", "end", "critique"}:
+            return True
         return False
 
     @staticmethod
@@ -956,20 +969,38 @@ class ArtifactLayerParser:
 
     @staticmethod
     def _dedup_entries(entries: list[ArtifactInteraction]) -> list[ArtifactInteraction]:
-        seen: set[tuple[str, str, str]] = set()
         unique: list[ArtifactInteraction] = []
         new_step = 1
+        
         for e in entries:
-            # Normalize for dedup: strip whitespace, lowercase
-            inp_norm = e.input_text.strip().lower()
             out_norm = e.output_text.strip().lower()
+            inp_norm = e.input_text.strip()
+            
+            # Check against the last added entry for adjacency deduplication
+            if unique:
+                last_e = unique[-1]
+                last_out_norm = last_e.output_text.strip().lower()
+                
+                if e.interaction_type == last_e.interaction_type and out_norm == last_out_norm:
+                    # They are adjacent and have identical outputs. This is highly likely a parallel instrumentation duplicate.
+                    # Merge them: keep the one with the more detailed input text.
+                    if len(inp_norm) > len(last_e.input_text.strip()):
+                        last_e.input_text = e.input_text
+                        last_e.raw_messages = e.raw_messages
+                    # Prefer the source name that is NOT a generic model name if possible
+                    if "ChatGoogleGenerativeAI" in last_e.source or "GenerateContent" in last_e.source:
+                        if "ChatGoogleGenerativeAI" not in e.source and "GenerateContent" not in e.source:
+                            last_e.source = e.source
+                    # Merge context tools
+                    for ct in e.context_tools:
+                        if ct not in last_e.context_tools:
+                            last_e.context_tools.append(ct)
+                    continue # Skip adding as a new entry
 
-            key = (e.source, inp_norm, out_norm)
-            if key not in seen:
-                seen.add(key)
-                e.step = new_step
-                unique.append(e)
-                new_step += 1
+            e.step = new_step
+            unique.append(e)
+            new_step += 1
+            
         return unique
 
     @staticmethod
