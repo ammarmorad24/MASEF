@@ -53,8 +53,15 @@ class ToolLayerParser:
         # Aggregate totals
         result.total_tool_calls = sum(s.total_tool_calls for s in result.sessions)
         result.total_tool_time_ms = sum(s.total_tool_time_ms for s in result.sessions)
+        
+        # Recalculate true invocation counts based on deduplicated calls
+        for profile in result.tool_profiles.values():
+            profile.invocation_count = 0
+
         for s in result.sessions:
             for inv in s.tool_invocations:
+                if inv.tool_name in result.tool_profiles:
+                    result.tool_profiles[inv.tool_name].invocation_count += 1
                 if inv.llm_prompt_tokens:
                     result.total_prompt_tokens += inv.llm_prompt_tokens
                 if inv.llm_completion_tokens:
@@ -114,13 +121,101 @@ class ToolLayerParser:
         for span in spans:
             span_map[span.get("span_id", "")] = span
 
+        # 1.5 Cross-parent TOOL deduplication
+        # LangGraph + OpenInference produce two spans per tool call with
+        # DIFFERENT parents but nearly identical start times and tool names.
+        # Group by (tool_name, approximate_start_time) and keep the span
+        # that has the richest (non-empty, plain-text) result.
+        from datetime import datetime as _dt
+
+        all_tool_spans = [s for s in spans if self._is_tool_span(s)]
+
+        def _tool_name(span: dict) -> str:
+            oi = span.get("openinference", {})
+            name = (
+                oi.get("tool.name")
+                or oi.get("tool_name")
+                or span.get("name", "").replace("tool:", "", 1)
+            )
+            return name.strip()
+
+        def _start_ts(span: dict) -> float:
+            """Return start_time as a POSIX timestamp for comparison."""
+            raw = span.get("start_time", "")
+            if not raw:
+                return 0.0
+            try:
+                return _dt.fromisoformat(raw).timestamp()
+            except (ValueError, TypeError):
+                return 0.0
+
+        def _has_plain_result(span: dict) -> bool:
+            """True if the span's output_value is a useful plain-text result
+            (not an empty string and not a JSON wrapper like {"type":"tool",...})."""
+            out = span.get("openinference", {}).get("output_value", "")
+            if not out or not str(out).strip():
+                return False
+            # LangGraph wrapper output is a JSON dict with "type":"tool"
+            try:
+                parsed = json.loads(out) if isinstance(out, str) else out
+                if isinstance(parsed, dict) and parsed.get("type") == "tool":
+                    return False          # wrapper span — not the real result
+                if isinstance(parsed, dict) and "data" in parsed and parsed.get("type") == "tool":
+                    return False
+            except (json.JSONDecodeError, TypeError):
+                pass
+            return True
+
+        TIME_WINDOW_S = 0.5          # 500 ms — generous for same-call spans
+
+        skip_span_ids: set[str] = set()
+        used: set[str] = set()       # span_ids already assigned to a group
+
+        for i, span_a in enumerate(all_tool_spans):
+            sid_a = span_a.get("span_id", "")
+            if sid_a in used:
+                continue
+            name_a = _tool_name(span_a)
+            ts_a = _start_ts(span_a)
+
+            # Find all other tool spans that match (same name, close time)
+            group = [span_a]
+            for j in range(i + 1, len(all_tool_spans)):
+                span_b = all_tool_spans[j]
+                sid_b = span_b.get("span_id", "")
+                if sid_b in used:
+                    continue
+                if _tool_name(span_b) != name_a:
+                    continue
+                if abs(_start_ts(span_b) - ts_a) > TIME_WINDOW_S:
+                    continue
+                group.append(span_b)
+
+            if len(group) > 1:
+                # Pick the best span: prefer the one with a plain-text result
+                best = None
+                for s in group:
+                    if _has_plain_result(s):
+                        best = s
+                        break
+                if best is None:
+                    best = group[0]          # fallback: keep first
+
+                for s in group:
+                    sid = s.get("span_id", "")
+                    used.add(sid)
+                    if sid != best.get("span_id", ""):
+                        skip_span_ids.add(sid)
+            else:
+                used.add(sid_a)
+
         # 2. Collect all TOOL spans
         #    Support two trace formats:
         #      a) Older: attributes["openinference.span.kind"] == "TOOL"
         #      b) Newer: name starts with "tool:" or openinference.tool_name exists
         tool_spans = [
             s for s in spans
-            if self._is_tool_span(s)
+            if self._is_tool_span(s) and s.get("span_id") not in skip_span_ids
         ]
 
         # 3. Collect LLM spans that triggered tool calls

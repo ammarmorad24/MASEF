@@ -133,6 +133,27 @@ class ArtifactLayerParser:
         result.total_tool_interactions = sum(s.tool_interactions for s in result.sessions)
         result.total_agent_interactions = sum(s.agent_interactions for s in result.sessions)
 
+        # Fallback for task_description if not provided in trace metadata
+        if not result.task_description and result.sessions:
+            first_query = result.sessions[0].input_query
+            if first_query:
+                if isinstance(first_query, str):
+                    try:
+                        # Sometimes input_query is a JSON string of messages, fallback to raw if not
+                        parsed = json.loads(first_query)
+                        if isinstance(parsed, dict) and "messages" in parsed:
+                            msgs = parsed["messages"]
+                            if msgs and isinstance(msgs[0], dict) and "data" in msgs[0]:
+                                result.task_description = msgs[0]["data"].get("content", str(first_query))
+                            else:
+                                result.task_description = str(first_query)
+                        else:
+                            result.task_description = str(first_query)
+                    except json.JSONDecodeError:
+                        result.task_description = str(first_query)
+                else:
+                    result.task_description = str(first_query)
+
         return result
 
     # -----------------------------------------------------------------

@@ -1,0 +1,236 @@
+{
+  "layer": "tools",
+  "framework_name": "research_team",
+  "export_time": "2026-04-17T00:37:06.508010",
+  "total_sessions": 1,
+  "total_invocations": 6,
+  "total_tools": 3,
+  "total_invoked_tools": 2,
+  "cross_link_index": {
+    "812137981f7b9ea2": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_1_agent"
+    },
+    "c9c054bf85dbbda6": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "3dcdaa2b12de0494": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_1_agent"
+    },
+    "c7177d8f9efa8ff6": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "f95a5805cf39c8de": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "e8291c4ecbd6a3f7": {
+      "type": "invocation",
+      "tool": "save_research",
+      "agent": "db_saver_agent"
+    }
+  },
+  "tool_profiles": {
+    "search_web": {
+      "tool_name": "search_web",
+      "description": "Search the web for research material on a given topic.\n\nUse this to find:\n- Academic papers and summaries\n- Technical articles and blog posts\n- News and recent developments\n- Definitions and explanations\n\nArgs:\n    query: Search query for research material\n\nReturns:\n    Search results with relevant snippets",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "researcher_1_agent",
+        "researcher_2_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 5
+    },
+    "save_research": {
+      "tool_name": "save_research",
+      "description": "Save a completed research paper to the database.\n\nUse this ONLY when the critic has approved the research (score >= 8).\n\nArgs:\n    topic: The main research topic\n    sub_topics: Comma-separated list of sub-topics researched\n    content: The full final research article\n    score: The critic's quality score (1-10)\n    revision_count: Number of revision cycles it took\n\nReturns:\n    Confirmation message with the saved paper ID",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "sub_topics": {
+            "title": "Sub Topics",
+            "type": "string"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "score": {
+            "default": 0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "revision_count": {
+            "default": 0,
+            "title": "Revision Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "sub_topics",
+          "content"
+        ]
+      },
+      "bound_to_agents": [
+        "db_saver_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 1
+    },
+    "query_research": {
+      "tool_name": "query_research",
+      "description": "Search the research database for previously saved papers.\n\nUse this to find past research on a topic.\n\nArgs:\n    search_term: Keyword to search in topic and content\n\nReturns:\n    List of matching research papers with previews",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "search_term": {
+            "title": "Search Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "search_term"
+        ]
+      },
+      "bound_to_agents": [],
+      "invoked": false,
+      "invocation_count": 0
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "e097d42289108b2d",
+      "trace_id": "e097d42289108b2d7d0f6d3c8fca71ee",
+      "invocations": [
+        {
+          "invocation_id": "tool-1",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_1_agent",
+          "arguments": {
+            "raw_input": "O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:29.609399",
+          "end_time": "2026-04-17T00:34:29.612581",
+          "duration_ms": 3.181807,
+          "span_id": "812137981f7b9ea2",
+          "parent_span_id": "31c4195b4578fd83",
+          "raw_input": "O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-2",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "raw_input": "rApps use cases network optimization energy efficiency traffic management O-RAN"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'rApps use cases network optimization energy efficiency traffic management O-RAN': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:32.625684",
+          "end_time": "2026-04-17T00:34:32.630500",
+          "duration_ms": 4.815977,
+          "span_id": "c9c054bf85dbbda6",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "rApps use cases network optimization energy efficiency traffic management O-RAN",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'rApps use cases network optimization energy efficiency traffic management O-RAN': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-3",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_1_agent",
+          "arguments": {
+            "raw_input": "O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:35.306561",
+          "end_time": "2026-04-17T00:34:35.314178",
+          "duration_ms": 7.617353,
+          "span_id": "3dcdaa2b12de0494",
+          "parent_span_id": "31c4195b4578fd83",
+          "raw_input": "O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-4",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "raw_input": "O-RAN rApps application scenarios network optimization energy efficiency traffic management"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN rApps application scenarios network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:37.254508",
+          "end_time": "2026-04-17T00:34:37.266490",
+          "duration_ms": 11.981381,
+          "span_id": "c7177d8f9efa8ff6",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "O-RAN rApps application scenarios network optimization energy efficiency traffic management",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN rApps application scenarios network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-5",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "raw_input": "rApps Non-RT RIC use cases network optimization energy efficiency traffic management"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'rApps Non-RT RIC use cases network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:41.903132",
+          "end_time": "2026-04-17T00:34:41.916598",
+          "duration_ms": 13.466159,
+          "span_id": "f95a5805cf39c8de",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "rApps Non-RT RIC use cases network optimization energy efficiency traffic management",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'rApps Non-RT RIC use cases network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-6",
+          "tool_name": "save_research",
+          "calling_agent": "db_saver_agent",
+          "arguments": {},
+          "result": "[OK] Research paper saved successfully! Paper ID: #20",
+          "status": "success",
+          "start_time": "2026-04-17T00:37:03.559576",
+          "end_time": "2026-04-17T00:37:03.580606",
+          "duration_ms": 21.029943,
+          "span_id": "e8291c4ecbd6a3f7",
+          "parent_span_id": "b9d99c0aece7b1b8",
+          "raw_output": "[OK] Research paper saved successfully! Paper ID: #20"
+        }
+      ],
+      "total_invocations": 6,
+      "successful_invocations": 6,
+      "failed_invocations": 0,
+      "total_tool_time_ms": 62.09262
+    }
+  ]
+}
