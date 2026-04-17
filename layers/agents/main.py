@@ -172,6 +172,9 @@ def _write_agents_layer_traces(result_data: dict, layout) -> None:
         sessions_data.append({
             "session_id": session.get("session_id"),
             "trace_id": session.get("trace_id"),
+            "start_time": session.get("start_time"),
+            "end_time": session.get("end_time"),
+            "duration_ms": session.get("duration_ms"),
             "input_query": session.get("input_query"),
             "final_output": session.get("final_output"),
             "route_taken": session.get("route_taken"),
@@ -247,7 +250,7 @@ def run_agent_layer(
         tool_layer_data = ToolLayerParser().parse_file(trace_path).to_dict()
 
     if needs_artifact_data:
-        from layers.artifact.parser import ArtifactLayerParser
+        from layers.artifact.processing.parser import ArtifactLayerParser
 
         artifact_layer_data = ArtifactLayerParser(capture_all=True).parse_file(trace_path).to_dict()
 

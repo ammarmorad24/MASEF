@@ -44,8 +44,8 @@ def main() -> None:
     parser.add_argument(
         "--roscoe-groups",
         nargs="+",
-        default=["semantic", "inference", "language"],
-        choices=["semantic", "inference", "language"],
+        default=["semantic", "inference"],
+        choices=["semantic", "inference"],
         help="ROSCOE score groups.",
     )
     parser.add_argument(
@@ -91,8 +91,8 @@ def main() -> None:
     if args.layer == "artifact":
         if args.artifact_step in {"facts", "all"} and not args.trace_file:
             parser.error("Artifact facts/all requires --trace-file.")
-        if args.artifact_step in {"hallucination", "roscoe"} and not args.fact_table:
-            parser.error("Artifact hallucination/roscoe requires --fact-table.")
+        if args.artifact_step in {"groundedness", "roscoe"} and not args.fact_table:
+            parser.error("Artifact groundedness/roscoe requires --fact-table.")
         if args.artifact_step == "code_eval" and not args.trace_file and not args.code_blocks_file:
             parser.error("Artifact code_eval requires --trace-file or --code-blocks.")
         if args.trace_file and not os.path.exists(args.trace_file):
@@ -120,7 +120,7 @@ def main() -> None:
         args.run_id = results["tools"]["run_id"]
 
     # MAS ROSCOE groups (all groups when flag is enabled)
-    mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
+    mas_groups = ["mas_weighted"] if args.mas_roscoe else None
 
     if args.layer == "artifact":
         results["artifact"] = run_artifact_layer(

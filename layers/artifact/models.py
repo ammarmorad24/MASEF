@@ -26,10 +26,19 @@ class ArtifactInteraction:
     source: str                 # e.g. "tool:query_database" or "agent:gpt-4o"
     input_text: str
     output_text: str
+    
+    # Metadata for linking and analysis
     span_id: Optional[str] = None
     parent_span_id: Optional[str] = None
     session_id: Optional[str] = None
     trace_id: Optional[str] = None
+    
+    # Smart Linking: references to tool outputs that informed this response
+    context_tools: list[str] = field(default_factory=list) 
+    # Raw message structure if needed for deep analysis
+    raw_messages: list[dict] = field(default_factory=list)
+    # Thinking/reasoning text separated from final output
+    thinking_text: Optional[str] = None
 
 
 @dataclass
@@ -39,6 +48,9 @@ class SessionArtifactView:
     trace_id: str
     input_query: Optional[str] = None
     final_output: Optional[str] = None
+    start_time: Optional[str] = None
+    end_time: Optional[str] = None
+    duration_ms: Optional[float] = None
 
     # Ordered interactions (tool calls and agent responses)
     interactions: list[ArtifactInteraction] = field(default_factory=list)
@@ -58,6 +70,10 @@ class ArtifactLayerResult:
 
     # Per-session views
     sessions: list[SessionArtifactView] = field(default_factory=list)
+
+    # System-level context (Roles and Constraints)
+    system_prompts: dict[str, str] = field(default_factory=dict)
+    task_description: str = ""
 
     # System-wide aggregates
     total_sessions: int = 0
@@ -92,7 +108,7 @@ class ArtifactLayerResult:
             if '/' in source:
                 return True
             name = source.split(':', 1)[-1] if ':' in source else source
-            return any(kw in name.lower() for kw in ('gpt-', 'gptoss', 'claude', 'gemini', 'llama', 'mistral'))
+            return any(kw in name.lower() for kw in ('gpt-', 'gptoss', 'claude', 'gemini', 'llama', 'mistral', 'gemma'))
 
         def resolve_parent(span_id: str) -> str:
             """Walk up parent chain to find a non-model agent source."""
@@ -130,5 +146,6 @@ class ArtifactLayerResult:
                     "input": interaction.input_text,
                     "output": interaction.output_text,
                     "span_id": interaction.span_id or "",
+                    "context_tools": interaction.context_tools,
                 })
         return flat

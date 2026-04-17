@@ -9,7 +9,7 @@ Tools are bound to specific agents in agents.py.
 
 import sqlite3
 from langchain_core.tools import tool
-from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_community.tools import DuckDuckGoSearchResults
 
 from examples.call_center.database import DB_PATH
 
@@ -77,7 +77,7 @@ def search_web(query: str) -> str:
         Search results with relevant snippets
     """
     try:
-        search = DuckDuckGoSearchRun()
+        search = DuckDuckGoSearchResults()
         results = search.run(query)
         return results if results else "No search results found. Try a different query."
     except Exception as e:

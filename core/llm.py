@@ -1,7 +1,7 @@
 """
 LLM Configuration
 =================
-Centralized LLM configuration with OpenRouter support.
+Centralized LLM configuration with support for OpenRouter and Google AI Studio.
 
 This module provides a clean interface for LLM initialization
 that can be shared across all MAS examples.
@@ -9,9 +9,13 @@ that can be shared across all MAS examples.
 
 import os
 from dataclasses import dataclass
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, Union
 
 from langchain_openai import ChatOpenAI
+try:
+    from langchain_google_genai import ChatGoogleGenerativeAI
+except ImportError:
+    ChatGoogleGenerativeAI = None
 
 
 def _parse_int_env(var_name: str, default: int) -> int:
@@ -26,7 +30,7 @@ def _parse_int_env(var_name: str, default: int) -> int:
         return default
 
 
-DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 5000)
+DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 2000)
 
 
 @dataclass
@@ -34,28 +38,43 @@ class LLMConfig:
     """
     Configuration for LLM initialization.
     
-    Supports multiple providers through base_url configuration:
-    - OpenRouter: base_url="https://openrouter.ai/api/v1"
-    - OpenAI Direct: base_url=None (default)
-    - Azure OpenAI: base_url="https://your-resource.openai.azure.com"
-    - Local (Ollama): base_url="http://localhost:11434/v1"
+    Supports:
+    - Google AI Studio (Gemini): provider="google"
+    - OpenRouter: provider="openai", base_url="https://openrouter.ai/api/v1"
+    - OpenAI Direct: provider="openai", base_url=None
     """
     # Model settings
-    model: str = "nvidia/nemotron-3-nano-30b-a3b"
+    model: str = "gemini-1.5-pro"
     temperature: float = 0.0
     max_tokens: Optional[int] = None
+    provider: str = "google"  # "google" or "openai"
     
     # Provider settings
-    api_key_env_var: str = "OPENROUTER_API_KEY"
-    base_url: str = "https://openrouter.ai/api/v1"
+    api_key_env_var: str = "GOOGLE_API_KEY"
+    base_url: Optional[str] = None
     
-    # Optional headers (useful for OpenRouter)
+    # Optional headers
     extra_headers: Optional[Dict[str, str]] = None
     
     # Retry settings
     max_retries: int = 3
-    request_timeout: float = 60.0
+    request_timeout: float = 120.0
     
+    @classmethod
+    def google(
+        cls,
+        model: str = "gemma-4-26b-a4b-it",
+        **kwargs
+    ) -> "LLMConfig":
+        """Create config for Google AI Studio."""
+        return cls(
+            model=model,
+            provider="google",
+            api_key_env_var="GOOGLE_API_KEY",
+            base_url=None,
+            **kwargs
+        )
+
     @classmethod
     def openrouter(
         cls,
@@ -65,72 +84,64 @@ class LLMConfig:
         """Create config for OpenRouter."""
         return cls(
             model=model,
+            provider="openai",
             api_key_env_var="OPENROUTER_API_KEY",
             base_url="https://openrouter.ai/api/v1",
             **kwargs
         )
 
-def get_llm(config: Optional[LLMConfig] = None) -> ChatOpenAI:
+def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
     """
     Create and return a configured LLM instance.
-    
-    Args:
-        config: LLMConfig instance. If None, uses OpenRouter defaults.
-        
-    Returns:
-        Configured ChatOpenAI instance
-        
-    Raises:
-        ValueError: If required API key is not set
-        
-    Example:
-        # Default OpenRouter
-        llm = get_llm()
-        
-        # Custom config
-        llm = get_llm(LLMConfig.openai(model="gpt-4-turbo"))
-        
-        # Explicit config
-        llm = get_llm(LLMConfig(
-            model="anthropic/claude-3-haiku",
-            temperature=0.7,
-        ))
     """
     if config is None:
-        config = LLMConfig.openrouter()
+        config = LLMConfig.google()
     
     # Get API key from environment
-    api_key = None
-    if config.api_key_env_var:
-        api_key = os.getenv(config.api_key_env_var)
-        if not api_key:
-            raise ValueError(
-                f"Environment variable {config.api_key_env_var} not set. "
-                f"Please set it with your API key."
-            )
+    api_key = os.getenv(config.api_key_env_var)
+    if not api_key:
+        raise ValueError(
+            f"Environment variable {config.api_key_env_var} not set. "
+            f"Please set it with your API key."
+        )
     
-    # Build kwargs
-    kwargs: Dict[str, Any] = {
-        "model": config.model,
-        "temperature": config.temperature,
-        "max_retries": config.max_retries,
-        "timeout": config.request_timeout,
-    }
-    
-    if api_key:
-        kwargs["openai_api_key"] = api_key
-    
-    if config.base_url:
-        kwargs["openai_api_base"] = config.base_url
-    
-    effective_max_tokens = config.max_tokens
-    if effective_max_tokens is None:
-        effective_max_tokens = DEFAULT_MAX_TOKENS
+    effective_max_tokens = config.max_tokens or DEFAULT_MAX_TOKENS
 
-    if effective_max_tokens:
-        kwargs["max_tokens"] = effective_max_tokens
+    if config.provider == "google":
+        if ChatGoogleGenerativeAI is None:
+            raise ImportError(
+                "langchain-google-genai not installed. Run: pip install langchain-google-genai"
+            )
+        
+        return ChatGoogleGenerativeAI(
+            model=config.model,
+            google_api_key=api_key,
+            temperature=config.temperature,
+            max_output_tokens=effective_max_tokens,
+            max_retries=config.max_retries,
+            timeout=config.request_timeout,
+            convert_system_message_to_human=True,
+        )
     
-    if config.extra_headers:
-        kwargs["default_headers"] = config.extra_headers
-    
-    return ChatOpenAI(**kwargs)
+    else:
+        # OpenAI/OpenRouter path
+        kwargs: Dict[str, Any] = {
+            "model": config.model,
+            "temperature": config.temperature,
+            "max_retries": config.max_retries,
+            "timeout": config.request_timeout,
+        }
+        
+        if api_key:
+            kwargs["openai_api_key"] = api_key
+        
+        if config.base_url:
+            kwargs["openai_api_base"] = config.base_url
+        
+        if effective_max_tokens:
+            kwargs["max_tokens"] = effective_max_tokens
+        
+        if config.extra_headers:
+            kwargs["default_headers"] = config.extra_headers
+            
+        return ChatOpenAI(**kwargs)

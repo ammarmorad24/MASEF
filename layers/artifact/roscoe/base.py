@@ -1,0 +1,245 @@
+"""
+ROSCOE Base Scorer
+==================
+The foundational ROSCOE implementation for reasoning evaluation.
+Focuses on Semantic Alignment and Logical Inference.
+"""
+
+import json
+import time
+import itertools
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import torch
+from torch.cuda.amp import autocast
+from tqdm import tqdm
+
+from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
+
+# ---------------------------------------------------------------------------
+#  Utility functions
+# ---------------------------------------------------------------------------
+
+def _cosine_similarity_scaled(vec1: np.ndarray, vec2: np.ndarray) -> float:
+    """Normalised cosine similarity ∈ [0, 1]."""
+    cos = np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2) + 1e-10)
+    return (1.0 + float(cos)) / 2.0
+
+
+def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[float]:
+    """For each hypo embedding, return max cosine-sim against all ref embeddings."""
+    if not isinstance(ref_emb, np.ndarray) or not isinstance(hypo_emb, np.ndarray):
+        return []
+    if ref_emb.ndim != 2 or hypo_emb.ndim != 2:
+        return []
+    if ref_emb.size == 0 or hypo_emb.size == 0:
+        return []
+    
+    # Normalise rows
+    ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
+    hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
+    
+    # Cosine similarity matrix → shape (H, R), scaled to [0, 1]
+    sim = (1.0 + hypo_n @ ref_n.T) / 2.0
+    return sim.max(axis=1).tolist()
+
+
+def _al_mean(alignment_scores: List[float]) -> float:
+    return sum(alignment_scores) / len(alignment_scores) if alignment_scores else 0.0
+
+
+# ---------------------------------------------------------------------------
+#  Score names
+# ---------------------------------------------------------------------------
+FAITHFUL_SENT = "faithfulness"
+REPETITION_SENT = "repetition_step"
+INFORM_STEP = "informativeness_step"
+INFORM_CHAIN = "informativeness_chain"
+
+DISCOURSE_REPRESENTATION = "discourse_representation"
+COHERENCE_STEP_VS_STEP = "coherence_step_vs_step"
+
+SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_CHAIN]
+INFERENCE_SCORES = [DISCOURSE_REPRESENTATION, COHERENCE_STEP_VS_STEP]
+
+# ---------------------------------------------------------------------------
+#  FactChain
+# ---------------------------------------------------------------------------
+
+class FactChain:
+    """A chain of fact-claim strings with cached embeddings."""
+    def __init__(self, claims: List[str]):
+        self.chain: List[str] = claims
+        self.sentence_embeddings: Optional[np.ndarray] = None
+        self.whole_chain_embedding: Optional[np.ndarray] = None
+
+
+# ---------------------------------------------------------------------------
+#  RoscoeFactScorer
+# ---------------------------------------------------------------------------
+
+class RoscoeFactScorer:
+    """
+    Computes ROSCOE reasoning metrics.
+    """
+
+    def __init__(
+        self,
+        score_groups: Optional[List[str]] = None,
+        sentence_model: str = DEFAULT_SENTENCE_MODEL,
+        nli_model: str = DEFAULT_NLI_MODEL,
+        device: Optional[str] = None,
+        nli_batch: int = 256,
+    ):
+        score_groups = score_groups or ["semantic"]
+        self.requested_scores: List[str] = []
+        for g in score_groups:
+            if g == "semantic":
+                self.requested_scores.extend(SEMANTIC_SCORES)
+            elif g == "inference":
+                self.requested_scores.extend(INFERENCE_SCORES)
+        
+        self.models = ModelManager(sentence_model, nli_model, device)
+        self.nli_batch = nli_batch
+
+    def _embed_sentences(self, texts: List[str]) -> np.ndarray:
+        if not texts:
+            return np.array([[]])
+        model = self.models.get_sentence_model()
+        emb = model.encode(texts, convert_to_numpy=True, show_progress_bar=False)
+        norms = np.linalg.norm(emb, axis=1, keepdims=True) + 1e-10
+        return emb / norms
+
+    def _embed_chain_sentences(self, chain: FactChain):
+        chain.sentence_embeddings = self._embed_sentences(chain.chain)
+
+    def _embed_chain_whole(self, chain: FactChain):
+        chain.whole_chain_embedding = self._embed_sentences([". ".join(chain.chain)])[0]
+
+    def _bulk_contradiction(self, premises: List[str], hypotheses: List[str]) -> List[float]:
+        model, tokenizer = self.models.get_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        all_probs: List[float] = []
+        idx = self.models.contradiction_idx
+        use_amp = self.models.device.type == "cuda"
+
+        for start in tqdm(range(0, n, self.nli_batch), desc="    NLI", leave=False):
+            end = min(start + self.nli_batch, n)
+            batch_p = premises[start:end]
+            batch_h = hypotheses[start:end]
+
+            enc = tokenizer(batch_p, batch_h, truncation=True, padding=True, return_tensors="pt").to(self.models.device)
+            
+            with torch.no_grad():
+                if use_amp:
+                    with autocast():
+                        logits = model(**enc).logits.float()
+                else:
+                    logits = model(**enc).logits
+            
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+        return all_probs
+
+    def _max_contradiction(self, context_strs: List[str], hypo_strs: List[str]) -> np.ndarray:
+        n_ctx, n_hyp = len(context_strs), len(hypo_strs)
+        if n_ctx * n_hyp == 0:
+            return np.zeros(max(n_hyp, 1))
+
+        all_premises = [c for c, _ in itertools.product(context_strs, hypo_strs)]
+        all_hypotheses = [h for _, h in itertools.product(context_strs, hypo_strs)]
+        
+        flat_probs = self._bulk_contradiction(all_premises, all_hypotheses)
+        prob_matrix = np.array(flat_probs).reshape(n_ctx, n_hyp)
+        return prob_matrix.max(axis=0)
+
+    def _repetitions_mean(self, embeddings: np.ndarray) -> float:
+        if len(embeddings) < 2:
+            return 0.0
+        n = len(embeddings)
+        sim = (1.0 + embeddings @ embeddings.T) / 2.0
+        per_step_max = [float(sim[i, :i].max()) for i in range(1, n)]
+        return sum(per_step_max) / len(per_step_max)
+
+    def _compute_semantic(self, hypo: FactChain, context: FactChain) -> Dict[str, float]:
+        scores = {}
+        if hypo.sentence_embeddings is None: self._embed_chain_sentences(hypo)
+        if context.sentence_embeddings is None: self._embed_chain_sentences(context)
+        if hypo.whole_chain_embedding is None: self._embed_chain_whole(hypo)
+        if context.whole_chain_embedding is None: self._embed_chain_whole(context)
+
+        y_x = _embedding_alignment(context.sentence_embeddings, hypo.sentence_embeddings)
+        x_y = _embedding_alignment(hypo.sentence_embeddings, context.sentence_embeddings)
+
+        if FAITHFUL_SENT in self.requested_scores:
+            scores[FAITHFUL_SENT] = _al_mean(y_x)
+        if INFORM_STEP in self.requested_scores:
+            scores[INFORM_STEP] = (_al_mean(y_x) + _al_mean(x_y)) / 2.0
+        if INFORM_CHAIN in self.requested_scores:
+            scores[INFORM_CHAIN] = _cosine_similarity_scaled(hypo.whole_chain_embedding, context.whole_chain_embedding)
+        if REPETITION_SENT in self.requested_scores:
+            scores[REPETITION_SENT] = 1.0 - self._repetitions_mean(hypo.sentence_embeddings) if len(hypo.chain) > 1 else 1.0
+        
+        return scores
+
+    def _compute_inference(self, hypo: FactChain, context: FactChain) -> Dict[str, float]:
+        scores = {}
+        if DISCOURSE_REPRESENTATION in self.requested_scores:
+            per_hypo = self._max_contradiction(context.chain, hypo.chain)
+            scores[DISCOURSE_REPRESENTATION] = float(np.mean(1.0 - per_hypo))
+        if COHERENCE_STEP_VS_STEP in self.requested_scores:
+            if len(hypo.chain) > 1:
+                prob_matrix = np.array(self._bulk_contradiction(
+                    [c for c, h in itertools.product(hypo.chain, hypo.chain)],
+                    [h for c, h in itertools.product(hypo.chain, hypo.chain)]
+                )).reshape(len(hypo.chain), len(hypo.chain))
+                np.fill_diagonal(prob_matrix, -1.0)
+                per_hypo = prob_matrix.max(axis=0)
+                scores[COHERENCE_STEP_VS_STEP] = float(np.mean(1.0 - per_hypo))
+            else:
+                scores[COHERENCE_STEP_VS_STEP] = 1.0
+        return scores
+
+    def score_fact_table(self, fact_table_path: str, output_path: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        with open(fact_table_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return self.score_fact_table_data(data, output_path=output_path, **kwargs)
+
+    def score_fact_table_data(self, data: Dict[str, Any], output_path: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        tool_facts = data.get("tool_facts", [])
+        agent_facts = data.get("agent_facts", [])
+        if not agent_facts: return {"scores": {}, "detail": "No agent facts"}
+
+        context_chain = FactChain([f["claim"] for f in tool_facts]) if tool_facts else FactChain([""])
+        hypo_chain = FactChain([f["claim"] for f in agent_facts])
+
+        all_scores = {}
+        if any(s in SEMANTIC_SCORES for s in self.requested_scores):
+            all_scores.update(self._compute_semantic(hypo_chain, context_chain))
+        if any(s in INFERENCE_SCORES for s in self.requested_scores):
+            all_scores.update(self._compute_inference(hypo_chain, context_chain))
+
+        result = {
+            "run_id": data.get("run_id", ""),
+            "scored_at": datetime.now().isoformat(),
+            "scores": all_scores,
+        }
+
+        # MAS Integration
+        if kwargs.get("mas_score_groups"):
+            from layers.artifact.roscoe.mas import compute_mas_roscoe
+            mas_result = compute_mas_roscoe(data, self, **kwargs)
+            if mas_result.get("status") == "scored":
+                all_scores.update(mas_result.get("scores", {}))
+                result["mas_detail"] = mas_result.get("detail", {})
+
+        if output_path:
+            with open(output_path, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=2, ensure_ascii=False)
+        return result

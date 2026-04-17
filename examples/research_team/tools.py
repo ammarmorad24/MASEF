@@ -9,9 +9,9 @@ Tools are bound to specific agents in agents.py.
 
 from langchain_core.tools import tool
 
-# Note: DuckDuckGoSearchRun requires the `ddgs` package.
+# Note: DuckDuckGoSearchRun/Results requires the `ddgs` package.
 try:
-    from langchain_community.tools import DuckDuckGoSearchRun
+    from langchain_community.tools import DuckDuckGoSearchResults
     HAS_DDGS = True
 except ImportError:
     HAS_DDGS = False
@@ -40,7 +40,8 @@ def search_web(query: str) -> str:
         return f"[Mock Search] Could not import ddgs package. Mock result for '{query}': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
         
     try:
-        search = DuckDuckGoSearchRun()
+        # Use SearchResults for better multi-snippet output
+        search = DuckDuckGoSearchResults()
         results = search.run(query)
         return results if results else "No search results found. Try a different query."
     except Exception as e:

@@ -13,15 +13,16 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from layers import config
-from layers.artifact import FactTableGenerator, ArtifactLayerParser
-from layers.artifact.code_blocks import CodeBlock, extract_code_blocks, write_code_blocks_json
+from layers.artifact.processing import ArtifactLayerParser, print_summary
+from layers.artifact.fact_extraction import FactTableGenerator
+from layers.artifact.code_extraction import CodeBlock, extract_code_blocks, write_code_blocks_json
 from layers.artifact.code_eval import CodeEvaluator
-from layers.artifact.printer import print_summary
-from layers.artifact.metrics import HallucinationMetric, RoscoeFactScorer
+from layers.artifact.roscoe import RoscoeFactScorer
+from layers.artifact.metrics.groundedness import GroundednessMetric
 from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("parse", "facts", "hallucination", "roscoe", "code_eval", "all")
+ARTIFACT_STEPS = ("parse", "facts", "groundedness", "roscoe", "code_eval", "all")
 CODE_EVAL_MODES = ("judge", "tests", "full")
 
 
@@ -57,6 +58,10 @@ def parse_artifact_trace(
                 "input_text": interaction.input_text,
                 "output_text": interaction.output_text,
             }
+            if interaction.thinking_text:
+                interaction_dict["thinking_text"] = interaction.thinking_text
+            if interaction.context_tools:
+                interaction_dict["context_tools"] = interaction.context_tools
             if interaction.span_id:
                 interaction_dict["span_id"] = interaction.span_id
                 cross_link_index[interaction.span_id] = {
@@ -84,6 +89,8 @@ def parse_artifact_trace(
         "framework_name": result.framework_name,
         "export_time": result.export_time,
         "trace_format": result.trace_format,
+        "task_description": result.task_description,
+        "system_prompts": result.system_prompts,
         "total_sessions": len(sessions_data),
         "total_interactions": sum(s["total_interactions"] for s in sessions_data),
         "total_tool_interactions": sum(s["tool_interactions"] for s in sessions_data),
@@ -171,11 +178,11 @@ def run_artifact_metrics(
     run_id: str | None = None,
     roscoe_groups: list[str] | None = None,
     mas_roscoe_groups: list[str] | None = None,
-    run_hallucination: bool = True,
+    run_groundedness: bool = True,
     run_roscoe: bool = True,
 ) -> dict:
     layout = infer_run_layout(fact_table_path, output_root=output_dir, run_id=run_id)
-    roscoe_groups = roscoe_groups or ["semantic", "inference", "language"]
+    roscoe_groups = roscoe_groups or ["semantic", "inference"]
 
     print("=" * 60)
     print("  ARTIFACT-LAYER EVALUATION")
@@ -189,9 +196,9 @@ def run_artifact_metrics(
     results = {
         "run_id": layout.example_name,
         "fact_table_path": str(fact_table_path),
-        "hallucination_analysis": None,
+        "groundedness_analysis": None,
         "roscoe_scores": None,
-        "analysis_path": str(layout.hallucination_path),
+        "groundedness_path": str(layout.hallucination_path),
         "roscoe_path": str(layout.roscoe_path),
     }
 
@@ -208,20 +215,20 @@ def run_artifact_metrics(
             tool_layer_path = str(candidate_tool)
             print(f"  Tool layer : {tool_layer_path}")
 
-    if run_hallucination:
+    if run_groundedness:
         print("\n" + "-" * 50)
-        print("  STEP 1 / 2 : Hallucination Analysis")
+        print("  STEP 1 / 2 : Groundedness Analysis")
         print("-" * 50)
         try:
-            metric = HallucinationMetric()
+            metric = GroundednessMetric()
             analysis = metric.analyze(str(fact_table_path), str(layout.hallucination_path))
             metric.print_report(analysis)
-            results["hallucination_analysis"] = analysis
+            results["groundedness_analysis"] = analysis
         except ImportError as error:
             print("\n[WARN] Missing dependency: pip install sentence-transformers scikit-learn")
             print(f"  ({error})")
         except Exception as error:
-            print(f"\n[ERROR] Hallucination analysis failed: {error}")
+            print(f"\n[ERROR] Groundedness analysis failed: {error}")
 
     if run_roscoe:
         print("\n" + "-" * 50)
@@ -236,7 +243,6 @@ def run_artifact_metrics(
                 tool_layer_path=tool_layer_path,
                 mas_score_groups=mas_roscoe_groups,
             )
-            scorer.print_report(roscoe_result)
             results["roscoe_scores"] = roscoe_result
         except ImportError as error:
             print("\n[WARN] Missing dependency: pip install sentence-transformers transformers torch")
@@ -313,10 +319,8 @@ def run_code_eval(
 
     # Load or extract code blocks
     if code_blocks_file:
-        code_blocks = CodeBlock.load_from_json(code_blocks_file) if hasattr(CodeBlock, 'load_from_json') else None
-        if code_blocks is None:
-            from layers.artifact.code_blocks import load_code_blocks_json
-            code_blocks = load_code_blocks_json(code_blocks_file)
+        from layers.artifact.code_extraction import load_code_blocks_json
+        code_blocks = load_code_blocks_json(code_blocks_file)
         print(f"  Loaded {len(code_blocks)} code blocks from {code_blocks_file}")
     else:
         # Ensure artifact_layer_traces.json exists
@@ -439,17 +443,31 @@ def run_artifact_layer(
         fact_table_path = fact_result["fact_table_path"]
         run_id = fact_result["run_id"]
 
-    if not fact_table_path:
-        raise ValueError("Artifact hallucination/roscoe requires a fact table path.")
+    if step == "all":
+        # Run code evaluation as part of 'all'
+        print("\n" + "=" * 60)
+        print("  ARTIFACT STEP : Code Evaluation")
+        print("=" * 60)
+        run_code_eval(
+            trace_file=trace_file,
+            output_dir=output_dir,
+            run_id=run_id,
+            mode=code_eval_mode,
+            model=model,
+            include_benchmarks=code_eval_benchmarks,
+        )
 
-    if step == "hallucination":
+    if not fact_table_path:
+        raise ValueError("Artifact groundedness/roscoe requires a fact table path.")
+
+    if step == "groundedness":
         return run_artifact_metrics(
             fact_table_path,
             output_dir=output_dir,
             run_id=run_id,
             roscoe_groups=roscoe_groups,
             mas_roscoe_groups=mas_roscoe_groups,
-            run_hallucination=True,
+            run_groundedness=True,
             run_roscoe=False,
         )
     if step == "roscoe":
@@ -459,16 +477,21 @@ def run_artifact_layer(
             run_id=run_id,
             roscoe_groups=roscoe_groups,
             mas_roscoe_groups=mas_roscoe_groups,
-            run_hallucination=False,
+            run_groundedness=False,
             run_roscoe=True,
         )
+    
+    # "all" step continues to metrics
+    print("\n" + "=" * 60)
+    print("  ARTIFACT STEP : Groundedness & ROSCOE Metrics")
+    print("=" * 60)
     return run_artifact_metrics(
         fact_table_path,
         output_dir=output_dir,
         run_id=run_id,
         roscoe_groups=roscoe_groups,
         mas_roscoe_groups=mas_roscoe_groups,
-        run_hallucination=True,
+        run_groundedness=True,
         run_roscoe=True,
     )
 
@@ -483,8 +506,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--roscoe-groups",
         nargs="+",
-        default=["semantic", "inference", "language"],
-        choices=["semantic", "inference", "language"],
+        default=["semantic", "inference"],
+        choices=["semantic", "inference"],
         help="ROSCOE score groups.",
     )
     parser.add_argument(
@@ -517,8 +540,8 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.step in {"parse", "facts", "all"} and not args.trace_file:
         parser.error("parse/facts/all requires --trace")
-    if args.step in {"hallucination", "roscoe"} and not args.fact_table:
-        parser.error("hallucination/roscoe requires --fact-table")
+    if args.step in {"groundedness", "roscoe"} and not args.fact_table:
+        parser.error("groundedness/roscoe requires --fact-table")
     if args.step == "code_eval" and not args.trace_file and not args.code_blocks_file:
         parser.error("code_eval requires --trace or --code-blocks")
     if args.trace_file and not os.path.exists(args.trace_file):
@@ -529,7 +552,7 @@ def main(argv: list[str] | None = None) -> None:
         parser.error(f"Code blocks file not found: {args.code_blocks_file}")
 
     # MAS ROSCOE groups (all groups when flag is enabled)
-    mas_groups = ["mas_paf", "mas_cac", "mas_pq", "mas_cd"] if args.mas_roscoe else None
+    mas_groups = ["mas_paf", "mas_cac"] if args.mas_roscoe else None
 
     run_artifact_layer(
         step=args.step,

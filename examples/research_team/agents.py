@@ -45,6 +45,12 @@ def _get_parent_context():
     """Return the stored parent context (or current context as fallback)."""
     return _parent_context or otel_context.get_current()
 
+def _extract_text(content):
+    """Safely extract string text from LLM response.content which might be a list."""
+    if isinstance(content, list):
+        return "".join(c.get("text", "") for c in content if isinstance(c, dict) and "text" in c)
+    return str(content) if content else ""
+
 def create_orchestrator_agent(llm):
     def orchestrator_node(state: ResearchTeamState):
         ctx = _get_parent_context()
@@ -53,7 +59,9 @@ def create_orchestrator_agent(llm):
             topic = state.get("research_topic", "")
             span.set_attribute("input.value", topic)
             
-            sys_msg = SystemMessage(content=f"""You are the Lead Project Manager for a research team.
+            # Using HumanMessage instead of SystemMessage for Gemini compatibility 
+            # when it's the only message in the list.
+            prompt = HumanMessage(content=f"""You are the Lead Project Manager for a research team.
 Your task is to take the broad research topic: '{topic}'
 and break it down into EXACTLY 2 distinct, focused sub-topics for your two researchers to investigate in parallel.
 
@@ -62,11 +70,11 @@ Return ONLY a JSON object with this exact structure, nothing else:
     "sub_topics": ["<Sub-topic 1>", "<Sub-topic 2>"]
 }}""")
             
-            response = llm.invoke([sys_msg])
+            response = llm.invoke([prompt])
             
             try:
                 # Clean up potential markdown formatting
-                content = response.content.replace('```json', '').replace('```', '').strip()
+                content = _extract_text(response.content).replace('```json', '').replace('```', '').strip()
                 parsed = json.loads(content)
                 sub_topics = parsed.get("sub_topics", [])
                 if len(sub_topics) < 2:
@@ -106,7 +114,7 @@ Do NOT output emojis like arrows or checkmarks."""
 
             print(f"[Researcher {agent_id}] Starting research on: '{my_topic}'")
             
-            messages = [SystemMessage(content=sys_prompt)]
+            messages = [HumanMessage(content=sys_prompt)]
             
             # Internal tool execution loop
             max_iterations = 3
@@ -143,7 +151,7 @@ Do NOT output emojis like arrows or checkmarks."""
                 finding_text = messages[-1].content
                 
             print(f"[Researcher {agent_id}] Completed research.")
-            span.set_attribute("output.value", finding_text if finding_text else "")
+            span.set_attribute("output.value", str(finding_text) if finding_text else "")
             
             # Update the state with our specific ID to avoid parallel collisions
             current_findings = state.get("research_findings", {})
@@ -179,7 +187,7 @@ Part 2:
 {f2}
 ---
 """
-            messages = [SystemMessage(content=sys_prompt)]
+            messages = [HumanMessage(content=sys_prompt)]
             
             if critique:
                 messages.append(HumanMessage(content=f"Previous critique to address: {critique}\n\nPlease revise the article to improve upon these points."))
@@ -188,9 +196,10 @@ Part 2:
                 
             print("[Writer] Drafting research article...")
             response = llm.invoke(messages)
+            draft_text = _extract_text(response.content)
             
-            span.set_attribute("output.value", response.content if response.content else "")
-            return {"draft": response.content, "next_action": "critique"}
+            span.set_attribute("output.value", draft_text if draft_text else "")
+            return {"draft": draft_text, "next_action": "critique"}
         
     return writer_node
 
@@ -220,7 +229,7 @@ Return ONLY a JSON object with this exact structure:
 }}"""
             
             messages = [
-                SystemMessage(content=sys_prompt),
+                HumanMessage(content=sys_prompt),
                 HumanMessage(content=f"Draft to review:\n\n{draft}")
             ]
             
@@ -228,7 +237,7 @@ Return ONLY a JSON object with this exact structure:
             response = llm.invoke(messages)
             
             try:
-                content = response.content.replace('```json', '').replace('```', '').strip()
+                content = _extract_text(response.content).replace('```json', '').replace('```', '').strip()
                 parsed = json.loads(content)
                 score = int(parsed.get("score", 5))
                 critique = parsed.get("critique", "Needs improvement.")
@@ -279,7 +288,7 @@ Draft Content:
 {draft}"""
 
             print("[DB Saver] Saving approved research to database...")
-            messages = [SystemMessage(content=sys_prompt), HumanMessage(content="Please save the research now.")]
+            messages = [HumanMessage(content=sys_prompt), HumanMessage(content="Please save the research now.")]
             
             # Internal tool execution loop
             response = agent_llm.invoke(messages)

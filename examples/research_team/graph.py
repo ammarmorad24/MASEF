@@ -87,7 +87,8 @@ def build_graph(llm_config: Optional[LLMConfig] = None):
     workflow.add_edge("writer", "critic")
 
     def route_after_critic(state: ResearchTeamState) -> Literal["writer", "db_saver"]:
-        if state.get("approved", False):
+        # Exit if approved OR if we've reached the revision limit (3)
+        if state.get("approved", False) or state.get("revision_count", 0) >= 3:
             return "db_saver"
         return "writer"
 
@@ -143,14 +144,15 @@ def execute_research(
         score = final_state.get("score", 0)
         revision_count = final_state.get("revision_count", 0)
 
-        route_taken = "orchestrator -> researchers (parallel) -> writer"
+        route_taken = "orchestrator -> researchers (parallel)"
         if revision_count > 0:
-            route_taken += f" -> critic (x{revision_count + 1})"
+            route_taken += f" -> (writer -> critic) (x{revision_count + 1})"
         else:
-            route_taken += " -> critic"
+            route_taken += " -> writer -> critic"
         route_taken += " -> db_saver"
 
-        span.set_attribute("output.value", final_response if final_response else "")
+        span.set_attribute("output.value", str(final_response) if final_response else "")
+        span.set_attribute("route.taken", route_taken)
         span.set_attribute("research.score", score)
         span.set_attribute("research.revisions", revision_count)
 

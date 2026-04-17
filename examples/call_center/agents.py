@@ -72,7 +72,7 @@ def create_triage_agent(llm: ChatOpenAI):
     Classifies customer intent and sets next_action.
     """
     def triage_node(state: CallCenterState) -> dict:
-        messages = [SystemMessage(content=TRIAGE_PROMPT)] + state["messages"]
+        messages = [HumanMessage(content=TRIAGE_PROMPT)] + state["messages"]
         response = llm.invoke(messages)
         
         # Parse classification
@@ -100,7 +100,7 @@ def create_billing_agent(llm: ChatOpenAI):
     llm_with_tools = llm.bind_tools([query_database])
     
     def billing_node(state: CallCenterState) -> dict:
-        messages = [SystemMessage(content=BILLING_PROMPT)] + state["messages"]
+        messages = [HumanMessage(content=BILLING_PROMPT)] + state["messages"]
         response = llm_with_tools.invoke(messages)
         
         # Determine next action based on tool calls
@@ -123,7 +123,7 @@ def create_tech_support_agent(llm: ChatOpenAI):
     llm_with_tools = llm.bind_tools([search_web])
     
     def tech_support_node(state: CallCenterState) -> dict:
-        messages = [SystemMessage(content=TECH_SUPPORT_PROMPT)] + state["messages"]
+        messages = [HumanMessage(content=TECH_SUPPORT_PROMPT)] + state["messages"]
         response = llm_with_tools.invoke(messages)
         
         # Determine next action based on tool calls
