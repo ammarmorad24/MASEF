@@ -311,7 +311,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
     parser.add_argument(
         "--fasttext-model",
-        default="D:\\Grad\\MAST\\MASEF\\layers\\agents\\model\\wiki-news-300d-1M.vec",
+        default=None,
         metavar="PATH",
         help="Path to a FastText .bin model file required by the UPR metric (e.g. cc.en.300.bin).",
     )
