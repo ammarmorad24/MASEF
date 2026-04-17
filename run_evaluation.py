@@ -85,6 +85,12 @@ def main() -> None:
     )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     parser.add_argument(
+        "--fasttext-model",
+        default=None,
+        metavar="PATH",
+        help="Path to a FastText .bin model file required by the UPR metric (e.g. cc.en.300.bin).",
+    )
+    parser.add_argument(
         "--code-eval-mode",
         choices=CODE_EVAL_MODES,
         default="judge",
@@ -130,6 +136,7 @@ def main() -> None:
             output_dir=args.output_dir,
             run_id=args.run_id,
             metrics=args.agent_metrics,
+            fasttext_model_path=args.fasttext_model,
         )
         args.run_id = results["agents"]["run_id"]
 

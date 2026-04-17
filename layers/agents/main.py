@@ -81,6 +81,7 @@ def _build_metric_payload(
     tool_layer_data: dict | None = None,
     artifact_layer_data: dict | None = None,
     raw_trace_data: dict | None = None,
+    fasttext_model_path: str | None = None,
 ) -> dict:
     """Build metric payload from agents layer traces data.
 
@@ -95,7 +96,11 @@ def _build_metric_payload(
         if metric_name == "loop_detection":
             session_results.append(compute_session_loop_detection(compat_data, session_index=index))
         elif metric_name == "upr":
-            session_results.append(compute_session_upr(compat_data, session_index=index))
+            session_results.append(compute_session_upr(
+                compat_data,
+                session_index=index,
+                fasttext_model_path=fasttext_model_path,
+            ))
         elif metric_name == "network_influence":
             session_results.append(compute_session_network_influence(compat_data, session_index=index))
         elif metric_name == "plan_adherence":
@@ -212,6 +217,7 @@ def run_agent_layer(
     run_id: str | None = None,
     metrics: list[str] | None = None,
     print_json: bool = False,
+    fasttext_model_path: str | None = None,
 ) -> dict:
     trace_path = Path(trace_file)
     layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
@@ -262,6 +268,7 @@ def run_agent_layer(
             tool_layer_data=tool_layer_data,
             artifact_layer_data=artifact_layer_data,
             raw_trace_data=raw_trace_data,
+            fasttext_model_path=fasttext_model_path,
         )
         metric_path = layout.agent_metric_path(metric_name)
         write_json(metric_path, payload)
@@ -302,6 +309,12 @@ def main(argv: list[str] | None = None) -> None:
         help="Agent metrics to compute.",
     )
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
+    parser.add_argument(
+        "--fasttext-model",
+        default="D:\\Grad\\MAST\\MASEF\\layers\\agents\\model\\wiki-news-300d-1M.vec",
+        metavar="PATH",
+        help="Path to a FastText .bin model file required by the UPR metric (e.g. cc.en.300.bin).",
+    )
     args = parser.parse_args(argv)
 
     trace_file = args.trace_opt or args.trace_arg
@@ -314,6 +327,7 @@ def main(argv: list[str] | None = None) -> None:
         run_id=args.run_id,
         metrics=args.metrics,
         print_json=args.json,
+        fasttext_model_path=args.fasttext_model,
     )
 
 
