@@ -30,7 +30,7 @@ def _parse_int_env(var_name: str, default: int) -> int:
         return default
 
 
-DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 2000)
+DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 4000)
 
 
 @dataclass
@@ -44,7 +44,7 @@ class LLMConfig:
     - OpenAI Direct: provider="openai", base_url=None
     """
     # Model settings
-    model: str = "gemini-1.5-pro"
+    model: str = "gemma-4-26b-a4b-it"
     temperature: float = 0.0
     max_tokens: Optional[int] = None
     provider: str = "google"  # "google" or "openai"
@@ -78,7 +78,7 @@ class LLMConfig:
     @classmethod
     def openrouter(
         cls,
-        model: str = "nvidia/nemotron-3-nano-30b-a3b",
+        model: str = "openai/gpt-oss-120b",
         **kwargs
     ) -> "LLMConfig":
         """Create config for OpenRouter."""
@@ -87,6 +87,39 @@ class LLMConfig:
             provider="openai",
             api_key_env_var="OPENROUTER_API_KEY",
             base_url="https://openrouter.ai/api/v1",
+            **kwargs
+        )
+
+    @classmethod
+    def groq(
+        cls,
+        model: str = "openai/gpt-oss-120b",
+        **kwargs
+    ) -> "LLMConfig":
+        """Create config for Groq."""
+        return cls(
+            model=model,
+            provider="openai",
+            api_key_env_var="GROQ_API_KEY",
+            base_url="https://api.groq.com/openai/v1",
+            **kwargs
+        )
+
+    @classmethod
+    def cerebras(
+        cls,
+        model: str = "qwen-3-235b-a22b-instruct-2507",
+        **kwargs
+    ) -> "LLMConfig":
+        """Create config for Cerebras.
+
+        Free-tier limits: 30 RPM, 60K input tokens/min, 1M daily tokens.
+        """
+        return cls(
+            model=model,
+            provider="Qwen",
+            api_key_env_var="CEREBRAS_API_KEY",
+            base_url="https://api.cerebras.ai/v1",
             **kwargs
         )
 

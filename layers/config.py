@@ -11,7 +11,7 @@ EXTRACTION_MODE = "llm"
 
 # LLM model for fact extraction (OpenRouter model identifier)
 # Override via environment variable FACT_LLM_MODEL if needed
-FACT_LLM_MODEL = os.environ.get("FACT_LLM_MODEL", "openai/gpt-oss-120b")
+FACT_LLM_MODEL = os.environ.get("FACT_LLM_MODEL", "qwen-3-235b-a22b-instruct-2507")
 
 # Hallucination Detection Thresholds
 SIMILARITY_THRESHOLD = 0.85  # Threshold for considering facts as duplicates (0-1)
