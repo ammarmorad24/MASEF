@@ -12,7 +12,7 @@ the declared communication graph:
     adherence_score = |expected ∩ actual| / max(|expected|, 1)
 
 What it reports:
-  - expected_traversed   : declared edges that WERE used at runtime
+  - traversed_required   : declared edges that WERE used at runtime
   - skipped_required     : required (sequential/parallel) edges NOT used
   - skipped_conditional  : conditional edges NOT used (less severe)
   - unexpected_edges     : runtime edges NOT in the declared graph
@@ -66,10 +66,10 @@ def _runtime_edges(
                 continue
             step = inv.get("step") or 0
             start = inv.get("start_time", "")
-            key = (step, start)
+            val = (step, start)
             # Keep the earliest occurrence of each agent
-            if name not in agent_order or key < agent_order[name]:
-                agent_order[name] = key
+            if name not in agent_order or val < agent_order[name]:
+                agent_order[name] = val
 
         # Build edges: source executed before target AND target in adjacency
         edges: set[tuple[str, str]] = set()
@@ -77,13 +77,13 @@ def _runtime_edges(
             if src not in agent_order:
                 continue
             src_order = agent_order[src]
-            for tgt in targets:
-                if tgt not in agent_order:
+            for target in targets:
+                if target not in agent_order:
                     continue
-                tgt_order = agent_order[tgt]
+                target_order = agent_order[target]
                 # Edge traversed only if source executed before target
-                if src_order < tgt_order:
-                    edges.add((src, tgt))
+                if src_order < target_order:
+                    edges.add((src, target))
 
         return edges
 
@@ -108,10 +108,11 @@ def _classify_edges(
       - 'sequential' / 'parallel' → required (expected to fire)
       - 'conditional'              → may or may not fire
 
-    Returns dicts of expected_traversed, skipped_required,
+    Returns dicts of traversed_required, traversed_conditional, skipped_required,
     skipped_conditional, and unexpected_edges.
     """
-    expected_traversed:  list[dict[str, Any]] = []
+    traversed_required:  list[dict[str, Any]] = []
+    traversed_conditional: list[dict[str, Any]] = []
     skipped_required:    list[dict[str, Any]] = []
     skipped_conditional: list[dict[str, Any]] = []
 
@@ -121,14 +122,21 @@ def _classify_edges(
         pair = (edge["source"], edge["target"])
         declared_pairs.add(pair)
         etype = edge.get("edge_type", "unknown")
-        traversed = pair in runtime
+        is_traversed = pair in runtime
 
-        if traversed:
-            expected_traversed.append({
-                "source": edge["source"],
-                "target": edge["target"],
-                "edge_type": etype,
-            })
+        if is_traversed:
+            if etype not in ("conditional",):
+                traversed_required.append({
+                    "source": edge["source"],
+                    "target": edge["target"],
+                    "edge_type": etype,
+                })
+            else:
+                traversed_conditional.append({
+                    "source": edge["source"],
+                    "target": edge["target"],
+                    "edge_type": etype,
+                })
         else:
             if etype in ("conditional",):
                 skipped_conditional.append({
@@ -148,12 +156,13 @@ def _classify_edges(
 
     # Unexpected: edges that happened but weren't declared
     unexpected: list[dict[str, str]] = []
-    for src, tgt in runtime:
-        if (src, tgt) not in declared_pairs:
-            unexpected.append({"source": src, "target": tgt})
+    for src, target in runtime:
+        if (src, target) not in declared_pairs:
+            unexpected.append({"source": src, "target": target})
 
     return {
-        "expected_traversed":  expected_traversed,
+        "traversed_required":  traversed_required,
+        "traversed_conditional": traversed_conditional,
         "skipped_required":    skipped_required,
         "skipped_conditional": skipped_conditional,
         "unexpected_edges":    unexpected,
@@ -168,28 +177,29 @@ def _adherence_score(classification: dict[str, Any],
                      total_declared: int) -> float:
     """Compute adherence score.
 
-    adherence = traversed_declared / max(required_declared, 1)
+    adherence = traversed_req / max(required, 1)
 
     - 1.0 = every required edge was traversed, no unexpected edges
     - Penalties for skipped required edges and unexpected edges
     """
-    traversed = len(classification["expected_traversed"])
+    traversed_req = len(classification["traversed_required"])
+    #traversed_cond = len(classification["traversed_conditional"])
     skipped_req = len(classification["skipped_required"])
     unexpected  = len(classification["unexpected_edges"])
 
-    # Denominator: required edges = total - conditional skipped
-    # (conditional edges that weren't traversed are OK)
-    required = traversed + skipped_req
+    # Denominator: required edges = traversed_req + skipped_req
+    required = traversed_req + skipped_req
     if required == 0:
         return 1.0  # no required edges, nothing to violate
 
     # Base score from required edge coverage
-    base = traversed / required
+    base = traversed_req / required
 
     # Penalty for unexpected edges (unauthorized communication channels)
     # Full weight: an unexpected edge is as serious as a missed required edge
     if unexpected > 0:
-        penalty = unexpected / max(total_declared, 1)
+        #penalty = unexpected / max(total_declared, 1)
+        penalty = unexpected / max(required, 1)
         base = max(0.0, base - penalty)
 
     return round(base, 4)
@@ -220,7 +230,7 @@ def compute_session_plan_adherence(
         - total_declared_edges   : int
         - total_required_edges   : int (sequential + parallel)
         - total_runtime_edges    : int
-        - expected_traversed     : list of edges declared AND traversed
+        - traversed_required     : list of edges declared AND traversed
         - skipped_required       : list of required edges NOT traversed
         - skipped_required_count : int
         - skipped_conditional    : list of conditional edges not traversed
@@ -257,9 +267,10 @@ def compute_session_plan_adherence(
         "total_declared_edges":  len(declared),
         "total_required_edges":  total_required,
         "total_runtime_edges":   len(runtime),
-        "expected_traversed":    classification["expected_traversed"],
+        "traversed_required":    classification["traversed_required"],
         "skipped_required":      classification["skipped_required"],
         "skipped_required_count": len(classification["skipped_required"]),
+        "traversed_conditional": classification["traversed_conditional"],
         "skipped_conditional":   classification["skipped_conditional"],
         "unexpected_edges":      classification["unexpected_edges"],
         "unexpected_count":      len(classification["unexpected_edges"]),
