@@ -32,9 +32,14 @@ class Fact:
     fact_id: int
     claim: str
     source: str
-    source_type: str          # 'tool:{name}' or 'agent:{name}'
+    source_type: str          # 'tool:{name}', 'agent:{name}', or 'system:{name}'
     confidence: str = 'direct'  # 'direct', 'inferred', or 'ambiguous'
     topic: str = ''             # topic tag for clustering (e.g. 'permissions', 'routing')
+    step: int = 0               # interaction step this fact came from
+    agent: str = ''             # agent/tool name that owns this fact
+    span_id: str = ''           # span_id for cross-layer linking
+    tool_opportunity_flag: bool = False  # True if agent fact looks like a question/task
+                                         # but no tool was used at the next step
 
 
 # ============================================================================
@@ -56,7 +61,7 @@ class LLMFactExtractor:
     """
 
     # Maximum interactions per LLM call (to avoid token overflow)
-    MAX_INTERACTIONS_PER_BATCH = 2
+    MAX_INTERACTIONS_PER_BATCH = 4
     NOISE_PATTERNS = (
         # Trace/instrumentation metadata
         "message id",
@@ -160,6 +165,30 @@ class LLMFactExtractor:
         re.compile(r"chatcmpl-tool-", re.I),
     ]
 
+    # ---------------------------------------------------------------------- #
+    #  Task / question patterns for tool-opportunity flagging
+    # ---------------------------------------------------------------------- #
+    _TASK_PATTERNS = [
+        # Original patterns — direct action language
+        re.compile(r"\b(?:need|should|must|have to)\b.*\b(?:search|look up|check|query|find|fetch|retrieve)\b", re.I),
+        re.compile(r"\b(?:let me|i will|i'll|i would)\b.*\b(?:search|look|check|query|find)\b", re.I),
+        re.compile(r"\bwhat (?:is|are|was|were)\b.*\?", re.I),
+        re.compile(r"\bhow (?:to|do|does|can)\b.*\?", re.I),
+        re.compile(r"\bwhere (?:is|are|can)\b.*\?", re.I),
+        re.compile(r"\bsearch for\b", re.I),
+        re.compile(r"\blook(?:ing)? (?:up|for|into)\b", re.I),
+        re.compile(r"\bwe should (?:check|verify|look|search|query)\b", re.I),
+        re.compile(r"\bcan you (?:find|search|look|check|fetch)\b", re.I),
+        # Agent-delegation / intent patterns (match LLM-phrased claims)
+        re.compile(r"\bagent (?:intended|planned|decided) to (?:search|look|find|check|query|perform|try)", re.I),
+        re.compile(r"\b(?:intended|planned|decided) to (?:perform|conduct|execute|try|use) (?:a )?(?:search|query|lookup)", re.I),
+        re.compile(r"\b(?:decided to try|planned to use|committed to)", re.I),
+        # Tool-bypass patterns (agent chose NOT to use a tool)
+        re.compile(r"\b(?:decided to|chose to) (?:synthesize|rely on|use) (?:internal|its own|its internal|memory)", re.I),
+        re.compile(r"\brely(?:ing)? on (?:internal|its own) knowledge\b", re.I),
+        re.compile(r"\bfrom (?:its|his|her|their) (?:own |internal )?knowledge\b", re.I),
+    ]
+
     def __init__(self, model: str = None):
         """
         Initialize the LLM fact extractor.
@@ -187,10 +216,10 @@ class LLMFactExtractor:
         if self._llm is None:
             from core.llm import LLMConfig, get_llm
 
-            llm_config = LLMConfig.openrouter(
+            llm_config = LLMConfig.cerebras(
                 model=self._model,
                 temperature=0.0,
-                max_tokens=None,
+                max_tokens=4000,
             )
             self._llm = get_llm(llm_config)
         return self._llm
@@ -250,6 +279,7 @@ class LLMFactExtractor:
 
         print(f"  Processing in {len(batches)} batch(es)...")
 
+
         for batch_idx, batch in enumerate(batches):
             print(f"  Batch {batch_idx + 1}/{len(batches)}: "
                   f"{len(batch)} interactions")
@@ -259,12 +289,31 @@ class LLMFactExtractor:
 
             print(f"    -> Extracted {len(batch_facts)} facts")
 
+        # -- Post-LLM passes --------------------------------------------------
+
+        # P3: Re-extract any steps that got zero facts
+        all_facts = self._reextract_missing_steps(
+            all_facts, interactions)
+
         # Renumber facts sequentially
         for i, fact in enumerate(all_facts, start=1):
             fact.fact_id = i
 
         # Deduplicate
         all_facts = self._dedup_facts(all_facts)
+
+        # P0: Remove duplicate system-prompt facts (keep earliest step only)
+        all_facts = self._dedup_system_facts(all_facts)
+
+        # P4: Enforce temporal ordering
+        all_facts = self._sort_facts_temporally(all_facts)
+
+        # Renumber after all dedup/sort passes
+        for i, fact in enumerate(all_facts, start=1):
+            fact.fact_id = i
+
+        # Deterministic tool-opportunity enrichment
+        self._enrich_tool_opportunity_flags(all_facts, interactions)
 
         return all_facts
 
@@ -339,7 +388,12 @@ class LLMFactExtractor:
 
     @classmethod
     def _flatten_artifact_traces(cls, artifact_traces: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Convert artifact_layer_traces.json to LLM-compatible flat interactions."""
+        """Convert artifact_layer_traces.json to LLM-compatible flat interactions.
+
+        System prompts are injected **inline** right before the agent's first
+        appearance in the timeline — matching how the MAS actually works.
+        Each entry carries ``thinking_text`` and ``span_id`` for attribution.
+        """
         span_index: Dict[str, Dict[str, Any]] = {}
         for session in artifact_traces.get("sessions", []):
             for interaction in session.get("interactions", []):
@@ -347,9 +401,25 @@ class LLMFactExtractor:
                 if span_id:
                     span_index[span_id] = interaction
 
-        flat = []
-        
-        # 1. INJECT SYSTEM PROMPTS
+        system_prompts: Dict[str, str] = artifact_traces.get("system_prompts", {})
+
+        # -----------------------------------------------------------
+        # Helper: match an interaction source to a system-prompt key.
+        # System-prompt keys may end with ``_agent`` (e.g. ``orchestrator_agent``)
+        # while the interaction source might be ``orchestrator``.
+        # -----------------------------------------------------------
+        def _match_sp_key(agent_name: str) -> Optional[str]:
+            for sp_key in system_prompts:
+                # Exact match or match after stripping trailing "_agent"
+                normalized_sp = sp_key.replace("_agent", "")
+                if agent_name == sp_key or agent_name == normalized_sp:
+                    return sp_key
+            return None
+
+        flat: List[Dict[str, Any]] = []
+        injected_agents: set = set()  # system-prompt keys already emitted
+
+        # 0. Global task description at the very top
         task_desc = artifact_traces.get("task_description", "")
         if task_desc:
             flat.append({
@@ -357,19 +427,11 @@ class LLMFactExtractor:
                 "type": "system_prompt",
                 "source": "global",
                 "input": "Global Task / MAS Mission",
-                "output": task_desc
+                "output": task_desc,
+                "span_id": "",
             })
 
-        system_prompts = artifact_traces.get("system_prompts", {})
-        for agent_name, prompt in system_prompts.items():
-            flat.append({
-                "step": 0,
-                "type": "system_prompt",
-                "source": agent_name,
-                "input": f"System Prompt (Role/Constraints) for {agent_name}",
-                "output": prompt
-            })
-
+        # 1. Walk interactions in workflow order
         step = 0
         for session in artifact_traces.get("sessions", []):
             for interaction in session.get("interactions", []):
@@ -387,29 +449,100 @@ class LLMFactExtractor:
                 if ':' in source:
                     source = source.split(':', 1)[1]
 
-                flat.append({
+                # ---- Inject system prompt BEFORE this agent's first step ----
+                sp_key = _match_sp_key(source)
+                if sp_key and sp_key not in injected_agents:
+                    flat.append({
+                        "step": step,
+                        "type": "system_prompt",
+                        "source": source,
+                        "input": f"System Prompt (Role/Constraints) for {source}",
+                        "output": system_prompts[sp_key],
+                        "span_id": "",
+                    })
+                    injected_agents.add(sp_key)
+
+                # ---- Build the interaction entry ----
+                entry: Dict[str, Any] = {
                     "step": step,
                     "type": interaction_type,
                     "source": source,
                     "input": interaction.get("input_text", ""),
                     "output": interaction.get("output_text", ""),
                     "span_id": interaction.get("span_id", ""),
-                })
+                }
+                # Include thinking_text if present
+                thinking = interaction.get("thinking_text", "")
+                if thinking:
+                    entry["thinking_text"] = thinking
+
+                flat.append(entry)
 
         return flat
 
     def _create_batches(
         self, interactions: List[Dict[str, Any]]
     ) -> List[List[Dict[str, Any]]]:
-        """Split interactions into batches for the LLM."""
-        if len(interactions) <= self.MAX_INTERACTIONS_PER_BATCH:
-            return [interactions]
+        """Split interactions into batches based on estimated token budget.
 
-        batches = []
-        for i in range(0, len(interactions), self.MAX_INTERACTIONS_PER_BATCH):
-            batches.append(
-                interactions[i:i + self.MAX_INTERACTIONS_PER_BATCH]
+        Rules:
+        1. Each batch stays within ``MAX_BATCH_TOKENS`` of content tokens.
+        2. ``system_prompt`` interactions are **sticky** — they are never
+           split from the interaction that immediately follows them (the
+           agent's first step).  This prevents wasting an API call on a
+           tiny ~60-token system-prompt-only batch.
+        3. ``MAX_INTERACTIONS_PER_BATCH`` is still honoured as the upper
+           bound on interactions per batch.
+        """
+        # Token budget for interaction content per batch.
+        # Cerebras input TPM is 60K — very generous.
+        # We batch by content size to keep LLM output quality high,
+        # not because of rate limits.  ~10K content tokens per batch.
+        MAX_BATCH_TOKENS = 10000
+        CHARS_PER_TOKEN = 4
+
+        def _est_tokens(inter: Dict[str, Any]) -> int:
+            total_chars = (
+                len(inter.get("input", ""))
+                + len(inter.get("output", ""))
+                + len(inter.get("thinking_text", ""))
             )
+            return max(total_chars // CHARS_PER_TOKEN, 10)  # floor at 10 tokens
+
+        # Pre-group: merge each system_prompt with its following interaction
+        groups: List[List[Dict[str, Any]]] = []
+        i = 0
+        while i < len(interactions):
+            inter = interactions[i]
+            if inter.get("type") == "system_prompt" and i + 1 < len(interactions):
+                # Sticky: bundle system_prompt + next interaction as one unit
+                groups.append([inter, interactions[i + 1]])
+                i += 2
+            else:
+                groups.append([inter])
+                i += 1
+
+        batches: List[List[Dict[str, Any]]] = []
+        current_batch: List[Dict[str, Any]] = []
+        current_tokens = 0
+
+        for group in groups:
+            group_tokens = sum(_est_tokens(inter) for inter in group)
+
+            would_exceed_tokens = (current_tokens + group_tokens) > MAX_BATCH_TOKENS
+            would_exceed_count = (len(current_batch) + len(group)) > self.MAX_INTERACTIONS_PER_BATCH
+
+            if current_batch and (would_exceed_tokens or would_exceed_count):
+                batches.append(current_batch)
+                current_batch = []
+                current_tokens = 0
+
+            current_batch.extend(group)
+            current_tokens += group_tokens
+
+        if current_batch:
+            batches.append(current_batch)
+
         return batches
 
     def _extract_batch(
@@ -418,8 +551,26 @@ class LLMFactExtractor:
         """Send a batch of interactions to the LLM and parse the response."""
         llm = self._get_llm()
 
+        # Trim oversized fields to fit within TPM budget.
+        # The "input" field often contains the full conversation history
+        # (redundant for fact extraction — we care about output/thinking).
+        MAX_INPUT_CHARS = 500
+        MAX_THINKING_CHARS = 3000
+        MAX_OUTPUT_CHARS = 6000
+
+        trimmed = []
+        for inter in interactions:
+            entry = dict(inter)
+            if len(entry.get("input", "")) > MAX_INPUT_CHARS:
+                entry["input"] = entry["input"][:MAX_INPUT_CHARS] + " [TRUNCATED]"
+            if len(entry.get("thinking_text", "")) > MAX_THINKING_CHARS:
+                entry["thinking_text"] = entry["thinking_text"][:MAX_THINKING_CHARS] + " [TRUNCATED]"
+            if len(entry.get("output", "")) > MAX_OUTPUT_CHARS:
+                entry["output"] = entry["output"][:MAX_OUTPUT_CHARS] + " [TRUNCATED]"
+            trimmed.append(entry)
+
         # Build the interactions block
-        interactions_json = json.dumps(interactions, indent=2, ensure_ascii=False)
+        interactions_json = json.dumps(trimmed, indent=2, ensure_ascii=False)
         
         # Use a system message to enforce format
         from langchain_core.messages import SystemMessage, HumanMessage
@@ -429,12 +580,26 @@ class LLMFactExtractor:
             HumanMessage(content=f"EXTRACT FACTS FROM THESE INTERACTIONS. RETURN ONLY A VALID JSON OBJECT AS SPECIFIED IN THE PROMPT. DO NOT ADD ANY OTHER TEXT.\n\nINTERACTIONS:\n{interactions_json}\n\nFINAL REMINDER: YOUR ENTIRE RESPONSE MUST BE A SINGLE JSON OBJECT.")
         ]
 
-        # Call the LLM
-        try:
-            response = llm.invoke(messages)
-            raw_text = response.content if hasattr(response, 'content') else str(response)
-        except Exception as e:
-            print(f"    [ERROR] LLM call failed: {e}")
+        # Call the LLM with exponential backoff for rate limits
+        import time
+        max_retries = 5
+        raw_text = ""
+        for attempt in range(max_retries):
+            try:
+                response = llm.invoke(messages)
+                raw_text = response.content if hasattr(response, 'content') else str(response)
+                break
+            except Exception as e:
+                error_msg = str(e).lower()
+                if "429" in error_msg or "queue_exceeded" in error_msg or "too many requests" in error_msg:
+                    wait_time = 15 * (2 ** attempt)  # 15s, 30s, 60s...
+                    print(f"    [WARN] Rate limited. Retrying in {wait_time}s (Attempt {attempt + 1}/{max_retries})...")
+                    time.sleep(wait_time)
+                else:
+                    print(f"    [ERROR] LLM call failed: {e}")
+                    return []
+        else:
+            print("    [ERROR] Max retries exceeded for LLM call.")
             return []
 
         # Parse the response
@@ -518,6 +683,10 @@ class LLMFactExtractor:
                 source_type=source_type,
                 confidence=rf.get('confidence', 'direct'),
                 topic=rf.get('topic', ''),
+                step=rf.get('step', 0),
+                agent=rf.get('agent', source),
+                span_id=rf.get('span_id', ''),
+                tool_opportunity_flag=rf.get('tool_opportunity_flag', False),
             ))
 
         return facts
@@ -631,6 +800,184 @@ class LLMFactExtractor:
             fact.fact_id = i
         return unique
 
+    def _reextract_missing_steps(
+        self,
+        facts: List[Fact],
+        interactions: List[Dict[str, Any]],
+    ) -> List[Fact]:
+        """Re-extract any interaction steps that got zero facts.
+
+        Compares the steps present in the fact list against the steps
+        present in the interactions.  Any step with 0 facts is re-sent
+        to the LLM as a single-interaction batch.
+        """
+        fact_steps = {f.step for f in facts}
+        # Only look at non-system_prompt interactions (those have step
+        # matching the next agent step, not their own).
+        interaction_steps = {
+            inter["step"] for inter in interactions
+            if inter.get("type") != "system_prompt"
+        }
+
+        missing = sorted(interaction_steps - fact_steps)
+        if not missing:
+            return facts
+
+        print(f"  [INFO] Steps with 0 facts: {missing} — re-extracting...")
+
+        step_to_inter = {inter["step"]: inter for inter in interactions}
+        for step in missing:
+            inter = step_to_inter.get(step)
+            if not inter:
+                continue
+            print(f"    Re-extracting step {step} ({inter.get('source', '?')})...")
+            new_facts = self._extract_batch([inter])
+            # Set correct step on extracted facts
+            for f in new_facts:
+                f.step = step
+            facts.extend(new_facts)
+            print(f"      -> {len(new_facts)} facts recovered")
+
+        return facts
+
+    @staticmethod
+    def _dedup_system_facts(facts: List[Fact]) -> List[Fact]:
+        """Keep system_prompt facts only from each agent's earliest step.
+
+        If an agent has system facts at steps [3, 10], only the step 3
+        facts are kept.  This prevents duplicate extraction when the
+        system prompt text appears in a later interaction's input field.
+        """
+        # Find earliest system step per agent
+        earliest_sys_step: Dict[str, int] = {}
+        for f in facts:
+            if not f.source_type.startswith("system:"):
+                continue
+            agent = f.agent
+            if agent not in earliest_sys_step or f.step < earliest_sys_step[agent]:
+                earliest_sys_step[agent] = f.step
+
+        removed = 0
+        result: List[Fact] = []
+        for f in facts:
+            if f.source_type.startswith("system:"):
+                earliest = earliest_sys_step.get(f.agent)
+                if earliest is not None and f.step > earliest:
+                    removed += 1
+                    continue
+            result.append(f)
+
+        if removed:
+            print(f"  [INFO] Removed {removed} duplicate system-prompt fact(s)")
+        return result
+
+    @staticmethod
+    def _sort_facts_temporally(facts: List[Fact]) -> List[Fact]:
+        """Sort facts by (step, type_priority, confidence_priority).
+
+        Within each step the order is:
+          system_prompt → agent_response(inferred) → agent_response(direct) → tool_call
+        """
+        TYPE_PRIORITY = {
+            "system:": 0,
+            "agent:":  1,
+            "tool:":   2,
+        }
+
+        def _sort_key(f: Fact) -> tuple:
+            # Type priority from source_type prefix
+            tp = 1  # default (agent)
+            for prefix, prio in TYPE_PRIORITY.items():
+                if f.source_type.startswith(prefix):
+                    tp = prio
+                    break
+
+            # Within agent facts: inferred (thinking) before direct (output)
+            cp = 0
+            if tp == 1:  # agent
+                cp = 0 if f.confidence == "inferred" else 1
+
+            return (f.step, tp, cp)
+
+        return sorted(facts, key=_sort_key)
+
+
+    @classmethod
+    def _enrich_tool_opportunity_flags(
+        cls,
+        facts: List[Fact],
+        interactions: List[Dict[str, Any]],
+    ) -> None:
+        """Deterministic post-LLM pass: flag agent facts where a tool could
+        have been used but wasn't.
+
+        A fact is flagged if:
+          1. Its `source_type` starts with `agent:`
+          2. Its claim matches a task / question pattern
+          3. Between this interaction step and the agent's NEXT `agent_response`
+             (or the end of the trace), there is NO `tool_call` interaction.
+        """
+        # Map step -> interaction
+        step_to_inter = {inter["step"]: inter for inter in interactions}
+        max_step = max(step_to_inter.keys()) if step_to_inter else 0
+
+        # For each agent, find the steps where it responds
+        agent_to_steps: Dict[str, List[int]] = {}
+        for inter in interactions:
+            if inter.get("type") == "agent_response":
+                src = inter.get("source", "")
+                agent_to_steps.setdefault(src, []).append(inter["step"])
+        
+        for steps_list in agent_to_steps.values():
+            steps_list.sort()
+
+        flagged = 0
+        for fact in facts:
+            if not fact.source_type.startswith("agent:"):
+                fact.tool_opportunity_flag = False
+                continue
+
+            # Extract the raw agent name from source_type or source
+            agent_name = fact.source_type.split(":", 1)[1] if ":" in fact.source_type else fact.source
+            
+            # Find the agent's next response step (or end of trace if none)
+            agent_steps = agent_to_steps.get(agent_name, [])
+            next_agent_step = None
+            for s in agent_steps:
+                if s > fact.step:
+                    next_agent_step = s
+                    break
+
+            # If the agent has no more responses, it is done — any
+            # tool_calls after this step belong to other agents' workflows.
+            # Set search_end = fact.step + 1 (empty range → no tool found).
+            if next_agent_step is None:
+                search_end = fact.step + 1
+            else:
+                search_end = next_agent_step
+
+            # Check if there is a tool_call in [fact.step+1, search_end)
+            has_tool_call_before_next_response = False
+            for s in range(fact.step + 1, search_end):
+                inter = step_to_inter.get(s, {})
+                if inter.get("type") == "tool_call":
+                    has_tool_call_before_next_response = True
+                    break
+
+            if has_tool_call_before_next_response:
+                fact.tool_opportunity_flag = False
+                continue
+
+            # Check if the claim looks like a question / task / lookup request
+            if any(regex.search(fact.claim) for regex in cls._TASK_PATTERNS):
+                fact.tool_opportunity_flag = True
+                flagged += 1
+            else:
+                fact.tool_opportunity_flag = False
+
+        if flagged:
+            print(f"  [INFO] Tool-opportunity flagged {flagged} agent fact(s)")
+
 
 # ============================================================================
 #  Fact Table Generator (main entry point)
@@ -733,6 +1080,7 @@ class FactTableGenerator:
                 "system_facts_count": len(system_facts),
                 "ambiguous_count": ambiguous_count,
                 "inferred_count": inferred_count,
+                "tool_opportunity_flagged": sum(1 for f in all_facts if f.tool_opportunity_flag),
             },
             "tool_facts": [asdict(f) for f in tool_facts],
             "agent_facts": [asdict(f) for f in agent_facts],
