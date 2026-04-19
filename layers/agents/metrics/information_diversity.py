@@ -128,22 +128,46 @@ def _build_adjacency_matrices(
 
 # ── Text extraction ──────────────────────────────────────────────────────
 
-def _extract_agent_texts(session: dict) -> dict[str, str]:
+import re
+
+# Regex patterns matched against agent names (case-insensitive).
+# Side-effect agents distort textual diversity and must be excluded.
+DEFAULT_ACTION_AGENT_PATTERNS: list[str] = [
+    r".*saver.*",
+    r".*logger.*",
+    r".*notif.*",
+    r".*sender.*",
+    r".*store.*",
+    r".*persist.*",
+    r".*writer_to.*",
+    r".*db_.*",
+    r".*_db.*",
+]
+
+def _is_action_agent(name: str, patterns: list[str]) -> bool:
+    name_lower = name.lower()
+    return any(re.fullmatch(p, name_lower) for p in patterns)
+
+def _extract_agent_texts(session: dict, action_patterns: list[str] | None = None) -> dict[str, str]:
     """Collect output_text for each agent from the session invocations.
 
     If an agent appears multiple times (e.g. looped writer), all outputs
-    are concatenated with a newline separator.
+    are concatenated with a newline separator. Action/side-effect agents
+    are completely excluded from the text map as they do not contribute reasoning.
 
     Parameters
     ----------
     session : dict
         A single session dict from agents_layer_traces.
+    action_patterns: list[str], optional
+        Regex patterns to exclude system/action agents.
 
     Returns
     -------
     dict[str, str]
-        agent_name → concatenated output text. Agents with no text are excluded.
+        agent_name → concatenated output text. Agents with no text or matched as action are excluded.
     """
+    patterns = action_patterns if action_patterns is not None else DEFAULT_ACTION_AGENT_PATTERNS
     texts: dict[str, list[str]] = {}
 
     # The traces format uses 'invocations'; metric-compatible format may use
@@ -153,7 +177,7 @@ def _extract_agent_texts(session: dict) -> dict[str, str]:
     for inv in invocations:
         agent_name = inv.get("agent_name", "")
         output = inv.get("output_text", "")
-        if agent_name and output:
+        if agent_name and output and not _is_action_agent(agent_name, patterns):
             texts.setdefault(agent_name, []).append(output)
 
     return {agent: "\n".join(parts) for agent, parts in texts.items()}
@@ -236,6 +260,7 @@ def compute_information_diversity(
     *,
     lambda_syn: float = 0.5,
     lambda_sem: float = 0.5,
+    action_agent_patterns: list[str] | None = None,
 ) -> dict[str, Any]:
     """Compute the Information Diversity Score for a single session.
 
@@ -262,8 +287,8 @@ def compute_information_diversity(
 
     session = sessions[session_index]
 
-    # 1. Extract per-agent texts
-    agent_texts = _extract_agent_texts(session)
+    # 1. Extract per-agent texts (excluding action agents)
+    agent_texts = _extract_agent_texts(session, action_patterns=action_agent_patterns)
     if len(agent_texts) < 2:
         return {
             "ids_score": 0.0,
@@ -277,7 +302,6 @@ def compute_information_diversity(
     # Stable ordering of agents
     agents = sorted(agent_texts.keys())
     n = len(agents)
-    agent_idx = {name: i for i, name in enumerate(agents)}
     texts = [agent_texts[a] for a in agents]
 
     # 2. Build adjacency matrices
@@ -354,6 +378,8 @@ def compute_information_diversity(
 def compute_session_information_diversity(
     agent_layer_result: dict,
     session_index: int = 0,
+    *,
+    action_agent_patterns: list[str] | None = None,
 ) -> dict[str, Any]:
     """Compute IDS for a session, attaching the session_id.
 
@@ -367,14 +393,28 @@ def compute_session_information_diversity(
         The full agents-layer traces dict.
     session_index : int
         Index into the ``sessions`` list.
+    action_agent_patterns : list[str], optional
+        Regex patterns to exclude side-effect agents from diversity calculations.
 
     Returns
     -------
     dict
         Same as ``compute_information_diversity`` plus ``session_id``.
     """
-    result = compute_information_diversity(agent_layer_result, session_index)
+    metrics = compute_information_diversity(
+        agent_layer_result, 
+        session_index,
+        action_agent_patterns=action_agent_patterns
+    )
     sessions = agent_layer_result.get("sessions", [])
+    
+    result = {}
     if 0 <= session_index < len(sessions):
         result["session_id"] = sessions[session_index].get("session_id")
+        
+    result.update({k: v for k, v in metrics.items() if k != "pair_details"})
+    
+    if "pair_details" in metrics:
+        result["pair_details"] = metrics["pair_details"]
+        
     return result
