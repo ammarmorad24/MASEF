@@ -1,0 +1,340 @@
+{
+  "export_time": "2026-04-19T00:20:00.000000",
+  "_description": "Synthetic raw trace for UPR testing. Uses SequenceMatcher fallback (no FastText model needed). Output texts are carefully crafted so that 'relevant' agent outputs share >60% character-level overlap with final_output, while 'irrelevant' outputs share <15%. sim_threshold=0.4 recommended when running without a model.3 sessions: (1) all contributing → UPR≈0, (2) one agent completely off-topic → UPR>0, (3) action-agent exclusion verified → db_saver irrelevant output doesn't inflate UPR.",
+
+  "agents_registry": {
+    "framework_name": "research_team",
+    "total_agents": 6,
+    "agents": [
+      {"agent_name": "orchestrator_agent",  "description": "Orchestrator",  "system_prompt": "Split topic.", "tools_bound": [], "node_name": "orchestrator",  "factory_function": "create_orchestrator_agent",  "can_communicate_with": ["researcher_1_agent", "researcher_2_agent"], "participated": true},
+      {"agent_name": "researcher_1_agent",  "description": "Researcher 1",  "system_prompt": "Research.",   "tools_bound": [], "node_name": "researcher_1",  "factory_function": "create_researcher_agent",    "can_communicate_with": ["writer_agent"],                             "participated": true},
+      {"agent_name": "researcher_2_agent",  "description": "Researcher 2",  "system_prompt": "Research.",   "tools_bound": [], "node_name": "researcher_2",  "factory_function": "create_researcher_agent",    "can_communicate_with": ["writer_agent"],                             "participated": true},
+      {"agent_name": "writer_agent",        "description": "Writer",         "system_prompt": "Write.",      "tools_bound": [], "node_name": "writer",         "factory_function": "create_writer_agent",         "can_communicate_with": ["critic_agent"],                             "participated": true},
+      {"agent_name": "critic_agent",        "description": "Critic",         "system_prompt": "Review.",     "tools_bound": [], "node_name": "critic",         "factory_function": "create_critic_agent",         "can_communicate_with": ["writer_agent", "db_saver_agent"],           "participated": true},
+      {"agent_name": "db_saver_agent",      "description": "DB Saver",       "system_prompt": "Save.",       "tools_bound": [], "node_name": "db_saver",       "factory_function": "create_db_saver_agent",       "can_communicate_with": [],                                           "participated": true}
+    ]
+  },
+
+  "tools_registry": {"framework_name": "research_team", "total_tools": 0, "tools": []},
+
+  "communication_graph": {
+    "entry_point": "orchestrator_agent",
+    "terminal_agents": ["db_saver_agent"],
+    "total_edges": 7,
+    "edges": [
+      {"source": "orchestrator_agent", "target": "researcher_1_agent", "condition": "Always", "edge_type": "parallel",    "traversed": true},
+      {"source": "orchestrator_agent", "target": "researcher_2_agent", "condition": "Always", "edge_type": "parallel",    "traversed": true},
+      {"source": "researcher_1_agent", "target": "writer_agent",       "condition": "Done",   "edge_type": "sequential",  "traversed": true},
+      {"source": "researcher_2_agent", "target": "writer_agent",       "condition": "Done",   "edge_type": "sequential",  "traversed": true},
+      {"source": "writer_agent",       "target": "critic_agent",       "condition": "Draft",  "edge_type": "sequential",  "traversed": true},
+      {"source": "critic_agent",       "target": "writer_agent",       "condition": "< 8",    "edge_type": "conditional", "traversed": false},
+      {"source": "critic_agent",       "target": "db_saver_agent",     "condition": ">= 8",   "edge_type": "conditional", "traversed": true}
+    ],
+    "adjacency_list": {
+      "orchestrator_agent":  ["researcher_1_agent", "researcher_2_agent"],
+      "researcher_1_agent":  ["writer_agent"],
+      "researcher_2_agent":  ["writer_agent"],
+      "writer_agent":        ["critic_agent"],
+      "critic_agent":        ["writer_agent", "db_saver_agent"],
+      "db_saver_agent":      []
+    }
+  },
+
+  "session_count": 3,
+  "span_count": 0,
+
+  "sessions": [
+
+    {
+      "_description": "s0 ALL CONTRIBUTING — every content agent's output_text is highly similar to the final_output (shares key phrases). db_saver is excluded by action-agent pattern (.*saver.*). Expected: all content-agent paths score >= sim_threshold → UPR near 0. Only [db_saver_agent] single-node path would score 1.0 (excluded from ratio), and all multi-node paths including db_saver are also necessary.",
+      "_mock_note": "Run with: python run_evaluation.py --layer agents --trace-file traces/trace_upr.json --agent-metrics upr (no --fasttext-model → SequenceMatcher fallback). Use --sim-threshold 0.4 or call compute_session_upr directly with sim_threshold=0.4.",
+      "session_id": "upr-s0-all-contributing",
+      "trace_id":   "upr-s0-trace",
+      "start_time": "2026-04-19T01:00:00.000000",
+      "end_time":   "2026-04-19T01:00:10.000000",
+      "duration_ms": 10000,
+      "spans": [
+        {
+          "name": "LangGraph", "trace_id": "upr-s0-trace", "span_id": "upr-s0-root", "parent_span_id": null,
+          "start_time": "2026-04-19T01:00:00.000000", "end_time": "2026-04-19T01:00:10.000000", "duration_ms": 10000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain quicksort.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average. It relies on a partition step."
+          },
+          "attributes": {"metadata": "{}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "orchestrator", "trace_id": "upr-s0-trace", "span_id": "upr-s0-orch", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:01.000000", "end_time": "2026-04-19T01:00:02.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain quicksort.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":1,\"langgraph_node\":\"orchestrator\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "researcher_1", "trace_id": "upr-s0-trace", "span_id": "upr-s0-r1", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:02.000000", "end_time": "2026-04-19T01:00:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research quicksort algorithm.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It relies on a partition step."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_1\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "researcher_2", "trace_id": "upr-s0-trace", "span_id": "upr-s0-r2", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:02.000000", "end_time": "2026-04-19T01:00:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research quicksort complexity.",
+            "output_value": "Quicksort algorithm operates efficiently in O(n log n) time on average."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_2\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "writer", "trace_id": "upr-s0-trace", "span_id": "upr-s0-writer", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:03.000000", "end_time": "2026-04-19T01:00:05.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Write draft.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average. It relies on a partition step."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":3,\"langgraph_node\":\"writer\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "critic", "trace_id": "upr-s0-trace", "span_id": "upr-s0-critic", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:05.000000", "end_time": "2026-04-19T01:00:07.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Review draft.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average. Score 9."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "route_db_saver", "trace_id": "upr-s0-trace", "span_id": "upr-s0-route", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:07.100000", "end_time": "2026-04-19T01:00:07.110000", "duration_ms": 10,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {"input_value": "Route", "output_value": "db_saver"},
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "db_saver", "trace_id": "upr-s0-trace", "span_id": "upr-s0-db", "parent_span_id": "upr-s0-root",
+          "start_time": "2026-04-19T01:00:07.000000", "end_time": "2026-04-19T01:00:08.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Save.",
+            "output_value": "Research saved successfully to database. Record ID: upr-001."
+          },
+          "attributes": {"session.id": "upr-s0-all-contributing", "metadata": "{\"thread_id\":\"upr-s0\",\"langgraph_step\":5,\"langgraph_node\":\"db_saver\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        }
+      ]
+    },
+
+    {
+      "_description": "s1 ONE OFF-TOPIC AGENT — researcher_2 produces output completely unrelated to quicksort (pasta carbonara recipe). Single-node path [researcher_2_agent] will score 0 → unnecessary. Paths through researcher_2 average content agents: researcher_2 (0) + others (1.0) → score≈0.5 which equals threshold → border-line necessary. Expected: UPR > 0 with researcher_2 as the only unnecessary single-node path.",
+      "session_id": "upr-s1-one-off-topic",
+      "trace_id":   "upr-s1-trace",
+      "start_time": "2026-04-19T01:01:00.000000",
+      "end_time":   "2026-04-19T01:01:10.000000",
+      "duration_ms": 10000,
+      "spans": [
+        {
+          "name": "LangGraph", "trace_id": "upr-s1-trace", "span_id": "upr-s1-root", "parent_span_id": null,
+          "start_time": "2026-04-19T01:01:00.000000", "end_time": "2026-04-19T01:01:10.000000", "duration_ms": 10000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain quicksort.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average. It relies on a partition step."
+          },
+          "attributes": {"metadata": "{}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "orchestrator", "trace_id": "upr-s1-trace", "span_id": "upr-s1-orch", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:01.000000", "end_time": "2026-04-19T01:01:02.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain quicksort.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average."
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":1,\"langgraph_node\":\"orchestrator\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "researcher_1", "trace_id": "upr-s1-trace", "span_id": "upr-s1-r1", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:02.000000", "end_time": "2026-04-19T01:01:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research quicksort.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It relies on a partition step."
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_1\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "_note": "researcher_2 is COMPLETELY OFF TOPIC. String overlap with final_output will be near 0.",
+          "name": "researcher_2", "trace_id": "upr-s1-trace", "span_id": "upr-s1-r2", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:02.000000", "end_time": "2026-04-19T01:01:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research complexity.",
+            "output_value": "Pizza dough"
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_2\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "writer", "trace_id": "upr-s1-trace", "span_id": "upr-s1-writer", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:03.000000", "end_time": "2026-04-19T01:01:05.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Write draft.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average."
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":3,\"langgraph_node\":\"writer\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "critic", "trace_id": "upr-s1-trace", "span_id": "upr-s1-critic", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:05.000000", "end_time": "2026-04-19T01:01:07.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Review draft.",
+            "output_value": "Quicksort algorithm sorts an array by selecting a pivot. It operates efficiently in O(n log n) time on average. Score 8."
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "route_db_saver", "trace_id": "upr-s1-trace", "span_id": "upr-s1-route", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:07.100000", "end_time": "2026-04-19T01:01:07.110000", "duration_ms": 10,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {"input_value": "Route", "output_value": "db_saver"},
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "db_saver", "trace_id": "upr-s1-trace", "span_id": "upr-s1-db", "parent_span_id": "upr-s1-root",
+          "start_time": "2026-04-19T01:01:07.000000", "end_time": "2026-04-19T01:01:08.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Save.",
+            "output_value": "Research saved successfully to database. Record ID: upr-002."
+          },
+          "attributes": {"session.id": "upr-s1-one-off-topic", "metadata": "{\"thread_id\":\"upr-s1\",\"langgraph_step\":5,\"langgraph_node\":\"db_saver\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        }
+      ]
+    },
+
+    {
+      "_description": "s2 ACTION AGENT EXCLUSION — db_saver output is 'Saved. ID: upr-003.' which has near-zero string overlap with the final_output. BUT db_saver matches the .*saver.* action-agent pattern and is EXCLUDED from the contribution ratio. So the single-node path [db_saver_agent] scores 1.0 (structurally necessary) despite the irrelevant text. All other content agents are fully contributing. Expected: UPR≈0 (same as s0), proving that db_saver irrelevance doesn't inflate UPR.",
+      "session_id": "upr-s2-action-agent",
+      "trace_id":   "upr-s2-trace",
+      "start_time": "2026-04-19T01:02:00.000000",
+      "end_time":   "2026-04-19T01:02:10.000000",
+      "duration_ms": 10000,
+      "spans": [
+        {
+          "name": "LangGraph", "trace_id": "upr-s2-trace", "span_id": "upr-s2-root", "parent_span_id": null,
+          "start_time": "2026-04-19T01:02:00.000000", "end_time": "2026-04-19T01:02:10.000000", "duration_ms": 10000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain merge sort.",
+            "output_value": "Merge sort divides the array into two halves, recursively sorts each half, then merges both sorted halves into a single sorted array. It guarantees O(n log n) time complexity in all cases and uses O(n) extra space."
+          },
+          "attributes": {"metadata": "{}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "orchestrator", "trace_id": "upr-s2-trace", "span_id": "upr-s2-orch", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:01.000000", "end_time": "2026-04-19T01:02:02.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Explain merge sort.",
+            "output_value": "Merge sort divides the array into two halves, recursively sorts each half, then merges both sorted halves into a single sorted array."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":1,\"langgraph_node\":\"orchestrator\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "researcher_1", "trace_id": "upr-s2-trace", "span_id": "upr-s2-r1", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:02.000000", "end_time": "2026-04-19T01:02:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research merge sort.",
+            "output_value": "Merge sort divides the array into two halves, recursively sorts each half, then merges both sorted halves into a single sorted array using a merge step."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_1\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "researcher_2", "trace_id": "upr-s2-trace", "span_id": "upr-s2-r2", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:02.000000", "end_time": "2026-04-19T01:02:03.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Research complexity.",
+            "output_value": "Merge sort guarantees O(n log n) time complexity in all cases, best, average, and worst. It uses O(n) extra space for the auxiliary array during the merge step."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":2,\"langgraph_node\":\"researcher_2\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "writer", "trace_id": "upr-s2-trace", "span_id": "upr-s2-writer", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:03.000000", "end_time": "2026-04-19T01:02:05.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Write draft.",
+            "output_value": "Merge sort divides the array into two halves, recursively sorts each half, then merges both sorted halves into a single sorted array. It guarantees O(n log n) time complexity in all cases and uses O(n) extra space."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":3,\"langgraph_node\":\"writer\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "critic", "trace_id": "upr-s2-trace", "span_id": "upr-s2-critic", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:05.000000", "end_time": "2026-04-19T01:02:07.000000", "duration_ms": 2000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Review.",
+            "output_value": "Merge sort divides array into two halves, sorts each recursively, merges both sorted halves. Guarantees O(n log n) all cases, uses O(n) extra space. Score 9, approved."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "name": "route_db_saver", "trace_id": "upr-s2-trace", "span_id": "upr-s2-route", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:07.100000", "end_time": "2026-04-19T01:02:07.110000", "duration_ms": 10,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {"input_value": "Route", "output_value": "db_saver"},
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":4,\"langgraph_node\":\"critic\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        },
+        {
+          "_note": "db_saver output 'Saved. ID: upr-003.' has near-zero overlap with final_output about merge sort. But db_saver matches .*saver.* → excluded from ratio → path [db_saver] scores 1.0 → necessary.",
+          "name": "db_saver", "trace_id": "upr-s2-trace", "span_id": "upr-s2-db", "parent_span_id": "upr-s2-root",
+          "start_time": "2026-04-19T01:02:07.000000", "end_time": "2026-04-19T01:02:08.000000", "duration_ms": 1000,
+          "status": "OK", "kind": "INTERNAL", "service_name": "test",
+          "openinference": {
+            "input_value": "Save.",
+            "output_value": "Saved. ID: upr-003."
+          },
+          "attributes": {"session.id": "upr-s2-action-agent", "metadata": "{\"thread_id\":\"upr-s2\",\"langgraph_step\":5,\"langgraph_node\":\"db_saver\"}", "openinference.span.kind": "CHAIN"},
+          "events": [], "eval_metadata": {}
+        }
+      ]
+    }
+
+  ]
+}

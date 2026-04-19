@@ -262,6 +262,7 @@ def compute_session_plan_adherence(
     )
 
     return {
+        "session_id":            session.get("session_id"),
         "adherence_score":       score,
         "is_fully_conformant":   is_conformant,
         "total_declared_edges":  len(declared),
@@ -274,5 +275,4 @@ def compute_session_plan_adherence(
         "skipped_conditional":   classification["skipped_conditional"],
         "unexpected_edges":      classification["unexpected_edges"],
         "unexpected_count":      len(classification["unexpected_edges"]),
-        "session_id":            session.get("session_id"),
     }

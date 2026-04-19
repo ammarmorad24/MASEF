@@ -38,33 +38,35 @@ def _build_handoff_graph(session: dict) -> dict[str, list[str]]:
     handoffs = session.get("handoffs", [])
     for hf in handoffs:
         src = hf["source_agent"]
-        tgt = hf["target_agent"]
+        target = hf["target_agent"]
         adj.setdefault(src, [])
-        if tgt not in adj[src]:
-            adj[src].append(tgt)
+        if target not in adj[src]:
+            adj[src].append(target)
     return adj
 
+# { A: [B, C] }  →  A is a parallel dispatcher
 
 def _detect_parallel_groups(session: dict) -> dict[str, list[str]]:
     adj = _build_handoff_graph(session)
     return {src: targets for src, targets in adj.items() if len(targets) >= 2}
 
 
+# handoffs: [B→D, C→D]  →  { D: [B, C] }  →  D is a fan-in point
 def _detect_fan_in(session: dict) -> dict[str, list[str]]:
     incoming: dict[str, list[str]] = {}
     for hf in session.get("handoffs", []):
-        tgt = hf["target_agent"]
+        target = hf["target_agent"]
         src = hf["source_agent"]
-        incoming.setdefault(tgt, [])
-        if src not in incoming[tgt]:
-            incoming[tgt].append(src)
-    return {tgt: srcs for tgt, srcs in incoming.items() if len(srcs) >= 2}
+        incoming.setdefault(target, [])
+        if src not in incoming[target]:
+            incoming[target].append(src)
+    return {target: srcs for target, srcs in incoming.items() if len(srcs) >= 2}
 
-
+# invocations: [writer, writer, critic, writer]  →  [writer, critic, writer]
 def _extract_handoff_sequence(session: dict) -> list[str]:
     sequence: list[str] = []
 
-    invocations = session.get("agent_invocations", [])
+    invocations = session.get("agent_invocations") or session.get("invocations", [])
     if invocations:
         for inv in invocations:
             agent = inv["agent_name"]
@@ -76,18 +78,48 @@ def _extract_handoff_sequence(session: dict) -> list[str]:
     if handoffs:
         for hf in handoffs:
             src = hf["source_agent"]
-            tgt = hf["target_agent"]
+            target = hf["target_agent"]
             if not sequence or sequence[-1] != src:
                 sequence.append(src)
-            if not sequence or sequence[-1] != tgt:
-                sequence.append(tgt)
+            if not sequence or sequence[-1] != target:
+                sequence.append(target)
         return sequence
 
     return session.get("active_agents", [])
 
 
+def _trace_branch(
+    node: str,
+    adj: dict[str, list[str]],
+    visited: set[str],
+    fan_in: set[str],
+) -> list[str]:
+    """Follow a single branch linearly until a fan-in point, dead end, or fork.
+
+    Used to build sub-path lists inside parallel groups so that the full
+    structure  A → (B → D ∥ C → E) → F  is preserved rather than flattened.
+    """
+    branch: list[str] = []
+    current: str | None = node
+    while current is not None:
+        branch.append(current)
+        next_nodes = [
+            t for t in adj.get(current, [])
+            if t not in visited and t not in fan_in
+        ]
+        if len(next_nodes) == 1:
+            visited.add(next_nodes[0])
+            current = next_nodes[0]
+        else:
+            # Dead end, another fork, or converging into a fan-in point
+            break
+    return branch
+
+
 def _build_execution_flow(session: dict) -> list[Any]:
     handoff_adj = _build_handoff_graph(session)
+    # Pre-compute fan-in points so branch tracing can stop at convergence
+    fan_in: set[str] = set(_detect_fan_in(session).keys())
 
     all_sources = set()
     all_targets = set()
@@ -97,7 +129,7 @@ def _build_execution_flow(session: dict) -> list[Any]:
 
     starts = all_sources - all_targets
     if not starts:
-        invocations = session.get("agent_invocations", [])
+        invocations = session.get("agent_invocations") or session.get("invocations", [])
         if invocations:
             starts = {invocations[0]["agent_name"]}
         elif session.get("active_agents"):
@@ -119,22 +151,96 @@ def _build_execution_flow(session: dict) -> list[Any]:
         targets = handoff_adj.get(current, [])
 
         if len(targets) >= 2:
+            # Fan-out: trace each branch to its sub-path depth
             flow.append(current)
-            parallel = [t for t in targets if t not in visited]
-            if parallel:
-                flow.append(parallel)
-                for target in parallel:
+            branches: list[list[str]] = []
+            for target in targets:
+                if target not in visited:
                     visited.add(target)
-                for target in parallel:
-                    for next_target in handoff_adj.get(target, []):
-                        if next_target not in visited:
-                            queue.append(next_target)
+                    branch = _trace_branch(target, handoff_adj, visited, fan_in)
+                    branches.append(branch)
+                else:
+                    # Back-edge inside a parallel fan-out
+                    flow.append(target)
+            if branches:
+                flow.append(branches)  # list of lists → parallel sub-paths
+                # Resume BFS from successors of each branch tail
+                for branch in branches:
+                    last = branch[-1]
+                    for nxt in handoff_adj.get(last, []):
+                        if nxt not in visited:
+                            queue.append(nxt)
+
         elif len(targets) == 1:
             flow.append(current)
             if targets[0] not in visited:
                 queue.append(targets[0])
+            else:
+                # Bug 3 fix: back-edge (cycle closure) — annotate instead of silently drop
+                flow.append(targets[0])
         else:
+            # Terminal node: no outgoing edges
             flow.append(current)
+
+    # Handle disconnected subgraphs: any node that appeared in handoffs but
+    # was never reached by the BFS above gets its own component traced.
+    all_handoff_nodes = set(handoff_adj.keys())
+
+    # Build an invocation-order lookup so we pick the right component entry
+    # point (e.g. planner before executor in s6) instead of alphabetical order.
+    inv_seq = [inv["agent_name"] for inv in (session.get("agent_invocations") or session.get("invocations", []))]
+    seen_inv: set[str] = set()
+    inv_order: list[str] = []
+    for name in inv_seq:
+        if name not in seen_inv:
+            seen_inv.add(name)
+            inv_order.append(name)
+
+    def _pick_component_start(remaining_nodes: list[str]) -> str:
+        """Return the remaining node that appears earliest in the invocation
+        sequence; fall back to alphabetical order if none match."""
+        for name in inv_order:
+            if name in remaining_nodes:
+                return name
+        return remaining_nodes[0]
+
+    remaining = sorted(all_handoff_nodes - visited)
+    while remaining:
+        component_start = _pick_component_start(remaining)
+        flow.append("---")  # component separator
+        queue = [component_start]
+        while queue:
+            current = queue.pop(0)
+            if current in visited:
+                continue
+            visited.add(current)
+            targets = handoff_adj.get(current, [])
+            if len(targets) >= 2:
+                flow.append(current)
+                branches = []
+                for target in targets:
+                    if target not in visited:
+                        visited.add(target)
+                        branch = _trace_branch(target, handoff_adj, visited, fan_in)
+                        branches.append(branch)
+                    else:
+                        flow.append(target)  # back-edge
+                if branches:
+                    flow.append(branches)
+                    for branch in branches:
+                        last = branch[-1]
+                        for nxt in handoff_adj.get(last, []):
+                            if nxt not in visited:
+                                queue.append(nxt)
+            elif len(targets) == 1:
+                flow.append(current)
+                if targets[0] not in visited:
+                    queue.append(targets[0])
+                else:
+                    flow.append(targets[0])  # back-edge (was: `target` — NameError)
+            else:
+                flow.append(current)
+        remaining = sorted(all_handoff_nodes - visited)
 
     return flow
 
@@ -143,7 +249,13 @@ def _format_execution_flow(flow: list[Any]) -> str:
     parts = []
     for item in flow:
         if isinstance(item, list):
-            parts.append("(" + " ∥ ".join(item) + ")")
+            if item and isinstance(item[0], list):
+                # Bug 4 fix: parallel branches with sub-paths → (B → D ∥ C → E)
+                branch_strs = [" → ".join(b) for b in item]
+                parts.append("(" + " ∥ ".join(branch_strs) + ")")
+            else:
+                # Simple parallel group → (B ∥ C)
+                parts.append("(" + " ∥ ".join(item) + ")")
         else:
             parts.append(item)
     return " → ".join(parts)
@@ -176,7 +288,8 @@ def _find_cycles(sequence: list[str]) -> list[dict[str, Any]]:
                         "pattern": pattern,
                         "start_index": i,
                         "repetitions": reps,
-                        "total_agents_involved": pattern_len * reps,
+                        #"total_agents_involved": pattern_len * reps,
+                        "total_agents_involved": len(set(pattern)),
                     }
                 )
                 i = j
@@ -189,6 +302,14 @@ def _find_cycles(sequence: list[str]) -> list[dict[str, Any]]:
 def _find_structural_cycles(adj: dict[str, list[str]]) -> list[dict[str, Any]]:
     cycles: list[dict[str, Any]] = []
     seen_cycles: set[tuple[str, ...]] = set()
+
+    # Pre-pass: self-loops (A -> A).
+    # The main DFS requires len(path) > 1 to close a cycle, which can never
+    # be satisfied at the first hop when start == neighbor (path = [start]).
+    for node, neighbors in adj.items():
+        if node in neighbors:
+            cycles.append({"cycle": [node, node], "length": 1})
+            seen_cycles.add((node,))  # prevent the DFS from duplicating it
 
     for start in adj.keys():
         stack: list[tuple[str, list[str]]] = [(start, [start])]
@@ -240,7 +361,9 @@ def compute_session_loop_detection(agent_layer_result: dict, session_index: int 
         "session_id": session.get("session_id"),
         "handoff_sequence": sequence,
         "total_handoffs": total_handoffs,
-        "has_cycles": len(cycles) > 0 or len(structural_cycles) > 0,
+        "has_runtime_cycles":    len(cycles) > 0,
+        "has_structural_cycles": len(structural_cycles) > 0,
+        "has_cycles":            len(cycles) > 0 or len(structural_cycles) > 0,
         "cycle_count": len(cycles),
         "cycles": cycles,
         "structural_cycle_count": len(structural_cycles),
