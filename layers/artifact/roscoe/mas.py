@@ -124,7 +124,8 @@ def compute_mas_roscoe(
           + w3 * Feasibility (tool, system)
     """
     weights = weights or {"w1": 0.4, "w2": 0.4, "w3": 0.2}
-    agent_chains = build_agent_fact_chains(fact_table)
+    ignore_agents = kwargs.get("ignore_agents", ["research_team_query", "user", "human_proxy", "triage"])
+    agent_chains = build_agent_fact_chains(fact_table, ignore_agents=ignore_agents)
     
     if not agent_chains:
         return {"status": "no_agent_facts", "scores": {}}
@@ -172,7 +173,12 @@ def compute_mas_roscoe(
             "weighted_score": weighted_score,
             "consistency": consistency,
             "compliance": compliance,
-            "feasibility": feasibility
+            "feasibility": feasibility,
+            "flags": {
+                "consistency_status": _evaluate_threshold(consistency, "consistency"),
+                "compliance_status": _evaluate_threshold(compliance, "compliance"),
+                "feasibility_status": _evaluate_threshold(feasibility, "feasibility")
+            }
         }
 
     result["detail"]["per_agent_weighted"] = per_agent_results
