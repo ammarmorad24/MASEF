@@ -5,6 +5,7 @@ from layers.agents.metrics.message_manipulation import compute_session_message_m
 from layers.agents.metrics.network_influence import compute_session_network_influence
 from layers.agents.metrics.plan_adherence import compute_session_plan_adherence
 from layers.agents.metrics.information_diversity import compute_session_information_diversity
+from layers.agents.metrics.cras import compute_session_cras
 
 __all__ = [
     "compute_session_loop_detection",
@@ -15,4 +16,5 @@ __all__ = [
     "compute_session_network_influence",
     "compute_session_plan_adherence",
     "compute_session_information_diversity",
+    "compute_session_cras",
 ]

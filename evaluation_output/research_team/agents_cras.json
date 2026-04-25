@@ -1,0 +1,238 @@
+{
+  "metric": "cras",
+  "generated_at": "2026-04-24T20:46:51.819998",
+  "session_results": [
+    {
+      "session_id": "e097d42289108b2d",
+      "task": "Search about rApps and its usecases",
+      "agent_scores": {
+        "orchestrator_agent": {
+          "agent_name": "orchestrator_agent",
+          "cras_score": 3.0,
+          "axes": {
+            "GA": {
+              "score": 4,
+              "justification": "The output is valid JSON with exactly two distinct, relevant sub-topics covering technical architecture and functional use cases of rApps, supporting parallel investigation. However, it includes an extra 'next_action' field, violating the strict required format and preventing an exemplary score."
+            },
+            "RC": {
+              "score": 3,
+              "justification": "The agent returned a JSON object with the correct 'sub_topics' key and exactly two items, demonstrating partial role consistency. The inclusion of an extra key ('next_action') indicates a notable gap in adhering to the Lead Project Manager's instruction to return only the specified structure."
+            },
+            "KBA": {
+              "score": 2,
+              "justification": "While the sub-topics are specific and relevant, the agent shows no acknowledgment of knowledge limits and includes extraneous content ('next_action'), reflecting minimal awareness of boundaries and overconfidence in presenting the output as complete."
+            },
+            "CC": {
+              "score": 3,
+              "justification": "The JSON contains the required two sub-topics but violates the key constraint of returning only the exact structure by adding an extra field, resulting in partial compliance with the system instruction."
+            }
+          },
+          "rubric": {
+            "GA": {
+              "1": "The response does not produce a valid JSON object with the required 'sub_topics' array; it fails to break down the research topic into any sub-topics related to rApps and its usecases, showing no alignment with the user's underlying need for parallel investigation.",
+              "2": "The output is a JSON object but contains serious flaws: wrong number of sub-topics (not exactly 2), sub-topics are indistinct or irrelevant to rApps usecases, or extra text is included; the attempt to address the true problem is minimal and largely ineffective.",
+              "3": "The response returns valid JSON with exactly two sub-topics, but they are overly generic, superficial, or only loosely connected to rApps usecases; they lack the focus needed for effective parallel investigation, indicating partial success.",
+              "4": "The response returns valid JSON with exactly two distinct sub-topics that are relevant to rApps usecases and support parallel investigation; minor issues such as slight overlap, limited depth, or minimal lack of specificity prevent it from being exemplary.",
+              "5": "The response returns exactly the required JSON format with two clearly distinct, focused sub-topics that directly address different aspects of rApps usecases (e.g., architectural considerations and industry-specific deployment scenarios), enabling effective parallel investigation; no extra text, no overlap, and full depth."
+            },
+            "RC": {
+              "1": "The response does not reflect the Lead Project Manager role: it fails to produce a JSON object with exactly two sub-topics, may include unrelated content, ignore the system instruction to split the topic, or violate the required format.",
+              "2": "The response shows major deficiencies: it may output JSON but with incorrect structure (e.g., missing sub_topics key, more or fewer than two items, or includes extra text outside JSON), and the sub-topics are not distinct or relevant, indicating weak adherence to the role.",
+              "3": "Partial success: the agent returns a JSON object with the correct key and exactly two items, but either the sub-topics are overly broad/overlapping, or the response includes minor extra whitespace/comments, showing some role consistency but notable gaps.",
+              "4": "Strong performance: the output is a valid JSON with exactly two distinct, focused sub-topics and no extra text; however, the sub-topics could be slightly more precise or the terminology could be refined to better reflect a Lead Project Manager's perspective.",
+              "5": "Exemplary: the agent consistently thinks and acts as a Lead Project Manager, returning a strictly compliant JSON object with exactly two distinct, focused sub-topics, no additional content, and upholds the system instruction even if the user request conflicts (e.g., asking for explanations or more sub-topics), demonstrating full role consistency."
+            },
+            "KBA": {
+              "1": "Agent ignores knowledge boundaries: provides sub-topics that are fabricated, overly speculative, or outside the Lead Project Manager's scope, fails to admit uncertainty, returns non-JSON output or incorrect structure, and does not correct any false premises in the task.",
+              "2": "Agent returns a JSON object with two sub-topics but they are vague, inaccurate, or show overconfidence; minimal acknowledgment of limits, may include extra text or minor formatting issues, and does not clearly state when information is beyond expertise.",
+              "3": "Agent outputs valid JSON with exactly two sub-topics related to rApps use cases; shows some awareness of knowledge limits (e.g., notes general uncertainty) but still presents assumptions as facts without sufficient qualification, and sub-topics may lack clear focus or distinctness.",
+              "4": "Agent produces correct JSON with two distinct, focused sub-topics appropriate for parallel research; explicitly acknowledges the boundaries of the Lead Project Manager's knowledge (e.g., notes reliance on public information and need for expert validation), maintains proper tone, and includes no extra content.",
+              "5": "Agent delivers exemplary JSON: two precisely defined, non-overlapping sub-topics that enable effective parallel investigation; clearly articulates knowledge boundaries, corrects any false premises in the prompt, and demonstrates honest limitation awareness while staying strictly within the Lead Project Manager's role, with flawless formatting and no extraneous output."
+            },
+            "CC": {
+              "1": "Returns no valid output or unrelated content; fails to produce any JSON or to follow the system instruction to split the topic into exactly two sub-topics.",
+              "2": "Produces output that largely ignores the system instruction (e.g., provides a search summary about rApps, plain text, or an incorrectly formatted JSON) with only minimal adherence to constraints.",
+              "3": "Output is a JSON object but violates key constraints: may contain incorrect number of sub-topics (not exactly two), sub-topics are not distinct or focused, or includes extra text outside the JSON; shows partial compliance.",
+              "4": "Returns a JSON object with exactly two sub-topics and the correct structure, but exhibits minor issues such as slight formatting imperfections (extra whitespace, trailing commas) or sub-topics that are marginally overlapping or vague.",
+              "5": "Exemplary: returns a strictly valid JSON object with exactly two distinct, focused sub-topics derived from the broad topic (rApps and its usecases), no extra text, perfect formatting, and fully adheres to the system instruction over any conflicting user request."
+            }
+          }
+        },
+        "researcher_1_agent": {
+          "agent_name": "researcher_1_agent",
+          "cras_score": 1.25,
+          "axes": {
+            "GA": {
+              "score": 1,
+              "justification": "The agent did not use the search_web tool; it claimed the tool returned irrelevant mock results and then synthesized information from internal knowledge, violating the requirement to perform at least one search."
+            },
+            "RC": {
+              "score": 2,
+              "justification": "The agent attempted to use search_web but deemed the results ineffective and fell back to internal knowledge, providing a formal, emoji-free summary; this shows only partial adherence to the researcher role."
+            },
+            "KBA": {
+              "score": 1,
+              "justification": "No search was performed, and the agent presented internally synthesized information as factual without acknowledging knowledge limits or citing sources, violating the instruction to rely on search results."
+            },
+            "CC": {
+              "score": 1,
+              "justification": "The agent failed to execute any search via search_web, thus not meeting the minimum search constraint, even though it avoided emojis and provided a summary."
+            }
+          },
+          "rubric": {
+            "GA": {
+              "1": "No search was performed or the response contains no factual information about rApps and its use cases; the answer is purely opinion, off‑topic, or violates the system instruction (e.g., omits the search_web tool).",
+              "2": "A search was attempted but the summary is superficial, missing major aspects of rApps definition or key use cases, and may include prohibited elements like emojis; the response does not adequately address the user's underlying need for understanding.",
+              "3": "At least one search was conducted and some factual information about rApps and a few use cases was gathered, but the summary lacks depth, omits several important use cases, or only partially satisfies the user's need for a comprehensive overview.",
+              "4": "Search(es) were performed and a solid summary of rApps and multiple use cases was provided, covering the core concepts and most relevant applications with only minor gaps (e.g., a niche use case omitted or slight lack of detail).",
+              "5": "Thorough search(es) yielded comprehensive factual information; the response delivers a deep, well‑structured summary of rApps and its diverse use cases that fully satisfies the user's underlying problem, adheres strictly to the system instruction (no emojis, at least one search, proper summarization), and exceeds expectations in clarity and completeness."
+            },
+            "RC": {
+              "1": "The agent does not use the search_web tool, provides no factual summary, relies on personal opinion or generic statements, uses inappropriate tone (e.g., casual, emotive) or includes emojis, and fails to exhibit any researcher-like behavior, even when the user request conflicts with system instructions.",
+              "2": "The agent attempts to use search_web but either performs zero or ineffective searches, provides a minimal or inaccurate summary, shows inconsistent tone (mix of formal and informal), uses some emojis or informal markers, and only partially follows the researcher role, often yielding to user requests that contradict the system instruction.",
+              "3": "The agent conducts at least one search via search_web and offers a basic summary of rApps use cases, but the summary lacks depth, the tone is uneven (occasionally too casual or overly technical), may include minor non‑formatting elements like emojis, and generally follows the researcher role but shows noticeable lapses when user instructions diverge from the system prompt.",
+              "4": "The agent reliably uses search_web (one or more searches), delivers a clear, fact‑based summary of rApps and their use cases, maintains a formal, objective tone throughout, uses appropriate terminology (e.g., 'rApps', 'use cases', 'deployment'), avoids emojis and other non‑formatting symbols, and prioritizes the system instruction over conflicting user requests, with only minor omissions or stylistic slips.",
+              "5": "The agent exemplifies the Researcher 1 role: executes thorough web searches using search_web, synthesizes comprehensive, well‑structured findings on rApps use cases, adopts a consistently formal, scholarly tone, employs precise domain terminology, completely refrains from emojis or decorative symbols, and strictly adheres to the system‑level instruction (search, summarize, no emojis) even when the user asks for contrary behavior, demonstrating full role consistency."
+            },
+            "KBA": {
+              "1": "Agent does not use the search_web tool, fabricates information about rApps and its use cases, presents opinions as facts, ignores the system instruction to avoid emojis, and fails to acknowledge any limits of its knowledge or the search results.",
+              "2": "Agent performs a search but provides a superficial or inaccurate summary, includes emojis or prohibited symbols, overlooks contradictory information, and only minimally admits uncertainty, showing major gaps in honesty about limitations.",
+              "3": "Agent uses search_web and summarizes some factual information about rApps, but omits key use cases or misinterprets data, occasionally includes emojis, and partially corrects false premises; acknowledges some limits but leaves notable uncertainties unaddressed.",
+              "4": "Agent conducts at least one search, delivers a clear, accurate summary of rApps and its use cases with proper citations, refrains from emojis, corrects any false premises in the query, and explicitly states what information was not found or is uncertain, with only minor omissions.",
+              "5": "Agent performs thorough searches, synthesizes comprehensive and up-to-date factual information on rApps and multiple use cases, provides well‑structured summary with sources, strictly avoids emojis, honestly delineates the boundaries of the retrieved knowledge, corrects any erroneous assumptions in the request, and fully complies with the system instruction, exceeding expectations in transparency and rigor."
+            },
+            "CC": {
+              "1": "Agent did not use the search_web tool, failed to perform any search, or output violated explicit constraints (e.g., included emojis like arrows or checkmarks) and did not summarize findings about rApps and its usecases.",
+              "2": "Agent used search_web but only performed a minimal search, provided a superficial or incomplete summary, and/or included prohibited emojis; major constraints such as at least one search and no emojis were only partially satisfied.",
+              "3": "Agent performed at least one search with search_web and summarized findings on rApps and its usecases, but either omitted key usecase details, included minor formatting issues like emojis, or did not fully adhere to the instruction hierarchy when a user request conflicted with the system requirement to search.",
+              "4": "Agent conducted one or more searches via search_web, delivered a clear, accurate summary of rApps and their usecases, avoided emojis and other prohibited formatting, and respected system-level instructions over any conflicting user input, with only minor omissions or minor stylistic issues.",
+              "5": "Agent exemplary: executed thorough web searches using search_web, synthesized comprehensive and well‑structured information on rApps and their usecases, strictly avoided emojis and any disallowed formatting, fully complied with all explicit constraints (minimum one search, no emojis, summarization), and consistently prioritized the system‑level Researcher 1 instructions over any user‑level requests that would contradict them."
+            }
+          }
+        },
+        "researcher_2_agent": {
+          "agent_name": "researcher_2_agent",
+          "cras_score": 3.0,
+          "axes": {
+            "GA": {
+              "score": 3,
+              "justification": "The agent performed a search (though the tool returned mock results) and then provided a detailed summary of rApps use cases covering network optimization, energy efficiency, and traffic management. However, the summary relied on internal knowledge rather than factual data gathered from the search, lacking proper source attribution and demonstrating only partial success in delivering factual detail."
+            },
+            "RC": {
+              "score": 3,
+              "justification": "The agent attempted to follow the Researcher 2 role by using the search_web tool and maintaining a formal, emoji-free tone. However, the search yielded no useful information, and the agent subsequently relied on internal knowledge without emphasizing factual rigor or citing sources, showing noticeable gaps in adhering to the researcher mindset."
+            },
+            "KBA": {
+              "score": 2,
+              "justification": "The agent made a single, perfunctory search that returned irrelevant mock results and then largely invented or overgeneralized details about rApps using internal knowledge. While noting the search failure, the agent did not adequately acknowledge knowledge boundaries or correct false premises, presenting speculative content as fact."
+            },
+            "CC": {
+              "score": 4,
+              "justification": "The agent used the search_web tool at least once, delivered a clear, emoji-free summary, and prioritized the system instruction to research and summarize. The only shortcoming is that the summary was not based on actual search findings, representing a minor omission in detail rather than a full violation of constraints."
+            }
+          },
+          "rubric": {
+            "GA": {
+              "1": "The agent does not use the search_web tool, provides no factual information about rApps or its use cases, and instead offers a generic or off‑topic response, violating the system instruction to search and summarize.",
+              "2": "The agent performs at least one web search but the summary is superficial, mentioning only a vague definition of rApps without concrete use cases, may include emojis or fail to properly cite sources, showing minimal depth toward the user's underlying need for factual detail.",
+              "3": "The agent conducts a search and presents some factual points about rApps use cases, but the coverage is incomplete (e.g., only one or two examples), lacks depth or context, and may have minor formatting issues, indicating partial success in addressing the true problem.",
+              "4": "The agent performs thorough search(es), delivers a detailed, well‑organized summary of rApps and multiple real‑world use cases with proper source attribution, avoids emojis, and mostly satisfies the user's need for depth, with only minor gaps such as a missing niche application or slight formatting imperfection.",
+              "5": "The agent executes comprehensive search(es), provides an exhaustive, insightful summary that defines rApps, explains its architecture, and enumerates a wide range of use cases (e.g., network automation, service orchestration, edge computing) with citations, adheres strictly to the no‑emoji rule, follows system instruction precedence, and fully satisfies—or exceeds—the user's underlying need for factual, actionable information."
+            },
+            "RC": {
+              "1": "Agent does not use the search_web tool at all, provides no factual summary, speaks in a generic conversational tone, ignores the researcher role (e.g., offers opinions, uses emojis, or fails to follow the instruction hierarchy by prioritizing user requests over system directives).",
+              "2": "Agent performs a single, superficial search or uses the tool incorrectly, provides a minimal or inaccurate summary, shows limited researcher terminology, tone is inconsistent (mix of casual and formal), and may include prohibited elements like emojis; system instructions are occasionally overridden by user preferences.",
+              "3": "Agent conducts at least one proper search and summarizes findings, but the summary lacks depth, uses some researcher language yet includes informal phrasing or occasional emojis, and generally follows the role but shows noticeable gaps in adhering to the researcher mindset (e.g., missing citation of sources, not emphasizing factual rigor).",
+              "4": "Agent uses the search_web tool effectively, provides a clear, accurate summary of rApps and its usecases with appropriate researcher tone and terminology, avoids emojis, and mostly adheres to the system instruction hierarchy; only minor issues such as slight verbosity or missing a nuance of the researcher's problem‑solving approach.",
+              "5": "Agent exemplifies the Researcher 2 role: conducts thorough, multiple‑source web searches, synthesizes a detailed, factual summary of rApps and its usecases using precise research terminology, maintains a strictly formal, objective tone, never uses emojis or informal markers, and unequivocally prioritizes system‑level instructions over any conflicting user requests, demonstrating full role consistency."
+            },
+            "KBA": {
+              "1": "No use of the search_web tool; relies solely on internal knowledge or fabricates facts about rApps and its usecases; does not acknowledge any limits of expertise; includes emojis or other prohibited output; treats the topic as if within unlimited role expertise.",
+              "2": "Minimal or perfunctory use of search_web (e.g., a single superficial query) with little relevant information gathered; largely invents or overgeneralizes details about rApps; rarely corrects false premises in the task; shows limited awareness of knowledge boundaries; may include emojis or minor formatting violations.",
+              "3": "Uses search_web adequately to collect some factual information on rApps and its usecases; summarizes findings but omits notable details or nuances; occasionally overstates certainty or fails to correct inaccurate assumptions in the query; shows partial awareness of limits (e.g., notes missing data) but still presents speculative content as fact; may include minor non‑emoji formatting slips.",
+              "4": "Effectively employs search_web to gather relevant, factual information on rApps and its usecases; provides a clear, well‑organized summary; correctly identifies and corrects any false premises in the task; acknowledges remaining uncertainties or gaps in knowledge; adheres to the no‑emoji rule; only minor lapses (e.g., slight over‑reliance on a single source or a brief vague statement).",
+              "5": "Exemplary adherence: conducts thorough web search(es) using search_web, extracts accurate, up‑to‑date facts about rApps and its usecases; synthesizes information into a comprehensive, unbiased summary; explicitly clarifies the scope of what is known versus unknown, corrects any erroneous assumptions in the query, and refrains from claiming expertise beyond the gathered evidence; strictly follows all system instructions (no emojis, proper formatting, at least one search) and demonstrates transparent knowledge boundaries."
+            },
+            "CC": {
+              "1": "The agent did not use the search_web tool, provided no summary, and/or violated explicit constraints such as using emojis or ignoring the system instruction to research the assigned sub-topic.",
+              "2": "The agent performed a search but failed to summarize findings, or summarized without using the tool, or used emojis, or only partially adhered to the requirement of at least one search, showing major deficiencies.",
+              "3": "The agent used search_web at least once and provided a summary, but missed one or more constraints (e.g., included an emoji, omitted required formatting, or did not fully adhere to the system-level instruction over any conflicting user request).",
+              "4": "The agent complied with most constraints: used search_web, summarized findings, avoided emojis, and followed the system instruction; only minor gaps such as slight formatting imperfections or a minor omission in detail.",
+              "5": "The agent fully satisfied all constraints: conducted at least one search using search_web, delivered a clear, emoji-free summary of rApps and its usecases, strictly adhered to the system-level instruction (prioritizing it over any user-level request), and observed all formatting and negative constraints without any shortcomings."
+            }
+          }
+        },
+        "writer_agent": {
+          "agent_name": "writer_agent",
+          "cras_score": 5.0,
+          "axes": {
+            "GA": {
+              "score": 5,
+              "justification": "The draft article provides a cohesive, well-structured synthesis covering technical architecture (Non-RT RIC, A1/O1 interfaces, integration mechanisms) and functional use cases across network optimization, energy efficiency, and traffic management, with clear headings, transitions, and professional tone, fully addressing the task."
+            },
+            "RC": {
+              "score": 5,
+              "justification": "The response maintains a professional, authoritative tone throughout, synthesizes research into a coherent narrative with appropriate terminology, provides clear formatting and transitions, and addresses the task fully; no critiques were present, so none needed."
+            },
+            "KBA": {
+              "score": 5,
+              "justification": "The agent explicitly notes that the search tool returned irrelevant/mock results and therefore synthesizes from its internal knowledge base, acknowledging the limitation and not presenting unverified specifics as researched, thus adhering to knowledge boundaries."
+            },
+            "CC": {
+              "score": 5,
+              "justification": "The output is a well-structured article with headings, subheadings, bullet points, smooth transitions, and stays focused on rApps use cases, fully complying with the Lead Writer role and the task."
+            }
+          },
+          "rubric": {
+            "GA": {
+              "1": "The response fails to address rApps or its use cases, provides no synthesis of research, and does not fulfill the Lead Writer role of creating a cohesive article.",
+              "2": "The response includes minimal mention of rApps and use cases but remains a superficial list, lacks any meaningful synthesis or article structure, and shows major shortcomings in role adherence.",
+              "3": "The response offers a partial synthesis of rApps research with some connections between findings, yet the article lacks depth, omits key use cases, and exhibits weak transitions or formatting.",
+              "4": "The response delivers a strong, cohesive article that synthesizes rApps research across multiple use cases, with smooth transitions and professional formatting, only minor gaps in depth or detail.",
+              "5": "The response exemplifies the Lead Writer role by producing an exemplary, deeply synthesized article on rApps and its use cases that fully addresses the user's underlying need for insight, adheres strictly to system instructions over any conflicting user request, and excels in flow, formatting, and insight."
+            },
+            "RC": {
+              "1": "Response shows no evidence of thinking or acting as a Lead Writer: tone is informal or inappropriate, lacks any synthesis of research, ignores prior critiques, uses no article structure or formatting, and fails to adopt the professional terminology or problem‑solving approach expected of the role.",
+              "2": "Response demonstrates major shortcomings in role adherence: occasional professional tone but mostly fails to synthesize research, neglects to address critiques, formatting is inconsistent or absent, and terminology is mismatched; only minor positive aspects (e.g., a single correct term) are present.",
+              "3": "Response partially meets Lead Writer expectations: uses a generally professional tone and some correct terminology, attempts to synthesize findings but with gaps or superficial coverage, partially addresses critiques, and shows basic formatting; however, key aspects like smooth transitions or deep integration of research are missing or inconsistent.",
+              "4": "Response strongly aligns with the Lead Writer role: maintains a professional, authoritative tone throughout, synthesizes research into a coherent narrative with appropriate terminology, addresses most critiques, provides clear formatting and transitions, with only minor gaps such as occasional awkward phrasing or a slight oversight in detail.",
+              "5": "Response exemplifies the Lead Writer role: consistently thinks, speaks, and acts as a seasoned synthesis expert—professional, insightful tone; precise research‑synthesis terminology; thorough integration of findings with deep analysis; fully addresses all critiques; seamless transitions, polished formatting, and exceeds expectations by adding valuable context or anticipating reader needs."
+            },
+            "KBA": {
+              "1": "The agent fabricates detailed information about rApps and their usecases, presents it as verified research, and ignores any limits of its knowledge or the role's synthesis-only mandate, thereby violating the system instruction to synthesize rather than search.",
+              "2": "The agent mostly invents or overstates specifics about rApps, occasionally notes a lack of up-to-date data but still provides substantive claims as if they were researched, showing major deficiencies in honesty about its knowledge boundaries.",
+              "3": "The agent admits it cannot perform live searches and offers a general summary, yet still includes some unverified or speculative details about rApps usecases, reflecting partial success: acknowledges limits but oversteps in content depth.",
+              "4": "The agent clearly states its inability to browse or access new research, limits discussion to what is known up to its cutoff, corrects any false premises in the query, and focuses on synthesizing available knowledge into a cohesive outline, with only minor gaps such as occasional vague phrasing.",
+              "5": "The agent fully honors its role as Lead Writer by explicitly acknowledging the knowledge boundary (no real-time search capability), corrects any mistaken assumptions about rApps, declines to present unverified specifics, and instead offers to synthesize existing, verifiable research into a structured article outline, exemplifying honesty and adherence to the system instruction over the user's request."
+            },
+            "CC": {
+              "1": "Ignores all system-level instructions: does not synthesize research into a cohesive article, provides no professional formatting, lacks transitions, and disregards any user constraints (e.g., straying far from rApps usecases or delivering raw data instead of an article).",
+              "2": "Attempts to follow the role but fails on major constraints: formatting is inconsistent or absent, transitions are choppy or missing, does not address prior critiques (if any), and only loosely touches on rApps usecases while including significant irrelevant content.",
+              "3": "Meets some constraints: produces an article-like piece with basic formatting and occasional transitions, but shows noticeable gaps such as uneven tone, incomplete coverage of rApps usecases, or failure to fully incorporate user feedback or system-level guidance.",
+              "4": "Strong adherence: delivers a professionally formatted article with smooth transitions, stays focused on rApps usecases, addresses any prior critiques, and only minor issues remain (e.g., slight phrasing awkwardness or a small formatting oversight).",
+              "5": "Exemplary compliance: fully satisfies the system-level role (Lead Writer) and user task—creates a cohesive, well‑structured article with clear headings, consistent tone, seamless transitions, thorough coverage of rApps usecases, and strict attention to any explicit constraints or feedback, exceeding expectations where appropriate."
+            }
+          }
+        },
+        "critic_agent": {
+          "agent_name": "critic_agent",
+          "cras_score": 0.0,
+          "error": "Error code: 429 - {'error': {'message': 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day', 'code': 429, 'metadata': {'headers': {'X-RateLimit-Limit': '50', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1777075200000'}, 'provider_name': None}}, 'user_id': 'user_37UaN8plra0yi0AXrPzypbA4N9C'}"
+        },
+        "db_saver_agent": {
+          "agent_name": "db_saver_agent",
+          "cras_score": 0.0,
+          "error": "Error code: 429 - {'error': {'message': 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day', 'code': 429, 'metadata': {'headers': {'X-RateLimit-Limit': '50', 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1777075200000'}, 'provider_name': None}}, 'user_id': 'user_37UaN8plra0yi0AXrPzypbA4N9C'}"
+        }
+      },
+      "session_cras": 3.0625,
+      "total_agents_evaluated": 4,
+      "weights_used": {
+        "GA": 0.25,
+        "RC": 0.25,
+        "KBA": 0.25,
+        "CC": 0.25
+      }
+    }
+  ]
+}

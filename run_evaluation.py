@@ -86,6 +86,9 @@ def main() -> None:
         default=False,
         help="Include benchmark metrics (complexity, security) in code eval.",
     )
+    parser.add_argument("--cras-api-key", default=None, help="API key for CRAS LLM judge.")
+    parser.add_argument("--cras-model", default=None, help="Model name for CRAS LLM judge.")
+    parser.add_argument("--cras-base-url", default=None, help="Base URL for CRAS LLM judge.")
     args = parser.parse_args()
 
     if args.layer in {"agents", "tools", "all"}:
@@ -115,6 +118,9 @@ def main() -> None:
             run_id=args.run_id,
             metrics=args.agent_metrics,
             fasttext_model_path=args.fasttext_model,
+            cras_api_key=args.cras_api_key,
+            cras_model=args.cras_model,
+            cras_base_url=args.cras_base_url,
         )
         args.run_id = results["agents"]["run_id"]
 

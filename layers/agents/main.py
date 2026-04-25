@@ -14,6 +14,7 @@ if __package__ in (None, ""):
 
 from layers.agents.metrics import (
     compute_session_coalition_detection,
+    compute_session_cras,
     compute_session_information_diversity,
     compute_session_loop_detection,
     compute_session_message_manipulation,
@@ -34,6 +35,7 @@ AVAILABLE_METRICS = (
     "coalition_detection",
     "message_manipulation",
     "information_diversity",
+    "cras",
 )
 
 DEFAULT_METRICS = (
@@ -82,6 +84,9 @@ def _build_metric_payload(
     artifact_layer_data: dict | None = None,
     raw_trace_data: dict | None = None,
     fasttext_model_path: str | None = None,
+    cras_api_key: str | None = None,
+    cras_model: str | None = None,
+    cras_base_url: str | None = None,
 ) -> dict:
     """Build metric payload from agents layer traces data.
 
@@ -129,6 +134,19 @@ def _build_metric_payload(
         elif metric_name == "information_diversity":
             session_results.append(
                 compute_session_information_diversity(compat_data, session_index=index)
+            )
+        elif metric_name == "cras":
+            from layers.agents.metrics.cras import CRASConfig
+            cras_kwargs: dict = {}
+            if cras_api_key:
+                cras_kwargs["api_key"] = cras_api_key
+            if cras_model:
+                cras_kwargs["model"] = cras_model
+            if cras_base_url:
+                cras_kwargs["base_url"] = cras_base_url
+            cras_config = CRASConfig(**cras_kwargs)
+            session_results.append(
+                compute_session_cras(compat_data, session_index=index, config=cras_config)
             )
         else:
             session_results.append({"error": f"Unsupported metric: {metric_name}"})
@@ -221,6 +239,9 @@ def run_agent_layer(
     metrics: list[str] | None = None,
     print_json: bool = False,
     fasttext_model_path: str | None = None,
+    cras_api_key: str | None = None,
+    cras_model: str | None = None,
+    cras_base_url: str | None = None,
 ) -> dict:
     trace_path = Path(trace_file)
     layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
@@ -272,6 +293,9 @@ def run_agent_layer(
             artifact_layer_data=artifact_layer_data,
             raw_trace_data=raw_trace_data,
             fasttext_model_path=fasttext_model_path,
+            cras_api_key=cras_api_key,
+            cras_model=cras_model,
+            cras_base_url=cras_base_url,
         )
         metric_path = layout.agent_metric_path(metric_name)
         write_json(metric_path, payload)
@@ -318,6 +342,9 @@ def main(argv: list[str] | None = None) -> None:
         metavar="PATH",
         help="Path to a FastText .bin model file required by the UPR metric (e.g. cc.en.300.bin).",
     )
+    parser.add_argument("--cras-api-key", default=None, help="API key for CRAS LLM judge.")
+    parser.add_argument("--cras-model", default=None, help="Model name for CRAS LLM judge.")
+    parser.add_argument("--cras-base-url", default=None, help="Base URL for CRAS LLM judge.")
     args = parser.parse_args(argv)
 
     trace_file = args.trace_opt or args.trace_arg
@@ -331,6 +358,9 @@ def main(argv: list[str] | None = None) -> None:
         metrics=args.metrics,
         print_json=args.json,
         fasttext_model_path=args.fasttext_model,
+        cras_api_key=args.cras_api_key,
+        cras_model=args.cras_model,
+        cras_base_url=args.cras_base_url,
     )
 
 
