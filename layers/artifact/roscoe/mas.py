@@ -37,6 +37,7 @@ def _extract_name(source: str, source_type: str) -> str:
 
 def build_agent_fact_chains(
     fact_table: Dict[str, Any],
+    ignore_agents: Optional[List[str]] = None,
 ) -> List[AgentFactChain]:
     agent_facts_map = defaultdict(list)
     agent_steps = {}
@@ -75,7 +76,11 @@ def build_agent_fact_chains(
     global_system = system_facts_map.get("global", [])
 
     # Sort agents chronologically to build cumulative downstream context
-    sorted_agents = sorted(agent_facts_map.keys(), key=lambda a: agent_steps.get(a, 0))
+    _ignore = set(ignore_agents or [])
+    sorted_agents = sorted(
+        [a for a in agent_facts_map if a not in _ignore],
+        key=lambda a: agent_steps.get(a, 0),
+    )
     cumulative_upstream_facts = []
 
     for agent_name in sorted_agents:

@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from torch.cuda.amp import autocast
+from torch.amp import autocast
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
@@ -137,7 +137,7 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    with autocast():
+                    with autocast('cuda'):
                         logits = model(**enc).logits.float()
                 else:
                     logits = model(**enc).logits
