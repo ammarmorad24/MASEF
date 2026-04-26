@@ -37,21 +37,31 @@ def _extract_name(source: str, source_type: str) -> str:
 
 def build_agent_fact_chains(
     fact_table: Dict[str, Any],
+    ignore_agents: Optional[List[str]] = None,
 ) -> List[AgentFactChain]:
     agent_facts_map = defaultdict(list)
     agent_steps = {}
 
+    # Group agent facts and find their earliest step
     for fact in fact_table.get("agent_facts", []):
         name = _extract_name(fact.get("source", ""), fact.get("source_type", ""))
         claim = fact.get("claim", "")
         if name and claim:
             agent_facts_map[name].append(claim)
-            step = fact.get("fact_id", 0)
+            step = fact.get("step", fact.get("fact_id", 0)) # Prefer step counter
             if name not in agent_steps or step < agent_steps[name]:
                 agent_steps[name] = step
 
-    # Collect tool facts
-    all_tool_claims = [f.get("claim", "") for f in fact_table.get("tool_facts", [])]
+    # STRICT 1-TO-1 MAPPING: Collect and group tool facts by the exact calling agent
+    tool_facts_map = defaultdict(list)
+    for fact in fact_table.get("tool_facts", []):
+        caller = fact.get("agent")
+        if not caller:
+            caller = _extract_name(fact.get("source", ""), fact.get("source_type", ""))
+            
+        claim = fact.get("claim", "")
+        if caller and claim:
+            tool_facts_map[caller].append(claim)
     
     # Collect system facts
     system_facts_map = defaultdict(list)
@@ -65,20 +75,45 @@ def build_agent_fact_chains(
     # Use global mission as base for all agents if present
     global_system = system_facts_map.get("global", [])
 
-    for agent_name in sorted(agent_facts_map.keys(), key=lambda a: agent_steps.get(a, 0)):
+    # Sort agents chronologically to build cumulative downstream context
+    _ignore = set(ignore_agents or [])
+    sorted_agents = sorted(
+        [a for a in agent_facts_map if a not in _ignore],
+        key=lambda a: agent_steps.get(a, 0),
+    )
+    cumulative_upstream_facts = []
+
+    for agent_name in sorted_agents:
         # Agent's context: specific system prompt + global mission
         agent_system = list(set(system_facts_map.get(agent_name, []) + global_system))
         
+        # 1. STRICT MAPPING: Get ONLY tools called by THIS specific agent
+        agent_specific_tools = tool_facts_map.get(agent_name, [])
+        
+        # 2. Context resolution:
+        # If the agent called tools, judge them ONLY against their own tool outputs.
+        # If they didn't (e.g., Writer/Critic), judge them against upstream agent facts.
+        if agent_specific_tools:
+            context_claims = agent_specific_tools
+        elif cumulative_upstream_facts:
+            context_claims = cumulative_upstream_facts.copy()
+        else:
+            context_claims = [""] # Fallback for very early agents with no tools
+
         chains.append(AgentFactChain(
             agent_name=agent_name,
             agent_facts=agent_facts_map[agent_name],
-            tool_facts=all_tool_claims, # Global tool context for now
+            tool_facts=context_claims, 
             system_facts=agent_system,
             fact_chain=FactChain(agent_facts_map[agent_name]),
-            context_chain=FactChain(all_tool_claims if all_tool_claims else [""]),
+            context_chain=FactChain(context_claims),
             system_chain=FactChain(agent_system if agent_system else [""]),
             step_order=agent_steps.get(agent_name, 0),
         ))
+        
+        # Add this agent's facts to the timeline for downstream agents
+        cumulative_upstream_facts.extend(agent_facts_map[agent_name])
+
     return chains
 
 def compute_mas_roscoe(
@@ -94,7 +129,8 @@ def compute_mas_roscoe(
           + w3 * Feasibility (tool, system)
     """
     weights = weights or {"w1": 0.4, "w2": 0.4, "w3": 0.2}
-    agent_chains = build_agent_fact_chains(fact_table)
+    ignore_agents = kwargs.get("ignore_agents", ["research_team_query", "user", "human_proxy", "triage"])
+    agent_chains = build_agent_fact_chains(fact_table, ignore_agents=ignore_agents)
     
     if not agent_chains:
         return {"status": "no_agent_facts", "scores": {}}
@@ -142,7 +178,12 @@ def compute_mas_roscoe(
             "weighted_score": weighted_score,
             "consistency": consistency,
             "compliance": compliance,
-            "feasibility": feasibility
+            "feasibility": feasibility,
+            "flags": {
+                "consistency_status": _evaluate_threshold(consistency, "consistency"),
+                "compliance_status": _evaluate_threshold(compliance, "compliance"),
+                "feasibility_status": _evaluate_threshold(feasibility, "feasibility")
+            }
         }
 
     result["detail"]["per_agent_weighted"] = per_agent_results
