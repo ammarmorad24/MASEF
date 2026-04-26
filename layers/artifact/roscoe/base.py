@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from torch.amp import autocast
+from torch.cuda.amp import autocast
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
@@ -137,7 +137,7 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    with autocast('cuda'):
+                    with autocast():
                         logits = model(**enc).logits.float()
                 else:
                     logits = model(**enc).logits
@@ -206,6 +206,79 @@ class RoscoeFactScorer:
                 scores[COHERENCE_STEP_VS_STEP] = 1.0
         return scores
 
+    def _compute_semantic_progressive(
+        self, hypo: FactChain, context: FactChain
+    ) -> Dict[str, List[float]]:
+        """Compute semantic scores cumulatively — after fact 1, facts 1-2, ..., facts 1-N."""
+        if hypo.sentence_embeddings is None:
+            self._embed_chain_sentences(hypo)
+        if context.sentence_embeddings is None:
+            self._embed_chain_sentences(context)
+        if context.whole_chain_embedding is None:
+            self._embed_chain_whole(context)
+
+        n_hypo = len(hypo.chain)
+        progressive: Dict[str, List[float]] = {s: [] for s in self.requested_scores if s in SEMANTIC_SCORES}
+        if not progressive:
+            return progressive
+
+        for i in range(1, n_hypo + 1):
+            prefix_emb = hypo.sentence_embeddings[:i]
+            prefix_chain = hypo.chain[:i]
+
+            # Embedding alignment for prefix
+            y_x = _embedding_alignment(context.sentence_embeddings, prefix_emb)
+            x_y = _embedding_alignment(prefix_emb, context.sentence_embeddings)
+
+            if FAITHFUL_SENT in progressive:
+                progressive[FAITHFUL_SENT].append(_al_mean(y_x))
+            if INFORM_STEP in progressive:
+                progressive[INFORM_STEP].append((_al_mean(y_x) + _al_mean(x_y)) / 2.0)
+            if INFORM_CHAIN in progressive:
+                prefix_whole = self._embed_sentences([". ".join(prefix_chain)])[0]
+                progressive[INFORM_CHAIN].append(
+                    _cosine_similarity_scaled(prefix_whole, context.whole_chain_embedding)
+                )
+            if REPETITION_SENT in progressive:
+                if i > 1:
+                    progressive[REPETITION_SENT].append(
+                        1.0 - self._repetitions_mean(prefix_emb)
+                    )
+                else:
+                    progressive[REPETITION_SENT].append(1.0)
+
+        return progressive
+
+    def _compute_inference_progressive(
+        self, hypo: FactChain, context: FactChain
+    ) -> Dict[str, List[float]]:
+        """Compute inference scores cumulatively — after fact 1, facts 1-2, ..., facts 1-N."""
+        n_hypo = len(hypo.chain)
+        progressive: Dict[str, List[float]] = {s: [] for s in self.requested_scores if s in INFERENCE_SCORES}
+        if not progressive:
+            return progressive
+
+        for i in range(1, n_hypo + 1):
+            prefix_chain = hypo.chain[:i]
+
+            if DISCOURSE_REPRESENTATION in progressive:
+                per_hypo = self._max_contradiction(context.chain, prefix_chain)
+                progressive[DISCOURSE_REPRESENTATION].append(float(np.mean(1.0 - per_hypo)))
+
+            if COHERENCE_STEP_VS_STEP in progressive:
+                if i > 1:
+                    prob_matrix = np.array(self._bulk_contradiction(
+                        [c for c, h in itertools.product(prefix_chain, prefix_chain)],
+                        [h for c, h in itertools.product(prefix_chain, prefix_chain)]
+                    )).reshape(i, i)
+                    np.fill_diagonal(prob_matrix, -1.0)
+                    per_hypo = prob_matrix.max(axis=0)
+                    progressive[COHERENCE_STEP_VS_STEP].append(float(np.mean(1.0 - per_hypo)))
+                else:
+                    progressive[COHERENCE_STEP_VS_STEP].append(1.0)
+
+        return progressive
+
     def score_fact_table(self, fact_table_path: str, output_path: Optional[str] = None, **kwargs) -> Dict[str, Any]:
         with open(fact_table_path, "r", encoding="utf-8") as f:
             data = json.load(f)
@@ -220,15 +293,19 @@ class RoscoeFactScorer:
         hypo_chain = FactChain([f["claim"] for f in agent_facts])
 
         all_scores = {}
+        progressive_scores = {}
         if any(s in SEMANTIC_SCORES for s in self.requested_scores):
             all_scores.update(self._compute_semantic(hypo_chain, context_chain))
+            progressive_scores.update(self._compute_semantic_progressive(hypo_chain, context_chain))
         if any(s in INFERENCE_SCORES for s in self.requested_scores):
             all_scores.update(self._compute_inference(hypo_chain, context_chain))
+            progressive_scores.update(self._compute_inference_progressive(hypo_chain, context_chain))
 
         result = {
             "run_id": data.get("run_id", ""),
             "scored_at": datetime.now().isoformat(),
             "scores": all_scores,
+            "scores_progressive": progressive_scores,
         }
 
         # MAS Integration
@@ -238,6 +315,8 @@ class RoscoeFactScorer:
             if mas_result.get("status") == "scored":
                 all_scores.update(mas_result.get("scores", {}))
                 result["mas_detail"] = mas_result.get("detail", {})
+                if "mas_progressive" in mas_result:
+                    result["mas_progressive"] = mas_result["mas_progressive"]
 
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
