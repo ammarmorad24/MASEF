@@ -710,8 +710,34 @@ class ArtifactLayerParser:
                                 )
                         if text_parts or thinking_parts:
                             return "\n\n".join(text_parts), "\n\n".join(thinking_parts)
-                    elif content:
-                        return str(content), ""
+                    else:
+                        if content:
+                            text_parts.append(str(content))
+                        
+                        # Extract tool calls which might be in kwargs directly or inside additional_kwargs
+                        kwargs_dict = msg.get("kwargs", {})
+                        tool_calls = kwargs_dict.get("tool_calls", [])
+                        if not tool_calls and "additional_kwargs" in kwargs_dict:
+                            tool_calls = kwargs_dict["additional_kwargs"].get("tool_calls", [])
+                        
+                        for tc in tool_calls:
+                            if isinstance(tc, dict):
+                                tc_name = tc.get("name", "")
+                                tc_args = tc.get("args", {})
+                                if not tc_name and "function" in tc:
+                                    tc_name = tc["function"].get("name", "")
+                                    tc_args = tc["function"].get("arguments", "{}")
+                                    if isinstance(tc_args, str):
+                                        try:
+                                            tc_args = json.loads(tc_args)
+                                        except json.JSONDecodeError:
+                                            pass
+                                text_parts.append(
+                                    f"[Tool Call: {tc_name}({json.dumps(tc_args)})]"
+                                )
+                        
+                        if text_parts or thinking_parts:
+                            return "\n\n".join(text_parts), "\n\n".join(thinking_parts)
 
                 # Simple text field
                 text = gen.get("text", "")
@@ -867,6 +893,7 @@ class ArtifactLayerParser:
         if not source: return True
         for excl in self.exclude_sources:
             if excl in source: return True
+        if source.endswith("_query"): return True
         return False
 
     @staticmethod

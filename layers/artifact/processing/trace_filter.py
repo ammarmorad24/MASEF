@@ -100,6 +100,8 @@ class TraceFilter:
         for excl in self.exclude_sources:
             if excl in source:
                 return True
+        if source.endswith("_query"):
+            return True
         return False
 
     def _filter_otel(self, data: Dict[str, Any]) -> List[InteractionEntry]:
