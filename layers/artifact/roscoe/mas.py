@@ -146,7 +146,57 @@ def compute_mas_roscoe(
         }
 
     result["detail"]["per_agent_weighted"] = per_agent_results
-    
+
+    # Progressive MAS scoring — per-fact cumulative arrays per agent
+    mas_progressive = {}
+    for chain in agent_chains:
+        if not chain.agent_facts:
+            continue
+        n_facts = len(chain.agent_facts)
+        agent_prog = {"consistency": [], "compliance": [], "feasibility": [], "weighted_score": []}
+        for i in range(1, n_facts + 1):
+            prefix_facts = chain.agent_facts[:i]
+            prefix_chain = FactChain(prefix_facts)
+
+            # Consistency (prefix vs tool)
+            if not prefix_facts or not chain.tool_facts:
+                consistency = 0.0
+            else:
+                sem = scorer._compute_semantic(prefix_chain, chain.context_chain)
+                faithfulness = sem.get("faithfulness", 0.0)
+                per_hypo_contra = scorer._max_contradiction(chain.tool_facts, prefix_facts)
+                contradiction = float(np.mean(per_hypo_contra))
+                consistency = max(0.0, faithfulness - contradiction)
+
+            # Compliance (prefix vs system)
+            if not prefix_facts or not chain.system_facts:
+                compliance = 1.0
+            else:
+                per_hypo_contra = scorer._max_contradiction(chain.system_facts, prefix_facts)
+                compliance = 1.0 - float(np.mean(per_hypo_contra))
+
+            # Feasibility (tool vs system) — doesn't change with agent prefix, but include for consistency
+            if not chain.tool_facts or not chain.system_facts:
+                feasibility = 1.0
+            else:
+                per_hypo_contra = scorer._max_contradiction(chain.system_facts, chain.tool_facts)
+                feasibility = 1.0 - float(np.mean(per_hypo_contra))
+
+            weighted_score = (
+                weights["w1"] * consistency +
+                weights["w2"] * compliance +
+                weights["w3"] * feasibility
+            )
+            agent_prog["consistency"].append(consistency)
+            agent_prog["compliance"].append(compliance)
+            agent_prog["feasibility"].append(feasibility)
+            agent_prog["weighted_score"].append(weighted_score)
+
+        mas_progressive[chain.agent_name] = agent_prog
+
+    if mas_progressive:
+        result["mas_progressive"] = mas_progressive
+
     # Aggregates
     result["scores"]["mas_weighted_avg"] = float(np.mean([v["weighted_score"] for v in per_agent_results.values()]))
     result["scores"]["mas_consistency"] = float(np.mean([v["consistency"] for v in per_agent_results.values()]))
