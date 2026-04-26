@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from torch.amp import autocast
+from torch.cuda.amp import autocast
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
@@ -137,7 +137,7 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    with autocast('cuda'):
+                    with autocast():
                         logits = model(**enc).logits.float()
                 else:
                     logits = model(**enc).logits
@@ -222,9 +222,14 @@ class RoscoeFactScorer:
         if not progressive:
             return progressive
 
+        # Pre-compute all prefix-whole embeddings in one batch for INFORM_CHAIN
+        prefix_whole_embs = None
+        if INFORM_CHAIN in progressive:
+            prefix_texts = [". ".join(hypo.chain[:i]) for i in range(1, n_hypo + 1)]
+            prefix_whole_embs = self._embed_sentences(prefix_texts)  # single batch call
+
         for i in range(1, n_hypo + 1):
             prefix_emb = hypo.sentence_embeddings[:i]
-            prefix_chain = hypo.chain[:i]
 
             # Embedding alignment for prefix
             y_x = _embedding_alignment(context.sentence_embeddings, prefix_emb)
@@ -235,9 +240,8 @@ class RoscoeFactScorer:
             if INFORM_STEP in progressive:
                 progressive[INFORM_STEP].append((_al_mean(y_x) + _al_mean(x_y)) / 2.0)
             if INFORM_CHAIN in progressive:
-                prefix_whole = self._embed_sentences([". ".join(prefix_chain)])[0]
                 progressive[INFORM_CHAIN].append(
-                    _cosine_similarity_scaled(prefix_whole, context.whole_chain_embedding)
+                    _cosine_similarity_scaled(prefix_whole_embs[i - 1], context.whole_chain_embedding)
                 )
             if REPETITION_SENT in progressive:
                 if i > 1:
@@ -252,27 +256,48 @@ class RoscoeFactScorer:
     def _compute_inference_progressive(
         self, hypo: FactChain, context: FactChain
     ) -> Dict[str, List[float]]:
-        """Compute inference scores cumulatively — after fact 1, facts 1-2, ..., facts 1-N."""
+        """Compute inference scores cumulatively — optimised.
+
+        Pre-computes full NLI matrices once (n² pairs) instead of
+        re-running NLI for every prefix (which was O(n³)).
+        """
         n_hypo = len(hypo.chain)
         progressive: Dict[str, List[float]] = {s: [] for s in self.requested_scores if s in INFERENCE_SCORES}
         if not progressive:
             return progressive
 
-        for i in range(1, n_hypo + 1):
-            prefix_chain = hypo.chain[:i]
+        # ── Pre-compute full discourse matrix: context × hypo  (once) ──
+        disc_matrix = None
+        if DISCOURSE_REPRESENTATION in progressive and context.chain and hypo.chain:
+            n_ctx = len(context.chain)
+            all_p = [c for c, _ in itertools.product(context.chain, hypo.chain)]
+            all_h = [h for _, h in itertools.product(context.chain, hypo.chain)]
+            flat = self._bulk_contradiction(all_p, all_h)
+            disc_matrix = np.array(flat).reshape(n_ctx, n_hypo)  # (ctx, hypo)
 
+        # ── Pre-compute full coherence matrix: hypo × hypo  (once) ──
+        coh_matrix = None
+        if COHERENCE_STEP_VS_STEP in progressive and n_hypo > 1:
+            all_p = [c for c, _ in itertools.product(hypo.chain, hypo.chain)]
+            all_h = [h for _, h in itertools.product(hypo.chain, hypo.chain)]
+            flat = self._bulk_contradiction(all_p, all_h)
+            coh_matrix = np.array(flat).reshape(n_hypo, n_hypo)
+
+        # ── Derive progressive scores by slicing ──
+        for i in range(1, n_hypo + 1):
             if DISCOURSE_REPRESENTATION in progressive:
-                per_hypo = self._max_contradiction(context.chain, prefix_chain)
-                progressive[DISCOURSE_REPRESENTATION].append(float(np.mean(1.0 - per_hypo)))
+                if disc_matrix is not None:
+                    sub = disc_matrix[:, :i]          # context × prefix
+                    per_hypo = sub.max(axis=0)
+                    progressive[DISCOURSE_REPRESENTATION].append(float(np.mean(1.0 - per_hypo)))
+                else:
+                    progressive[DISCOURSE_REPRESENTATION].append(1.0)
 
             if COHERENCE_STEP_VS_STEP in progressive:
-                if i > 1:
-                    prob_matrix = np.array(self._bulk_contradiction(
-                        [c for c, h in itertools.product(prefix_chain, prefix_chain)],
-                        [h for c, h in itertools.product(prefix_chain, prefix_chain)]
-                    )).reshape(i, i)
-                    np.fill_diagonal(prob_matrix, -1.0)
-                    per_hypo = prob_matrix.max(axis=0)
+                if i > 1 and coh_matrix is not None:
+                    sub = coh_matrix[:i, :i].copy()   # prefix × prefix
+                    np.fill_diagonal(sub, -1.0)
+                    per_hypo = sub.max(axis=0)
                     progressive[COHERENCE_STEP_VS_STEP].append(float(np.mean(1.0 - per_hypo)))
                 else:
                     progressive[COHERENCE_STEP_VS_STEP].append(1.0)

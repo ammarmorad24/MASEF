@@ -244,6 +244,27 @@ def run_artifact_metrics(
                 mas_score_groups=mas_roscoe_groups,
             )
             results["roscoe_scores"] = roscoe_result
+
+            # ── Log scores as arrays ──
+            prog = roscoe_result.get("scores_progressive", {})
+            if prog:
+                print("\n  ── ROSCOE Progressive Scores ──")
+                for name, vals in prog.items():
+                    print(f"  {name} {[round(v, 4) for v in vals]}")
+
+            scores = roscoe_result.get("scores", {})
+            if scores:
+                print("\n  ── ROSCOE Final Scores ──")
+                for k, v in scores.items():
+                    print(f"  {k} {round(v, 4)}")
+
+            mas_prog = roscoe_result.get("mas_progressive", {})
+            if mas_prog:
+                print("\n  ── MAS ROSCOE Progressive ──")
+                for agent, data in mas_prog.items():
+                    print(f"  Agent: {agent}")
+                    for name, vals in data.items():
+                        print(f"    {name} {[round(v, 4) for v in vals]}")
         except ImportError as error:
             print("\n[WARN] Missing dependency: pip install sentence-transformers transformers torch")
             print(f"  ({error})")
