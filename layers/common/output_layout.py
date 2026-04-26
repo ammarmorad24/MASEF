@@ -27,12 +27,17 @@ class RunLayout:
     artifact_layer_traces_path: Path
     agents_layer_traces_path: Path
     tools_layer_traces_path: Path
+    # Performance layer outputs
+    performance_layer_traces_path: Path
 
     def agent_metric_path(self, metric_name: str) -> Path:
         return self.example_dir / f"agents_{metric_name}.json"
 
     def tool_metric_path(self, metric_name: str) -> Path:
         return self.example_dir / f"tools_{metric_name}.json"
+
+    def performance_metric_path(self, metric_name: str) -> Path:
+        return self.example_dir / f"performance_{metric_name}.json"
 
 
 def _extract_example_name(trace_file: str | Path | None = None, run_id: str | None = None) -> str:
@@ -84,6 +89,8 @@ def _create_layout(output_root: Path, example_name: str) -> RunLayout:
         artifact_layer_traces_path=example_dir / "artifact_layer_traces.json",
         agents_layer_traces_path=example_dir / "agents_layer_traces.json",
         tools_layer_traces_path=example_dir / "tools_layer_traces.json",
+        # Performance layer outputs
+        performance_layer_traces_path=example_dir / "performance_layer_traces.json",
     )
 
 
@@ -146,6 +153,7 @@ def update_run_manifest(
                 "artifact_layer_traces": str(layout.artifact_layer_traces_path),
                 "agents_layer_traces": str(layout.agents_layer_traces_path),
                 "tools_layer_traces": str(layout.tools_layer_traces_path),
+                "performance_layer_traces": str(layout.performance_layer_traces_path),
             },
         }
     )

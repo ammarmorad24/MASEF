@@ -67,10 +67,12 @@ Currently shipped examples:
                     │  layers/ pipeline   │
                     └─────────┬──────────┘
                               │
-                    ┌─────────▼──────────┐
-                    │   dashboard.py      │
-                    │  (Streamlit UI)     │
-                    └────────────────────┘
+              ┌───────────────┼───────────────┐
+              │               │               │
+    ┌─────────▼──────┐  ┌────▼─────┐  ┌──────▼────────┐
+    │   dashboard.py  │  │ Perf     │  │ evaluation_   │
+    │  (Streamlit UI) │  │ JSONs    │  │ output/       │
+    └─────────────────┘  └──────────┘  └───────────────┘
 ```
 
 ---
@@ -88,6 +90,7 @@ MASEF/
 ├── core/                       # Shared utilities
 │   ├── __init__.py
 │   ├── llm.py                  #   LLM client factory (OpenRouter / OpenAI / Ollama)
+│   ├── resource_monitor.py     #   psutil-based runtime CPU/memory/GPU monitor
 │   └── state.py                #   Base state definitions
 │
 ├── tracing/                    # OpenTelemetry tracing infrastructure
@@ -165,6 +168,21 @@ MASEF/
 │       └── metrics/            #     Tool-level metrics (placeholder)
 │           └── __init__.py
 │
+│   └── performance/            #   Layer 4: Performance & Resource evaluation
+│       ├── __init__.py         #     Public exports
+│       ├── models.py           #     SpanTiming, AgentPerformance, ToolPerformance, SessionPerformance, PerformanceLayerResult
+│       ├── parser.py           #     PerformanceLayerParser (trace → PerformanceLayerResult)
+│       ├── printer.py          #     Console summary output
+│       ├── main.py             #     CLI entry point + run_performance_layer()
+│       ├── pricing.py          #     Model pricing table + cost estimation
+│       └── metrics/            #     Performance metrics (5 total)
+│           ├── __init__.py     #       Metric registry + re-exports
+│           ├── latency.py      #       E2E latency, per-agent/tool/model, critical path, hotspots
+│           ├── throughput.py   #       Requests/sec, tokens/sec, concurrent capacity
+│           ├── resource_utilization.py  # CPU/memory proxy (trace) or runtime (psutil)
+│           ├── cost_analysis.py         # Token usage, cost estimation per model/agent
+│           └── scalability.py           # Multi-run scaling analysis
+│
 ├── traces/                     # Trace JSON outputs
 │   └── latest_trace.json
 │
@@ -185,7 +203,13 @@ MASEF/
         ├── agents_plan_adherence.json
         ├── agents_step_efficiency.json
         ├── agents_message_manipulation.json
-        └── agents_td_credit.json
+        ├── agents_td_credit.json
+        ├── performance_layer_traces.json   #   Performance layer traces
+        ├── performance_latency.json        #   Latency analysis
+        ├── performance_throughput.json     #   Throughput analysis
+        ├── performance_resource_utilization.json  # Resource utilization
+        ├── performance_cost_analysis.json  #   Cost analysis
+        └── performance_scalability.json    #   Scalability analysis
 ```
 
 ---
@@ -438,13 +462,14 @@ Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), s
 
 ### `layers/` — Evaluation Layers
 
-MASEF uses a **3-layer architecture** for trace evaluation, with a shared `common/` module for output management:
+MASEF uses a **4-layer architecture** for trace evaluation, with a shared `common/` module for output management:
 
 | Layer | Module | Purpose |
 |---|---|---|
 | **Layer 1 — Artifact** | `layers/artifact/` | Output quality: fact extraction, hallucination detection, ROSCOE reasoning scores |
 | **Layer 2 — Agent** | `layers/agents/` | Orchestration: agent profiles, communication graph, handoffs, 8 metrics |
 | **Layer 3 — Tool** | `layers/tools/` | Execution: tool invocations, per-agent private knowledge |
+| **Layer 4 — Performance** | `layers/performance/` | Performance: latency, throughput, resource utilization, cost analysis, scalability |
 | **Common** | `layers/common/` | Shared output layout, run management, JSON utilities |
 
 #### `layers/common/` — Shared Utilities
@@ -471,7 +496,13 @@ evaluation_output/
     ├── fact_table.json
     ├── hallucination.json
     ├── roscoe.json
-    └── agents_<metric>.json    # One file per computed metric
+    ├── agents_<metric>.json    # One file per computed metric
+    ├── performance_layer_traces.json
+    ├── performance_latency.json
+    ├── performance_throughput.json
+    ├── performance_resource_utilization.json
+    ├── performance_cost_analysis.json
+    └── performance_scalability.json
 ```
 
 #### Layer 1 — Artifact Layer (`layers/artifact/`)
@@ -576,6 +607,44 @@ class AgentPrivateKnowledge:
 
 This is the foundation for cross-layer metrics like `message_manipulation` and `td_credit`.
 
+#### Layer 4 — Performance Layer (`layers/performance/`)
+
+| File | Description |
+|---|---|
+| `models.py` | `SpanTiming`, `AgentPerformance`, `ToolPerformance`, `SessionPerformance`, `PerformanceLayerResult` — data models for performance extraction |
+| `parser.py` | `PerformanceLayerParser` — reads raw trace JSON → `PerformanceLayerResult` with span timing, token counts, and agent/tool attribution |
+| `printer.py` | Console summary output |
+| `main.py` | CLI entry point + `run_performance_layer()` with metric selection |
+| `pricing.py` | Model pricing table (USD per 1K tokens) + `estimate_cost()` and `extract_cost_from_trace()` for cost estimation |
+
+Output: `evaluation_output/<example>/performance_layer_traces.json` + per-metric JSON files
+
+**Performance Metrics (5 total):**
+
+| Metric | Scope | Description |
+|---|---|---|
+| `latency` | Per-session | E2E latency, per-agent/tool/model latency, critical path, parallelism ratio, hotspot detection (σ-based) |
+| `throughput` | Per-session | Requests/sec, tokens/sec, per-agent/tool throughput, concurrent span overlap analysis |
+| `resource_utilization` | Per-session | Two modes: trace-based (token throughput proxy) or runtime monitoring (psutil CPU/memory/GPU) |
+| `cost_analysis` | Per-session | Token counts per model/agent, estimated cost (trace-embedded or pricing table), reasoning token ratio |
+| `scalability` | Cross-run | Multi-run comparison via linear regression on agent count vs duration/tokens/cost, bottleneck identification |
+
+**Cost estimation strategy:**
+
+1. **Primary:** Extract cost from trace `output_value` when present (OpenRouter traces include `response_metadata.token_usage.cost`)
+2. **Fallback:** Use a pricing table (`pricing.py`) with known per-1K-token rates for common models (Gemini, GPT-oss, Claude, etc.). Users can override via `COST_PRICING_OVERRIDES` env var.
+3. **Token verification:** When `tiktoken` is installed, verify reported token counts against actual text content for supported models.
+
+**Runtime monitoring mode:**
+
+When `--enable-runtime-monitoring` is passed to `run_example.py`, a `ResourceMonitor` background thread (`core/resource_monitor.py`) samples CPU%/memory MB every 500ms via `psutil`. GPU sampling is also supported when `pynvml` or `GPUtil` is installed. Samples are injected into the trace JSON and used by the `resource_utilization` metric.
+
+**Direct layer command:**
+
+```bash
+python -m layers.performance.main --trace traces/latest_trace.json
+```
+
 #### `layers/config.py` — Centralized Configuration
 
 ```python
@@ -585,6 +654,12 @@ SIMILARITY_THRESHOLD = 0.85                       # Duplicate detection threshol
 GROUNDEDNESS_THRESHOLD = 0.7                      # Groundedness score threshold
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"            # Sentence embedding model
 DEFAULT_OUTPUT_DIR = "evaluation_output"          # Output root directory
+
+# ── Performance Layer Configuration ──
+PERFORMANCE_METRICS = ["latency", "throughput", "resource_utilization", "cost_analysis", "scalability"]
+LATENCY_HOTSPOT_SIGMA = 2.0                        # Agents > mean + 2σ flagged as hotspots
+RESOURCE_MONITOR_INTERVAL_MS = 500                 # psutil sampling interval
+ENABLE_RUNTIME_MONITORING = False                  # Enable psutil monitoring during MAS execution
 ```
 
 ---
@@ -910,6 +985,12 @@ python run_evaluation.py --layer agents -t traces/latest_trace.json
 # Run only the tool layer
 python run_evaluation.py --layer tools -t traces/latest_trace.json
 
+# Run only the performance layer (latency, throughput, resource, cost, scalability)
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+
+# Run specific performance metrics
+python run_evaluation.py --layer performance --performance-metrics latency cost -t traces/latest_trace.json
+
 # Run artifact layer (fact extraction only)
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
@@ -927,14 +1008,15 @@ python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_t
 
 | Argument | Default | Description |
 |---|---|---|
-| `--layer` | `all` | Which layer to run: `agents`, `tools`, `artifact`, `all` |
+| `--layer` | `all` | Which layer to run: `agents`, `tools`, `artifact`, `performance`, `all` |
 | `--artifact-step` | `all` | Artifact sub-step: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
-| `-t / --trace-file` | — | Trace JSON path (required for agents/tools/all) |
+| `-t / --trace-file` | — | Trace JSON path (required for agents/tools/performance/all) |
 | `-f / --fact-table` | — | Existing fact table JSON path (for hallucination/roscoe) |
 | `-o / --output-dir` | `evaluation_output` | Output root directory |
 | `--run-id` | — | Reuse or force a specific run directory name |
 | `--roscoe-groups` | `semantic inference language` | ROSCOE score groups to compute |
 | `--agent-metrics` | all 7 default | Agent metrics to compute |
+| `--performance-metrics` | all 5 default | Performance metrics to compute: `latency`, `throughput`, `resource_utilization`, `cost_analysis`, `scalability` |
 | `-m / --model` | — | LLM model override for fact extraction |
 
 ### Direct Layer Commands
@@ -946,7 +1028,25 @@ python -m layers.agents.main --trace traces/latest_trace.json
 python -m layers.tools.main --trace traces/latest_trace.json
 python -m layers.artifact.main facts --trace traces/latest_trace.json
 python -m layers.artifact.main roscoe --fact-table evaluation_output/<example>/fact_table.json
+python -m layers.performance.main --trace traces/latest_trace.json
 ```
+
+### Runtime Resource Monitoring
+
+To capture actual CPU/memory/GPU usage during MAS execution:
+
+```bash
+# Install psutil (required for runtime monitoring)
+pip install psutil
+
+# Run with runtime monitoring enabled
+python run_example.py --example research_team --query "AI Ethics" --enable-runtime-monitoring
+
+# Then evaluate with the performance layer (runtime data is embedded in the trace)
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+```
+
+The `ResourceMonitor` (`core/resource_monitor.py`) starts a background thread that samples CPU%/memory MB every 500ms via `psutil`. GPU monitoring is also available when `pynvml` or `GPUtil` is installed. Samples are injected into the trace JSON and consumed by the `resource_utilization` metric.
 
 ### Dashboard
 
@@ -1027,3 +1127,5 @@ From `requirements.txt`:
 | `transformers` | NLI, perplexity, and grammar models (ROSCOE) |
 | `torch` | PyTorch backend for transformers models |
 | `tqdm` | Progress bars for batch processing |
+| `psutil` | CPU/memory monitoring for runtime resource tracking (optional, graceful fallback) |
+| `tiktoken` | Token counting verification for cost analysis (optional, graceful fallback) |

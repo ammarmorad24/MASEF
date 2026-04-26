@@ -6,7 +6,7 @@
 # 0. Install dependencies
 pip install -r requirements.txt
 
-# 1. Set API key
+# 1. Set API key (THE REPO IS PRIVATE THAT'S WHY IM KEEPING THE API KEYS)
 export GOOGLE_API_KEY=AIzaSyBbOWwFI62c6ZEDJ-dqvhpvkg-eJv3ScjQ
 export OPENROUTER_API_KEY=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
 export OPENROUTER_API_KEY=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
@@ -93,6 +93,28 @@ streamlit run dashboard.py
 
 
 # ============================================================
+#  8. Performance Layer Evaluation
+# ============================================================
+
+# Run the performance layer (latency, throughput, resources, cost, scalability)
+python run_evaluation.py --layer performance -t traces/research_team_trace_20260417_003354.json
+
+# Run with runtime resource monitoring (requires psutil)
+pip install psutil
+python run_example.py --example research_team --query "AI Ethics" --enable-runtime-monitoring
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+
+# Run only latency and cost metrics
+python run_evaluation.py --layer performance --performance-metrics latency cost -t traces/latest_trace.json
+
+# Scalability: compare across runs (uses all evaluation_output/ runs)
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+
+# Run all layers including performance (runs last: agents → tools → artifact → performance)
+python run_evaluation.py --layer all -t traces/latest_trace.json
+
+
+# ============================================================
 #  Artifact Output Structure (evaluation_output/<run_id>/)
 # ============================================================
 #
@@ -105,3 +127,11 @@ streamlit run dashboard.py
 #     ├── judge_scores.json
 #     ├── test_results.json
 #     └── benchmark_scores.json
+#
+# Performance layer output (after running --layer performance):
+# ├── performance_layer_traces.json   # Performance traces
+# ├── performance_latency.json        # Latency analysis
+# ├── performance_throughput.json     # Throughput analysis
+# ├── performance_resource_utilization.json  # Resource utilization
+# ├── performance_cost_analysis.json  # Cost analysis
+# └── performance_scalability.json    # Scalability analysis
