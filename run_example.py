@@ -145,7 +145,13 @@ Examples:
         action="store_true",
         help="Show detailed output"
     )
-    
+
+    parser.add_argument(
+        "--enable-runtime-monitoring",
+        action="store_true",
+        help="Enable CPU/memory monitoring via psutil during execution"
+    )
+
     return parser.parse_args()
 
 
@@ -169,6 +175,18 @@ def main():
             service_name=f"mas-example-{args.example}",
             export_path=args.trace_output,
         )
+
+    # Start runtime resource monitoring if requested
+    resource_monitor = None
+    if args.enable_runtime_monitoring:
+        try:
+            from core.resource_monitor import ResourceMonitor
+            resource_monitor = ResourceMonitor(interval_ms=500)
+            resource_monitor.start()
+            print("    [Resource Monitor] Started (psutil-based CPU/memory sampling)")
+        except Exception as e:
+            print(f"    [Resource Monitor] Could not start: {e}")
+            resource_monitor = None
     
     # Dynamically import the example's registry module
     try:
@@ -261,6 +279,19 @@ def main():
                 print(f"    -> {tools_registry['total_tools']} tools registered")
                 if communication_graph:
                     print(f"    -> {communication_graph.get('total_edges', 0)} communication edges")
+
+            # Inject resource monitoring data into trace metadata
+            if resource_monitor is not None:
+                monitor_samples = resource_monitor.stop()
+                monitor_summary = resource_monitor.get_summary()
+                exporter = get_exporter_by_index(0)
+                if isinstance(exporter, FileSpanExporter):
+                    exporter.set_metadata(resource_monitoring={
+                        "samples": monitor_samples,
+                        "summary": monitor_summary,
+                    })
+                    print(f"    -> Resource monitoring: {monitor_summary.get('sample_count', 0)} samples captured")
+                resource_monitor = None
         
         if args.verbose:
             print("\n[Debug] Full message history:")
@@ -288,6 +319,13 @@ def main():
         return 1
     
     finally:
+        # Stop resource monitor if still running
+        if resource_monitor is not None:
+            try:
+                resource_monitor.stop()
+            except Exception:
+                pass
+
         # Shutdown tracing
         if not args.no_trace:
             print(f"\n[6] Trace exported to: {args.trace_output}")

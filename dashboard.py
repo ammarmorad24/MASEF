@@ -358,8 +358,8 @@ st.markdown("""
 # ═══════════════════════════════════════════════════════════════════════════
 # Top Navigation via Tabs
 # ═══════════════════════════════════════════════════════════════════════════
-tab_dash, tab_fact, tab_hall, tab_run = st.tabs(
-    ["Dashboard", "Fact Table", "Hallucination Analysis", "Run Evaluation"])
+tab_dash, tab_fact, tab_hall, tab_perf, tab_run = st.tabs(
+    ["Dashboard", "Fact Table", "Hallucination Analysis", "Performance", "Run Evaluation"])
 
 # ── Dashboard ────────────────────────────────────────────────────────────
 with tab_dash:
@@ -500,6 +500,248 @@ with tab_hall:
                     st.info("No sequences found")
     else:
         st.info("No analysis files found. Run an evaluation first.")
+
+# ── Performance ──────────────────────────────────────────────────────────
+with tab_perf:
+    hdr("Performance & Resources", "Latency, throughput, cost, and resource utilization")
+
+    # Find performance layer outputs
+    perf_traces = sorted(
+        DEFAULT_OUTPUT_ROOT.glob("*/performance_layer_traces.json"),
+        key=lambda p: p.stat().st_mtime, reverse=True,
+    ) if DEFAULT_OUTPUT_ROOT.exists() else []
+
+    if perf_traces:
+        sel = st.selectbox("Select Run", perf_traces,
+                           format_func=lambda x: f"{x.parent.name}", key="perf_sel")
+        if sel:
+            with open(sel, 'r') as f:
+                pdata = json.load(f)
+
+            sessions = pdata.get("sessions", [])
+            if sessions:
+                session = sessions[0]  # Show first session
+
+                # ── Overview Metrics Row ──
+                c1, c2, c3, c4 = st.columns(4)
+                with c1:
+                    dur_s = (session.get("total_duration_ms") or 0) / 1000
+                    st.metric("E2E LATENCY", f"{dur_s:.2f}s", "Wall-clock")
+                with c2:
+                    dur_s_val = (session.get("total_duration_ms") or 0) / 1000
+                    llm_calls = session.get("total_llm_calls", 0)
+                    rps = llm_calls / dur_s_val if dur_s_val > 0 else 0
+                    st.metric("THROUGHPUT", f"{rps:.2f} req/s", "LLM calls/sec")
+                with c3:
+                    total_tok = session.get("total_tokens_total", 0) or 0
+                    st.metric("TOTAL TOKENS", f"{total_tok:,}", "Prompt + Completion")
+                with c4:
+                    # Try to load cost data
+                    cost_file = sel.parent / "performance_cost_analysis.json"
+                    cost_str = "$0.00"
+                    if cost_file.exists():
+                        try:
+                            cdata = json.loads(cost_file.read_text())
+                            cost_str = f"${cdata.get('estimated_cost_usd', {}).get('total', 0):.4f}"
+                        except Exception:
+                            pass
+                    st.metric("EST. COST", cost_str, "USD")
+
+                st.divider()
+
+                # ── Latency Breakdown ──
+                st.markdown("### Per-Agent Latency")
+                agent_perfs = session.get("agent_performances", {})
+                if agent_perfs:
+                    # Bar chart: per-agent duration
+                    agents_list = list(agent_perfs.keys())
+                    durations = [agent_perfs[a].get("total_duration_ms", 0) or 0 for a in agents_list]
+                    llm_counts = [agent_perfs[a].get("llm_calls", 0) for a in agents_list]
+
+                    fig = go.Figure()
+                    fig.add_trace(go.Bar(
+                        x=agents_list, y=[d / 1000 for d in durations],
+                        marker=dict(color=CA, line=dict(color="#A8893A", width=1)),
+                        text=[f"{d/1000:.2f}s" for d in durations],
+                        textposition="outside", textfont=dict(size=11),
+                        name="Duration (s)",
+                    ))
+                    fig.update_layout(**_lo(
+                        xaxis_title="Agent", yaxis_title="Duration (s)",
+                        showlegend=False, height=320,
+                        margin=dict(l=50, r=20, t=20, b=60),
+                    ))
+                    st.plotly_chart(fig, use_container_width=True)
+
+                    # Agent details table
+                    perf_rows = []
+                    for name, perf in agent_perfs.items():
+                        perf_rows.append({
+                            "Agent": name,
+                            "Duration (s)": round((perf.get("total_duration_ms") or 0) / 1000, 3),
+                            "LLM Calls": perf.get("llm_calls", 0),
+                            "Tool Calls": perf.get("tool_calls", 0),
+                            "Tokens Total": perf.get("total_tokens_total", 0) or 0,
+                            "Tokens Prompt": perf.get("total_tokens_prompt", 0) or 0,
+                            "Tokens Compl.": perf.get("total_tokens_completion", 0) or 0,
+                            "Models": ", ".join(perf.get("models_used", [])),
+                        })
+                    st.dataframe(pd.DataFrame(perf_rows), use_container_width=True, hide_index=True)
+                else:
+                    st.info("No agent performance data available.")
+
+                st.divider()
+
+                # ── Token Usage ──
+                st.markdown("### Token Usage Breakdown")
+                if agent_perfs:
+                    fig_tok = go.Figure()
+                    for name, perf in agent_perfs.items():
+                        prompt = perf.get("total_tokens_prompt", 0) or 0
+                        completion = perf.get("total_tokens_completion", 0) or 0
+                        reasoning = perf.get("total_tokens_reasoning", 0) or 0
+                        fig_tok.add_trace(go.Bar(
+                            name=name,
+                            x=["Prompt", "Completion", "Reasoning"],
+                            y=[prompt, completion, reasoning],
+                        ))
+                    fig_tok.update_layout(**_lo(
+                        barmode="group", xaxis_title="Token Type",
+                        yaxis_title="Count", height=300,
+                        legend=dict(orientation="h", y=-0.3, xanchor="center", x=0.5,
+                                    font=dict(color="#1A1A1A", size=11)),
+                        margin=dict(l=50, r=20, t=20, b=80),
+                    ))
+                    st.plotly_chart(fig_tok, use_container_width=True)
+
+                # ── Tool Performance ──
+                tool_perfs = session.get("tool_performances", {})
+                if tool_perfs:
+                    st.markdown("### Tool Performance")
+                    tool_rows = []
+                    for name, perf in tool_perfs.items():
+                        tool_rows.append({
+                            "Tool": name,
+                            "Invocations": perf.get("invocations", 0),
+                            "Avg Duration (ms)": round(perf.get("avg_duration_ms") or 0, 1),
+                            "Success": perf.get("success_count", 0),
+                            "Failure": perf.get("failure_count", 0),
+                            "Calling Agents": ", ".join(perf.get("calling_agents", [])),
+                        })
+                    st.dataframe(pd.DataFrame(tool_rows), use_container_width=True, hide_index=True)
+
+                # ── Load metric-specific results ──
+                st.divider()
+                st.markdown("### Detailed Metrics")
+
+                metric_tabs = st.tabs(["Latency", "Throughput", "Resources", "Cost", "Scalability"])
+                metric_files = {
+                    "Latency": "performance_latency.json",
+                    "Throughput": "performance_throughput.json",
+                    "Resources": "performance_resource_utilization.json",
+                    "Cost": "performance_cost_analysis.json",
+                    "Scalability": "performance_scalability.json",
+                }
+
+                for mtab, (mname, mfile) in zip(metric_tabs, metric_files.items()):
+                    with mtab:
+                        mpath = sel.parent / mfile
+                        if mpath.exists():
+                            try:
+                                mdata = json.loads(mpath.read_text())
+                                if "error" in mdata:
+                                    st.warning(f"Error: {mdata['error']}")
+                                elif mname == "Latency":
+                                    # Critical path
+                                    cp = mdata.get("critical_path", [])
+                                    if cp:
+                                        st.markdown(f"**Critical Path:** {' → '.join(cp)}")
+                                    st.metric("Parallelism Ratio", f"{mdata.get('parallelism_ratio', 1):.2f}x")
+                                    hotspots = mdata.get("hotspots", [])
+                                    if hotspots:
+                                        st.markdown("**Latency Hotspots:**")
+                                        for h in hotspots:
+                                            st.warning(f"⚠ {h['agent']}: {h['duration_ms']:.0f}ms — {h.get('recommendation', '')}")
+                                    # Per-model latency
+                                    per_model = mdata.get("per_model_latency", {})
+                                    if per_model:
+                                        st.markdown("**Per-Model Latency:**")
+                                        model_rows = []
+                                        for model, vals in per_model.items():
+                                            model_rows.append({
+                                                "Model": model,
+                                                "Avg (ms)": round(vals.get("avg_ms", 0), 1),
+                                                "P50 (ms)": round(vals.get("p50_ms", 0), 1),
+                                                "P95 (ms)": round(vals.get("p95_ms", 0), 1),
+                                                "Calls": vals.get("calls", 0),
+                                            })
+                                        st.dataframe(pd.DataFrame(model_rows), use_container_width=True, hide_index=True)
+                                elif mname == "Throughput":
+                                    st.metric("Requests/sec", f"{mdata.get('requests_per_second', 0):.3f}")
+                                    st.metric("Tokens/sec", f"{mdata.get('tokens_per_second', 0):.1f}")
+                                    cc = mdata.get("concurrent_capacity", {})
+                                    if cc:
+                                        st.markdown(f"**Max Concurrent Agents:** {cc.get('max_concurrent_agents', 1)}")
+                                        st.markdown(f"**Parallel Execution Ratio:** {cc.get('parallel_execution_ratio', 0):.2f}")
+                                elif mname == "Resources":
+                                    mode = mdata.get("mode", "trace_based")
+                                    st.info(f"Mode: {mode}")
+                                    if mode == "runtime_monitoring":
+                                        cpu = mdata.get("cpu", {})
+                                        mem = mdata.get("memory", {})
+                                        st.metric("Avg CPU", f"{cpu.get('avg_cpu_percent', 'N/A')}%")
+                                        st.metric("Peak CPU", f"{cpu.get('peak_cpu_percent', 'N/A')}%")
+                                        st.metric("Avg Memory", f"{mem.get('avg_memory_mb', 'N/A')} MB")
+                                        st.metric("Peak Memory", f"{mem.get('peak_memory_mb', 'N/A')} MB")
+                                    else:
+                                        cpu = mdata.get("cpu", {})
+                                        mem = mdata.get("memory", {})
+                                        st.metric("Avg Tokens/sec", f"{cpu.get('avg_tokens_per_second', 0):.1f}")
+                                        st.metric("Peak Tokens/sec", f"{cpu.get('peak_tokens_per_second', 0):.1f}")
+                                        st.metric("Est. Peak Memory", f"{mem.get('estimated_peak_memory_mb', 0):.1f} MB")
+                                elif mname == "Cost":
+                                    cost_data = mdata.get("estimated_cost_usd", {})
+                                    st.metric("Total Cost", f"${cost_data.get('total', 0):.6f}")
+                                    per_model_cost = cost_data.get("per_model", {})
+                                    if per_model_cost:
+                                        st.markdown("**Per-Model Cost:**")
+                                        cost_rows = []
+                                        for model, c in per_model_cost.items():
+                                            cost_rows.append({"Model": model, "Cost (USD)": f"${c:.6f}"})
+                                        st.dataframe(pd.DataFrame(cost_rows), use_container_width=True, hide_index=True)
+                                    per_agent_cost = cost_data.get("per_agent", {})
+                                    if per_agent_cost:
+                                        st.markdown("**Per-Agent Cost:**")
+                                        ac_rows = []
+                                        for agent, c in per_agent_cost.items():
+                                            ac_rows.append({"Agent": agent, "Cost (USD)": f"${c:.6f}"})
+                                        st.dataframe(pd.DataFrame(ac_rows), use_container_width=True, hide_index=True)
+                                    st.metric("Reasoning Token Ratio", f"{mdata.get('reasoning_token_ratio', 0):.1%}")
+                                    st.metric("Cost per Task", f"${mdata.get('cost_per_task', {}).get('avg_cost_per_task_usd', 0):.6f}")
+                                elif mname == "Scalability":
+                                    runs = mdata.get("runs_compared", 1)
+                                    st.metric("Runs Compared", runs)
+                                    bottleneck = mdata.get("bottleneck_agent")
+                                    st.metric("Bottleneck Agent", bottleneck or "None identified")
+                                    scaling = mdata.get("scaling_metrics", {})
+                                    if scaling:
+                                        for key, val in scaling.items():
+                                            if isinstance(val, dict) and "scaling_type" in val:
+                                                st.metric(key.replace("_", " ").title(),
+                                                          val["scaling_type"])
+                                    recs = mdata.get("recommendations", [])
+                                    if recs:
+                                        st.markdown("**Recommendations:**")
+                                        for r in recs:
+                                            st.info(f"→ {r}")
+                            except Exception as e:
+                                st.warning(f"Could not load {mname}: {e}")
+                        else:
+                            st.info(f"No {mname.lower()} metric data found. Run: `python run_evaluation.py --layer performance -t <trace>`")
+            else:
+                st.info("No session data found in performance traces.")
+    else:
+        st.info("No performance evaluation results found. Run: `python run_evaluation.py --layer performance -t <trace>`")
 
 # ── Run Evaluation ───────────────────────────────────────────────────────
 with tab_run:

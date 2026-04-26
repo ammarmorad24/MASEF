@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 from layers import config
 from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
 from layers.artifact.main import ARTIFACT_STEPS, CODE_EVAL_MODES, run_artifact_layer
+from layers.performance.main import run_performance_layer
+from layers.performance.metrics import AVAILABLE_METRICS as PERF_AVAILABLE_METRICS
+from layers.performance.metrics import DEFAULT_METRICS as PERF_DEFAULT_METRICS
 from layers.tools.main import run_tool_layer
 
 
@@ -22,7 +25,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--layer",
-        choices=["agents", "tools", "artifact", "all"],
+        choices=["agents", "tools", "artifact", "performance", "all"],
         default="all",
         help="Which layer to run.",
     )
@@ -86,11 +89,18 @@ def main() -> None:
         default=False,
         help="Include benchmark metrics (complexity, security) in code eval.",
     )
+    parser.add_argument(
+        "--performance-metrics",
+        nargs="+",
+        default=list(PERF_DEFAULT_METRICS),
+        choices=list(PERF_AVAILABLE_METRICS),
+        help="Performance metrics to compute when running the performance layer.",
+    )
     args = parser.parse_args()
 
-    if args.layer in {"agents", "tools", "all"}:
+    if args.layer in {"agents", "tools", "performance", "all"}:
         if not args.trace_file:
-            parser.error("--trace-file is required for agents, tools, or all layers.")
+            parser.error("--trace-file is required for agents, tools, performance, or all layers.")
         if not os.path.exists(args.trace_file):
             parser.error(f"Trace file not found: {args.trace_file}")
 
@@ -153,6 +163,15 @@ def main() -> None:
             roscoe_groups=args.roscoe_groups,
             mas_roscoe_groups=mas_groups,
         )
+
+    if args.layer in {"performance", "all"}:
+        results["performance"] = run_performance_layer(
+            args.trace_file,
+            output_dir=args.output_dir,
+            run_id=args.run_id,
+            metrics=args.performance_metrics,
+        )
+        args.run_id = results["performance"]["run_id"]
 
     if results:
         print("\n" + "=" * 60)
