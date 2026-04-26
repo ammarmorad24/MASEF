@@ -867,6 +867,7 @@ class ArtifactLayerParser:
         if not source: return True
         for excl in self.exclude_sources:
             if excl in source: return True
+        if source.endswith("_query"): return True
         return False
 
     @staticmethod
