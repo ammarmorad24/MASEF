@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.654269Z",
+  "export_time": "2026-04-28T16:38:50.058784Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "42",
-      "span_id": "93db94e3-ad07-420c-9b9b-c829d01c8685",
+      "span_id": "d958fbcc-bb9b-4226-8e4c-a669fb9212c9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "42",
-      "span_id": "7d1d3b63-a1d4-43b6-8385-a855b629d01f",
-      "parent_span_id": "93db94e3-ad07-420c-9b9b-c829d01c8685",
+      "span_id": "5f4e70f8-a465-4ccd-8221-b65502b358b2",
+      "parent_span_id": "d958fbcc-bb9b-4226-8e4c-a669fb9212c9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "42",
-      "span_id": "cf06c3de-6b3f-42a3-a628-2ffad2a4bb71",
+      "span_id": "b2127e3c-2aa4-483c-9ce1-d4a13c7cfb9c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "42",
-      "span_id": "9d32f03b-9e47-442b-b8c6-5f3a182a639a",
-      "parent_span_id": "cf06c3de-6b3f-42a3-a628-2ffad2a4bb71",
+      "span_id": "5a5c4c95-cfd1-4b05-8fb4-b864c4a67e99",
+      "parent_span_id": "b2127e3c-2aa4-483c-9ce1-d4a13c7cfb9c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "42",
-      "span_id": "99fa88b1-0501-401d-abcb-14583f5e71ee",
+      "span_id": "66fe1394-fb83-48b1-bee8-a19d946437db",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "42",
-      "span_id": "08640de6-b744-44ce-af34-745f3c4ad456",
-      "parent_span_id": "99fa88b1-0501-401d-abcb-14583f5e71ee",
+      "span_id": "0192cb42-6c29-48b8-824f-f2a9da4a61c9",
+      "parent_span_id": "66fe1394-fb83-48b1-bee8-a19d946437db",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "42",
-      "span_id": "12ebb42d-987b-4f1a-84a0-49248f303d6b",
+      "span_id": "179e777d-18e9-4466-ad0e-dd6884837577",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "42",
-      "span_id": "80716584-d190-4009-a50b-de12100a973e",
-      "parent_span_id": "12ebb42d-987b-4f1a-84a0-49248f303d6b",
+      "span_id": "24abeeb5-d144-4a17-91be-ed17a3681e07",
+      "parent_span_id": "179e777d-18e9-4466-ad0e-dd6884837577",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -221,8 +225,8 @@
     {
       "name": "python_execution",
       "trace_id": "42",
-      "span_id": "9b27d433-8bf7-42de-bfaf-19e09722465c",
-      "parent_span_id": "12ebb42d-987b-4f1a-84a0-49248f303d6b",
+      "span_id": "382641c2-4736-43ba-a010-7dd54d859824",
+      "parent_span_id": "179e777d-18e9-4466-ad0e-dd6884837577",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -233,7 +237,7 @@
     {
       "name": "Step_5",
       "trace_id": "42",
-      "span_id": "fa1056e7-8353-425b-ac61-0644c7fd84cf",
+      "span_id": "3c0a9004-f097-4110-b492-08e66c4b8eb7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -251,8 +255,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "42",
-      "span_id": "96b59cd9-4654-4d7a-9231-413a14189780",
-      "parent_span_id": "fa1056e7-8353-425b-ac61-0644c7fd84cf",
+      "span_id": "6d36aa70-02d9-4153-aa35-477aa1c2f6e4",
+      "parent_span_id": "3c0a9004-f097-4110-b492-08e66c4b8eb7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -263,8 +267,8 @@
     {
       "name": "python_output",
       "trace_id": "42",
-      "span_id": "cc72e972-625c-44a1-860d-222c8a534de2",
-      "parent_span_id": "fa1056e7-8353-425b-ac61-0644c7fd84cf",
+      "span_id": "3bc8bedb-b4e2-4e87-b18e-c2d1abc7a060",
+      "parent_span_id": "3c0a9004-f097-4110-b492-08e66c4b8eb7",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -276,7 +280,7 @@
     {
       "name": "Step_6",
       "trace_id": "42",
-      "span_id": "e74a7603-b34f-4788-8a4d-37e2076f9b01",
+      "span_id": "a30cc9bd-9905-4e83-b0fc-3d2e1faa9fa7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -294,8 +298,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "42",
-      "span_id": "17695af5-cde4-4caf-9fd4-c8fe2dbb8a8f",
-      "parent_span_id": "e74a7603-b34f-4788-8a4d-37e2076f9b01",
+      "span_id": "72fd7254-d7b4-48d7-92a7-a67390e70ac3",
+      "parent_span_id": "a30cc9bd-9905-4e83-b0fc-3d2e1faa9fa7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "42",
-      "span_id": "8db0c373-218f-4166-b9fe-8a7f68e0ab43",
+      "span_id": "85d25e42-e672-462f-a14d-a1b0d7c9987e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "42",
-      "span_id": "448056a5-875a-4610-a7e2-ddc023431452",
-      "parent_span_id": "8db0c373-218f-4166-b9fe-8a7f68e0ab43",
+      "span_id": "31de602c-8d42-41f0-acce-03cbfde020f8",
+      "parent_span_id": "85d25e42-e672-462f-a14d-a1b0d7c9987e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "42",
-      "span_id": "fe88f99e-012b-49aa-a0c3-9cac63069ad6",
+      "span_id": "5fbefabe-d064-4df1-b442-d7787f0b766e",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "d30cd05a-f822-4c85-8f41-6d79b895a378",
+  "run_id": "9cc66d49-4df2-4df3-8b94-6a644f9572d8",
   "task": {
     "description": "While visiting a museum, you study a statue by walking around it and examining it from many different places in the room. The retinal images of the statue change, but you do not perceive these changes because of Options: (A) convergence (B) motion parallax (C) perceptual constancy (D) interpositioning"
   },

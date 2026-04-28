@@ -116,15 +116,33 @@ class MMLUConverter:
         
         spans = []
         agents = {}
+        
+        # Extract system prompts from chat_manager introduction if available
+        system_prompts = {}
+        for step in steps:
+            if step.agent == "chat_manager":
+                # Look for agent definitions like "Agent_Name: description"
+                # Pattern: Agent_Name: (lines of description)
+                parts = re.split(r'(\bAgent_[\w_]+:)', step.content)
+                if len(parts) > 1:
+                    for i in range(1, len(parts), 2):
+                        name = parts[i].strip(':')
+                        desc = parts[i+1].strip()
+                        # Clean up description (remove empty lines and extra spaces)
+                        desc = '\n'.join(line.strip() for line in desc.split('\n') if line.strip())
+                        system_prompts[name] = desc
+
         edges = []
         
         # Registry mapping
         for step in steps:
             if step.agent not in agents:
+                desc = system_prompts.get(step.agent, f"MMLU Agent: {step.agent}")
                 agents[step.agent] = {
                     "agent_name": step.agent,
                     "node_name": step.agent,
-                    "description": f"MMLU Agent: {step.agent}",
+                    "description": desc,
+                    "system_prompt": desc if step.agent in system_prompts else None,
                     "can_communicate_with": [],
                     "participated": True
                 }

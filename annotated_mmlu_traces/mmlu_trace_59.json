@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.757565Z",
+  "export_time": "2026-04-28T16:38:50.433169Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "59",
-      "span_id": "69eefbe1-624c-410e-b280-9acf509dc9a4",
+      "span_id": "eaeb3f41-c9b5-430f-a71e-659d2ae51546",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "59",
-      "span_id": "feee7dbe-69f9-42e7-bc72-e4fc2507afa8",
-      "parent_span_id": "69eefbe1-624c-410e-b280-9acf509dc9a4",
+      "span_id": "c6962b78-5119-4edb-926b-688af7921f37",
+      "parent_span_id": "eaeb3f41-c9b5-430f-a71e-659d2ae51546",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "59",
-      "span_id": "ad5426a6-a35a-4851-958d-f182e4f860c1",
+      "span_id": "a742c84a-318d-409b-8d4d-a80289885faf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "59",
-      "span_id": "3fef78e4-344e-414b-b9dd-bd564ab8b8d5",
-      "parent_span_id": "ad5426a6-a35a-4851-958d-f182e4f860c1",
+      "span_id": "f73c38bd-bf90-45dd-8109-3ac8a6de9058",
+      "parent_span_id": "a742c84a-318d-409b-8d4d-a80289885faf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "59",
-      "span_id": "7fe75c6b-dae8-44ea-a297-07194a96618e",
+      "span_id": "41ef5db5-f89d-400c-8e59-ba0dfcb2ad2f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "59",
-      "span_id": "d396686f-e7cb-4d72-90e8-f81b7b7f53cf",
-      "parent_span_id": "7fe75c6b-dae8-44ea-a297-07194a96618e",
+      "span_id": "88d19c1f-8d08-48ee-98de-eee1ae7fa701",
+      "parent_span_id": "41ef5db5-f89d-400c-8e59-ba0dfcb2ad2f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "59",
-      "span_id": "76557bd1-8404-447f-b551-afa5ea3f30a2",
+      "span_id": "6b84c99c-062d-45b7-abfc-8c55a8f97b7a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "59",
-      "span_id": "27d04ec1-c520-4777-89e5-0bd1325dc8c1",
-      "parent_span_id": "76557bd1-8404-447f-b551-afa5ea3f30a2",
+      "span_id": "fb200c9f-e453-4d64-a18d-539c6f82a93a",
+      "parent_span_id": "6b84c99c-062d-45b7-abfc-8c55a8f97b7a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "59",
-      "span_id": "04947c53-eb24-4f7f-aa7f-855ca6affde0",
-      "parent_span_id": "76557bd1-8404-447f-b551-afa5ea3f30a2",
+      "span_id": "aa3164ef-d6e5-4a24-a690-11ac82de69d3",
+      "parent_span_id": "6b84c99c-062d-45b7-abfc-8c55a8f97b7a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "59",
-      "span_id": "287ecf98-7fb8-45a3-8cff-d9e096a56628",
+      "span_id": "216d4996-cfef-4fed-808a-ad0554b70d4b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "59",
-      "span_id": "c22bab20-7dda-411a-9a24-90e9fb60d813",
-      "parent_span_id": "287ecf98-7fb8-45a3-8cff-d9e096a56628",
+      "span_id": "7acc0b86-5dc4-4fbf-853f-ff03ed319bc1",
+      "parent_span_id": "216d4996-cfef-4fed-808a-ad0554b70d4b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "59",
-      "span_id": "dc442adb-aa50-4b46-ab03-8ae8c979cf7a",
-      "parent_span_id": "287ecf98-7fb8-45a3-8cff-d9e096a56628",
+      "span_id": "c74e0ff7-ed81-4b45-ba4c-e68151beb2be",
+      "parent_span_id": "216d4996-cfef-4fed-808a-ad0554b70d4b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "59",
-      "span_id": "774587dd-96d9-49ce-b636-1152eec65f83",
+      "span_id": "aefb7d19-776b-4387-9057-4229c61a5866",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "59",
-      "span_id": "d38f4bb2-e8ea-48ca-8ffe-3910d1d13bf4",
-      "parent_span_id": "774587dd-96d9-49ce-b636-1152eec65f83",
+      "span_id": "56b5d1b2-9dd1-4c56-9106-e655b0ea8321",
+      "parent_span_id": "aefb7d19-776b-4387-9057-4229c61a5866",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "59",
-      "span_id": "994c543c-db59-4b18-8fd7-7441ebbe6f2d",
+      "span_id": "fb5e7421-b948-4336-af70-b087f87d4c97",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "ca415801-bc7c-4186-9339-3a384ef98fad",
+  "run_id": "008e1922-ba3e-4edd-97db-f806382e4b27",
   "task": {
     "description": "Consider a segment of length 10. Points A and B are chosen randomly such that A and B divide the segment into three smaller segments. What is the probability that the three smaller segments could form the sides of a triangle? Options: (A) 0 (B) 10% (C) 25% (D) 50%"
   },

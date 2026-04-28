@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.263669Z",
+  "export_time": "2026-04-28T16:38:51.783192Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "135",
-      "span_id": "284e3bb0-fbd1-4b68-a42d-b6268940a3a7",
+      "span_id": "e799b9e3-c404-445a-8e56-4188113cf66f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "135",
-      "span_id": "4121c796-db8f-4c17-8837-e697d5599968",
-      "parent_span_id": "284e3bb0-fbd1-4b68-a42d-b6268940a3a7",
+      "span_id": "f9e058b2-9623-46f4-abc7-24aff8aeee80",
+      "parent_span_id": "e799b9e3-c404-445a-8e56-4188113cf66f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "135",
-      "span_id": "c06455f9-6480-4a0c-8289-5151ec7e3c35",
+      "span_id": "4de741b9-d9e8-4ff1-9ac4-3cf98a5dde38",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "135",
-      "span_id": "2153f04c-1951-42f6-8d43-e2ab220de03a",
-      "parent_span_id": "c06455f9-6480-4a0c-8289-5151ec7e3c35",
+      "span_id": "243b7e9b-2cc8-45df-9baa-c93e2dc00b27",
+      "parent_span_id": "4de741b9-d9e8-4ff1-9ac4-3cf98a5dde38",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "135",
-      "span_id": "7d243746-e08d-453c-8ec1-1e30e517c7d4",
+      "span_id": "6daec19d-b434-41bb-9cf7-dcdc50d3d55f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "135",
-      "span_id": "63faeacf-fb96-46d9-9b6d-7566da04b7a6",
-      "parent_span_id": "7d243746-e08d-453c-8ec1-1e30e517c7d4",
+      "span_id": "f9ad496e-43d4-4cb7-a84c-a9be84030f25",
+      "parent_span_id": "6daec19d-b434-41bb-9cf7-dcdc50d3d55f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "135",
-      "span_id": "bf89447d-5db2-493d-897e-ccf43f82e109",
+      "span_id": "45729a36-7970-4f35-b4ad-79237e8e30f3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "135",
-      "span_id": "0afc81e0-e338-4df5-b504-b914a6659e1c",
-      "parent_span_id": "bf89447d-5db2-493d-897e-ccf43f82e109",
+      "span_id": "5a259b5d-77e6-49d4-b8db-949c875efedc",
+      "parent_span_id": "45729a36-7970-4f35-b4ad-79237e8e30f3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "135",
-      "span_id": "7d0e448c-6f9f-4e0a-9d4d-0f0cba5f85db",
-      "parent_span_id": "bf89447d-5db2-493d-897e-ccf43f82e109",
+      "span_id": "f013120e-f7a2-49b1-8835-03dd41a1ded9",
+      "parent_span_id": "45729a36-7970-4f35-b4ad-79237e8e30f3",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "135",
-      "span_id": "b243fc25-8882-48c9-b419-fc69cdcc0d7c",
+      "span_id": "26cee75a-34f2-49eb-9fdb-c71823bd847f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "135",
-      "span_id": "a01398af-d460-4d5f-9c40-da3254917a2e",
-      "parent_span_id": "b243fc25-8882-48c9-b419-fc69cdcc0d7c",
+      "span_id": "17ff4fdc-cbcc-4e7d-95c4-004b5962c53f",
+      "parent_span_id": "26cee75a-34f2-49eb-9fdb-c71823bd847f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "135",
-      "span_id": "fbdfd18d-7745-4008-bce6-2979e81d0088",
-      "parent_span_id": "b243fc25-8882-48c9-b419-fc69cdcc0d7c",
+      "span_id": "c6a3b7cf-7982-47e6-bd7e-1b3b3b907121",
+      "parent_span_id": "26cee75a-34f2-49eb-9fdb-c71823bd847f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "135",
-      "span_id": "53115776-2381-4693-a23b-f4a6fdf3f879",
+      "span_id": "f1c17612-87c2-465a-ba5d-2cae0ab7c242",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "135",
-      "span_id": "5efe75fc-cdc5-4823-8779-b3827b8803d0",
-      "parent_span_id": "53115776-2381-4693-a23b-f4a6fdf3f879",
+      "span_id": "0cd4f3b6-dd96-4513-a9b6-31072012f498",
+      "parent_span_id": "f1c17612-87c2-465a-ba5d-2cae0ab7c242",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "135",
-      "span_id": "2c6a3c63-9b22-4e92-b3bb-296eefa72e28",
+      "span_id": "d1a44036-fc5a-4031-b1b4-ee8d2e7a48b9",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "b747361f-3fc9-4a30-a2fc-b61bba63dc1c",
+  "run_id": "fb03c478-99a5-49b2-86a5-10b27187e1ef",
   "task": {
     "description": " According to Aquinas's moral theory, morality is ultimately grounded in Options: (A) agreements made between individuals. (B) pleasure and the absence of pain. (C) facts about human nature. (D) virtue."
   },

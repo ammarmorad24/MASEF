@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.927165Z",
+  "export_time": "2026-04-28T16:38:51.051658Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "89",
-      "span_id": "4062c702-ef4d-4887-bd76-93cf73ff2cd4",
+      "span_id": "27601ecc-8d06-4c40-8bb6-ff3c239cd9e7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "89",
-      "span_id": "fb21b793-d8d0-4540-95c5-8ed2aba413d1",
-      "parent_span_id": "4062c702-ef4d-4887-bd76-93cf73ff2cd4",
+      "span_id": "fd92e0f5-dca7-4c7e-842a-f6e8e16f58cc",
+      "parent_span_id": "27601ecc-8d06-4c40-8bb6-ff3c239cd9e7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "89",
-      "span_id": "f797de19-ebf2-4f2b-b074-dd962d1c0ee1",
+      "span_id": "72c1bf12-120d-4cc9-a656-ec6ea01a99dd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "89",
-      "span_id": "a0d3cd43-41ef-4a7a-ac89-58cbd8466a2c",
-      "parent_span_id": "f797de19-ebf2-4f2b-b074-dd962d1c0ee1",
+      "span_id": "36d9b26c-c9f0-4072-9994-042b0dd7152a",
+      "parent_span_id": "72c1bf12-120d-4cc9-a656-ec6ea01a99dd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "89",
-      "span_id": "113af231-882a-4aad-9a3b-c1b90ebc4d8c",
+      "span_id": "d40c279d-9cc5-4672-8196-e5e6191796a0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "89",
-      "span_id": "c992955f-b2d0-4dde-9535-4a153621de0c",
-      "parent_span_id": "113af231-882a-4aad-9a3b-c1b90ebc4d8c",
+      "span_id": "124de635-9f5b-4a3d-bee5-829eb6c79378",
+      "parent_span_id": "d40c279d-9cc5-4672-8196-e5e6191796a0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "89",
-      "span_id": "ee23af7d-7996-442d-be7e-1e81e91e8ee0",
+      "span_id": "edd26076-0048-4d72-9763-d81b50d7abd5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "89",
-      "span_id": "01946680-cf0f-4582-bdbd-2e52a05b0b1c",
-      "parent_span_id": "ee23af7d-7996-442d-be7e-1e81e91e8ee0",
+      "span_id": "38aad689-66de-496c-a568-4bea7027e526",
+      "parent_span_id": "edd26076-0048-4d72-9763-d81b50d7abd5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -221,8 +225,8 @@
     {
       "name": "python_execution",
       "trace_id": "89",
-      "span_id": "848fbdff-215e-4def-b29c-c72e48eada3a",
-      "parent_span_id": "ee23af7d-7996-442d-be7e-1e81e91e8ee0",
+      "span_id": "e8989d01-475d-4c48-9447-17e080c9ec19",
+      "parent_span_id": "edd26076-0048-4d72-9763-d81b50d7abd5",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -233,7 +237,7 @@
     {
       "name": "Step_5",
       "trace_id": "89",
-      "span_id": "0c03203e-d429-46bf-8ff3-363ac3237065",
+      "span_id": "d505537d-7024-4179-a92c-b7d115827b99",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -251,8 +255,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "89",
-      "span_id": "4ec7af14-1b5f-4f7c-aa65-a89d82e2bbf1",
-      "parent_span_id": "0c03203e-d429-46bf-8ff3-363ac3237065",
+      "span_id": "0fb03ed5-5a64-4a15-86d8-7ace3b5e4b43",
+      "parent_span_id": "d505537d-7024-4179-a92c-b7d115827b99",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -263,8 +267,8 @@
     {
       "name": "python_output",
       "trace_id": "89",
-      "span_id": "e2e96882-785d-4b29-9d84-99eeb62e5e8a",
-      "parent_span_id": "0c03203e-d429-46bf-8ff3-363ac3237065",
+      "span_id": "7afc3a39-d377-4c89-8789-be4936e8ca76",
+      "parent_span_id": "d505537d-7024-4179-a92c-b7d115827b99",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -276,7 +280,7 @@
     {
       "name": "Step_6",
       "trace_id": "89",
-      "span_id": "9da94b90-1cfb-4e2b-a65e-6b7caa565547",
+      "span_id": "454cefd2-93e1-44e8-8f48-d2ef6b976e89",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -294,8 +298,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "89",
-      "span_id": "67d8bc3f-a228-4ed1-905f-3a016c122a33",
-      "parent_span_id": "9da94b90-1cfb-4e2b-a65e-6b7caa565547",
+      "span_id": "e85222a0-f004-45ce-aebe-7eef7f9fe4cf",
+      "parent_span_id": "454cefd2-93e1-44e8-8f48-d2ef6b976e89",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "89",
-      "span_id": "5f9275fa-df67-4b70-bc6f-2cdb8fc2bfda",
+      "span_id": "460286dd-c886-4753-8809-d388ac9c6deb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "89",
-      "span_id": "0e31b5e0-2c17-4908-9ba6-1f8059106cca",
-      "parent_span_id": "5f9275fa-df67-4b70-bc6f-2cdb8fc2bfda",
+      "span_id": "d16dc857-7fb1-471e-894d-0feed3b65fb7",
+      "parent_span_id": "460286dd-c886-4753-8809-d388ac9c6deb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "89",
-      "span_id": "3ca7f6d8-9355-4a73-acc6-9316c6458a27",
+      "span_id": "21464235-acaa-4797-a850-491ef31be1d9",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "5a749940-32ff-4534-9e23-41f5a14bf1b9",
+  "run_id": "aeb38aef-546d-4d09-b02b-a77f1664cfec",
   "task": {
     "description": "Which of the following best explains why drinking breast milk is beneficial to a human infant? Options: (A) Breast milk contains vitamins that repair mutations originating in the sperm or egg. (B) Breast milk contains maternal antibodies that protect against gastrointestinal pathogens. (C) Breast milk contains maternal vaccines that destroy common childhood pathogens. (D) Breast milk contains red blood cells with adult hemoglobin that are beneficial to the infant's developing brain."
   },

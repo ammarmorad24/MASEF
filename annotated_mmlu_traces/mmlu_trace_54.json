@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.721703Z",
+  "export_time": "2026-04-28T16:38:50.342041Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "54",
-      "span_id": "5b55e50a-1714-4b8a-959e-9a647afc94cf",
+      "span_id": "af022844-5a2f-4da2-ae50-81cb38e5f19e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "54",
-      "span_id": "bf42cedf-d9fa-47e9-bc1d-23d942fd5720",
-      "parent_span_id": "5b55e50a-1714-4b8a-959e-9a647afc94cf",
+      "span_id": "5e700b98-ceea-4a27-95a8-39f3ce0c2b01",
+      "parent_span_id": "af022844-5a2f-4da2-ae50-81cb38e5f19e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "54",
-      "span_id": "6991de53-c2c0-4c4b-bbad-e31d863d4227",
+      "span_id": "e4a9885c-0996-42e2-926f-c44fa60eb6a0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "54",
-      "span_id": "fc193c34-9670-40e8-95b6-151cb8e82929",
-      "parent_span_id": "6991de53-c2c0-4c4b-bbad-e31d863d4227",
+      "span_id": "6b34579b-cd65-4d8e-ad99-13b09a511f30",
+      "parent_span_id": "e4a9885c-0996-42e2-926f-c44fa60eb6a0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "54",
-      "span_id": "7e05a72e-7890-465e-ac2d-636c5de9df9c",
+      "span_id": "7d8080a2-ca31-4276-9904-95291ca58daf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "54",
-      "span_id": "65ea1020-afd5-4e28-8cbc-ab4bd018adac",
-      "parent_span_id": "7e05a72e-7890-465e-ac2d-636c5de9df9c",
+      "span_id": "7aaf4af1-53a5-4e6e-80b4-fe58478c2f40",
+      "parent_span_id": "7d8080a2-ca31-4276-9904-95291ca58daf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "54",
-      "span_id": "e076063c-263b-4ede-8a10-78a5ad1882af",
+      "span_id": "7fdc44d9-15a1-493c-9803-6f4f4183a170",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "54",
-      "span_id": "aba2c2da-d3f7-4620-838c-8d88ef822e63",
-      "parent_span_id": "e076063c-263b-4ede-8a10-78a5ad1882af",
+      "span_id": "2fc64d29-04f0-4da0-9d1c-7de579754ead",
+      "parent_span_id": "7fdc44d9-15a1-493c-9803-6f4f4183a170",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "54",
-      "span_id": "05ef6f95-c809-4482-8d23-24b9672f4cfd",
+      "span_id": "cc67b203-38f6-48ac-8820-dd712380145e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "54",
-      "span_id": "8e1b9bff-43ad-468e-892d-1e42dd2cace6",
-      "parent_span_id": "05ef6f95-c809-4482-8d23-24b9672f4cfd",
+      "span_id": "cc896e31-db80-413d-baa9-24ca36b5f99e",
+      "parent_span_id": "cc67b203-38f6-48ac-8820-dd712380145e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "54",
-      "span_id": "81d2b06a-4ba5-484f-98ea-c284022f9519",
-      "parent_span_id": "05ef6f95-c809-4482-8d23-24b9672f4cfd",
+      "span_id": "a7a9b15e-c904-4554-a9f5-f1ac1cc0e508",
+      "parent_span_id": "cc67b203-38f6-48ac-8820-dd712380145e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "54",
-      "span_id": "257bf783-0918-4b3a-9139-adf7afce12e9",
+      "span_id": "1b8fcacd-d0b8-4bbf-b064-e93c8a478482",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "54",
-      "span_id": "165fd3bb-6028-433a-b0ce-9db1ad8f7dbd",
-      "parent_span_id": "257bf783-0918-4b3a-9139-adf7afce12e9",
+      "span_id": "98383803-a11d-419e-9374-ef73699c66d7",
+      "parent_span_id": "1b8fcacd-d0b8-4bbf-b064-e93c8a478482",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "54",
-      "span_id": "4ad62ccd-a034-4fe3-a97b-165b75a2bed0",
-      "parent_span_id": "257bf783-0918-4b3a-9139-adf7afce12e9",
+      "span_id": "443ea2b9-211c-487e-b131-cfbd6b572315",
+      "parent_span_id": "1b8fcacd-d0b8-4bbf-b064-e93c8a478482",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "54",
-      "span_id": "c0acea13-545d-408b-850d-6eb0e303ece2",
+      "span_id": "994d7581-35f4-49e1-b2d1-a3eb0227f249",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "54",
-      "span_id": "86768482-c75d-4aa6-9245-fc9b38431e0f",
-      "parent_span_id": "c0acea13-545d-408b-850d-6eb0e303ece2",
+      "span_id": "59192615-55ff-49b3-8b85-38a1e17aabf5",
+      "parent_span_id": "994d7581-35f4-49e1-b2d1-a3eb0227f249",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "54",
-      "span_id": "e6dc3d99-0bd9-49fe-94df-e16171167e2a",
+      "span_id": "43392399-6536-4cd1-a120-89432c6790c8",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "37d53193-42fb-4faf-b032-75bf1f6be46d",
+  "run_id": "f06361c4-0adc-48f4-9a2a-268b2a0399bb",
   "task": {
     "description": "A 52-year-old man comes to the physician with his wife because of a 1-year history of excessive daytime sleepiness. He does not think the symptoms are problematic, but his wife is concerned because he sometimes falls asleep on the sofa early in the evening when guests are present. He also once fell asleep while driving at night and drove off the road, narrowly avoiding injury. His wife says that he has always snored loudly, and over the past year, he has had episodes of choking or gasping for breath while sleeping. He is 178 cm (5 ft 10 in) tall and weighs 105 kg (231 lb); BMI is 33 kg/m2 . His pulse is 76/min, respirations are 14/min, and blood pressure is 150/76 mm Hg. Physical and neurologic examinations show no other abnormalities. Which of the following is most likely to confirm the diagnosis? Options: (A) 24-Hour ambulatory ECG monitoring (B) Multiple sleep latency test (C) Polysomnography (D) CT scan of the head"
   },

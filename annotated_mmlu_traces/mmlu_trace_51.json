@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.695708Z",
+  "export_time": "2026-04-28T16:38:50.263210Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "51",
-      "span_id": "7411306b-b771-4962-afd4-8b4fd6887644",
+      "span_id": "05e13837-dde5-462d-9e1d-37bedd000dcd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "51",
-      "span_id": "bc59d15b-6efc-427c-9086-3a53381a3319",
-      "parent_span_id": "7411306b-b771-4962-afd4-8b4fd6887644",
+      "span_id": "6f82ecb6-cd8b-4d2f-8af1-32fd4d77ee47",
+      "parent_span_id": "05e13837-dde5-462d-9e1d-37bedd000dcd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "51",
-      "span_id": "2d162635-4c4f-4c4d-86f2-be9252032d37",
+      "span_id": "0997bc73-cfc6-4952-a366-e2c326f260a0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "51",
-      "span_id": "5f11cd69-cfba-43a1-878a-faca338b1c2b",
-      "parent_span_id": "2d162635-4c4f-4c4d-86f2-be9252032d37",
+      "span_id": "f718a846-275a-447f-baec-06b36535e4e1",
+      "parent_span_id": "0997bc73-cfc6-4952-a366-e2c326f260a0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "51",
-      "span_id": "ddfa9efa-ad8a-41e0-9b5a-2c224d1f2e83",
+      "span_id": "919c4cb8-1ac1-4940-86ea-13fbcc8e28c2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "51",
-      "span_id": "f5d5abd3-262b-4a35-b2ba-82928f18af9d",
-      "parent_span_id": "ddfa9efa-ad8a-41e0-9b5a-2c224d1f2e83",
+      "span_id": "e7ed63ef-a2a8-4dfc-9134-b70ce5cafd42",
+      "parent_span_id": "919c4cb8-1ac1-4940-86ea-13fbcc8e28c2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "51",
-      "span_id": "1035d390-cc5e-420f-8a15-4def09c75d37",
+      "span_id": "d49e6f73-52f3-47a4-92cb-fdba77d67742",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "51",
-      "span_id": "dfc02899-8d43-4e12-8c8e-dc5aad1e795c",
-      "parent_span_id": "1035d390-cc5e-420f-8a15-4def09c75d37",
+      "span_id": "4f5d6565-07ef-4e94-8e5d-71ae0370afe3",
+      "parent_span_id": "d49e6f73-52f3-47a4-92cb-fdba77d67742",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "51",
-      "span_id": "e30bf640-e3bf-469f-9a13-1f1682408fa8",
-      "parent_span_id": "1035d390-cc5e-420f-8a15-4def09c75d37",
+      "span_id": "11a845e2-1baf-47b5-8739-3870d06a44f2",
+      "parent_span_id": "d49e6f73-52f3-47a4-92cb-fdba77d67742",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "51",
-      "span_id": "e2daf424-0e66-4a5c-9bb1-344d6e035b90",
+      "span_id": "6f23328d-185c-4d62-80ea-96ec68c752ec",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "51",
-      "span_id": "4ef162bc-06a9-4cbb-995a-ed776a26ce9e",
-      "parent_span_id": "e2daf424-0e66-4a5c-9bb1-344d6e035b90",
+      "span_id": "6b07ef70-d018-4de7-a2b4-bdcead6d33b2",
+      "parent_span_id": "6f23328d-185c-4d62-80ea-96ec68c752ec",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "51",
-      "span_id": "f01f032c-ec1e-40f1-a2fd-d61bd8043c4d",
-      "parent_span_id": "e2daf424-0e66-4a5c-9bb1-344d6e035b90",
+      "span_id": "a51f42a4-ac33-44a2-9661-59696ad9aa5c",
+      "parent_span_id": "6f23328d-185c-4d62-80ea-96ec68c752ec",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "51",
-      "span_id": "3996938d-f03b-4065-87eb-31f414db07d6",
+      "span_id": "7ff58648-5f50-4387-9c05-cd16099f8434",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "51",
-      "span_id": "9e0f2830-4ca9-4302-949d-092cf740a581",
-      "parent_span_id": "3996938d-f03b-4065-87eb-31f414db07d6",
+      "span_id": "3b8ae2f5-cee0-4c8c-9fab-47115d4e9768",
+      "parent_span_id": "7ff58648-5f50-4387-9c05-cd16099f8434",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "51",
-      "span_id": "17c06b2c-f2d1-4c76-8237-83ad26d3b0da",
+      "span_id": "c2f63e3f-96eb-4fe5-9682-1361fb162033",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "2e048140-a0a4-4da3-b2c3-4dc71a5b818c",
+  "run_id": "47d1c856-6ff5-4e0d-8040-78e39017e261",
   "task": {
     "description": "A 17-year-old girl is brought to the emergency department 15 minutes after being stung by a bee. She has mild lightheadedness but no difficulty swallowing. Her temperature is 37.1\u00b0C (98.8\u00b0F), pulse is 100/min, respirations are 30/min, and blood pressure is 115/70 mm Hg. Physical examination shows no urticaria. Bilateral wheezing is heard on auscultation of the chest. Which of the following types of drugs is the most appropriate pharmacotherapy for this patient? Options: (A) \u03b11-Adrenergic agonist (B) \u03b12-Adrenergic agonist (C) \u03b11-Adrenergic antagonist (D) \u03b22-Adrenergic agonist"
   },

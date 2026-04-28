@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.103614Z",
+  "export_time": "2026-04-28T16:38:51.384662Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "115",
-      "span_id": "2817a491-9985-4625-9c83-fa91642edd3b",
+      "span_id": "72992225-9089-4f66-85a8-c9aa7155b57c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "115",
-      "span_id": "0ce62f65-58c9-4bde-89bf-67db61b23df4",
-      "parent_span_id": "2817a491-9985-4625-9c83-fa91642edd3b",
+      "span_id": "d7e8f78c-065a-4034-8e45-730c0ed43e5b",
+      "parent_span_id": "72992225-9089-4f66-85a8-c9aa7155b57c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "115",
-      "span_id": "796f11a9-cff8-4952-87b8-f0c209f554c0",
+      "span_id": "de177497-bd89-431e-ae3f-0373a1d6f456",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "115",
-      "span_id": "8debb769-c2fa-4d5c-babb-35fb3acb3c5e",
-      "parent_span_id": "796f11a9-cff8-4952-87b8-f0c209f554c0",
+      "span_id": "c73e81cc-99ba-45af-b0a8-3a06c16f4443",
+      "parent_span_id": "de177497-bd89-431e-ae3f-0373a1d6f456",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "115",
-      "span_id": "9f29e25c-f04c-4da3-b550-9b3166732371",
+      "span_id": "6e7335ae-f901-45c1-996e-f6640ccfb962",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "115",
-      "span_id": "057df8e8-5923-4995-a131-6dc17f722993",
-      "parent_span_id": "9f29e25c-f04c-4da3-b550-9b3166732371",
+      "span_id": "8aeb7981-104e-4fc1-aba8-325c2a4e46a4",
+      "parent_span_id": "6e7335ae-f901-45c1-996e-f6640ccfb962",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "115",
-      "span_id": "998e79f0-2749-4cc9-b185-6120d6317249",
+      "span_id": "3ee35ffd-aa27-4875-9341-0b951a85d61b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "115",
-      "span_id": "4511e843-6a22-41f8-92dc-11fa3a29446c",
-      "parent_span_id": "998e79f0-2749-4cc9-b185-6120d6317249",
+      "span_id": "65e0bfc1-dbbc-414f-8353-024d6f3712dc",
+      "parent_span_id": "3ee35ffd-aa27-4875-9341-0b951a85d61b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "115",
-      "span_id": "c5ea0cfc-e44b-4947-bc0d-59df2128b239",
-      "parent_span_id": "998e79f0-2749-4cc9-b185-6120d6317249",
+      "span_id": "60accfde-1de1-41d9-b686-25dcad61434a",
+      "parent_span_id": "3ee35ffd-aa27-4875-9341-0b951a85d61b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "115",
-      "span_id": "67806b78-c0ad-42f6-bf11-686c17dbbb5b",
+      "span_id": "844df506-3e84-4193-84b5-5a5bbc01e31e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "115",
-      "span_id": "6894795b-9ed9-4fb6-ac64-836c3846c917",
-      "parent_span_id": "67806b78-c0ad-42f6-bf11-686c17dbbb5b",
+      "span_id": "e3f46ddb-cfc2-452f-a58e-54a495f7823a",
+      "parent_span_id": "844df506-3e84-4193-84b5-5a5bbc01e31e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "115",
-      "span_id": "8ff14c4f-e318-4130-9ec2-58f8562dfc67",
-      "parent_span_id": "67806b78-c0ad-42f6-bf11-686c17dbbb5b",
+      "span_id": "9bb3f519-977f-47f8-9807-26956848848f",
+      "parent_span_id": "844df506-3e84-4193-84b5-5a5bbc01e31e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "115",
-      "span_id": "5f0e098b-14b3-4022-b4b5-6e76a110ea8f",
+      "span_id": "a2f02fd1-c687-42af-80cc-b742ec66021b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "115",
-      "span_id": "24779c8f-35d7-4822-aa96-344a42aeb68c",
-      "parent_span_id": "5f0e098b-14b3-4022-b4b5-6e76a110ea8f",
+      "span_id": "ea72dcb9-662a-429d-9993-04c9213b2426",
+      "parent_span_id": "a2f02fd1-c687-42af-80cc-b742ec66021b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "115",
-      "span_id": "164d507c-7c80-40c4-9db5-0dc8df3bf7d7",
+      "span_id": "4c32436b-67e4-441e-b6dd-82af2309f702",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "9b88cc3c-3ab1-471e-8e31-d30ce11848f5",
+  "run_id": "4e239bfa-7526-4953-8193-878a63ed8bf2",
   "task": {
     "description": "What do the Hassunan and Samarran sites in Mesopotamia have in common? Options: (A) Both relied heavily on agriculture. (B) Both have an abundance of rare luxury items. (C) Both have high-status burials. (D) Both have sophisticated monumental architecture."
   },

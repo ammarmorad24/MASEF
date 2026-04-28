@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.340714Z",
+  "export_time": "2026-04-28T16:38:51.921711Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "145",
-      "span_id": "4be5a07f-0a43-4dbb-8df8-142a3f34670e",
+      "span_id": "26813efe-9120-4f04-b14c-d82bddcb79f2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "145",
-      "span_id": "4dc7b071-f5fc-4eea-adc0-2439c48dc37a",
-      "parent_span_id": "4be5a07f-0a43-4dbb-8df8-142a3f34670e",
+      "span_id": "9e346b05-cc03-4ac4-aa6e-f06bc5fb5430",
+      "parent_span_id": "26813efe-9120-4f04-b14c-d82bddcb79f2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "145",
-      "span_id": "f7e7d2d8-2fa6-4a95-bc17-beaf57142f57",
+      "span_id": "949afa5d-847b-4fe3-a616-30c084ea123c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "145",
-      "span_id": "b2395535-0cdc-411c-abd7-9510a1678231",
-      "parent_span_id": "f7e7d2d8-2fa6-4a95-bc17-beaf57142f57",
+      "span_id": "0b34257a-ec30-419f-b65f-e503e3a030f4",
+      "parent_span_id": "949afa5d-847b-4fe3-a616-30c084ea123c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "145",
-      "span_id": "7359a4b1-ed3d-46a1-b418-718bb119a425",
+      "span_id": "94966b9c-2b21-4747-b1e1-dd5d00d6d017",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "145",
-      "span_id": "3c21e769-5414-4c12-b2ea-3f77951af715",
-      "parent_span_id": "7359a4b1-ed3d-46a1-b418-718bb119a425",
+      "span_id": "66e6467b-0d55-40fb-b8f4-25dafdb5aaf6",
+      "parent_span_id": "94966b9c-2b21-4747-b1e1-dd5d00d6d017",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "145",
-      "span_id": "49d6e47b-a03d-4dd6-a791-f0027ae5e51d",
+      "span_id": "788826b1-8490-4d2c-95b0-46dcb8a82e5b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "145",
-      "span_id": "815dd85b-452d-4668-837e-78de0745e114",
-      "parent_span_id": "49d6e47b-a03d-4dd6-a791-f0027ae5e51d",
+      "span_id": "2efca213-ece6-49d2-a722-49664717df94",
+      "parent_span_id": "788826b1-8490-4d2c-95b0-46dcb8a82e5b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -221,8 +225,8 @@
     {
       "name": "python_execution",
       "trace_id": "145",
-      "span_id": "2543efad-3ae7-42d6-8a7a-11824957c806",
-      "parent_span_id": "49d6e47b-a03d-4dd6-a791-f0027ae5e51d",
+      "span_id": "91248596-b465-403f-8675-0e8b7475f083",
+      "parent_span_id": "788826b1-8490-4d2c-95b0-46dcb8a82e5b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -233,7 +237,7 @@
     {
       "name": "Step_5",
       "trace_id": "145",
-      "span_id": "ea28fea3-aa46-4b9e-b234-e83d6033f713",
+      "span_id": "48e98ad5-dee4-4d23-ab17-32da7b3beec1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -251,8 +255,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "145",
-      "span_id": "0d05782b-5c8a-4f72-9c0a-f2fb8dedf8a5",
-      "parent_span_id": "ea28fea3-aa46-4b9e-b234-e83d6033f713",
+      "span_id": "3bfda879-ffc5-44c1-8412-b005a7ce886d",
+      "parent_span_id": "48e98ad5-dee4-4d23-ab17-32da7b3beec1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -263,8 +267,8 @@
     {
       "name": "python_output",
       "trace_id": "145",
-      "span_id": "b10d9640-6763-4acb-9604-2a89dd0aadc7",
-      "parent_span_id": "ea28fea3-aa46-4b9e-b234-e83d6033f713",
+      "span_id": "6e156c6c-c0a9-4433-8521-cce89c5a341a",
+      "parent_span_id": "48e98ad5-dee4-4d23-ab17-32da7b3beec1",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -276,7 +280,7 @@
     {
       "name": "Step_6",
       "trace_id": "145",
-      "span_id": "bfa33a40-bbe1-4163-a1c5-38c21aa01d4e",
+      "span_id": "5475146b-ebfd-4a49-b53f-fde68e570c5b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -294,8 +298,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "145",
-      "span_id": "1ad4785b-978c-4223-925a-9963383f149a",
-      "parent_span_id": "bfa33a40-bbe1-4163-a1c5-38c21aa01d4e",
+      "span_id": "bedc8c86-c10e-4324-853b-5302307f75c7",
+      "parent_span_id": "5475146b-ebfd-4a49-b53f-fde68e570c5b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "145",
-      "span_id": "e6a9703b-8245-4bf8-9657-033db47dd6c5",
+      "span_id": "f2c33582-3106-4633-bb09-8225eb5fef2e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "145",
-      "span_id": "3ff3c5ce-2b34-498a-b006-4a3a52cab716",
-      "parent_span_id": "e6a9703b-8245-4bf8-9657-033db47dd6c5",
+      "span_id": "ccda8af9-037d-4614-a661-d54f18ad2e03",
+      "parent_span_id": "f2c33582-3106-4633-bb09-8225eb5fef2e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "145",
-      "span_id": "4ece87dd-3467-4c3a-aec3-d949f0f795ae",
+      "span_id": "88941101-0c47-480e-baef-637047afeec3",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "4051bdb5-b70a-4e79-acca-f7527405dd66",
+  "run_id": "e92ac2d4-a4f1-49f0-846a-23c41071f174",
   "task": {
     "description": "National sports teams, flags, national anthems, and national holidays all promote Options: (A) nationalism. (B) sectarianism. (C) political unrest. (D) functional disputes."
   },

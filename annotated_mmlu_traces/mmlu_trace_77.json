@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.872290Z",
+  "export_time": "2026-04-28T16:38:50.834747Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "77",
-      "span_id": "d403da3d-eda1-48a7-9feb-6d12c5626b3a",
+      "span_id": "a0b16da1-0c2e-4c37-b9ca-0ec9f24c7295",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "77",
-      "span_id": "cb34592d-888f-4254-bf8d-7bb781417b2e",
-      "parent_span_id": "d403da3d-eda1-48a7-9feb-6d12c5626b3a",
+      "span_id": "4c59b13c-7aac-472f-b86b-388ea619e5f1",
+      "parent_span_id": "a0b16da1-0c2e-4c37-b9ca-0ec9f24c7295",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "77",
-      "span_id": "358ebe27-ca5d-49b8-89b6-862aff1ecda2",
+      "span_id": "760c0696-67f0-4a64-b90b-cf49387afc45",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "77",
-      "span_id": "d86f958f-9685-4cef-8416-298024876fab",
-      "parent_span_id": "358ebe27-ca5d-49b8-89b6-862aff1ecda2",
+      "span_id": "1e49b963-72b6-479d-b03a-f0007ac5ef50",
+      "parent_span_id": "760c0696-67f0-4a64-b90b-cf49387afc45",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "77",
-      "span_id": "be6ad788-e7cc-48e9-a1cc-8d74cc4543cb",
+      "span_id": "803ec831-984d-4b36-a211-f58dbf77910f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "77",
-      "span_id": "71892f28-b612-4a85-a08d-c8030f0388ab",
-      "parent_span_id": "be6ad788-e7cc-48e9-a1cc-8d74cc4543cb",
+      "span_id": "9f5ba261-d55f-4d5e-81b9-68c55660b8cb",
+      "parent_span_id": "803ec831-984d-4b36-a211-f58dbf77910f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "77",
-      "span_id": "73cf2106-ac27-4a01-9763-e6d7adb01042",
+      "span_id": "4a26a50a-4eed-493a-9148-9e2fcb737962",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "77",
-      "span_id": "52331b70-67fa-4651-967c-4351de38d21f",
-      "parent_span_id": "73cf2106-ac27-4a01-9763-e6d7adb01042",
+      "span_id": "359815d3-0eba-4a64-bd53-40940b2141cb",
+      "parent_span_id": "4a26a50a-4eed-493a-9148-9e2fcb737962",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "77",
-      "span_id": "dbb26b74-2fe9-48e0-8f93-67bc880bc383",
-      "parent_span_id": "73cf2106-ac27-4a01-9763-e6d7adb01042",
+      "span_id": "8a2964b1-6dc7-4e04-ae50-4ea724ce83ac",
+      "parent_span_id": "4a26a50a-4eed-493a-9148-9e2fcb737962",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "77",
-      "span_id": "e5df293e-35af-4bd7-a4ce-09bbe8f39534",
+      "span_id": "93f041d2-7047-445c-8555-d7d40f41118f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "77",
-      "span_id": "43557e95-c339-4b9d-88b2-bb4c8997cf05",
-      "parent_span_id": "e5df293e-35af-4bd7-a4ce-09bbe8f39534",
+      "span_id": "4c74e31d-808d-4543-9710-ac132818022f",
+      "parent_span_id": "93f041d2-7047-445c-8555-d7d40f41118f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "77",
-      "span_id": "992a0ad9-09f8-4340-9276-2a80ec79b4d5",
-      "parent_span_id": "e5df293e-35af-4bd7-a4ce-09bbe8f39534",
+      "span_id": "0325c80a-52a2-482b-acce-64a978140430",
+      "parent_span_id": "93f041d2-7047-445c-8555-d7d40f41118f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "77",
-      "span_id": "fcb68b51-2d20-4a8f-ae36-45abd7730b13",
+      "span_id": "6a471196-0079-4248-a75e-28b2e176133c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "77",
-      "span_id": "2a22cba0-3f40-45ad-9301-281bf77c886a",
-      "parent_span_id": "fcb68b51-2d20-4a8f-ae36-45abd7730b13",
+      "span_id": "ff522778-075d-4636-a185-2d1b54bceeda",
+      "parent_span_id": "6a471196-0079-4248-a75e-28b2e176133c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "77",
-      "span_id": "166e4093-84b3-462e-ae30-22fe41f521cf",
+      "span_id": "c8162dea-9313-4351-bec8-63caeb7d1d2e",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "35f00356-2287-4895-9d61-660f1815dfb3",
+  "run_id": "5d44f9d1-2f74-4776-94ee-ad3816cdbf9c",
   "task": {
     "description": "When a patient complains to the doctor about a certain set of symptoms, the doctor diagnoses the patient with Condition A 15% of the time. If a patient with these symptoms is diagnosed with Condition A, he or she is diagnosed with Condition B 70% of the time. A patient with these symptoms that is not diagnosed with Condition A is diagnosed with Condition B 10% of the time. What is the probability that a patient with this set of symptoms will be diagnosed with at least one of these conditions? Options: (A) 0.235 (B) 0.25 (C) 0.765 (D) 0.85"
   },

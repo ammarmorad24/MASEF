@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.901853Z",
+  "export_time": "2026-04-28T16:38:50.961316Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "84",
-      "span_id": "b234d400-b5ad-4d63-8a68-81b31fabd38c",
+      "span_id": "411a6784-df7b-4cc2-a9ce-796f918949e8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "84",
-      "span_id": "52d7d566-2191-46e6-89bb-40bb59223c44",
-      "parent_span_id": "b234d400-b5ad-4d63-8a68-81b31fabd38c",
+      "span_id": "9bccbac2-1122-4aae-b430-d0347197885d",
+      "parent_span_id": "411a6784-df7b-4cc2-a9ce-796f918949e8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "84",
-      "span_id": "61bd968a-9d36-4773-baf0-f89a262eb38b",
+      "span_id": "e598c478-9ac3-4cd7-8156-dc35fe1fd98c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "84",
-      "span_id": "1dd549a0-664c-4a7b-b0d7-e3482ce58e64",
-      "parent_span_id": "61bd968a-9d36-4773-baf0-f89a262eb38b",
+      "span_id": "fd899b04-c096-4411-899b-bb304b60611c",
+      "parent_span_id": "e598c478-9ac3-4cd7-8156-dc35fe1fd98c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "84",
-      "span_id": "d0a80f91-8b12-4775-9349-735b58171acb",
+      "span_id": "1183c22d-94be-4e1a-9587-f74c4a734de7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "84",
-      "span_id": "bd389a1e-6712-4654-9966-1da719fa59dc",
-      "parent_span_id": "d0a80f91-8b12-4775-9349-735b58171acb",
+      "span_id": "cab495f5-27f3-4260-af4b-92e9ba73cb71",
+      "parent_span_id": "1183c22d-94be-4e1a-9587-f74c4a734de7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "84",
-      "span_id": "f3de99a5-cf40-4af0-8232-464c430fabb2",
+      "span_id": "70dbf2dd-a566-4950-8528-923804fcb86b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "84",
-      "span_id": "a3390b70-4db9-4e5e-a0bc-3c2eb9b4ee90",
-      "parent_span_id": "f3de99a5-cf40-4af0-8232-464c430fabb2",
+      "span_id": "db8357bb-97f9-4ca4-871c-d9fee58d5aac",
+      "parent_span_id": "70dbf2dd-a566-4950-8528-923804fcb86b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "84",
-      "span_id": "bc884f71-a840-40dd-a84c-10ba2d36a78e",
-      "parent_span_id": "f3de99a5-cf40-4af0-8232-464c430fabb2",
+      "span_id": "5222da89-9827-487c-870c-dbe07008a795",
+      "parent_span_id": "70dbf2dd-a566-4950-8528-923804fcb86b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "84",
-      "span_id": "c65d6365-6f42-483d-900a-34e7ed45b313",
+      "span_id": "e255725a-a86a-4dca-8adf-f0e6028a9454",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "84",
-      "span_id": "3bcb7156-ec9a-491e-8b10-71e48b58b978",
-      "parent_span_id": "c65d6365-6f42-483d-900a-34e7ed45b313",
+      "span_id": "13590a51-3eac-4cd3-a6e7-63b36c6a0ca0",
+      "parent_span_id": "e255725a-a86a-4dca-8adf-f0e6028a9454",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "84",
-      "span_id": "d25baefb-b0f5-4aef-be5d-39bc17d5c059",
-      "parent_span_id": "c65d6365-6f42-483d-900a-34e7ed45b313",
+      "span_id": "3787cd1f-a20b-4f6b-afb0-f68e87bace49",
+      "parent_span_id": "e255725a-a86a-4dca-8adf-f0e6028a9454",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "84",
-      "span_id": "e4d36e1d-8295-401d-8fcd-f1d618a981f2",
+      "span_id": "ecc766d2-4938-4149-86c0-b1732483066d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "84",
-      "span_id": "5e9f1b8e-f0c5-4bb4-854b-4c1c2e0c8348",
-      "parent_span_id": "e4d36e1d-8295-401d-8fcd-f1d618a981f2",
+      "span_id": "56b5729f-1b8e-49a1-927e-4fbd10a5e84d",
+      "parent_span_id": "ecc766d2-4938-4149-86c0-b1732483066d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "84",
-      "span_id": "e2bf8316-e34f-452e-a370-744786e68b89",
+      "span_id": "896f6bcf-8125-4837-af3b-4e893be47bee",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "bda6819c-a04b-4562-afda-815497ab0cb6",
+  "run_id": "2125a85b-8301-4ca1-9de6-3a8eb892d8ce",
   "task": {
     "description": "A state university was the scene of campus protests against nuclear weapons. A group of students painted purple a statue of the university's founder in protest to the university's federally subsidized nuclear weapon experimental studies. The leader of this group of students was a first-year student from a neighboring state who established residency in the state after beginning classes. The group leader had been the recipient of a $5,000 annual grant from the state to finance his education. However, the aid was withdrawn because of a state statute, which provided: \"Any student attending a state university who engages in disruptive campus activities will not be eligible for state aid. \"The group leader was married to a fellow student. However, in light of his involvement in defacing the statue and the loss of his state aid, his wife left him. At that time, the group leader received a tax bill for $150. This tax was imposed uniformly by the city on all individuals over 19 years of age, with the exception that full-time female college students were exempted. The tax notice stated that his wife, 22 years of age, qualified for the exemption, and there was no bill enclosed for her. Subsequently, the group leader moved in with his new girlfriend and began making arrangements to secure a divorce. However, the group leader was not able to obtain a divorce, since he had not fulfilled the 12-month residency requirement as imposed by state law. In an action by the group leader against the state challenging the constitutionality of the state statute regarding disruptive campus activities in order to regain his $5,000 annual grant, the court will most likely declare the statute Options: (A) constitutional, because it promotes a compelling state interest. (B) constitutional, because it is a proper exercise of state action designed to regulate the activities of state university students. (C) unconstitutional, because it is vague and overbroad. (D) unconstitutional, because it is discriminatory on its face."
   },

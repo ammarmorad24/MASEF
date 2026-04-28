@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.223591Z",
+  "export_time": "2026-04-28T16:38:51.714579Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "130",
-      "span_id": "2b47e0e8-c1de-4db9-8f2d-3ebcbd9aefcb",
+      "span_id": "447917a4-320b-4355-8fb9-4f8677780805",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "130",
-      "span_id": "6ee1e20e-aa99-463e-9646-bd1211b3e209",
-      "parent_span_id": "2b47e0e8-c1de-4db9-8f2d-3ebcbd9aefcb",
+      "span_id": "7b7c4700-9612-4e60-814f-e7d89e7d9023",
+      "parent_span_id": "447917a4-320b-4355-8fb9-4f8677780805",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "130",
-      "span_id": "0cd5839d-39f9-4b1a-aceb-a1bafcbd30d5",
+      "span_id": "8dd7c5d8-ce56-436d-8c8f-16c70d32a4c8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "130",
-      "span_id": "76e5ff48-dfcb-475e-8df2-699187254cf8",
-      "parent_span_id": "0cd5839d-39f9-4b1a-aceb-a1bafcbd30d5",
+      "span_id": "59170bc1-d686-4d30-a498-1e2fe99a9576",
+      "parent_span_id": "8dd7c5d8-ce56-436d-8c8f-16c70d32a4c8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "130",
-      "span_id": "69890f94-9ca7-4f65-9517-159f6b5fd362",
+      "span_id": "5484c236-0b93-4788-af8d-2ddc78c6b5e9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "130",
-      "span_id": "0d334d6b-b186-439d-8c24-1cbb6b375688",
-      "parent_span_id": "69890f94-9ca7-4f65-9517-159f6b5fd362",
+      "span_id": "54eaf3d0-c26f-4dcc-80f8-594369c2a03b",
+      "parent_span_id": "5484c236-0b93-4788-af8d-2ddc78c6b5e9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "130",
-      "span_id": "aa52dece-4f2a-4e69-abd7-6ad6691c5140",
+      "span_id": "64df7ee9-6973-4ee7-b84f-49ff32dd3393",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "130",
-      "span_id": "265cf4c1-236a-47d7-8271-acf32c1e05a2",
-      "parent_span_id": "aa52dece-4f2a-4e69-abd7-6ad6691c5140",
+      "span_id": "a431329f-0a90-4fde-9b09-e892496c3298",
+      "parent_span_id": "64df7ee9-6973-4ee7-b84f-49ff32dd3393",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "130",
-      "span_id": "47a4a3f4-dd6d-44a7-8465-1602af3f41fe",
-      "parent_span_id": "aa52dece-4f2a-4e69-abd7-6ad6691c5140",
+      "span_id": "774e3fe5-6e48-429b-ae1b-338d4571e8d5",
+      "parent_span_id": "64df7ee9-6973-4ee7-b84f-49ff32dd3393",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "130",
-      "span_id": "b31d30b7-de26-4bba-bd46-e4d20fd4e70f",
+      "span_id": "9d9af164-aef1-4ddb-91cd-57e1eefdce3c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "130",
-      "span_id": "8256029a-6969-4e69-8490-d99c696387b8",
-      "parent_span_id": "b31d30b7-de26-4bba-bd46-e4d20fd4e70f",
+      "span_id": "d27d8293-20bb-4946-ab60-79a6a9834dfa",
+      "parent_span_id": "9d9af164-aef1-4ddb-91cd-57e1eefdce3c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "130",
-      "span_id": "c7ab84ff-7c39-476f-85bf-3ceaa40600db",
-      "parent_span_id": "b31d30b7-de26-4bba-bd46-e4d20fd4e70f",
+      "span_id": "a9a1a8b9-1251-4105-bb0d-dca3ca915f5a",
+      "parent_span_id": "9d9af164-aef1-4ddb-91cd-57e1eefdce3c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "130",
-      "span_id": "188d7a11-674a-4867-8c51-d26db633bdbf",
+      "span_id": "fdd37561-7dcf-471d-803b-5a82fd86fb39",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "130",
-      "span_id": "c57bbf11-82df-43d7-bb3c-6fbe22a6e4db",
-      "parent_span_id": "188d7a11-674a-4867-8c51-d26db633bdbf",
+      "span_id": "741ce7cb-3431-49e8-bfa5-00cc6b5f50ef",
+      "parent_span_id": "fdd37561-7dcf-471d-803b-5a82fd86fb39",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "130",
-      "span_id": "48c7a99e-649b-40fc-a756-42138f69454f",
+      "span_id": "f4965843-36c0-4c85-9d12-7188632eb666",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "0b6158f0-3ad8-4c1f-9b4c-3b8e2b685484",
+  "run_id": "746a7072-517e-498d-a4d1-8a5d87ebac0f",
   "task": {
     "description": "Which of the following is a second messenger that stimulates release of calcium ions into the cytoplasm? Options: (A) Prostaglandins (B) Inositol triphosphate (C) Cyclic AMP (D) Calmodulin"
   },

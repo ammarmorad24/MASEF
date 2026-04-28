@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.528208Z",
+  "export_time": "2026-04-28T16:38:49.473089Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -106,7 +110,7 @@
     {
       "name": "Step_1",
       "trace_id": "15",
-      "span_id": "fd6e2380-830f-4eb9-9b1d-7d6e9697842e",
+      "span_id": "61ff183e-425d-4a89-b0cc-45a898f7811c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -124,8 +128,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "15",
-      "span_id": "0c6239b5-aa16-4e2c-a3b2-3052231aa9f9",
-      "parent_span_id": "fd6e2380-830f-4eb9-9b1d-7d6e9697842e",
+      "span_id": "a585f050-cb1a-49ba-8fdc-d7acee205d7d",
+      "parent_span_id": "61ff183e-425d-4a89-b0cc-45a898f7811c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -136,7 +140,7 @@
     {
       "name": "Step_2",
       "trace_id": "15",
-      "span_id": "21a9bce3-4e53-4557-9fca-984ae2ddc7d1",
+      "span_id": "ee482036-55c5-4763-b325-5799560bfbd1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -154,8 +158,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "15",
-      "span_id": "4fafe51c-b322-497d-bf35-8977b8a4fb01",
-      "parent_span_id": "21a9bce3-4e53-4557-9fca-984ae2ddc7d1",
+      "span_id": "b97c53af-d73e-4619-9122-e936be86cd26",
+      "parent_span_id": "ee482036-55c5-4763-b325-5799560bfbd1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -166,7 +170,7 @@
     {
       "name": "Step_3",
       "trace_id": "15",
-      "span_id": "4d4f28e0-eeb0-4e03-aa2d-2db1f421527b",
+      "span_id": "39d9c593-247a-4c58-a6c5-860b61c00f79",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -184,8 +188,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "15",
-      "span_id": "f955b180-01dc-4ea5-afab-d1bf1c25b302",
-      "parent_span_id": "4d4f28e0-eeb0-4e03-aa2d-2db1f421527b",
+      "span_id": "ddef55c4-b478-444b-b4e2-4856caedf4e5",
+      "parent_span_id": "39d9c593-247a-4c58-a6c5-860b61c00f79",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -196,7 +200,7 @@
     {
       "name": "Step_4",
       "trace_id": "15",
-      "span_id": "23f87f29-52cd-4cde-b42b-78d69b196748",
+      "span_id": "d823ee78-dd70-4d19-b101-caa9fbdd5b1e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -214,8 +218,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "15",
-      "span_id": "3a4d11a7-58a0-4359-945d-4b31f784cb84",
-      "parent_span_id": "23f87f29-52cd-4cde-b42b-78d69b196748",
+      "span_id": "dd023a4a-1476-4511-a990-92192343d9b9",
+      "parent_span_id": "d823ee78-dd70-4d19-b101-caa9fbdd5b1e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "15",
-      "span_id": "adc7e91c-2bbe-4abc-84a5-6428ca728e6b",
+      "span_id": "38489696-4427-4136-b879-8083b60bd9da",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "15",
-      "span_id": "36bc992a-29f0-41c6-a943-6e3bb00d060b",
-      "parent_span_id": "adc7e91c-2bbe-4abc-84a5-6428ca728e6b",
+      "span_id": "96d1b203-51a5-4ee4-8948-4c22a16964a9",
+      "parent_span_id": "38489696-4427-4136-b879-8083b60bd9da",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,7 +260,7 @@
     {
       "name": "Step_6",
       "trace_id": "15",
-      "span_id": "19ba2f5f-8061-4488-879a-f9e27073575d",
+      "span_id": "962ba636-3434-453c-9e53-ed4194e49483",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -274,8 +278,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "15",
-      "span_id": "8d2b4d84-189a-4f0d-aeb0-2f3451f024de",
-      "parent_span_id": "19ba2f5f-8061-4488-879a-f9e27073575d",
+      "span_id": "d81d71b5-eac5-46c0-9f46-662fd3190613",
+      "parent_span_id": "962ba636-3434-453c-9e53-ed4194e49483",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -286,7 +290,7 @@
     {
       "name": "Step_7",
       "trace_id": "15",
-      "span_id": "4026f82d-0c2c-4bf5-8053-2ee11cf5c8cb",
+      "span_id": "fb913e1e-29eb-4fdf-9b2e-ec8f48584af0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -304,8 +308,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "15",
-      "span_id": "72ef5b09-ad75-443e-9422-b4e24165a928",
-      "parent_span_id": "4026f82d-0c2c-4bf5-8053-2ee11cf5c8cb",
+      "span_id": "e48671e9-14db-407d-b552-b033a950eeaa",
+      "parent_span_id": "fb913e1e-29eb-4fdf-9b2e-ec8f48584af0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -316,7 +320,7 @@
     {
       "name": "Step_8",
       "trace_id": "15",
-      "span_id": "42af4a5c-11fc-49c2-896e-b40f98d4632e",
+      "span_id": "951e8c6e-449f-43d6-aee3-b87cca38450e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -334,8 +338,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "15",
-      "span_id": "2f7c2dd9-b348-4d0d-8650-2c79e860ef51",
-      "parent_span_id": "42af4a5c-11fc-49c2-896e-b40f98d4632e",
+      "span_id": "4a952e42-3c53-4a93-9045-11af01fdc914",
+      "parent_span_id": "951e8c6e-449f-43d6-aee3-b87cca38450e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -346,7 +350,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "15",
-      "span_id": "35a18034-df94-460a-afad-66c62caf66e3",
+      "span_id": "5c2d1cf1-1411-49a8-af91-15bb4d7d0337",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -354,7 +358,7 @@
       }
     }
   ],
-  "run_id": "ed7ee44a-3b84-4224-b61f-13619df01f42",
+  "run_id": "e78cfa72-03f6-4347-afeb-56bd8996eb3f",
   "task": {
     "description": "What drives US foreign policy according to the Marxist perspective? Options: (A) Economic protectionism (B) Class consciousness (C) The search for new markets (D) Superstructure"
   },

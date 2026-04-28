@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.662646Z",
+  "export_time": "2026-04-28T16:38:50.105546Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "44",
-      "span_id": "4ec1243d-c63b-4344-b73d-8ade6ee70ce0",
+      "span_id": "6235b020-d10d-43a6-a0f6-49904e77832e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "44",
-      "span_id": "301be3fa-3fbd-4040-965c-f407f6910ff1",
-      "parent_span_id": "4ec1243d-c63b-4344-b73d-8ade6ee70ce0",
+      "span_id": "75157f73-ef8f-4daf-af29-3d28001be34b",
+      "parent_span_id": "6235b020-d10d-43a6-a0f6-49904e77832e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "44",
-      "span_id": "0cc5018d-7c30-4c88-9525-a8c258ee78d3",
+      "span_id": "6558c811-7f33-41dd-bed7-afd715577a97",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "44",
-      "span_id": "1c55da05-2e48-4a2e-9529-45ceeb8ef7c4",
-      "parent_span_id": "0cc5018d-7c30-4c88-9525-a8c258ee78d3",
+      "span_id": "6ce15428-147e-4583-b6fe-b96647f7070d",
+      "parent_span_id": "6558c811-7f33-41dd-bed7-afd715577a97",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "44",
-      "span_id": "c1fc0c1b-0f38-4908-af64-fd69969c7a4b",
+      "span_id": "3b3a1e13-588a-4686-90a2-45d151712257",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "44",
-      "span_id": "0b803eb2-a8c1-4e04-afb8-e8d2e500db38",
-      "parent_span_id": "c1fc0c1b-0f38-4908-af64-fd69969c7a4b",
+      "span_id": "8161ff4a-3255-4306-b438-17a78b74ea77",
+      "parent_span_id": "3b3a1e13-588a-4686-90a2-45d151712257",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "44",
-      "span_id": "a72f775e-f723-4dcf-9222-b52cde424043",
+      "span_id": "13c6a8ea-dd84-4246-9737-a8be67d433f6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "44",
-      "span_id": "b02ad2fc-7547-4db6-9065-fcc9005aa278",
-      "parent_span_id": "a72f775e-f723-4dcf-9222-b52cde424043",
+      "span_id": "c35ca4f2-ebe1-47b5-9903-be51e62eb37d",
+      "parent_span_id": "13c6a8ea-dd84-4246-9737-a8be67d433f6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "44",
-      "span_id": "7a8d49e4-1ac4-46e0-b7ff-62ac3b0faed8",
-      "parent_span_id": "a72f775e-f723-4dcf-9222-b52cde424043",
+      "span_id": "1bcf8a4c-706e-4011-b340-0ef5cffb9780",
+      "parent_span_id": "13c6a8ea-dd84-4246-9737-a8be67d433f6",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "44",
-      "span_id": "8e958b97-0e83-4a8e-92ea-603aa7e5a80c",
+      "span_id": "450df519-0657-41a9-bb18-cc0f42974343",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "44",
-      "span_id": "b380539c-aaf4-4c7f-876c-d15e40066162",
-      "parent_span_id": "8e958b97-0e83-4a8e-92ea-603aa7e5a80c",
+      "span_id": "b5647d9c-cb32-454a-874d-5372a9ee0e46",
+      "parent_span_id": "450df519-0657-41a9-bb18-cc0f42974343",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "44",
-      "span_id": "521e2939-e970-4860-9abe-4e427aa0b5dc",
-      "parent_span_id": "8e958b97-0e83-4a8e-92ea-603aa7e5a80c",
+      "span_id": "7e3678e3-e0ff-408c-90b7-ac11ed98a579",
+      "parent_span_id": "450df519-0657-41a9-bb18-cc0f42974343",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "44",
-      "span_id": "0794f3e8-488e-4165-b7bd-668c90fa4e7e",
+      "span_id": "f4e7bea1-bc8b-4550-9240-61aa15c38fd3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "44",
-      "span_id": "1d7267c4-70f9-4283-a66d-091f68342d42",
-      "parent_span_id": "0794f3e8-488e-4165-b7bd-668c90fa4e7e",
+      "span_id": "f350a04e-beeb-427e-a244-f1630fad7206",
+      "parent_span_id": "f4e7bea1-bc8b-4550-9240-61aa15c38fd3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "44",
-      "span_id": "17daf440-11b4-4736-bb06-51b1a47ac428",
+      "span_id": "41eb9fab-dce0-4588-9666-7677545557d5",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "d78d42e6-241a-4ecc-acfa-4fc07f6b1769",
+  "run_id": "7a104162-bc44-4755-bf9d-053d897cd65c",
   "task": {
     "description": "After she used address stickers sent by a charity in the mail, Brittany felt obligated to mail a donation to the organization that sent the stickers. Brittany's behavior illustrates Options: (A) stereotyping (B) the fundamental attribution error (C) the mere exposure effect (D) the reciprocity norm"
   },

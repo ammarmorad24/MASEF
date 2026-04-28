@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.728357Z",
+  "export_time": "2026-04-28T16:38:50.360914Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "55",
-      "span_id": "68844d4d-b94a-4863-855e-25fdaeee38c4",
+      "span_id": "34cbd588-fba4-45e2-aedf-e1fed960f254",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "55",
-      "span_id": "81f8146e-f499-4bba-aa65-b3b0df833530",
-      "parent_span_id": "68844d4d-b94a-4863-855e-25fdaeee38c4",
+      "span_id": "8c4537fe-f563-42d8-898b-017dc9508ef6",
+      "parent_span_id": "34cbd588-fba4-45e2-aedf-e1fed960f254",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "55",
-      "span_id": "c0ffb2cf-ca2f-40e2-bb26-a0f042dc3e9f",
+      "span_id": "f36d4672-e87a-4bf3-a25f-9356a3650786",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "55",
-      "span_id": "768f6f5b-a11d-43af-a30e-5a42249542ba",
-      "parent_span_id": "c0ffb2cf-ca2f-40e2-bb26-a0f042dc3e9f",
+      "span_id": "de48681b-afba-40a9-9dfa-c0f21da1aea6",
+      "parent_span_id": "f36d4672-e87a-4bf3-a25f-9356a3650786",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "55",
-      "span_id": "0ce70575-0a67-4a2f-be7c-a413d5ea9656",
+      "span_id": "86112f38-6db0-437e-a893-f5eb9c56043d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "55",
-      "span_id": "520f22bb-cba0-4a33-9e83-0c7158924f7f",
-      "parent_span_id": "0ce70575-0a67-4a2f-be7c-a413d5ea9656",
+      "span_id": "dd05992d-06c2-4a97-a179-712af97965d2",
+      "parent_span_id": "86112f38-6db0-437e-a893-f5eb9c56043d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "55",
-      "span_id": "d3f7bac9-f794-49d5-95cd-bd4c1fa91a1e",
+      "span_id": "2da5f18b-f188-43b7-9027-1a4b40b02a14",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "55",
-      "span_id": "4d9fe7f0-8d67-4c5f-a9dc-07816e9ec901",
-      "parent_span_id": "d3f7bac9-f794-49d5-95cd-bd4c1fa91a1e",
+      "span_id": "9836adb0-4fbe-4882-9565-32d1d1467106",
+      "parent_span_id": "2da5f18b-f188-43b7-9027-1a4b40b02a14",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "55",
-      "span_id": "d3beb8f0-bb47-4546-b884-aa27099ce289",
-      "parent_span_id": "d3f7bac9-f794-49d5-95cd-bd4c1fa91a1e",
+      "span_id": "e9a9dd07-c4ed-455b-aa7f-75f173f97a12",
+      "parent_span_id": "2da5f18b-f188-43b7-9027-1a4b40b02a14",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "55",
-      "span_id": "43d19c28-207b-418b-85c5-848c8f5e44c0",
+      "span_id": "6cbf5124-9f74-4693-aa70-430e11e87850",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "55",
-      "span_id": "3edbd29a-7f6f-432b-bb03-b72e820ceb08",
-      "parent_span_id": "43d19c28-207b-418b-85c5-848c8f5e44c0",
+      "span_id": "7fc778a7-799a-4ac0-a479-5200fdefa342",
+      "parent_span_id": "6cbf5124-9f74-4693-aa70-430e11e87850",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "55",
-      "span_id": "7a519dba-1a6c-418d-b2fc-cfa3d71fce26",
-      "parent_span_id": "43d19c28-207b-418b-85c5-848c8f5e44c0",
+      "span_id": "24da0317-bd05-42a8-98f0-4f6ce9250f6c",
+      "parent_span_id": "6cbf5124-9f74-4693-aa70-430e11e87850",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "55",
-      "span_id": "fde65f74-1355-4067-a418-7fd0105da93f",
+      "span_id": "48ca8f81-cc21-4261-b9de-03ccb1ad303a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "55",
-      "span_id": "5337d233-1b05-48e2-9a30-d1e1377750bd",
-      "parent_span_id": "fde65f74-1355-4067-a418-7fd0105da93f",
+      "span_id": "5b615217-2464-47c9-89e5-aaa986d5548f",
+      "parent_span_id": "48ca8f81-cc21-4261-b9de-03ccb1ad303a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "55",
-      "span_id": "98175d75-a9be-496b-b3bb-99b0e3adccd4",
+      "span_id": "fea82228-d769-4090-a94a-de9e5ffb314a",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "0f8c8164-9ef6-4523-bb97-f79bef71191c",
+  "run_id": "f94d2e95-46a9-4633-87d6-bcaca54b7302",
   "task": {
     "description": "JD Unwin's book _Sex and Culture_ argues what two things are linked? Options: (A) homosexuality in sons with distant fathers (B) sexual abuse and Christianity (C) civilizational collapse and promiscuity (D) anthropology and evolution"
   },

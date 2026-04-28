@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.186610Z",
+  "export_time": "2026-04-28T16:38:51.639246Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "125",
-      "span_id": "999390b5-78da-4617-9f45-11e2184df6e8",
+      "span_id": "b17c9c68-b4f1-459b-a18f-cca44eecd995",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "125",
-      "span_id": "06d2be06-d9db-43f5-9fe1-59c46dc9c8f7",
-      "parent_span_id": "999390b5-78da-4617-9f45-11e2184df6e8",
+      "span_id": "37cea0da-9c23-4b16-8ad1-a4258de2bf6a",
+      "parent_span_id": "b17c9c68-b4f1-459b-a18f-cca44eecd995",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "125",
-      "span_id": "54b43c27-fb4d-433a-aef7-c6704fdfc3fe",
+      "span_id": "aeef5d60-340f-4c93-bd7f-263a532f399b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "125",
-      "span_id": "e093bcdb-e873-4593-b429-0cda1c5bef3b",
-      "parent_span_id": "54b43c27-fb4d-433a-aef7-c6704fdfc3fe",
+      "span_id": "b075ce03-3d98-491a-9f4c-023b91b7302c",
+      "parent_span_id": "aeef5d60-340f-4c93-bd7f-263a532f399b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "125",
-      "span_id": "93dacbae-c30d-4337-9987-2c3d0e1d61e5",
+      "span_id": "873c606f-b517-431a-92ed-844b30ec1e30",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "125",
-      "span_id": "43bf748f-67a8-44fa-a622-11b688de957c",
-      "parent_span_id": "93dacbae-c30d-4337-9987-2c3d0e1d61e5",
+      "span_id": "a609685f-dde8-4e9e-a986-5ff734b6dc52",
+      "parent_span_id": "873c606f-b517-431a-92ed-844b30ec1e30",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "125",
-      "span_id": "da739883-1265-45e3-afca-d647c160f025",
+      "span_id": "731dc89a-691c-47fc-b754-29650c60f989",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "125",
-      "span_id": "46918bb9-f992-42b3-8f92-9e41353e2c9b",
-      "parent_span_id": "da739883-1265-45e3-afca-d647c160f025",
+      "span_id": "d2c28f84-eac4-4c45-a1ca-291347987448",
+      "parent_span_id": "731dc89a-691c-47fc-b754-29650c60f989",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "125",
-      "span_id": "1790c9c1-827e-4660-adeb-48ac6563ced0",
-      "parent_span_id": "da739883-1265-45e3-afca-d647c160f025",
+      "span_id": "ed860166-ce9a-4f13-9f5c-341f855850f9",
+      "parent_span_id": "731dc89a-691c-47fc-b754-29650c60f989",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "125",
-      "span_id": "1dae3735-9e1f-4a56-9ed9-d487b4147862",
+      "span_id": "058f87b1-f6b3-4d55-b517-d83702f98451",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "125",
-      "span_id": "97d63998-460e-4c2e-9434-3662bf6f2107",
-      "parent_span_id": "1dae3735-9e1f-4a56-9ed9-d487b4147862",
+      "span_id": "fe3de77b-c62a-407f-b554-5e23de17cc02",
+      "parent_span_id": "058f87b1-f6b3-4d55-b517-d83702f98451",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "125",
-      "span_id": "4d242d42-23f4-465e-8726-d9f26e4cf93b",
-      "parent_span_id": "1dae3735-9e1f-4a56-9ed9-d487b4147862",
+      "span_id": "d7b92e1a-3a7d-40e5-80f7-d53f089374d6",
+      "parent_span_id": "058f87b1-f6b3-4d55-b517-d83702f98451",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "125",
-      "span_id": "795cd788-b2ac-4617-a7be-5e5e2554e392",
+      "span_id": "5f20473e-ad81-476e-beff-c2c1438e2896",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "125",
-      "span_id": "1e836270-2e30-442a-89fd-dac73cdcfa57",
-      "parent_span_id": "795cd788-b2ac-4617-a7be-5e5e2554e392",
+      "span_id": "0ea8dd2b-6ba6-47d1-a5de-a13b6cce834a",
+      "parent_span_id": "5f20473e-ad81-476e-beff-c2c1438e2896",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "125",
-      "span_id": "41dc090b-8ff1-4f05-bc72-1f197a2cf87c",
+      "span_id": "0a459178-e6de-484c-843c-01fe24e6c1ed",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "213a437b-9e39-40c6-a10c-76f2ff8f1f81",
+  "run_id": "c3808d96-9cf1-4e5f-9490-6ffdd6f00674",
   "task": {
     "description": "Who co-founded Microsoft with Bill Gates? Options: (A) Steve Jobs (B) Steve Wozniak (C) Paul Williams (D) Paul Allen"
   },

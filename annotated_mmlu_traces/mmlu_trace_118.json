@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.117817Z",
+  "export_time": "2026-04-28T16:38:51.442787Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "118",
-      "span_id": "220b3eae-d52c-4287-a3d2-44290ed3b4fe",
+      "span_id": "358ead43-33a0-42c3-8c04-f20615e7f0d1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "118",
-      "span_id": "fa335c4f-425f-4821-8c9d-3b7d675ed5e8",
-      "parent_span_id": "220b3eae-d52c-4287-a3d2-44290ed3b4fe",
+      "span_id": "095cb0c0-fbe1-471f-99dd-55896550b66d",
+      "parent_span_id": "358ead43-33a0-42c3-8c04-f20615e7f0d1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "118",
-      "span_id": "2c35e7a6-9c57-4e9b-8094-0e7ffe17e804",
+      "span_id": "52dd4ae6-b84f-4fcf-bae0-b77b3a405efb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "118",
-      "span_id": "5d58ae9a-bb4f-4fe1-a2de-eea34fc7b9e6",
-      "parent_span_id": "2c35e7a6-9c57-4e9b-8094-0e7ffe17e804",
+      "span_id": "380fefa4-ab97-4afa-ad07-f1831b4f2772",
+      "parent_span_id": "52dd4ae6-b84f-4fcf-bae0-b77b3a405efb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "118",
-      "span_id": "e69eed30-f77a-40cb-a86d-80c064f4f237",
+      "span_id": "68de2bf0-c32a-4e33-a3ad-a58642af9994",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "118",
-      "span_id": "625ea713-aa48-4fe6-ae76-f4264aba8a90",
-      "parent_span_id": "e69eed30-f77a-40cb-a86d-80c064f4f237",
+      "span_id": "bd3767d5-1152-4a6a-b764-58e8bff6d590",
+      "parent_span_id": "68de2bf0-c32a-4e33-a3ad-a58642af9994",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "118",
-      "span_id": "a4cd9597-6939-4092-b9b5-d4b1566002ed",
+      "span_id": "6edeb74f-28dc-4bc8-951b-f8fc584fabf6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "118",
-      "span_id": "d3078dbe-ec39-4072-a4cb-8b94604ad7ad",
-      "parent_span_id": "a4cd9597-6939-4092-b9b5-d4b1566002ed",
+      "span_id": "cbe18e5e-5b25-41ec-abb0-07370bbf6e13",
+      "parent_span_id": "6edeb74f-28dc-4bc8-951b-f8fc584fabf6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "118",
-      "span_id": "2bacc947-8620-487b-9f81-897ce62cf473",
-      "parent_span_id": "a4cd9597-6939-4092-b9b5-d4b1566002ed",
+      "span_id": "da2d3d6d-1d94-4f2c-a868-78e3c39fb2a0",
+      "parent_span_id": "6edeb74f-28dc-4bc8-951b-f8fc584fabf6",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "118",
-      "span_id": "e10dd4de-149d-44cb-a1a5-23f1ddc029ab",
+      "span_id": "e9efe577-e939-4417-b012-0faa81dc0f56",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "118",
-      "span_id": "f16977ad-f47d-4644-afb1-2d634894b5c9",
-      "parent_span_id": "e10dd4de-149d-44cb-a1a5-23f1ddc029ab",
+      "span_id": "27713280-520e-4430-84d6-e01508972e45",
+      "parent_span_id": "e9efe577-e939-4417-b012-0faa81dc0f56",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "118",
-      "span_id": "b88ea425-6c96-4460-8600-645947eb2db4",
-      "parent_span_id": "e10dd4de-149d-44cb-a1a5-23f1ddc029ab",
+      "span_id": "d4e87f22-c678-4031-accd-7140a05ac3c6",
+      "parent_span_id": "e9efe577-e939-4417-b012-0faa81dc0f56",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "118",
-      "span_id": "bd55e275-5e4d-472a-927b-7bdc504d6f3f",
+      "span_id": "149a1d2c-957d-45d6-b2f8-c065f100bdf0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "118",
-      "span_id": "c3fb11b7-f5a6-4be6-ad5f-dd491358f6c8",
-      "parent_span_id": "bd55e275-5e4d-472a-927b-7bdc504d6f3f",
+      "span_id": "9e62adc9-62fb-4883-ade2-042f344bc395",
+      "parent_span_id": "149a1d2c-957d-45d6-b2f8-c065f100bdf0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "118",
-      "span_id": "5b848603-b9dc-452d-8979-8e9acee385ac",
+      "span_id": "7216ad28-4b4a-4d69-8e59-6a06db40b878",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "6acaf28f-2aca-4b4b-9562-2149aff55300",
+  "run_id": "c510278b-e3a1-43fe-a46f-095290b96103",
   "task": {
     "description": "A plant grows in the opposite direction of the gravitational force. This is an example of Options: (A) positive thignotropism (B) negative phototropism (C) positive phototropism (D) negative gravitropism"
   },

@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.099121Z",
+  "export_time": "2026-04-28T16:38:51.372759Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "114",
-      "span_id": "69008aed-66b4-487a-b9cb-1692fe4d0a38",
+      "span_id": "264067b9-1c59-4cf8-a4d8-78e8673b5c24",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "114",
-      "span_id": "aeded173-711f-48f1-90ff-4e8ab59058a4",
-      "parent_span_id": "69008aed-66b4-487a-b9cb-1692fe4d0a38",
+      "span_id": "46877459-e492-43de-97bc-a0dfa1207d06",
+      "parent_span_id": "264067b9-1c59-4cf8-a4d8-78e8673b5c24",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "114",
-      "span_id": "c25dc603-7f7d-45cc-9838-bff039f8bca0",
+      "span_id": "107e9533-0067-4750-b740-eb1ec59b9589",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "114",
-      "span_id": "3944c9ff-d004-42ab-81d1-bbdb13424dce",
-      "parent_span_id": "c25dc603-7f7d-45cc-9838-bff039f8bca0",
+      "span_id": "5f3e32a0-e34b-4124-ab49-a0a5f7bdaa49",
+      "parent_span_id": "107e9533-0067-4750-b740-eb1ec59b9589",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "114",
-      "span_id": "64d80b79-8499-4478-a171-f507a3e3a3b7",
+      "span_id": "cc051952-4e75-4093-9798-ca61b65d1cd8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "114",
-      "span_id": "9f0e6472-27df-4c51-8e82-ed55bc83cd4a",
-      "parent_span_id": "64d80b79-8499-4478-a171-f507a3e3a3b7",
+      "span_id": "5fb97688-0ed0-42bc-969b-e45bddc49172",
+      "parent_span_id": "cc051952-4e75-4093-9798-ca61b65d1cd8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "114",
-      "span_id": "9a6a7768-1141-4f89-8e5c-18b26fca6162",
+      "span_id": "06ccd952-0902-4096-a0d4-d4a2dd13290b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "114",
-      "span_id": "8b83dd07-d3e6-4087-8f69-adb72bd18f4d",
-      "parent_span_id": "9a6a7768-1141-4f89-8e5c-18b26fca6162",
+      "span_id": "1297c904-138b-499f-b16f-313fde9f79b4",
+      "parent_span_id": "06ccd952-0902-4096-a0d4-d4a2dd13290b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "114",
-      "span_id": "41cd0ad2-f1ab-4292-8ed8-b80496214585",
-      "parent_span_id": "9a6a7768-1141-4f89-8e5c-18b26fca6162",
+      "span_id": "a34b6fdd-65e6-4f8b-9529-863ccceabc15",
+      "parent_span_id": "06ccd952-0902-4096-a0d4-d4a2dd13290b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "114",
-      "span_id": "0cf0731a-dc5f-417a-a993-4ba3fab1a4cb",
+      "span_id": "87b19711-954e-48a2-a203-590bfc8a18b9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "114",
-      "span_id": "79b384c5-0af5-478d-a81d-5ff80e5da0a0",
-      "parent_span_id": "0cf0731a-dc5f-417a-a993-4ba3fab1a4cb",
+      "span_id": "3066c056-a7c2-4755-a913-5e0b089f341d",
+      "parent_span_id": "87b19711-954e-48a2-a203-590bfc8a18b9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "114",
-      "span_id": "61dd56a6-59fa-4354-8a12-a475ff267787",
-      "parent_span_id": "0cf0731a-dc5f-417a-a993-4ba3fab1a4cb",
+      "span_id": "ed785f1a-b6bf-47d9-840b-813ef80fa726",
+      "parent_span_id": "87b19711-954e-48a2-a203-590bfc8a18b9",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "114",
-      "span_id": "2c22fe46-eb16-466d-a61b-a63a99deb051",
+      "span_id": "66dfeb0c-eb8b-4edd-9f0a-db85f91b9f46",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "114",
-      "span_id": "8d87f659-3bb7-4fff-af30-c6aa5a05daae",
-      "parent_span_id": "2c22fe46-eb16-466d-a61b-a63a99deb051",
+      "span_id": "47032f70-842d-427b-8171-47020ba2d37d",
+      "parent_span_id": "66dfeb0c-eb8b-4edd-9f0a-db85f91b9f46",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "114",
-      "span_id": "1af22801-49c7-4632-b2cc-d0512eca1394",
+      "span_id": "b8cb6a39-d0d5-4c32-8bc1-748451e9a9a9",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "d423a211-4f21-420c-959b-516f1ac2d0c1",
+  "run_id": "7afa7868-50de-4d9b-92bb-394c4343b859",
   "task": {
     "description": " One of the premises of the \"lack of imagination\" argument that Kamm discusses is that Options: (A) genetic enhancement is always morally permissible. (B) nature ought to be honored over personal choice. (C) most people's conception of the varieties of goods is limited. (D) we ought to always leave the development of valuable traits up to chance."
   },

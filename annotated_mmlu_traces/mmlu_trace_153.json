@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.376891Z",
+  "export_time": "2026-04-28T16:38:52.016760Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "153",
-      "span_id": "4e887ac4-5543-44c7-b653-9ae4a466e110",
+      "span_id": "989286c7-aa61-43d2-acc7-2337c88b77a1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "153",
-      "span_id": "08941659-a7b8-4618-8b05-9a814aecfcd3",
-      "parent_span_id": "4e887ac4-5543-44c7-b653-9ae4a466e110",
+      "span_id": "9dc9bdc1-1ab6-4ba3-82e3-cca57eddcf14",
+      "parent_span_id": "989286c7-aa61-43d2-acc7-2337c88b77a1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "153",
-      "span_id": "94fcc6fd-86a3-4646-82f5-598c3ba0a498",
+      "span_id": "d6654931-32e7-4801-b771-494d11598bc8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "153",
-      "span_id": "edfac908-83b1-45e9-8679-cd28e3c42be8",
-      "parent_span_id": "94fcc6fd-86a3-4646-82f5-598c3ba0a498",
+      "span_id": "cfe08ea4-1884-4ab0-8b0b-85c43e93527a",
+      "parent_span_id": "d6654931-32e7-4801-b771-494d11598bc8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "153",
-      "span_id": "4ac9b0ef-d22d-458a-b908-bf902394aea1",
+      "span_id": "0c0f5d41-9e22-46d1-8b18-909614a56912",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "153",
-      "span_id": "c374e6e7-2446-4c02-a83e-8425f048b0e4",
-      "parent_span_id": "4ac9b0ef-d22d-458a-b908-bf902394aea1",
+      "span_id": "04e9c77a-ed9c-4d6c-a8a9-e734214c8058",
+      "parent_span_id": "0c0f5d41-9e22-46d1-8b18-909614a56912",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "153",
-      "span_id": "b4d4c639-cc6e-4b6d-8dc4-a556364cfcc3",
+      "span_id": "f5ae0006-fb81-4bd4-b1dd-59ece688cbcc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "153",
-      "span_id": "0bff4520-2770-407b-8a77-19d14edcc309",
-      "parent_span_id": "b4d4c639-cc6e-4b6d-8dc4-a556364cfcc3",
+      "span_id": "abf1b0ef-a51a-46c3-aa6d-e9ebe52466c6",
+      "parent_span_id": "f5ae0006-fb81-4bd4-b1dd-59ece688cbcc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "153",
-      "span_id": "a2670c7f-f558-49a0-a51a-d4e429468ab5",
-      "parent_span_id": "b4d4c639-cc6e-4b6d-8dc4-a556364cfcc3",
+      "span_id": "6cba2555-005e-4494-a430-a4afaa126d9c",
+      "parent_span_id": "f5ae0006-fb81-4bd4-b1dd-59ece688cbcc",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "153",
-      "span_id": "90905c93-1caf-4f93-93aa-6adcbfbe6675",
+      "span_id": "930840d9-b528-411e-a868-39e2339c9872",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "153",
-      "span_id": "5848fa72-0372-4ac1-9961-1efe3f99e670",
-      "parent_span_id": "90905c93-1caf-4f93-93aa-6adcbfbe6675",
+      "span_id": "7f3c1d54-5f78-4361-97ee-d3ae0b0e3120",
+      "parent_span_id": "930840d9-b528-411e-a868-39e2339c9872",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "153",
-      "span_id": "688b9416-43a5-4910-b31a-dc7d4835ef52",
-      "parent_span_id": "90905c93-1caf-4f93-93aa-6adcbfbe6675",
+      "span_id": "59c839e4-ec8c-4c68-9303-d41697430d0d",
+      "parent_span_id": "930840d9-b528-411e-a868-39e2339c9872",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "153",
-      "span_id": "b5e62f93-b213-49e6-bf70-075bc203c7f6",
+      "span_id": "7012b06c-cc25-4309-bc8d-510ba088624b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "153",
-      "span_id": "b9a4e992-532e-4088-a8fb-36fcb1fbd1cd",
-      "parent_span_id": "b5e62f93-b213-49e6-bf70-075bc203c7f6",
+      "span_id": "3c08dd66-99aa-4d5f-8e65-2f52c3874ae1",
+      "parent_span_id": "7012b06c-cc25-4309-bc8d-510ba088624b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "153",
-      "span_id": "64f37e41-1fa2-450c-9c54-414618648962",
+      "span_id": "ebda827b-1a92-41a0-857c-74c44df5a9c6",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "a2715f39-acd2-49ee-8112-301e86769341",
+  "run_id": "a044a3dc-0dd2-4469-919f-01a385927a2a",
   "task": {
     "description": "Large City does not use the modified approach to account for roads. At the beginning of the current year the city spent $800000 on new roads. The roads have a 20-year useful life. What amount should Large City report as an expense related to the new roads in the statement of activities for the current year? Options: (A) $0 (B) $20,000 (C) $40,000 (D) 800000"
   },

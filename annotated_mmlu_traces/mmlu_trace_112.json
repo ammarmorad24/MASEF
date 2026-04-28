@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.089805Z",
+  "export_time": "2026-04-28T16:38:51.359197Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "112",
-      "span_id": "d582d309-f6b5-420b-ac76-f4b2f61856d2",
+      "span_id": "e23da7db-6fc2-4613-95cb-9d370a319a8f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "112",
-      "span_id": "af905fb1-0df0-4319-93e6-9bf2530694db",
-      "parent_span_id": "d582d309-f6b5-420b-ac76-f4b2f61856d2",
+      "span_id": "7fd2971a-696c-4054-b667-2164bc0078b9",
+      "parent_span_id": "e23da7db-6fc2-4613-95cb-9d370a319a8f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "112",
-      "span_id": "3136efb0-1835-45fa-b71e-c223d385b3e8",
+      "span_id": "498bb785-668c-4528-8a91-59c938496093",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "112",
-      "span_id": "6bda1bc0-50eb-4ee9-b241-892965c4e19f",
-      "parent_span_id": "3136efb0-1835-45fa-b71e-c223d385b3e8",
+      "span_id": "47c75394-d335-4f9d-b61c-04d902275ee6",
+      "parent_span_id": "498bb785-668c-4528-8a91-59c938496093",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "112",
-      "span_id": "55e297ce-325a-4f67-ac76-c7c15579cca3",
+      "span_id": "7a6fafd5-6987-4eff-a3f2-b09ac724e6ff",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "112",
-      "span_id": "d948e56d-eaae-4696-a7f6-9d8883d025e1",
-      "parent_span_id": "55e297ce-325a-4f67-ac76-c7c15579cca3",
+      "span_id": "7da231d8-9939-4893-8be6-3316d7b80878",
+      "parent_span_id": "7a6fafd5-6987-4eff-a3f2-b09ac724e6ff",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "112",
-      "span_id": "c872df9f-f8ee-402b-9cf4-558a288d8aed",
+      "span_id": "c2f95488-b20f-4c84-960d-9f97fb2a703a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "112",
-      "span_id": "cb9a7286-f7fe-4835-99ad-38d81ec9d257",
-      "parent_span_id": "c872df9f-f8ee-402b-9cf4-558a288d8aed",
+      "span_id": "01851f4f-3a74-4f7a-bb8d-c78ca62b7cf8",
+      "parent_span_id": "c2f95488-b20f-4c84-960d-9f97fb2a703a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "112",
-      "span_id": "6d1d4031-b524-4869-a5d9-4ccbbfdbd47d",
-      "parent_span_id": "c872df9f-f8ee-402b-9cf4-558a288d8aed",
+      "span_id": "09a25683-fd3f-4144-82a4-6693082d1e08",
+      "parent_span_id": "c2f95488-b20f-4c84-960d-9f97fb2a703a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "112",
-      "span_id": "5100c2b2-0d1c-439a-97ef-06e7baa0b6f4",
+      "span_id": "b68001a0-3867-44c6-8519-2e5941047876",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "112",
-      "span_id": "aea20ddf-df38-41dd-b926-01522abfdc3e",
-      "parent_span_id": "5100c2b2-0d1c-439a-97ef-06e7baa0b6f4",
+      "span_id": "c9626084-13ed-4b3f-b739-e20abcb9da4a",
+      "parent_span_id": "b68001a0-3867-44c6-8519-2e5941047876",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "112",
-      "span_id": "6128160d-fbb3-41dd-b91b-66fd58d2846e",
-      "parent_span_id": "5100c2b2-0d1c-439a-97ef-06e7baa0b6f4",
+      "span_id": "76087bf4-c655-4288-82be-cb09e31d4323",
+      "parent_span_id": "b68001a0-3867-44c6-8519-2e5941047876",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "112",
-      "span_id": "31458865-3b74-4c81-8085-75652c5d0c8c",
+      "span_id": "d549ea3a-7403-4e06-aed9-4018a885ca41",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "112",
-      "span_id": "8d2a496b-091b-4f96-ae90-eb78311333cc",
-      "parent_span_id": "31458865-3b74-4c81-8085-75652c5d0c8c",
+      "span_id": "c811e7df-38b5-409d-82cb-9449d75c9412",
+      "parent_span_id": "d549ea3a-7403-4e06-aed9-4018a885ca41",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "112",
-      "span_id": "05f0e734-3fdf-4479-8313-13d19a00836e",
+      "span_id": "588b6cc7-6976-4bf7-b55c-127d7a704fb1",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "bcede922-70c9-45a8-b4c8-1d7dc96133db",
+  "run_id": "91082dab-559c-422f-ad70-86f1645eb0bc",
   "task": {
     "description": "Joey, a 25-year-old convict, has a history of conduct disorder in elementary school and bullying in junior high. By high school, he was mugging peers and taking whatever he wanted from elderly shoppers without caring if he hurt anyone. Joey would most likely be diagnosed with Options: (A) antisocial personality disorder (B) dissociative identity disorder (C) paranoid schizophrenia (D) somatoform disorder"
   },

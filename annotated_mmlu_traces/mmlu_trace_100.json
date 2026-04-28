@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.004696Z",
+  "export_time": "2026-04-28T16:38:51.184290Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -20,6 +21,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -28,7 +30,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -37,7 +40,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -114,7 +118,7 @@
     {
       "name": "Step_1",
       "trace_id": "100",
-      "span_id": "1ac312cc-1046-4616-b4de-3f5349003e28",
+      "span_id": "17a9d10e-3808-4afc-a696-c1462756caa1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -132,8 +136,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "100",
-      "span_id": "9375c284-ffc0-447b-82a2-5e2ecc340199",
-      "parent_span_id": "1ac312cc-1046-4616-b4de-3f5349003e28",
+      "span_id": "c0a2f142-e5a3-46f8-aabf-a70559e8da9f",
+      "parent_span_id": "17a9d10e-3808-4afc-a696-c1462756caa1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -144,7 +148,7 @@
     {
       "name": "Step_2",
       "trace_id": "100",
-      "span_id": "8ef80be9-4613-4529-8edf-46a32d01c223",
+      "span_id": "2b2d337b-9c10-4e74-ba22-fa5af2f89537",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -162,8 +166,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "100",
-      "span_id": "4a7258e9-3742-4e88-99e8-3806fca44aa7",
-      "parent_span_id": "8ef80be9-4613-4529-8edf-46a32d01c223",
+      "span_id": "95164ccc-0174-4954-a0cc-064dade9fa98",
+      "parent_span_id": "2b2d337b-9c10-4e74-ba22-fa5af2f89537",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -174,7 +178,7 @@
     {
       "name": "Step_3",
       "trace_id": "100",
-      "span_id": "834b6cc4-fdfb-4db0-ba58-1686e37b5e3f",
+      "span_id": "77eb6fa6-caa1-46a2-9a22-551b961af923",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -192,8 +196,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "100",
-      "span_id": "6f75538f-76f2-4d30-98ae-efabfdc08ac8",
-      "parent_span_id": "834b6cc4-fdfb-4db0-ba58-1686e37b5e3f",
+      "span_id": "6d3abe84-0aee-49b8-9359-9061b883845a",
+      "parent_span_id": "77eb6fa6-caa1-46a2-9a22-551b961af923",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -204,7 +208,7 @@
     {
       "name": "Step_4",
       "trace_id": "100",
-      "span_id": "18884c86-2dcb-4121-b8e3-29fddea8fdd5",
+      "span_id": "82de2ddb-388c-46ae-b13a-a936a48843cb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -222,8 +226,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "100",
-      "span_id": "0ff5f394-f1ce-423d-b435-d6f40197d7ee",
-      "parent_span_id": "18884c86-2dcb-4121-b8e3-29fddea8fdd5",
+      "span_id": "ac8ae538-c4ee-4275-b14e-96f305190168",
+      "parent_span_id": "82de2ddb-388c-46ae-b13a-a936a48843cb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -234,7 +238,7 @@
     {
       "name": "Step_5",
       "trace_id": "100",
-      "span_id": "64e38db6-04a6-4c85-a948-7bd25d957903",
+      "span_id": "8d143417-a9b1-4114-b5ae-d580f23a1bc7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -252,8 +256,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "100",
-      "span_id": "ca95f09a-9a13-455c-87ec-5a6d6dbcc537",
-      "parent_span_id": "64e38db6-04a6-4c85-a948-7bd25d957903",
+      "span_id": "281bd946-0e8f-41bf-8fcb-2ca9124eb712",
+      "parent_span_id": "8d143417-a9b1-4114-b5ae-d580f23a1bc7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -264,7 +268,7 @@
     {
       "name": "Step_6",
       "trace_id": "100",
-      "span_id": "e63b6736-0f4c-4f75-b750-bdaf41f667a3",
+      "span_id": "ae359422-0546-476d-a2ee-c3f6783ff2f7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -282,8 +286,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "100",
-      "span_id": "8aaf0c95-eff3-4e5e-beee-652d4e986bd1",
-      "parent_span_id": "e63b6736-0f4c-4f75-b750-bdaf41f667a3",
+      "span_id": "7b296e4e-decb-42af-a5c1-748c11c8fe70",
+      "parent_span_id": "ae359422-0546-476d-a2ee-c3f6783ff2f7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -294,7 +298,7 @@
     {
       "name": "Step_7",
       "trace_id": "100",
-      "span_id": "d91bbe94-4802-4597-9458-a29a5203e288",
+      "span_id": "349d890b-4a52-42a0-ba9c-c77b8d6efe52",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -312,8 +316,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "100",
-      "span_id": "1bbd736c-c13c-409e-bcc7-db6dd589f09f",
-      "parent_span_id": "d91bbe94-4802-4597-9458-a29a5203e288",
+      "span_id": "eb1f37f2-5b37-4298-993d-a4e3351a606c",
+      "parent_span_id": "349d890b-4a52-42a0-ba9c-c77b8d6efe52",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -324,8 +328,8 @@
     {
       "name": "python_execution",
       "trace_id": "100",
-      "span_id": "1c9952d2-881b-4aa7-9edf-cc093c2c5e69",
-      "parent_span_id": "d91bbe94-4802-4597-9458-a29a5203e288",
+      "span_id": "455ab309-b83e-4407-916b-069816d5737c",
+      "parent_span_id": "349d890b-4a52-42a0-ba9c-c77b8d6efe52",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -336,7 +340,7 @@
     {
       "name": "Step_8",
       "trace_id": "100",
-      "span_id": "495e6b89-b84b-4b8b-8d22-9dd7b8302a2c",
+      "span_id": "bc177605-cc92-42f1-bb71-a6a6f66346fb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -354,8 +358,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "100",
-      "span_id": "a08db8af-73f7-4d4e-b187-f378493d3880",
-      "parent_span_id": "495e6b89-b84b-4b8b-8d22-9dd7b8302a2c",
+      "span_id": "f91275ff-7980-4c21-8504-6f122559c300",
+      "parent_span_id": "bc177605-cc92-42f1-bb71-a6a6f66346fb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -366,8 +370,8 @@
     {
       "name": "python_output",
       "trace_id": "100",
-      "span_id": "8f60e84f-b816-4b59-986c-ebad1ce6e15b",
-      "parent_span_id": "495e6b89-b84b-4b8b-8d22-9dd7b8302a2c",
+      "span_id": "18f3fa20-b415-4e9c-85f4-dc87cbb50c5c",
+      "parent_span_id": "bc177605-cc92-42f1-bb71-a6a6f66346fb",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -379,7 +383,7 @@
     {
       "name": "Step_9",
       "trace_id": "100",
-      "span_id": "4c8e9be1-0b71-4b06-92be-4dd14a608491",
+      "span_id": "c0375316-8c4b-4f08-95c1-cf7f88059fa2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -397,8 +401,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "100",
-      "span_id": "738a54bf-d626-4850-9ff4-666e4a284d5b",
-      "parent_span_id": "4c8e9be1-0b71-4b06-92be-4dd14a608491",
+      "span_id": "30bc0c20-d3ce-42a2-874d-446f4a224aab",
+      "parent_span_id": "c0375316-8c4b-4f08-95c1-cf7f88059fa2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -409,7 +413,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "100",
-      "span_id": "b0eba339-7376-45f9-996a-1c19eb2be975",
+      "span_id": "6125d7be-8117-4982-ae83-ba02f5f4818e",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -417,7 +421,7 @@
       }
     }
   ],
-  "run_id": "58a9347c-154e-4830-bc40-e3551a6721b5",
+  "run_id": "3d4e0d9b-b655-4ab7-acad-c87d1d77be4d",
   "task": {
     "description": "An environmentalist was very interested in environmental issues, particularly protection of wetland areas. He decided to dig out the lawn in his back yard and turn the space into a swampy marsh. Eventually, his back yard was filled with tall grasses, reeds, and other marsh plants. A wide variety of frogs, turtles, snakes, birds, and other animals inhabited the yard. The ground was usually covered by several inches of standing water. The environmentalist's neighbors were not pleased with the condition of the environmentalist's yard. They complained that it produced foul odors, and they claimed that the standing water was a breeding ground for mosquitoes and other insects. Several months after the environmentalist converted his yard into a marsh, a real estate investor purchased the house closest to the environmentalist's back yard swamp. The investor lived in a large city several hundred miles away, and he purchased the house next to the environmentalist's for investment purposes. The investor rented the house to a family under a long-term lease. The tenant family complained frequently to the investor about being annoyed by the environmentalist's yard. If the investor asserts a nuisance claim against the environmentalist, the environmentalist's best defense would be Options: (A) that he had sound environmental reasons for maintaining the swampy condition of his yard. (B) that turning his yard into a swampy marsh did not violate any zoning ordinance. (C) that the investor owns the property but has rented it out, so the investor does not have actual possession or the right to immediate possession of the land. (D) that when the investor purchased the house, he knew or should have known about the swampy condition of the environmentalist's property."
   },

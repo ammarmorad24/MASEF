@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.363564Z",
+  "export_time": "2026-04-28T16:38:51.981569Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "150",
-      "span_id": "0df2695c-1f8c-4d40-bb28-656770a69dd4",
+      "span_id": "cb7c0e33-2734-4fd2-992d-374fb9088ea8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "150",
-      "span_id": "2138afa9-607a-4509-a5cd-3480643a8db0",
-      "parent_span_id": "0df2695c-1f8c-4d40-bb28-656770a69dd4",
+      "span_id": "b682f0a8-7d0c-41f5-b106-1f773bd6dc89",
+      "parent_span_id": "cb7c0e33-2734-4fd2-992d-374fb9088ea8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "150",
-      "span_id": "8e086af7-51eb-4b5f-b7a8-568c998f521f",
+      "span_id": "1dc1022e-1bda-44dc-b09f-ea2507b6974d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "150",
-      "span_id": "d0ff7ea9-d013-4794-8411-0e658c0b8f93",
-      "parent_span_id": "8e086af7-51eb-4b5f-b7a8-568c998f521f",
+      "span_id": "b55d5e89-a8b6-4099-84d8-2b4ce0fbac43",
+      "parent_span_id": "1dc1022e-1bda-44dc-b09f-ea2507b6974d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "150",
-      "span_id": "70d25333-214d-41c7-8b57-26dd7fdae7da",
+      "span_id": "4750f022-8c89-424e-b042-6c28610b54fb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "150",
-      "span_id": "a8121324-46f4-4963-acc0-4ce5cdc89525",
-      "parent_span_id": "70d25333-214d-41c7-8b57-26dd7fdae7da",
+      "span_id": "144901e2-6cf7-45cb-bd96-83ccbc5b0632",
+      "parent_span_id": "4750f022-8c89-424e-b042-6c28610b54fb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "150",
-      "span_id": "d400a86b-4086-4006-ad49-f02597cc14ea",
+      "span_id": "48047cfe-ec9c-4ab6-ba3b-d6689d4735d9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "150",
-      "span_id": "6bb99ae2-75f8-43dd-a6bf-69a3fbb669fe",
-      "parent_span_id": "d400a86b-4086-4006-ad49-f02597cc14ea",
+      "span_id": "c8cac3a7-0468-4033-ab3f-10dd93e016c8",
+      "parent_span_id": "48047cfe-ec9c-4ab6-ba3b-d6689d4735d9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "150",
-      "span_id": "e365a6e1-5cdc-4567-92f7-265d7974356d",
-      "parent_span_id": "d400a86b-4086-4006-ad49-f02597cc14ea",
+      "span_id": "ad55fd2e-6ba4-4405-aa71-3b13b3b68a99",
+      "parent_span_id": "48047cfe-ec9c-4ab6-ba3b-d6689d4735d9",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "150",
-      "span_id": "df895257-6a01-40a2-8528-fcd7f9dad2ec",
+      "span_id": "c99257d1-70b6-4049-8dac-a6f6f0f30c03",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "150",
-      "span_id": "5245caa8-420c-4742-bfb2-3a6631acd335",
-      "parent_span_id": "df895257-6a01-40a2-8528-fcd7f9dad2ec",
+      "span_id": "3bf86700-2c2c-4b81-8504-184c6ac324af",
+      "parent_span_id": "c99257d1-70b6-4049-8dac-a6f6f0f30c03",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "150",
-      "span_id": "47a0030b-a34c-4179-a436-f9e5f6a40561",
-      "parent_span_id": "df895257-6a01-40a2-8528-fcd7f9dad2ec",
+      "span_id": "c575e460-2486-40dc-938c-6c3764064950",
+      "parent_span_id": "c99257d1-70b6-4049-8dac-a6f6f0f30c03",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "150",
-      "span_id": "e2d7ba77-5b04-4197-9df6-1f606416e5d3",
+      "span_id": "3afb0f99-a78f-4af5-a0f0-af9a3358d427",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "150",
-      "span_id": "2e46e6ef-85a5-4382-8070-de4a44e03551",
-      "parent_span_id": "e2d7ba77-5b04-4197-9df6-1f606416e5d3",
+      "span_id": "d7640c70-37cb-45c3-89a9-033e4a74cff7",
+      "parent_span_id": "3afb0f99-a78f-4af5-a0f0-af9a3358d427",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "150",
-      "span_id": "14d55ba1-1d4c-4dc4-8b62-ce8eb384f997",
+      "span_id": "ccb7c35b-164c-4039-880a-772f9ec94da3",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "1ecc05f5-01ee-4732-89ad-2c825bfe0551",
+  "run_id": "2c07d026-1291-41c1-a2e6-8c970c3a7fa6",
   "task": {
     "description": "Which of the following fiscal policy combinations would be most likely to slowly increase real GDP without putting tremendous upward pressure on the price level? Options: (A) Increase government spending with a matching decrease in taxes. (B) Decrease government spending with a matching increase in taxes. (C) Increase government spending with no change in taxes. (D) Increase taxes with a matching increase in government spending."
   },

@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.867332Z",
+  "export_time": "2026-04-28T16:38:50.823050Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "76",
-      "span_id": "e1a1535e-a991-4805-a178-5414fe30b1af",
+      "span_id": "ccbe6f9d-eb1e-47d0-a59b-a57c45379a18",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "76",
-      "span_id": "b0b6e15a-e324-4f0b-8dd5-31e92d0a6bc8",
-      "parent_span_id": "e1a1535e-a991-4805-a178-5414fe30b1af",
+      "span_id": "f1073090-48f4-4aca-80d0-d24a0fcf79ca",
+      "parent_span_id": "ccbe6f9d-eb1e-47d0-a59b-a57c45379a18",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "76",
-      "span_id": "c80c12d5-3117-46de-9803-9203553bcaff",
+      "span_id": "a2d9b98c-addd-45ed-a3b2-2cd8cdb13be1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "76",
-      "span_id": "662e6676-2d4d-4e6f-a805-5905639a5c1f",
-      "parent_span_id": "c80c12d5-3117-46de-9803-9203553bcaff",
+      "span_id": "1294f96a-03b7-4aaf-a8bd-a401a46d7624",
+      "parent_span_id": "a2d9b98c-addd-45ed-a3b2-2cd8cdb13be1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "76",
-      "span_id": "5abefacd-1d4c-4228-8985-c7a8a7461d12",
+      "span_id": "a158c4ad-3777-4128-8c85-d433035a97dd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "76",
-      "span_id": "13328c41-1d32-404a-8681-a896145f9854",
-      "parent_span_id": "5abefacd-1d4c-4228-8985-c7a8a7461d12",
+      "span_id": "b597ea7b-aca0-4db3-899b-73daae5f462c",
+      "parent_span_id": "a158c4ad-3777-4128-8c85-d433035a97dd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "76",
-      "span_id": "6d9a3827-4fdb-4686-aba5-b3220142fbeb",
+      "span_id": "9d09c83c-8ffc-4a1f-9df6-ed5ad325c7c7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "76",
-      "span_id": "3bdeabdb-c7ff-42fb-92c0-c3c0e47959ac",
-      "parent_span_id": "6d9a3827-4fdb-4686-aba5-b3220142fbeb",
+      "span_id": "3a175e95-f1c3-48a5-9842-9d0d123a2d3b",
+      "parent_span_id": "9d09c83c-8ffc-4a1f-9df6-ed5ad325c7c7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "76",
-      "span_id": "59a2fa7c-744b-4f5a-9107-d9d9ac570a7c",
-      "parent_span_id": "6d9a3827-4fdb-4686-aba5-b3220142fbeb",
+      "span_id": "d055c6b3-f9fd-4909-a2f4-fab6ebb7e41b",
+      "parent_span_id": "9d09c83c-8ffc-4a1f-9df6-ed5ad325c7c7",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "76",
-      "span_id": "d837ef56-73dc-474f-9492-f6984a2b1075",
+      "span_id": "7ac80662-292e-4afc-be61-0a2e0fb1d120",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "76",
-      "span_id": "6113e2bd-fe86-4b41-b1f0-29c453f8f516",
-      "parent_span_id": "d837ef56-73dc-474f-9492-f6984a2b1075",
+      "span_id": "a052a459-ecad-4705-a3b7-94d2775dd964",
+      "parent_span_id": "7ac80662-292e-4afc-be61-0a2e0fb1d120",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "76",
-      "span_id": "162bd86e-3048-4c77-850e-19a02dbf156b",
-      "parent_span_id": "d837ef56-73dc-474f-9492-f6984a2b1075",
+      "span_id": "db7858a4-a02b-4c8c-8fb8-2897a32c7967",
+      "parent_span_id": "7ac80662-292e-4afc-be61-0a2e0fb1d120",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "76",
-      "span_id": "a62a369c-96be-4cc6-88b7-4637ea65b3b3",
+      "span_id": "c03436b0-d295-4faf-a570-0ae555fc9ab4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "76",
-      "span_id": "ad08186d-fa38-4171-a04f-3fe9e71b7a91",
-      "parent_span_id": "a62a369c-96be-4cc6-88b7-4637ea65b3b3",
+      "span_id": "bd61aa97-b2ca-42f9-a7f1-92a308fb6873",
+      "parent_span_id": "c03436b0-d295-4faf-a570-0ae555fc9ab4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "76",
-      "span_id": "b32b3b11-b498-4182-a8e7-e5af24284dec",
+      "span_id": "0b32cfb3-c0da-46f8-acf7-43e51d1b7db6",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "ffc201dc-2270-4735-a2e0-1acfc5464c4d",
+  "run_id": "4ca58d9f-fae7-4494-8577-a87f94707ec6",
   "task": {
     "description": "Statistics about rural, suburban, and urban patterns of development and mobility are almost always reported based on a geographical area labeled as Metropolitan Statistical Areas (MSA). What constitutes an MSA? Options: (A) It includes only the 10 largest cities in the United States. (B) It is composed of at least one central city with a population of at least 50,000 and it surrounds densely urbanized counties. (C) It is an area that experiences strong storms at least 50 percent of the year. (D) It is a large city with a population of at least 1 million and is immediately surrounded by suburbs."
   },

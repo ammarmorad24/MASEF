@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.884340Z",
+  "export_time": "2026-04-28T16:38:50.880332Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "80",
-      "span_id": "335522d2-f421-4238-9a6d-4392f6e8f1de",
+      "span_id": "6782c985-c226-46f8-ae00-c6d9ab45f653",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "80",
-      "span_id": "36185f73-73e3-4202-9250-45aa59847c68",
-      "parent_span_id": "335522d2-f421-4238-9a6d-4392f6e8f1de",
+      "span_id": "4becc540-551b-45de-bac4-7392243fa076",
+      "parent_span_id": "6782c985-c226-46f8-ae00-c6d9ab45f653",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "80",
-      "span_id": "a9737fad-558b-49cb-81f4-9b1eb0b2178b",
+      "span_id": "17468593-cb1d-4807-a335-fb2f3f52b1dd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "80",
-      "span_id": "2f06f00d-674f-4464-8eb7-d9ddb83067ac",
-      "parent_span_id": "a9737fad-558b-49cb-81f4-9b1eb0b2178b",
+      "span_id": "3e662075-c1c2-4dfa-9ce5-8e642aef5057",
+      "parent_span_id": "17468593-cb1d-4807-a335-fb2f3f52b1dd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "80",
-      "span_id": "27d280fd-9063-45b2-ace1-e6fc26cd932a",
+      "span_id": "bb9b115e-932f-478d-89bb-7dc42f344a77",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "80",
-      "span_id": "61c5b38e-c051-4ea0-9d48-e1f6fe580c5c",
-      "parent_span_id": "27d280fd-9063-45b2-ace1-e6fc26cd932a",
+      "span_id": "d914129d-bb40-4055-8945-4f8823a518f7",
+      "parent_span_id": "bb9b115e-932f-478d-89bb-7dc42f344a77",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "80",
-      "span_id": "8b67d4b6-5a13-4b5c-9329-08a9092d7525",
+      "span_id": "8ea0ad15-20ff-48de-bcef-95b37486dc40",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "80",
-      "span_id": "1e36e3d0-89d5-4acb-a461-76b5726c5a68",
-      "parent_span_id": "8b67d4b6-5a13-4b5c-9329-08a9092d7525",
+      "span_id": "65319527-fbbe-469d-9b1c-480850e0710b",
+      "parent_span_id": "8ea0ad15-20ff-48de-bcef-95b37486dc40",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "80",
-      "span_id": "2349f7c5-010d-489b-ad94-b93f0a72de46",
-      "parent_span_id": "8b67d4b6-5a13-4b5c-9329-08a9092d7525",
+      "span_id": "95cbbbee-8066-4b8c-a039-baba6d6cf98e",
+      "parent_span_id": "8ea0ad15-20ff-48de-bcef-95b37486dc40",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "80",
-      "span_id": "596267f3-067c-4105-ad18-bbe972f073f9",
+      "span_id": "1a0dede9-2594-46c9-942a-ad178609f9d7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "80",
-      "span_id": "adec422a-4f0b-408a-a860-f2048c32a1f7",
-      "parent_span_id": "596267f3-067c-4105-ad18-bbe972f073f9",
+      "span_id": "81c10d25-c12e-444b-8cdf-a1329dafc7f6",
+      "parent_span_id": "1a0dede9-2594-46c9-942a-ad178609f9d7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "80",
-      "span_id": "50f9bd12-eb06-4b95-9a0d-120ff955f9db",
-      "parent_span_id": "596267f3-067c-4105-ad18-bbe972f073f9",
+      "span_id": "3a6b6dec-834c-4ab8-9731-53c14c624b1d",
+      "parent_span_id": "1a0dede9-2594-46c9-942a-ad178609f9d7",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "80",
-      "span_id": "71d4b0a1-3180-4904-b041-de9ca0bfc5ff",
+      "span_id": "fd649cf4-2066-484a-876c-0976024c5150",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "80",
-      "span_id": "6c9fc4f1-d65b-47ab-8148-a7cb7453f04a",
-      "parent_span_id": "71d4b0a1-3180-4904-b041-de9ca0bfc5ff",
+      "span_id": "48d51fac-16db-4bfe-9642-dbb942ddfdf7",
+      "parent_span_id": "fd649cf4-2066-484a-876c-0976024c5150",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "80",
-      "span_id": "705dcd23-6501-44a9-a8b5-c901d00dd6db",
+      "span_id": "243ee68a-b459-48bc-bc6b-677db9da71be",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "0cf72279-bde8-47cb-940e-c95747657fad",
+  "run_id": "6afe9962-d76f-4ec2-bfff-8b33f8323311",
   "task": {
     "description": "A 25-year-old gravida 3 para 2 female is admitted to the hospital at 39\u00a0weeks' gestation in active labor. She had been having regular contractions every 4\u00a0minutes, but is now having only a few intermittent, weak contractions. She has received medication for pain twice in the past 6\u00a0hours. Examination shows no reason for obstructed labor. The fetal head is engaged, the membranes are intact, the fetal heart tones are normal, and the cervix is 100%\u00a0effaced and 7\u00a0cm dilated. The most appropriate management is to Options: (A) administer an epidural anesthetic (B) administer tocolytic therapy (C) apply cervical topical corticosteroids (D) augment the labor with oxytocin"
   },

@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.273506Z",
+  "export_time": "2026-04-28T16:38:51.812915Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "137",
-      "span_id": "e80b390e-8a0f-44df-8b77-a709a95fe00d",
+      "span_id": "b1254683-6c33-4b15-9c5a-21b38ce33dfd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "137",
-      "span_id": "67a85282-f6ab-46c8-bda0-c4a455e907d0",
-      "parent_span_id": "e80b390e-8a0f-44df-8b77-a709a95fe00d",
+      "span_id": "6f3ef3b8-f8c9-4a5d-bbb4-93ec49561053",
+      "parent_span_id": "b1254683-6c33-4b15-9c5a-21b38ce33dfd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "137",
-      "span_id": "dc0db30f-ed38-4e9b-b2a1-dfa78c3e1971",
+      "span_id": "33dc06dd-a377-4c49-bcfa-13ac89b792a5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "137",
-      "span_id": "1f914f52-876f-4a64-b57b-5e56cbbeabfe",
-      "parent_span_id": "dc0db30f-ed38-4e9b-b2a1-dfa78c3e1971",
+      "span_id": "a1f160f4-eca9-4b81-b381-72b799cd3d31",
+      "parent_span_id": "33dc06dd-a377-4c49-bcfa-13ac89b792a5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "137",
-      "span_id": "31796061-7931-4bf8-8f5c-88aad44ea3c8",
+      "span_id": "0248c27a-2ac6-4ddc-8222-4f9ece79586e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "137",
-      "span_id": "33b4e1d8-72df-4ff3-bfa1-568918cfda46",
-      "parent_span_id": "31796061-7931-4bf8-8f5c-88aad44ea3c8",
+      "span_id": "ff5bb167-baf5-426f-8cc0-74f746f2cf71",
+      "parent_span_id": "0248c27a-2ac6-4ddc-8222-4f9ece79586e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "137",
-      "span_id": "a0ed4a13-88de-46f2-bcff-3d0b74a17dee",
+      "span_id": "5fb286f4-06df-4b8d-b3c5-da4749ec8999",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "137",
-      "span_id": "395f6e00-c6d3-401d-80af-c3549af114b0",
-      "parent_span_id": "a0ed4a13-88de-46f2-bcff-3d0b74a17dee",
+      "span_id": "bf11b833-0225-428a-9f5a-081c6ab52e69",
+      "parent_span_id": "5fb286f4-06df-4b8d-b3c5-da4749ec8999",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "137",
-      "span_id": "6a47a268-f8da-497e-b3de-b69fc5ca0135",
-      "parent_span_id": "a0ed4a13-88de-46f2-bcff-3d0b74a17dee",
+      "span_id": "38c2bea1-5954-4f03-92f5-b88de2c7397d",
+      "parent_span_id": "5fb286f4-06df-4b8d-b3c5-da4749ec8999",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "137",
-      "span_id": "a6c1b8a0-ecd1-4ef3-b586-91f31f4eb068",
+      "span_id": "b386002f-02fb-45cf-8687-8271ea2bc254",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "137",
-      "span_id": "3bc8f8d5-e2dd-46af-994b-845b12e77f7f",
-      "parent_span_id": "a6c1b8a0-ecd1-4ef3-b586-91f31f4eb068",
+      "span_id": "6c49cd33-1302-4c29-ac8e-12e1b69dfb78",
+      "parent_span_id": "b386002f-02fb-45cf-8687-8271ea2bc254",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "137",
-      "span_id": "7aefd6c1-d8d4-4262-9627-71ba55f5133a",
-      "parent_span_id": "a6c1b8a0-ecd1-4ef3-b586-91f31f4eb068",
+      "span_id": "0b1b813d-289c-4da1-86e5-664705d08a8e",
+      "parent_span_id": "b386002f-02fb-45cf-8687-8271ea2bc254",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "137",
-      "span_id": "779e846e-044c-48bb-932b-8f67d2678aa7",
+      "span_id": "5bab6cd8-0cc2-4b26-a75e-7fffd592a417",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "137",
-      "span_id": "34b5f295-cb8a-4c42-9adb-adc398efe421",
-      "parent_span_id": "779e846e-044c-48bb-932b-8f67d2678aa7",
+      "span_id": "79960604-b526-438f-ba81-545aa2ffd605",
+      "parent_span_id": "5bab6cd8-0cc2-4b26-a75e-7fffd592a417",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "137",
-      "span_id": "df1a7f43-0ca7-40d1-aa16-222554415aa4",
+      "span_id": "829824a5-718b-4af8-9e0d-d471f3a21c59",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "5a4c6132-578d-477d-851a-620ef8305573",
+  "run_id": "fd105b5a-451b-4759-ba7b-fd3dbef4b86a",
   "task": {
     "description": "According to Hobbes, the definition of injustice is _____. Options: (A) disobedience to a sovereign (B) disobedience to God's law (C) failure to abide by a contract (D) failure to respect inherent rights"
   },

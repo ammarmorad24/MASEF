@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.403707Z",
+  "export_time": "2026-04-28T16:38:52.054566Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "156",
-      "span_id": "e3ac0b74-f48d-4d72-9342-5d584d3f668e",
+      "span_id": "40713eda-4ccc-42cb-bcb6-f86c2a24d81a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "156",
-      "span_id": "68faa8ae-7706-45de-9baf-f543b5a56638",
-      "parent_span_id": "e3ac0b74-f48d-4d72-9342-5d584d3f668e",
+      "span_id": "6bf0c28d-7185-4913-85ab-d26feb34714c",
+      "parent_span_id": "40713eda-4ccc-42cb-bcb6-f86c2a24d81a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "156",
-      "span_id": "16235fe0-2a82-4813-8901-28528ba04b05",
+      "span_id": "6470380b-3bf5-439f-bfc7-c671f98f6dc8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "156",
-      "span_id": "79391aa1-922d-4648-a134-f89be5ec643e",
-      "parent_span_id": "16235fe0-2a82-4813-8901-28528ba04b05",
+      "span_id": "5d282acc-32c0-41db-a8b8-d01d6a597b42",
+      "parent_span_id": "6470380b-3bf5-439f-bfc7-c671f98f6dc8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "156",
-      "span_id": "14a6dc34-3761-490a-9b90-69d31267731f",
+      "span_id": "ce2678e4-fadc-4af0-8462-12212a556972",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "156",
-      "span_id": "6a2d3f80-eebc-4dc2-81e0-ec2aa8c6aeef",
-      "parent_span_id": "14a6dc34-3761-490a-9b90-69d31267731f",
+      "span_id": "85de46e0-814c-4242-b4f8-d51f9bda153a",
+      "parent_span_id": "ce2678e4-fadc-4af0-8462-12212a556972",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "156",
-      "span_id": "e25d37b2-fc34-4293-8f37-cfe6caa74bfc",
+      "span_id": "47c2bb6d-e568-4133-8738-66d7be6e6bca",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "156",
-      "span_id": "2de68eec-f4f4-405b-af4f-71453e2866a5",
-      "parent_span_id": "e25d37b2-fc34-4293-8f37-cfe6caa74bfc",
+      "span_id": "b89bdf42-649b-4271-ac79-a608d3303ad3",
+      "parent_span_id": "47c2bb6d-e568-4133-8738-66d7be6e6bca",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "156",
-      "span_id": "f839079c-ee25-48cd-a8a5-dd302aab7eda",
-      "parent_span_id": "e25d37b2-fc34-4293-8f37-cfe6caa74bfc",
+      "span_id": "88fb1900-c201-4cd2-bc24-90616d5598b5",
+      "parent_span_id": "47c2bb6d-e568-4133-8738-66d7be6e6bca",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "156",
-      "span_id": "495af93d-6353-417f-8b76-0ee952fd8d09",
+      "span_id": "ac867b2e-37df-414b-a5bb-9e01255461df",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "156",
-      "span_id": "b3da7347-d3f4-40a4-b9ca-0ab13a4ea01b",
-      "parent_span_id": "495af93d-6353-417f-8b76-0ee952fd8d09",
+      "span_id": "9af3efd0-bb53-4879-83fc-b5b4d42cc70a",
+      "parent_span_id": "ac867b2e-37df-414b-a5bb-9e01255461df",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "156",
-      "span_id": "5e257526-3372-4e45-941b-49d956537c6c",
-      "parent_span_id": "495af93d-6353-417f-8b76-0ee952fd8d09",
+      "span_id": "4efa9fb2-ccef-4b95-b4c9-3dfad2d803ae",
+      "parent_span_id": "ac867b2e-37df-414b-a5bb-9e01255461df",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "156",
-      "span_id": "747dd7eb-7389-4aab-9c0c-60ea9742fcd5",
+      "span_id": "816a5d08-33c5-462e-ba0d-62327ed43f79",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "156",
-      "span_id": "d2928ff2-cf42-4b8b-adec-776e148cab73",
-      "parent_span_id": "747dd7eb-7389-4aab-9c0c-60ea9742fcd5",
+      "span_id": "50e85252-d62b-4ae2-a8fc-387221f25890",
+      "parent_span_id": "816a5d08-33c5-462e-ba0d-62327ed43f79",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "156",
-      "span_id": "18d5a524-af5c-4ef5-84d1-cecfcbaf5d5e",
+      "span_id": "07831fef-8be7-4cfc-bf82-e1921b4a9748",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "aa23a173-2bf0-4941-af8e-a168684e9b5d",
+  "run_id": "5692b242-8805-4f81-9f8f-34fc1fd85a62",
   "task": {
     "description": "Which of the following items is not subject to the application of intraperiod income tax allocation? Options: (A) Discontinued operations (B) Income from continuing operations. (C) Extraordinary gains and losses (D) Operating income."
   },

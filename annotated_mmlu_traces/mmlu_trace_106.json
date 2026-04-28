@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.039591Z",
+  "export_time": "2026-04-28T16:38:51.234582Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "106",
-      "span_id": "eec9d9c6-53a4-486b-9178-311ff53d69e5",
+      "span_id": "57ed1cf7-1f5e-47f3-bb47-1660595be264",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "106",
-      "span_id": "e5029a93-b45d-47c6-a3ce-0adb08338105",
-      "parent_span_id": "eec9d9c6-53a4-486b-9178-311ff53d69e5",
+      "span_id": "2075746b-ba3a-45b3-bee5-4c471caf5863",
+      "parent_span_id": "57ed1cf7-1f5e-47f3-bb47-1660595be264",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "106",
-      "span_id": "6f92a155-1148-4681-ba46-8c73ff1cd161",
+      "span_id": "cd5e8d77-d7ef-4098-b1f9-5699d9247701",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "106",
-      "span_id": "d2ae6781-7bd6-44c0-9248-29a32017b49d",
-      "parent_span_id": "6f92a155-1148-4681-ba46-8c73ff1cd161",
+      "span_id": "f9511ad8-101b-4dc6-a537-a61f12616bb2",
+      "parent_span_id": "cd5e8d77-d7ef-4098-b1f9-5699d9247701",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "106",
-      "span_id": "f4c46866-07f3-45a9-8a9b-9b6394acbffb",
+      "span_id": "4079978f-8998-449d-a92c-ae1e5215aff1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "106",
-      "span_id": "e3249eed-ffa1-4514-a31b-f33af8705202",
-      "parent_span_id": "f4c46866-07f3-45a9-8a9b-9b6394acbffb",
+      "span_id": "a85d51b6-616f-4ee4-8933-f40d2daed894",
+      "parent_span_id": "4079978f-8998-449d-a92c-ae1e5215aff1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "106",
-      "span_id": "00110d8e-630f-4f46-a378-f6931547a50c",
+      "span_id": "a6a4ef42-1d1a-4f91-9c2d-49aff563519f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "106",
-      "span_id": "1a615d98-8ee4-458d-bd1c-20e67c5d0248",
-      "parent_span_id": "00110d8e-630f-4f46-a378-f6931547a50c",
+      "span_id": "df5d7891-ef8b-4336-8cfa-7272e3aa7579",
+      "parent_span_id": "a6a4ef42-1d1a-4f91-9c2d-49aff563519f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "106",
-      "span_id": "1fcf1722-8036-4a38-ba69-0c12648f7dd6",
-      "parent_span_id": "00110d8e-630f-4f46-a378-f6931547a50c",
+      "span_id": "ce8ba5bb-c0a3-4a4f-b79b-94bd61f4fea3",
+      "parent_span_id": "a6a4ef42-1d1a-4f91-9c2d-49aff563519f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "106",
-      "span_id": "1c4eaefa-7c68-4600-812e-32278b7bf1ab",
+      "span_id": "8d9a88d3-2e9a-4dbd-b03f-152cc1d7c671",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "106",
-      "span_id": "3ab66fd1-ef89-474b-befd-c2dcff0fa116",
-      "parent_span_id": "1c4eaefa-7c68-4600-812e-32278b7bf1ab",
+      "span_id": "414332f1-c54b-43b2-9ee6-2399ebee2447",
+      "parent_span_id": "8d9a88d3-2e9a-4dbd-b03f-152cc1d7c671",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "106",
-      "span_id": "d54ab74e-2246-4f87-bafe-9a9e62f81064",
-      "parent_span_id": "1c4eaefa-7c68-4600-812e-32278b7bf1ab",
+      "span_id": "7bb2c77a-f2bd-421a-b677-ef76ec62c8df",
+      "parent_span_id": "8d9a88d3-2e9a-4dbd-b03f-152cc1d7c671",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "106",
-      "span_id": "fa4501f5-efea-4d72-9f78-d48d0666cd3d",
+      "span_id": "4fec80d2-6407-4d26-a583-b6c901b2e25e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "106",
-      "span_id": "e3df922a-87c3-417f-b3fd-da6dac90c0e7",
-      "parent_span_id": "fa4501f5-efea-4d72-9f78-d48d0666cd3d",
+      "span_id": "ba4ec0d8-9b93-4827-9a86-283ca913bc9d",
+      "parent_span_id": "4fec80d2-6407-4d26-a583-b6c901b2e25e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "106",
-      "span_id": "e666195b-5072-466b-8365-db731bad04ce",
+      "span_id": "3209ebf3-cf4c-4b28-ad51-7018325133ca",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "24dba326-7401-4283-9738-ed0153602051",
+  "run_id": "193ebf65-a9f3-40bf-a9f4-24982a8a5361",
   "task": {
     "description": "This question refers to the following information.\nARTICLE I: Germany, Austria-Hungary, Bulgaria and Turkey for the one part, and Russia for the other part, declare that the state of war between them has ceased. They are resolved to live henceforth in peace and amity with one another. \u2026\nARTICLE III: The territories lying to the west of the line agreed upon by the contracting parties, which formerly belonged to Russia, will no longer be subject to Russian sovereignty; the line agreed upon is traced on the map submitted as an essential part of this treaty of peace. The exact fixation of the line will be established by a Russo-German commission.\nTreaty of Brest-Litovsk, March 14, 1918\nThe result of Article III of the treaty was Options: (A) the surrender of the western part of the German Empire to the Russian Empire (B) the surrender of the eastern part of the German Empire to the Russian Empire (C) the surrender of the western part of the Russian Empire to the German Empire (D) the surrender of the eastern part of the Russian Empire to the German Empire"
   },

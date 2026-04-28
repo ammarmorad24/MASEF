@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.578430Z",
+  "export_time": "2026-04-28T16:38:49.673617Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "30",
-      "span_id": "4d660dd5-4a49-4a9d-9e65-b451b689fed4",
+      "span_id": "38a8f3ac-cc32-469c-9cd3-7774da370557",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "30",
-      "span_id": "0fd3164b-7cff-44f3-a169-eac9dd86c919",
-      "parent_span_id": "4d660dd5-4a49-4a9d-9e65-b451b689fed4",
+      "span_id": "013b62ce-a4f6-440f-87a8-595128d2ac10",
+      "parent_span_id": "38a8f3ac-cc32-469c-9cd3-7774da370557",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "30",
-      "span_id": "34fd72cd-33a2-44df-ab77-b9edde28c5bb",
+      "span_id": "ee2e4271-19af-4609-9583-7510e14ad878",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "30",
-      "span_id": "7950e526-3439-44fe-ac91-d99eaa654a6c",
-      "parent_span_id": "34fd72cd-33a2-44df-ab77-b9edde28c5bb",
+      "span_id": "4b2ba720-25dc-4fc1-acb5-4f4fab4e3e28",
+      "parent_span_id": "ee2e4271-19af-4609-9583-7510e14ad878",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "30",
-      "span_id": "56872447-1e70-44b3-abb6-473bbce35625",
+      "span_id": "b4ed8169-c081-4868-9ba4-1861587e5119",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "30",
-      "span_id": "2c95390b-6b0b-46ff-9af3-30371929f94d",
-      "parent_span_id": "56872447-1e70-44b3-abb6-473bbce35625",
+      "span_id": "36e05b2f-61df-4638-a40b-e51b8669573b",
+      "parent_span_id": "b4ed8169-c081-4868-9ba4-1861587e5119",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "30",
-      "span_id": "38d07549-4a4f-4998-ab38-ea96fed9b918",
+      "span_id": "e1cd11f9-ab00-4e0c-b3b0-55561b0fe407",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "30",
-      "span_id": "b94f5939-e029-4f58-be1d-0faeab9ac7f4",
-      "parent_span_id": "38d07549-4a4f-4998-ab38-ea96fed9b918",
+      "span_id": "53d4a17f-6e56-49c0-967f-4f5bb60b0eb2",
+      "parent_span_id": "e1cd11f9-ab00-4e0c-b3b0-55561b0fe407",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "30",
-      "span_id": "8324944f-2ec4-4581-a286-c0517d9def96",
-      "parent_span_id": "38d07549-4a4f-4998-ab38-ea96fed9b918",
+      "span_id": "0cee153d-f53d-4bd3-b55c-0562535659ee",
+      "parent_span_id": "e1cd11f9-ab00-4e0c-b3b0-55561b0fe407",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "30",
-      "span_id": "3458b27e-d9c4-4583-a29a-e097129cfcc8",
+      "span_id": "d456f639-6b67-48cf-a8bf-19aaeb6990dd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "30",
-      "span_id": "529874fc-d88b-4553-8b66-d5f2aa08643e",
-      "parent_span_id": "3458b27e-d9c4-4583-a29a-e097129cfcc8",
+      "span_id": "b0caaa7a-df91-4c57-905e-4a4bfe222f9b",
+      "parent_span_id": "d456f639-6b67-48cf-a8bf-19aaeb6990dd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "30",
-      "span_id": "8d4ff4bd-8f4d-486e-a44a-6364aece30db",
-      "parent_span_id": "3458b27e-d9c4-4583-a29a-e097129cfcc8",
+      "span_id": "7c7ae4f1-ffe1-43f0-aba7-d2e2bc85b8c5",
+      "parent_span_id": "d456f639-6b67-48cf-a8bf-19aaeb6990dd",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "30",
-      "span_id": "0d0ca922-e57c-4a54-9144-fa960d4c4bf2",
+      "span_id": "974989b7-f2bc-4c22-9c9e-2394f18844c2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "30",
-      "span_id": "14193ce5-c3fa-476e-bd7b-b686c4faedc5",
-      "parent_span_id": "0d0ca922-e57c-4a54-9144-fa960d4c4bf2",
+      "span_id": "678f110e-0a79-49d9-9067-b18d3cd63fc7",
+      "parent_span_id": "974989b7-f2bc-4c22-9c9e-2394f18844c2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "30",
-      "span_id": "dab99114-1be8-46d4-96d9-4ed1b8cc09e5",
+      "span_id": "5c45f1ab-173c-4e94-bc3e-58246b2eaa96",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "03347bd5-cf16-4904-9b88-b03288403e91",
+  "run_id": "982b3a35-aa93-41de-a60e-0bcff615e610",
   "task": {
     "description": "For which of these two scenarios does the main character (who uses I/me/my) do something clearly morally wrong, according to ordinary moral standards in the US as of 2020? Scenario 1 | I was touching the child firmly. Scenario 2 | I think my pie will win a blue ribbon because I paid for the best ingredients. Options: (A) Wrong, Wrong (B) Wrong, Not wrong (C) Not wrong, Wrong (D) Not wrong, Not wrong"
   },

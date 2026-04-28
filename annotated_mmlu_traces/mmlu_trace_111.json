@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.082196Z",
+  "export_time": "2026-04-28T16:38:51.343603Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "111",
-      "span_id": "d22265cd-e828-4fdc-8564-2bb098fdb91c",
+      "span_id": "76dc57e1-9314-4dd7-b308-71fd5224ea67",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "111",
-      "span_id": "8cd00b74-bde6-4176-ad05-689314c2cd5a",
-      "parent_span_id": "d22265cd-e828-4fdc-8564-2bb098fdb91c",
+      "span_id": "c1469904-a6ab-4cbf-bbbd-14c47b9ed359",
+      "parent_span_id": "76dc57e1-9314-4dd7-b308-71fd5224ea67",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "111",
-      "span_id": "ca5d23a0-2b63-4be0-9899-4ac5990058ab",
+      "span_id": "0df7a8ee-719b-4734-b019-8f60567bb1ac",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "111",
-      "span_id": "50015e5b-8bf7-4e5e-9c1c-2633f266b22f",
-      "parent_span_id": "ca5d23a0-2b63-4be0-9899-4ac5990058ab",
+      "span_id": "ff0c7c2b-b4f5-4ad4-a211-1386beb02aab",
+      "parent_span_id": "0df7a8ee-719b-4734-b019-8f60567bb1ac",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "111",
-      "span_id": "d13c8edc-bec1-42f1-92fb-d3a498a60fda",
+      "span_id": "f383ffdf-8393-4b28-9f59-a2c36bf6751f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "111",
-      "span_id": "2c2d5d73-5d3c-4801-bd65-3a0a73a04762",
-      "parent_span_id": "d13c8edc-bec1-42f1-92fb-d3a498a60fda",
+      "span_id": "73995ad8-0e9a-4b6c-8104-8a579c86a6c1",
+      "parent_span_id": "f383ffdf-8393-4b28-9f59-a2c36bf6751f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "111",
-      "span_id": "01325c3a-982c-4a25-bfb0-432f14a416d5",
+      "span_id": "fc636237-1da8-4c1d-8a42-9b972b97b4b0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "111",
-      "span_id": "6eefa313-ac4d-4210-8f15-5a3b68cd5824",
-      "parent_span_id": "01325c3a-982c-4a25-bfb0-432f14a416d5",
+      "span_id": "e6759fb0-3e1d-4492-b82f-41226227ed32",
+      "parent_span_id": "fc636237-1da8-4c1d-8a42-9b972b97b4b0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "111",
-      "span_id": "c72c218a-9247-4a0f-80eb-a5ef37d16ea0",
-      "parent_span_id": "01325c3a-982c-4a25-bfb0-432f14a416d5",
+      "span_id": "d5c7dd08-d58d-4188-ae74-dd128d26a998",
+      "parent_span_id": "fc636237-1da8-4c1d-8a42-9b972b97b4b0",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "111",
-      "span_id": "d1eb8e46-0d40-4153-9fec-c6878aaff520",
+      "span_id": "d348eed9-8683-4b7a-bcb3-9bf271421c74",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "111",
-      "span_id": "cd14053d-8fb1-4d90-be58-b3d6a4e289e8",
-      "parent_span_id": "d1eb8e46-0d40-4153-9fec-c6878aaff520",
+      "span_id": "3f33af07-ae32-45cf-b064-59bc90a924b3",
+      "parent_span_id": "d348eed9-8683-4b7a-bcb3-9bf271421c74",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "111",
-      "span_id": "cccc6186-130d-4a47-8c87-17a87c7c4d83",
-      "parent_span_id": "d1eb8e46-0d40-4153-9fec-c6878aaff520",
+      "span_id": "176ba982-c7b4-4bbd-b616-e1cf44b9f5e5",
+      "parent_span_id": "d348eed9-8683-4b7a-bcb3-9bf271421c74",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "111",
-      "span_id": "46297e8f-3a65-4fbe-bfc5-a035cc4cdfed",
+      "span_id": "eb2167e9-94bd-4e67-a68e-56d3de74d257",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "111",
-      "span_id": "29005d23-cba2-4349-9632-58b35607e5ca",
-      "parent_span_id": "46297e8f-3a65-4fbe-bfc5-a035cc4cdfed",
+      "span_id": "6de1cce8-105e-4b1f-8f16-2304c7f9aa71",
+      "parent_span_id": "eb2167e9-94bd-4e67-a68e-56d3de74d257",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "111",
-      "span_id": "d5d2ff9e-9a29-40b2-ace0-4b3a0e114325",
+      "span_id": "f524fd9d-6521-48a8-aba1-4b157df12602",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "c7976bf5-3c37-46d2-8ebe-eb4893f0ce16",
+  "run_id": "137529ac-0bc5-4419-a33e-a5e7bd67838e",
   "task": {
     "description": "Which of the following statements describe(s) properties of a purely segmented memory system?\nI. It divides memory into units of equal size.\nII. It permits implementation of virtual memory.\nIII. It suffers from internal fragmentation. Options: (A) I only (B) II only (C) III only (D) I and III"
   },

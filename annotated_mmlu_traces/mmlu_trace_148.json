@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.359070Z",
+  "export_time": "2026-04-28T16:38:51.967583Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "148",
-      "span_id": "ece95e6f-033c-479b-a9a2-2ee99d1dc8cf",
+      "span_id": "0015d1ab-a3c6-4c71-82e6-e018ed610b01",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "148",
-      "span_id": "9d8c8519-9957-4662-9a1e-37733cbf0bae",
-      "parent_span_id": "ece95e6f-033c-479b-a9a2-2ee99d1dc8cf",
+      "span_id": "101bcbd3-def8-4679-a1fc-fef8571b292c",
+      "parent_span_id": "0015d1ab-a3c6-4c71-82e6-e018ed610b01",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "148",
-      "span_id": "e5801478-8551-43a2-8ddb-8e86dbdc95ae",
+      "span_id": "43b497e8-e656-4905-b256-a198742fb775",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "148",
-      "span_id": "cd2676b5-634f-4c32-97da-a99c77503e75",
-      "parent_span_id": "e5801478-8551-43a2-8ddb-8e86dbdc95ae",
+      "span_id": "5bcf9571-4984-440a-ad55-9b2efacfbbef",
+      "parent_span_id": "43b497e8-e656-4905-b256-a198742fb775",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "148",
-      "span_id": "9122a6f5-215e-4dc0-8d29-24f1be95646b",
+      "span_id": "3ae32c46-f240-4ae3-b6c8-657b51f3eedc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "148",
-      "span_id": "2a0ed8da-21c9-4bad-8492-dcb8c88e3817",
-      "parent_span_id": "9122a6f5-215e-4dc0-8d29-24f1be95646b",
+      "span_id": "1cb55ae9-d84d-4dfa-a25a-3fd692ec5355",
+      "parent_span_id": "3ae32c46-f240-4ae3-b6c8-657b51f3eedc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "148",
-      "span_id": "9d495f21-0b22-49a2-acb0-c989e88147dc",
+      "span_id": "84b5d537-5822-46be-ba39-ec52141603a7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "148",
-      "span_id": "c8a22fbb-d854-4116-b432-0f44cce7248f",
-      "parent_span_id": "9d495f21-0b22-49a2-acb0-c989e88147dc",
+      "span_id": "8203c5a6-99e3-416d-9cd1-ab1663c7dff1",
+      "parent_span_id": "84b5d537-5822-46be-ba39-ec52141603a7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "148",
-      "span_id": "8ef1d64e-1489-4210-9b0b-2b27d1b68b14",
-      "parent_span_id": "9d495f21-0b22-49a2-acb0-c989e88147dc",
+      "span_id": "1d5d1432-fc35-4d50-b5fb-b9e0f1d0e0c3",
+      "parent_span_id": "84b5d537-5822-46be-ba39-ec52141603a7",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "148",
-      "span_id": "a77be958-f80b-48d8-96cf-67c9ac0c2849",
+      "span_id": "dd59531c-5fdb-4cfb-9baf-f3362612d2db",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "148",
-      "span_id": "4251a0ff-9205-4b42-95c0-1d8b93c102e1",
-      "parent_span_id": "a77be958-f80b-48d8-96cf-67c9ac0c2849",
+      "span_id": "d3c86d24-377b-4acf-9ab5-48153361c3e8",
+      "parent_span_id": "dd59531c-5fdb-4cfb-9baf-f3362612d2db",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "148",
-      "span_id": "17529545-6cda-4f94-a9cf-01c9b481a969",
-      "parent_span_id": "a77be958-f80b-48d8-96cf-67c9ac0c2849",
+      "span_id": "c94c74f0-6be6-4646-a7aa-adf69a46656a",
+      "parent_span_id": "dd59531c-5fdb-4cfb-9baf-f3362612d2db",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "148",
-      "span_id": "a2bed671-8138-49e7-829b-cdc22558b100",
+      "span_id": "b3b7a594-dab5-4573-ad48-53561fc213df",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "148",
-      "span_id": "c2bff632-45fc-41b1-9890-477d73bc15c7",
-      "parent_span_id": "a2bed671-8138-49e7-829b-cdc22558b100",
+      "span_id": "b1445cc5-cd52-4d2a-af04-f45d34f057e9",
+      "parent_span_id": "b3b7a594-dab5-4573-ad48-53561fc213df",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "148",
-      "span_id": "7c4dbcd2-3ee4-4358-ab4e-c97a6d38ec5c",
+      "span_id": "60058006-faa7-4b45-a80f-8720e29360e1",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "df04c6b1-83f8-4fbd-8458-a4a1e79bc432",
+  "run_id": "71aac870-0c5b-4b69-8a5f-57039a2f57ff",
   "task": {
     "description": " This is where intermediaries are given exclusive rights to market the good or service within a defined 'territory', thus using a very limited number of intermediaries: Options: (A) Exclusive. (B) Intensive. (C) Selective. (D) Direct."
   },

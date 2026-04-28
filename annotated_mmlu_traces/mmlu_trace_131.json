@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.232773Z",
+  "export_time": "2026-04-28T16:38:51.725333Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "131",
-      "span_id": "a4fd87cb-9acb-4705-8c7f-37440b25350a",
+      "span_id": "c87a8520-7137-4f4e-b24c-62da91f0c574",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "131",
-      "span_id": "7f66bf5a-c188-4470-88d6-a5a945b35b39",
-      "parent_span_id": "a4fd87cb-9acb-4705-8c7f-37440b25350a",
+      "span_id": "7e9b66b0-cb49-407a-bd13-1a93720e3325",
+      "parent_span_id": "c87a8520-7137-4f4e-b24c-62da91f0c574",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "131",
-      "span_id": "f99bbbd9-e436-40cd-8aae-38fc4efd5221",
+      "span_id": "0409e926-551f-4504-9519-c6b9677ab784",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "131",
-      "span_id": "9cd378c3-1c44-45ec-9c57-1fb5157f19b8",
-      "parent_span_id": "f99bbbd9-e436-40cd-8aae-38fc4efd5221",
+      "span_id": "c6c95ef7-ea18-4fa6-b911-754bb3609095",
+      "parent_span_id": "0409e926-551f-4504-9519-c6b9677ab784",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "131",
-      "span_id": "38f58202-cd7b-4aec-b274-2ec1210eefcf",
+      "span_id": "1df543e2-8e07-4bae-8d3b-43af682db32f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "131",
-      "span_id": "fb59893b-dff6-4fe8-8f30-628d14c631af",
-      "parent_span_id": "38f58202-cd7b-4aec-b274-2ec1210eefcf",
+      "span_id": "3fdf91ea-a080-47a5-92de-2853f01bb6f1",
+      "parent_span_id": "1df543e2-8e07-4bae-8d3b-43af682db32f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "131",
-      "span_id": "031272f5-2603-40b5-b3b9-6d517b1beee4",
+      "span_id": "31979ca8-7359-4739-b854-75582ca80ade",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "131",
-      "span_id": "3adc9697-32a6-4042-9ba7-1c926120b7b4",
-      "parent_span_id": "031272f5-2603-40b5-b3b9-6d517b1beee4",
+      "span_id": "0a3a0729-2c0e-4c26-92a1-77a573e1c460",
+      "parent_span_id": "31979ca8-7359-4739-b854-75582ca80ade",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "131",
-      "span_id": "d75bf50f-0568-461f-b5b8-00e0fb5142b4",
-      "parent_span_id": "031272f5-2603-40b5-b3b9-6d517b1beee4",
+      "span_id": "a6b44c06-521e-4c92-b92c-c97be4bc5edd",
+      "parent_span_id": "31979ca8-7359-4739-b854-75582ca80ade",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "131",
-      "span_id": "91f4522d-92e4-41aa-8d89-67ddb67745ed",
+      "span_id": "17a3f919-0ecf-4da3-bfb7-05bc3de7650d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "131",
-      "span_id": "f304be0a-9687-44fb-9750-57baf6aaeac2",
-      "parent_span_id": "91f4522d-92e4-41aa-8d89-67ddb67745ed",
+      "span_id": "da6abd64-99ec-48ed-933c-ea1758184418",
+      "parent_span_id": "17a3f919-0ecf-4da3-bfb7-05bc3de7650d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "131",
-      "span_id": "e2f427b9-1690-499b-ba80-b7c6b7dfb343",
-      "parent_span_id": "91f4522d-92e4-41aa-8d89-67ddb67745ed",
+      "span_id": "f6cde5d9-d324-4dc4-8cd3-c97ef0275d36",
+      "parent_span_id": "17a3f919-0ecf-4da3-bfb7-05bc3de7650d",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "131",
-      "span_id": "f1eaa1d3-c004-48b9-bf2a-b8691e4bdcec",
+      "span_id": "73b3bd62-f4a0-4c06-80d1-431b0dd54b8a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "131",
-      "span_id": "6a4d9bb0-27bf-423a-a581-d9540723678e",
-      "parent_span_id": "f1eaa1d3-c004-48b9-bf2a-b8691e4bdcec",
+      "span_id": "3eaf70c9-4ff4-42af-a98c-7fb192b97aa8",
+      "parent_span_id": "73b3bd62-f4a0-4c06-80d1-431b0dd54b8a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "131",
-      "span_id": "d62643d2-0a77-4c83-bd81-e8739a750a44",
+      "span_id": "6d7fc542-0abb-4bc6-8fad-78e21bb2c78d",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "4ffadf5a-877e-4f0e-af53-1745f2bb3ed1",
+  "run_id": "3a9e65f8-0030-44ef-8a71-a69c924a0f1b",
   "task": {
     "description": "\"Smith, Glass, and Miller\u2019s (1980) meta-analysis of the psychotherapy outcome research found that people receiving therapy are \"\"better off\"\" than about _____% of people who need treatment but do not receive it.\" Options: (A) 45 (B) 55 (C) 80 (D) 95"
   },

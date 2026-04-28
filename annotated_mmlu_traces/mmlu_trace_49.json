@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.690439Z",
+  "export_time": "2026-04-28T16:38:50.242430Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "49",
-      "span_id": "f1d54f98-765e-46cd-8338-b2bea5719b6c",
+      "span_id": "8205d716-7a51-4d9e-99ab-ddc36001b2c8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "49",
-      "span_id": "04970880-6276-4e00-b8f9-c8d942459d11",
-      "parent_span_id": "f1d54f98-765e-46cd-8338-b2bea5719b6c",
+      "span_id": "0cc2caa5-43c7-4474-a2c8-c83ab16ed8ce",
+      "parent_span_id": "8205d716-7a51-4d9e-99ab-ddc36001b2c8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "49",
-      "span_id": "e5ca4f23-d5c6-43c7-b632-b608b3169bc2",
+      "span_id": "5da08edd-abd8-4917-b8ab-744bbf3446a2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "49",
-      "span_id": "8953b949-f8dc-4c3f-a1cb-15000c9dd243",
-      "parent_span_id": "e5ca4f23-d5c6-43c7-b632-b608b3169bc2",
+      "span_id": "c13c1209-e941-43f0-9f7a-af0ed31a0a13",
+      "parent_span_id": "5da08edd-abd8-4917-b8ab-744bbf3446a2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "49",
-      "span_id": "b584a939-5ebf-448c-ba70-67befa1739ea",
+      "span_id": "9f4f42d8-2225-4794-ac8f-85b39fa55b52",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "49",
-      "span_id": "64b49268-5cdb-4b22-818b-5d4cc1939637",
-      "parent_span_id": "b584a939-5ebf-448c-ba70-67befa1739ea",
+      "span_id": "c2c62050-e48a-4b49-9052-b4ec321edad1",
+      "parent_span_id": "9f4f42d8-2225-4794-ac8f-85b39fa55b52",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "49",
-      "span_id": "ec76a9cc-009d-457d-adef-adde9a08b2be",
+      "span_id": "113c0785-b6cf-4114-ad6a-5df1d18ff716",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "49",
-      "span_id": "1b106eae-22b4-4f5e-b0df-d1dba67c9cac",
-      "parent_span_id": "ec76a9cc-009d-457d-adef-adde9a08b2be",
+      "span_id": "9e844cf9-86d0-40ed-93ed-1de402318e94",
+      "parent_span_id": "113c0785-b6cf-4114-ad6a-5df1d18ff716",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "49",
-      "span_id": "dd2c10af-5534-44cd-aa3a-29c44c996e2f",
-      "parent_span_id": "ec76a9cc-009d-457d-adef-adde9a08b2be",
+      "span_id": "7671bfb4-06c9-4b5b-a78f-6a3580d0c210",
+      "parent_span_id": "113c0785-b6cf-4114-ad6a-5df1d18ff716",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "49",
-      "span_id": "e11b95cd-8bf3-468f-8f33-74edc7606166",
+      "span_id": "fa765b71-7b1d-4fb2-992a-400af67cee1a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "49",
-      "span_id": "234bd2d1-c6a5-40ff-b363-2aca8cbbc8b3",
-      "parent_span_id": "e11b95cd-8bf3-468f-8f33-74edc7606166",
+      "span_id": "c4856a07-e57e-4c23-9cc5-8f96cf24e90f",
+      "parent_span_id": "fa765b71-7b1d-4fb2-992a-400af67cee1a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "49",
-      "span_id": "54a63cb7-6b8f-4cc5-8c8d-42d079dd88e2",
-      "parent_span_id": "e11b95cd-8bf3-468f-8f33-74edc7606166",
+      "span_id": "41e024c8-9b2e-45ec-85ff-7a263232ef1c",
+      "parent_span_id": "fa765b71-7b1d-4fb2-992a-400af67cee1a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "49",
-      "span_id": "8a617d6e-f721-4fd6-a2b4-9a5784ebf85f",
+      "span_id": "e8c30065-60a6-4231-829b-3d536b35752e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "49",
-      "span_id": "b807bbac-fe88-4922-8255-99b0a0ab6aa3",
-      "parent_span_id": "8a617d6e-f721-4fd6-a2b4-9a5784ebf85f",
+      "span_id": "54cb4ffc-b2cb-4873-876d-abee3df15d2a",
+      "parent_span_id": "e8c30065-60a6-4231-829b-3d536b35752e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "49",
-      "span_id": "91972f96-f996-4681-ae57-9eca4ba80417",
+      "span_id": "6cdbc492-f27f-4b5d-a461-e578c01cabdf",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "c6fce0d1-f82d-4b0b-88e7-83bf6d54c326",
+  "run_id": "dcc80abf-f560-41e4-986b-2616de1f4510",
   "task": {
     "description": "There are 10 red chips and 5 blue chips in a bag. What are the chances of picking a blue chip if you reach into the bag and pick one without looking? Options: (A) 1 out of 5 (B) 2 out of 15 (C) 5 out of 10 (D) 5 out of 15"
   },

@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.509165Z",
+  "export_time": "2026-04-28T16:38:52.180640Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "165",
-      "span_id": "a542dc8f-6694-4579-8076-650f69403fa2",
+      "span_id": "d54980ed-7d26-41ee-9719-ffd1920a83fd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "165",
-      "span_id": "030e23c9-850a-42e1-b42a-2e677f019671",
-      "parent_span_id": "a542dc8f-6694-4579-8076-650f69403fa2",
+      "span_id": "c4cc655a-62d7-47be-b361-9a6919cc0982",
+      "parent_span_id": "d54980ed-7d26-41ee-9719-ffd1920a83fd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "165",
-      "span_id": "a2846166-9fdc-4cfe-bc9b-9efb251a582b",
+      "span_id": "f3e3e2a9-d113-4628-b834-947f4b128708",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "165",
-      "span_id": "4623c203-9aaa-4f8c-ba5e-5e08b86af82f",
-      "parent_span_id": "a2846166-9fdc-4cfe-bc9b-9efb251a582b",
+      "span_id": "5ae18063-f4a9-428d-866b-364622b2b4df",
+      "parent_span_id": "f3e3e2a9-d113-4628-b834-947f4b128708",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "165",
-      "span_id": "732306c5-c028-487d-a0a0-a239cedefd2c",
+      "span_id": "0e3799ab-a124-4254-971b-022558eaa651",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "165",
-      "span_id": "c4e4a371-64ef-45a8-aaf6-46d0229f2f09",
-      "parent_span_id": "732306c5-c028-487d-a0a0-a239cedefd2c",
+      "span_id": "63d3b547-9db8-44b1-b19a-40a872804171",
+      "parent_span_id": "0e3799ab-a124-4254-971b-022558eaa651",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "165",
-      "span_id": "a33d834f-e805-46f3-9af3-2637056b0a5c",
+      "span_id": "080b49ab-e75a-44c4-a823-c728a94a5051",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "165",
-      "span_id": "a92a49a8-e930-4f7f-9b44-67c015218fa2",
-      "parent_span_id": "a33d834f-e805-46f3-9af3-2637056b0a5c",
+      "span_id": "bd8e1f21-7b88-40cb-a24b-e180c4c7e09c",
+      "parent_span_id": "080b49ab-e75a-44c4-a823-c728a94a5051",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "165",
-      "span_id": "6090cdd8-8cb9-41e7-b258-d47373fc458c",
+      "span_id": "b0777e3f-668f-4b2b-9dfa-39ba53aa7d51",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "165",
-      "span_id": "d4e7a647-2860-415e-bc98-5decd028b2a9",
-      "parent_span_id": "6090cdd8-8cb9-41e7-b258-d47373fc458c",
+      "span_id": "79f9e4f8-576b-41f9-ab01-37c5cf24c5d4",
+      "parent_span_id": "b0777e3f-668f-4b2b-9dfa-39ba53aa7d51",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "165",
-      "span_id": "8d264752-890b-410d-80f2-139053543584",
-      "parent_span_id": "6090cdd8-8cb9-41e7-b258-d47373fc458c",
+      "span_id": "0b5cf9c3-bfeb-49b0-b3ee-eedbd649c8f8",
+      "parent_span_id": "b0777e3f-668f-4b2b-9dfa-39ba53aa7d51",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "165",
-      "span_id": "af779bd9-4edf-4fd0-add7-ac040fcd355c",
+      "span_id": "26aa5684-32ed-461f-bbbc-8f082e1d3b5e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "165",
-      "span_id": "f7bae542-6cc6-419c-9a42-d9fabcebf784",
-      "parent_span_id": "af779bd9-4edf-4fd0-add7-ac040fcd355c",
+      "span_id": "808f130f-b3de-4212-9bf1-a66618d320e0",
+      "parent_span_id": "26aa5684-32ed-461f-bbbc-8f082e1d3b5e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "165",
-      "span_id": "ea92d099-a4ec-4134-b24b-be22e5757c5b",
-      "parent_span_id": "af779bd9-4edf-4fd0-add7-ac040fcd355c",
+      "span_id": "4e6e4b78-9317-4429-bbe5-1d8aa8fa9ec4",
+      "parent_span_id": "26aa5684-32ed-461f-bbbc-8f082e1d3b5e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "165",
-      "span_id": "345481d7-a186-4d1e-8177-5edaa4249cda",
+      "span_id": "5bad5e60-ebae-4524-bab0-627060337e9e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "165",
-      "span_id": "cfe65227-6e44-4de4-a4ec-cd18d6146fb1",
-      "parent_span_id": "345481d7-a186-4d1e-8177-5edaa4249cda",
+      "span_id": "68007490-0270-4a2f-874f-5b4ac8f1f25c",
+      "parent_span_id": "5bad5e60-ebae-4524-bab0-627060337e9e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "165",
-      "span_id": "62edf338-c238-40dc-bbee-8e1f16e65206",
+      "span_id": "154515bc-9151-496e-84ce-63fb97c4d066",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "e271489a-9401-4c42-b1de-8063cc6b86aa",
+  "run_id": "0390925b-8c28-46b1-876c-10f76d0cb92b",
   "task": {
     "description": "On March 1, 1999 a widower, the sole owner and occupant of a piece of property, died and devised the property to both his co-worker and his boss \"as their community property. \" The co-worker and the boss were also siblings, and neither was married. The property consisted of a single-family house with a yard, garage, and driveway. The boss died intestate on May 1, 2001, leaving her daughter as her sole heir. During her occupancy, the boss paid $3,500 each year in insurance and property taxes. In addition, the premises on the property had a fair market value during this period of $1,500 each year. Following her mother's death, the boss's daughter moved into the house on May 2, 2001. As the administratrix of the boss's estate, the daughter sought to collect from the co-worker one- half of the cost of insurance and property taxes that the boss paid. Conversely, the co-worker claimed that he was not liable for any of the expenses. Furthermore, the coworker's attorney advised him that the daughter did not own any interest in the property and that since the boss's death, he (the co-worker) owned the entire property. The attorney also informed the co-worker that the daughter owed him rent for the entire period of her occupancy, and if she continued to occupy the premises, then she would be liable for insurance and property taxes as well. In an appropriate action to determine the title of the property, what, if any, interest does the daughter have in the said property? Options: (A) None, because the co-worker acquired title to the whole of the property by right of survivorship. (B) An undivided one-half interest, because upon the death intestate of a tenant-in-common, the latter's interest descends to his heirs. (C) An undivided one-half interest, because in a tenancy by the entirety, either sibling can make a testamentary disposition. (D) An undivided whole interest, because in a joint tenancy, every joint tenant is part and parcel of the unit group that owns the whole."
   },

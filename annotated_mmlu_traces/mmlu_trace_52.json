@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.707174Z",
+  "export_time": "2026-04-28T16:38:50.287421Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "52",
-      "span_id": "b6b89d63-61d2-4aac-8456-6229ca18bfe2",
+      "span_id": "0f4600f2-8e97-458e-9198-7606145f1da9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "52",
-      "span_id": "c58a6794-95f9-4dde-98d7-92883aa9ae74",
-      "parent_span_id": "b6b89d63-61d2-4aac-8456-6229ca18bfe2",
+      "span_id": "91743bd6-a305-49d7-8964-2d035447cbc3",
+      "parent_span_id": "0f4600f2-8e97-458e-9198-7606145f1da9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "52",
-      "span_id": "f8956520-fca6-40b7-bb1f-300b776815ca",
+      "span_id": "ba1d57dd-a3ec-4f8e-84f6-cba32cba94c5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "52",
-      "span_id": "0b36027e-b399-4d64-946f-5e1597dca4a6",
-      "parent_span_id": "f8956520-fca6-40b7-bb1f-300b776815ca",
+      "span_id": "47e70e22-7791-428c-bded-3e7061635b81",
+      "parent_span_id": "ba1d57dd-a3ec-4f8e-84f6-cba32cba94c5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "52",
-      "span_id": "c880beca-d4c3-4ae6-a951-5e5fa067f684",
+      "span_id": "c9bad62f-445b-4508-9777-198d2ef3ff6b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "52",
-      "span_id": "a8e6f4cf-5260-47d1-ba2d-010cdc4e515c",
-      "parent_span_id": "c880beca-d4c3-4ae6-a951-5e5fa067f684",
+      "span_id": "027ce2af-8b40-428d-8782-bd338d0f4746",
+      "parent_span_id": "c9bad62f-445b-4508-9777-198d2ef3ff6b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "52",
-      "span_id": "c6b3370a-358f-49c2-b977-581b9eb2439f",
+      "span_id": "95f2711e-df61-40cf-a02f-5d88679fbac3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "52",
-      "span_id": "c5eb679d-4997-4750-9473-3826ccb7c220",
-      "parent_span_id": "c6b3370a-358f-49c2-b977-581b9eb2439f",
+      "span_id": "aeffc92f-11fd-411b-86c4-97df6035a0e7",
+      "parent_span_id": "95f2711e-df61-40cf-a02f-5d88679fbac3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "52",
-      "span_id": "a9a315bb-07e4-4298-9fdc-3c13b2f3b107",
-      "parent_span_id": "c6b3370a-358f-49c2-b977-581b9eb2439f",
+      "span_id": "81eae625-bdb0-496f-9e9c-662eab4d10d0",
+      "parent_span_id": "95f2711e-df61-40cf-a02f-5d88679fbac3",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "52",
-      "span_id": "35d18dbd-8eb0-46a0-b1c3-bb70682c8def",
+      "span_id": "7cd8e9cd-f622-4f3e-bb86-4a117c4a2752",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "52",
-      "span_id": "d614a51d-2364-426d-9e9b-5184c09af4aa",
-      "parent_span_id": "35d18dbd-8eb0-46a0-b1c3-bb70682c8def",
+      "span_id": "125a2e60-0c99-4681-94a2-9acbc611a6ee",
+      "parent_span_id": "7cd8e9cd-f622-4f3e-bb86-4a117c4a2752",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "52",
-      "span_id": "241e56e5-6992-4bb8-8d87-d17914d18ad2",
-      "parent_span_id": "35d18dbd-8eb0-46a0-b1c3-bb70682c8def",
+      "span_id": "b0b5377c-2b01-4773-82f2-609573b19411",
+      "parent_span_id": "7cd8e9cd-f622-4f3e-bb86-4a117c4a2752",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "52",
-      "span_id": "4d5313b5-4cef-40cd-bd3f-301ef36210bf",
+      "span_id": "5366a877-48cf-46e0-826d-3ff93ceec6ce",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "52",
-      "span_id": "927e22af-2bd6-48ad-b3f6-1ad11d11048c",
-      "parent_span_id": "4d5313b5-4cef-40cd-bd3f-301ef36210bf",
+      "span_id": "c1dcb4b7-f3fe-4ee8-887b-b5189e489356",
+      "parent_span_id": "5366a877-48cf-46e0-826d-3ff93ceec6ce",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "52",
-      "span_id": "5197a6d9-7471-4744-88e5-7df2eebce42a",
+      "span_id": "75f68415-0022-4dfc-bfc9-5f5418fcdfe1",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "fd0cd521-50d2-49e8-8fa4-7dda6646b528",
+  "run_id": "5aed6272-c122-41e9-b5f1-eb0159fa3fb3",
   "task": {
     "description": "Women have been excluded from the public sphere because: Options: (A) industrial capitalism separated the middle class home from the workplace (B) those who enter paid employment have been 'sidelined' into particular fields (C) it is difficult to succeed in 'malestream' politics without compromising their femininity (D) all of the above"
   },

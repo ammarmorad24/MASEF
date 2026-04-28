@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.605841Z",
+  "export_time": "2026-04-28T16:38:49.807991Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "35",
-      "span_id": "d7c0c25a-5fdb-4abf-9bca-7947f27df5ff",
+      "span_id": "e2074f45-c47a-401a-9ffa-9e3fca4a82c1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "35",
-      "span_id": "006fb322-15bc-42dc-b449-5f6b81ba6062",
-      "parent_span_id": "d7c0c25a-5fdb-4abf-9bca-7947f27df5ff",
+      "span_id": "9c874b6a-aa92-4f55-887f-65989296580b",
+      "parent_span_id": "e2074f45-c47a-401a-9ffa-9e3fca4a82c1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "35",
-      "span_id": "a5dc3168-3344-4fad-953b-c63d871e1ff9",
+      "span_id": "601d4b8f-8540-4cab-8054-9254edf1406a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "35",
-      "span_id": "ee938f1d-0f85-4462-81c0-f42386c6ce7c",
-      "parent_span_id": "a5dc3168-3344-4fad-953b-c63d871e1ff9",
+      "span_id": "a05d1cbd-1052-46f8-a76a-28ffdead1f40",
+      "parent_span_id": "601d4b8f-8540-4cab-8054-9254edf1406a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "35",
-      "span_id": "f9cd5429-d33a-439a-9d99-ffadad9b41b8",
+      "span_id": "6ace3a22-0503-4652-8bb3-4217368a3436",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "35",
-      "span_id": "be0f5340-1fbf-44ef-ab6d-270c86de7682",
-      "parent_span_id": "f9cd5429-d33a-439a-9d99-ffadad9b41b8",
+      "span_id": "216dcedf-fb60-4de2-968e-0c005277e3d8",
+      "parent_span_id": "6ace3a22-0503-4652-8bb3-4217368a3436",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "35",
-      "span_id": "e1fdfd18-72af-4dfa-9605-ed6b819719de",
+      "span_id": "c7346142-e3bb-4663-9038-c3b38b968804",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "35",
-      "span_id": "5e99c3f9-5196-4f78-9fe7-043ddf28fa78",
-      "parent_span_id": "e1fdfd18-72af-4dfa-9605-ed6b819719de",
+      "span_id": "8539068e-fd25-415e-9a05-211e881e64fc",
+      "parent_span_id": "c7346142-e3bb-4663-9038-c3b38b968804",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "35",
-      "span_id": "cb346166-6ec6-4e4a-a485-14ac9f8477e5",
-      "parent_span_id": "e1fdfd18-72af-4dfa-9605-ed6b819719de",
+      "span_id": "c9913127-bff8-4ce8-a74a-7f7c6468693c",
+      "parent_span_id": "c7346142-e3bb-4663-9038-c3b38b968804",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "35",
-      "span_id": "112d008e-71e0-4cc3-b198-80f1222dbdf4",
+      "span_id": "d8a68a51-ea18-4d94-a6d6-c88315f76a2c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "35",
-      "span_id": "9bfde8d0-a744-446a-a10a-119e3b521c6f",
-      "parent_span_id": "112d008e-71e0-4cc3-b198-80f1222dbdf4",
+      "span_id": "932f8bd2-e5ed-494f-bb70-60383a3a6ebe",
+      "parent_span_id": "d8a68a51-ea18-4d94-a6d6-c88315f76a2c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "35",
-      "span_id": "eccb607a-3b94-475e-b118-0722d6d9d75a",
-      "parent_span_id": "112d008e-71e0-4cc3-b198-80f1222dbdf4",
+      "span_id": "edb91819-8dc0-438a-af6a-35e2041d8663",
+      "parent_span_id": "d8a68a51-ea18-4d94-a6d6-c88315f76a2c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "35",
-      "span_id": "a71608ef-f0f7-4080-ac60-eca3741be188",
+      "span_id": "514be93e-0db0-4dc7-a398-badf549a997b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "35",
-      "span_id": "62eddf00-0cc9-40be-bf04-729556630ba1",
-      "parent_span_id": "a71608ef-f0f7-4080-ac60-eca3741be188",
+      "span_id": "6f70bec5-4361-44f4-84d5-64d4b011cccb",
+      "parent_span_id": "514be93e-0db0-4dc7-a398-badf549a997b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "35",
-      "span_id": "d49e94a9-04ca-4e73-8041-fff17119e287",
+      "span_id": "947ebe98-09a6-48bc-b5f0-bc13beabeae0",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "7af08d00-07d3-44a5-ba20-2116c8d902da",
+  "run_id": "dc3d13a4-b873-4ded-ac61-30219549e744",
   "task": {
     "description": "A 47-year-old woman comes to the physician because of persistent nonproductive cough for 6 weeks. She has not had fever or weight loss. She has hypertension treated with enalapril for the past 3 months. She does not smoke. There is no history of lung disease. She weighs 54 kg (120 lb) and is 163 cm (64 in) tall. Her temperature is 37\u00b0C (98.6\u00b0F), blood pressure is 130/80 mm Hg, pulse is 70/min, and respirations are 12/min. Examination and an x-ray of the chest show no abnormalities. Which of the following is the most likely mechanism of this patient's cough? Options: (A) Decreased plasma renin activity (B) Decreased serum angiotensin II concentrations (C) Increased serum angiotensin I concentrations (D) Increased serum bradykinin concentrations"
   },

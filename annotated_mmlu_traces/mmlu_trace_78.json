@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.875770Z",
+  "export_time": "2026-04-28T16:38:50.845881Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "78",
-      "span_id": "3fceb9db-6171-4b6a-ba03-3a88504017ee",
+      "span_id": "de40f51c-95fd-4e0b-a060-a6766e346267",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "78",
-      "span_id": "52f12835-c1e5-4467-b90c-4e8da0b8ebbd",
-      "parent_span_id": "3fceb9db-6171-4b6a-ba03-3a88504017ee",
+      "span_id": "b5a22296-9466-454d-8bdf-7af5333aaad8",
+      "parent_span_id": "de40f51c-95fd-4e0b-a060-a6766e346267",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "78",
-      "span_id": "f3e3b38b-9556-4a10-8337-7ba271cf59ed",
+      "span_id": "a1a813a9-5030-4296-b0df-e8857c8e5e30",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "78",
-      "span_id": "a1d24ae7-dbe2-4581-861b-588c6bbf9477",
-      "parent_span_id": "f3e3b38b-9556-4a10-8337-7ba271cf59ed",
+      "span_id": "09dd652f-d144-4377-956b-e5dbd0f0ea65",
+      "parent_span_id": "a1a813a9-5030-4296-b0df-e8857c8e5e30",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "78",
-      "span_id": "eb47659d-b658-4e8a-a784-013653b591c7",
+      "span_id": "a80cc8cf-fd25-4f8c-b26e-fe8906c6566e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "78",
-      "span_id": "aea92918-2030-41f4-872f-20f81f69a682",
-      "parent_span_id": "eb47659d-b658-4e8a-a784-013653b591c7",
+      "span_id": "9aa09f67-4bf0-46bf-a350-7adf4f342f33",
+      "parent_span_id": "a80cc8cf-fd25-4f8c-b26e-fe8906c6566e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "78",
-      "span_id": "13c5ab8b-b80a-449e-8e98-9be1ab3653da",
+      "span_id": "34bc4ee5-84ee-4a0e-8271-bcc7e689a508",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "78",
-      "span_id": "ab8e1c35-c3b0-4e13-a0a5-76ba89248d2b",
-      "parent_span_id": "13c5ab8b-b80a-449e-8e98-9be1ab3653da",
+      "span_id": "6dc2eca4-a758-4240-9522-ae86fe8bafa1",
+      "parent_span_id": "34bc4ee5-84ee-4a0e-8271-bcc7e689a508",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "78",
-      "span_id": "41e17dac-eef2-42da-a84f-c03c60a505e1",
-      "parent_span_id": "13c5ab8b-b80a-449e-8e98-9be1ab3653da",
+      "span_id": "b61d253c-97f0-4abb-a5c2-42e450062f87",
+      "parent_span_id": "34bc4ee5-84ee-4a0e-8271-bcc7e689a508",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "78",
-      "span_id": "87594455-a8f4-4f20-8a27-c7b9ee70e29b",
+      "span_id": "d7796ef0-9386-4737-b313-6ad1b2095415",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "78",
-      "span_id": "b58191ad-bb34-401c-a8dc-3678bc3a7d98",
-      "parent_span_id": "87594455-a8f4-4f20-8a27-c7b9ee70e29b",
+      "span_id": "23bb581f-a45d-45ff-8719-44c29b25a47d",
+      "parent_span_id": "d7796ef0-9386-4737-b313-6ad1b2095415",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "78",
-      "span_id": "59cfb1b8-7132-4567-b9e0-fe4aa6d97d4a",
-      "parent_span_id": "87594455-a8f4-4f20-8a27-c7b9ee70e29b",
+      "span_id": "4def47ed-afef-482c-b1cb-2f6f73eec7eb",
+      "parent_span_id": "d7796ef0-9386-4737-b313-6ad1b2095415",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "78",
-      "span_id": "5031fb9c-7902-444e-af77-11ca2901b891",
+      "span_id": "f0e456fb-3752-4554-8410-f1ba0e9406bb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "78",
-      "span_id": "0456f4f7-931f-4884-94c8-95e4c643fd0f",
-      "parent_span_id": "5031fb9c-7902-444e-af77-11ca2901b891",
+      "span_id": "ec02a276-925f-43bf-a68a-f888d3652ca0",
+      "parent_span_id": "f0e456fb-3752-4554-8410-f1ba0e9406bb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "78",
-      "span_id": "2abbd624-3f6c-44cf-9f97-33940e0d259f",
+      "span_id": "bba6ff94-fbd1-4799-a7a8-213ebc578c34",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "540e07c3-34ca-4be1-bf88-c1660abfcdaf",
+  "run_id": "87c765c3-0e8d-42a7-9f96-1ee234e24ee9",
   "task": {
     "description": "Two single-user workstations are attached to the same local area network. On one of these workstations, file pages are accessed over the network from a file server; the average access time per page is 0.1 second. On the other of these workstations, file pages are accessed from a local disk; the average access time per page is 0.05 second. A particular compilation requires 30 seconds of computation and 200 file page accesses. What is the ratio of the total time required by this compilation if run on the diskless (file server) workstation to the total time required if run on the workstation with the local disk, if it is assumed that computation is not overlapped with file access? Options: (A) 1/1 (B) 5/4 (C) 5/3 (D) 10/5"
   },

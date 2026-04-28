@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.132578Z",
+  "export_time": "2026-04-28T16:38:51.508759Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "120",
-      "span_id": "b9c98d58-1e8d-482e-bdbe-35431bdfde3a",
+      "span_id": "9f9c0ccb-b5f0-41b7-9594-6f6aa748be9e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "120",
-      "span_id": "b9ea36d2-deca-4df0-8491-9320d5e2fa66",
-      "parent_span_id": "b9c98d58-1e8d-482e-bdbe-35431bdfde3a",
+      "span_id": "b5d2020d-3d05-45a8-8d9c-a6a091684d3e",
+      "parent_span_id": "9f9c0ccb-b5f0-41b7-9594-6f6aa748be9e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "120",
-      "span_id": "c2f171b8-f1cb-43c3-8f59-44d70c24c856",
+      "span_id": "efecb2bf-adb0-4fed-b4cb-1b6db2c2e83a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "120",
-      "span_id": "3b6e8662-1086-448c-b244-e86b8e337ccc",
-      "parent_span_id": "c2f171b8-f1cb-43c3-8f59-44d70c24c856",
+      "span_id": "686fa82a-3a38-456e-a152-5d2be373a8fc",
+      "parent_span_id": "efecb2bf-adb0-4fed-b4cb-1b6db2c2e83a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "120",
-      "span_id": "94a2f0f5-fc13-430d-aff1-e2ae616c2a65",
+      "span_id": "8b1e18e0-a96e-4e71-8292-b29747fad85a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "120",
-      "span_id": "118f49f2-3289-45a1-a3c3-3b435a4388c2",
-      "parent_span_id": "94a2f0f5-fc13-430d-aff1-e2ae616c2a65",
+      "span_id": "fc3eef8e-405c-413e-9a8c-eff221628605",
+      "parent_span_id": "8b1e18e0-a96e-4e71-8292-b29747fad85a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "120",
-      "span_id": "103b4f81-26f4-479a-a303-c9d33a74d7b4",
+      "span_id": "a528c113-95b0-4494-8a65-7db555066e1f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "120",
-      "span_id": "4e8ea92a-e74d-41b1-a370-eed68821008d",
-      "parent_span_id": "103b4f81-26f4-479a-a303-c9d33a74d7b4",
+      "span_id": "2e98bba0-7aee-4fb4-994e-437aa2086049",
+      "parent_span_id": "a528c113-95b0-4494-8a65-7db555066e1f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "120",
-      "span_id": "c12ca113-619b-4e86-983b-dd15d50cfc91",
-      "parent_span_id": "103b4f81-26f4-479a-a303-c9d33a74d7b4",
+      "span_id": "71f6b403-d22f-4fcd-9124-dc9ee88902ae",
+      "parent_span_id": "a528c113-95b0-4494-8a65-7db555066e1f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "120",
-      "span_id": "33f4ade2-c600-429a-ab52-689f08999b2c",
+      "span_id": "f396270a-f6e9-4acc-a8c4-4d9584d33099",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "120",
-      "span_id": "08cd8eb6-85d1-4d06-a905-3742c49edaa5",
-      "parent_span_id": "33f4ade2-c600-429a-ab52-689f08999b2c",
+      "span_id": "58b1ea3c-d8bd-4af1-94eb-723ed26fd7eb",
+      "parent_span_id": "f396270a-f6e9-4acc-a8c4-4d9584d33099",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "120",
-      "span_id": "4b7b7f67-3336-4308-9de3-cf6054f417eb",
-      "parent_span_id": "33f4ade2-c600-429a-ab52-689f08999b2c",
+      "span_id": "3ad7b230-db7b-4cf8-a479-4804bcc59316",
+      "parent_span_id": "f396270a-f6e9-4acc-a8c4-4d9584d33099",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "120",
-      "span_id": "5e570623-a465-4841-8250-232c5e1c1a2f",
+      "span_id": "7eacdeaa-74a2-4891-8506-5b4abf5aba8a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "120",
-      "span_id": "576c72c4-abbf-440d-80d3-9abe074e31a8",
-      "parent_span_id": "5e570623-a465-4841-8250-232c5e1c1a2f",
+      "span_id": "624118f2-1484-4356-a4dd-9b1af0e9aaf8",
+      "parent_span_id": "7eacdeaa-74a2-4891-8506-5b4abf5aba8a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "120",
-      "span_id": "a6419855-caef-4bd8-84c7-2d0e3df1c67d",
+      "span_id": "c838cdef-cab1-4e73-8726-b18db15e4edb",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "93c320bd-1fd1-4c83-a2fc-7ea12b5a4533",
+  "run_id": "6e729e9c-5aad-4821-91b4-88d06f1192cc",
   "task": {
     "description": " Christopher Heath Wellman defends the position that Options: (A) anti-egalitarianism is compatible with liberal cosmopolitanism. (B) closing borders to all potential immigrations is an inherently racist social policy. (C) nation-states have an obligation to open their borders to the least well-off potential immigrants. (D) nation-states have a presumptive right to close their borders to all potential immigrants."
   },

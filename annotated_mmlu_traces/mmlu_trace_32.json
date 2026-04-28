@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.594122Z",
+  "export_time": "2026-04-28T16:38:49.736700Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "32",
-      "span_id": "52e68a68-e9f3-4f77-9153-ad8dd714a3a0",
+      "span_id": "f607db87-c562-457e-9f99-d5c41d447c52",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "32",
-      "span_id": "7f494885-ccd1-4636-aae9-fc27921c12de",
-      "parent_span_id": "52e68a68-e9f3-4f77-9153-ad8dd714a3a0",
+      "span_id": "5df40a74-2ca6-4e3f-83c3-b2583ea46765",
+      "parent_span_id": "f607db87-c562-457e-9f99-d5c41d447c52",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "32",
-      "span_id": "297ad607-1496-4ce2-b6b2-d48b4d2fb768",
+      "span_id": "fa61722e-6575-4b9b-a422-478ba1fd9493",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "32",
-      "span_id": "5a5be277-19a7-45a6-8064-47c5f194f956",
-      "parent_span_id": "297ad607-1496-4ce2-b6b2-d48b4d2fb768",
+      "span_id": "56b1662b-2688-4c22-bb37-749ff4075112",
+      "parent_span_id": "fa61722e-6575-4b9b-a422-478ba1fd9493",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "32",
-      "span_id": "aef29d54-4cd0-441e-b1db-dab0f89da593",
+      "span_id": "37467623-c6e9-4937-86e7-3af2e85dee43",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "32",
-      "span_id": "399703cd-ae0d-44ba-a148-d66df920b356",
-      "parent_span_id": "aef29d54-4cd0-441e-b1db-dab0f89da593",
+      "span_id": "30001688-2dd7-4f44-97db-960a694c24cd",
+      "parent_span_id": "37467623-c6e9-4937-86e7-3af2e85dee43",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "32",
-      "span_id": "ae1a7901-86be-4038-9379-a590cb651e37",
+      "span_id": "0f90e538-7872-462a-b6e1-d4cea2607ecd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "32",
-      "span_id": "3a2b5308-d5f9-41a3-95f2-798280177796",
-      "parent_span_id": "ae1a7901-86be-4038-9379-a590cb651e37",
+      "span_id": "1cbdac7d-5b84-41db-970b-9f4cbf238578",
+      "parent_span_id": "0f90e538-7872-462a-b6e1-d4cea2607ecd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -221,8 +225,8 @@
     {
       "name": "python_execution",
       "trace_id": "32",
-      "span_id": "a2295f0f-d141-4ec3-bdac-30f95aad1832",
-      "parent_span_id": "ae1a7901-86be-4038-9379-a590cb651e37",
+      "span_id": "56c1dc97-528c-4c15-b87d-15e15174da5c",
+      "parent_span_id": "0f90e538-7872-462a-b6e1-d4cea2607ecd",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -233,7 +237,7 @@
     {
       "name": "Step_5",
       "trace_id": "32",
-      "span_id": "3ac00d6e-a2e6-4ec5-bb53-f321295297d0",
+      "span_id": "18681922-716d-4389-a294-d718643177b4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -251,8 +255,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "32",
-      "span_id": "a9afebc4-cc14-41a1-b964-567379f14d83",
-      "parent_span_id": "3ac00d6e-a2e6-4ec5-bb53-f321295297d0",
+      "span_id": "f0374389-cdc8-471a-b580-54df0ee0c3da",
+      "parent_span_id": "18681922-716d-4389-a294-d718643177b4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -263,8 +267,8 @@
     {
       "name": "python_output",
       "trace_id": "32",
-      "span_id": "ca2973f6-c570-4603-ba23-be8ccd3175cb",
-      "parent_span_id": "3ac00d6e-a2e6-4ec5-bb53-f321295297d0",
+      "span_id": "2b08c5a9-2bd5-45c5-b910-84c8bc0629b3",
+      "parent_span_id": "18681922-716d-4389-a294-d718643177b4",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -276,7 +280,7 @@
     {
       "name": "Step_6",
       "trace_id": "32",
-      "span_id": "a93d7379-1237-4bbd-b465-7324f5ed4d64",
+      "span_id": "45ad8d34-d366-45f4-99c0-05039f14c04e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -294,8 +298,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "32",
-      "span_id": "a82d9860-a88f-4dd5-b656-f761dd67d5b5",
-      "parent_span_id": "a93d7379-1237-4bbd-b465-7324f5ed4d64",
+      "span_id": "4a9911cb-d261-407d-aba3-27d2543e8a93",
+      "parent_span_id": "45ad8d34-d366-45f4-99c0-05039f14c04e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "32",
-      "span_id": "81d415b6-c067-4372-bb42-70b4ad0a5723",
+      "span_id": "a029ac3b-ce45-4305-96e8-45e3c793c207",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "32",
-      "span_id": "d5ed00f6-cf84-43a8-945e-f90bb9f67617",
-      "parent_span_id": "81d415b6-c067-4372-bb42-70b4ad0a5723",
+      "span_id": "733f5b77-f495-4d12-9f77-7e5500f9dd8a",
+      "parent_span_id": "a029ac3b-ce45-4305-96e8-45e3c793c207",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "32",
-      "span_id": "a5187cce-f4b3-4bec-ba80-60ddd094785c",
+      "span_id": "afa28bb7-b5c0-4578-845b-13c8fd61eb15",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "fe52d1d4-a185-4837-84c7-2dc68807c939",
+  "run_id": "2bbf7382-aa64-4f52-8222-3db279b47942",
   "task": {
     "description": "The royal graves of the Shang Dynasty consisted of enormous cruciform-shaped tombs, where the deceased kings were buried with: Options: (A) jade, bronze, and ceramic artifacts. (B) chariots and horses. (C) the headless bodies of humans who had been sacrificed. (D) all of the above."
   },

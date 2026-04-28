@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.107256Z",
+  "export_time": "2026-04-28T16:38:51.395443Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "116",
-      "span_id": "b7b47f35-a1a7-4ca3-8450-62f975df85cd",
+      "span_id": "dba70ea7-0d5e-4a1f-b422-123943d3d713",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "116",
-      "span_id": "18da7fc8-00ad-479c-8b64-36c8b12ab469",
-      "parent_span_id": "b7b47f35-a1a7-4ca3-8450-62f975df85cd",
+      "span_id": "549733aa-e852-48f6-9a3c-d2f9c625b551",
+      "parent_span_id": "dba70ea7-0d5e-4a1f-b422-123943d3d713",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "116",
-      "span_id": "726d9dc5-92ae-477c-a055-4ea2bb8b5a51",
+      "span_id": "109c3ee4-4805-4894-8c46-ec6a2a3dd1d3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "116",
-      "span_id": "31bd00be-fba1-4461-8347-b9645261231c",
-      "parent_span_id": "726d9dc5-92ae-477c-a055-4ea2bb8b5a51",
+      "span_id": "6bb83665-ccc8-4992-9ce5-4fa50057a323",
+      "parent_span_id": "109c3ee4-4805-4894-8c46-ec6a2a3dd1d3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "116",
-      "span_id": "479da130-43bf-45cf-bec8-e3a0b2880646",
+      "span_id": "533936b6-6f8b-4a71-920e-0c41415b5357",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "116",
-      "span_id": "96d9c95e-a53a-4e93-bc46-6c7a70f1647a",
-      "parent_span_id": "479da130-43bf-45cf-bec8-e3a0b2880646",
+      "span_id": "71c2b288-31f6-40b0-a9dc-4f988a93b0ef",
+      "parent_span_id": "533936b6-6f8b-4a71-920e-0c41415b5357",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "116",
-      "span_id": "a9f12750-e127-4286-a622-4948e728aee8",
+      "span_id": "1d380e9a-9c51-4af1-8f6d-03144f4763e5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "116",
-      "span_id": "0bbb6eca-07b9-4bc1-a63b-43305842ce4c",
-      "parent_span_id": "a9f12750-e127-4286-a622-4948e728aee8",
+      "span_id": "a59607c0-a2a7-4e84-b917-752633245280",
+      "parent_span_id": "1d380e9a-9c51-4af1-8f6d-03144f4763e5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "116",
-      "span_id": "2e1bf2b8-6226-45b0-8f50-13ca4302944f",
-      "parent_span_id": "a9f12750-e127-4286-a622-4948e728aee8",
+      "span_id": "388e1cc8-0bd1-48c8-b69e-114a9e0a89fc",
+      "parent_span_id": "1d380e9a-9c51-4af1-8f6d-03144f4763e5",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "116",
-      "span_id": "cb0fb9a6-972a-45f5-b182-51c7eb77930a",
+      "span_id": "ece4e4ae-6723-4f40-9749-e95b6b8692d2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "116",
-      "span_id": "aad2511d-2811-49ad-ace1-852db21aeb12",
-      "parent_span_id": "cb0fb9a6-972a-45f5-b182-51c7eb77930a",
+      "span_id": "271a66a6-b277-40d1-9277-5c28609d6c99",
+      "parent_span_id": "ece4e4ae-6723-4f40-9749-e95b6b8692d2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "116",
-      "span_id": "fa7c193c-d3a5-421e-99c1-9df7549a2bf4",
-      "parent_span_id": "cb0fb9a6-972a-45f5-b182-51c7eb77930a",
+      "span_id": "d40caf67-39bc-4416-bf4c-157cf924b4a3",
+      "parent_span_id": "ece4e4ae-6723-4f40-9749-e95b6b8692d2",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "116",
-      "span_id": "1a016995-101f-4f4a-931e-5684c103f2d5",
+      "span_id": "cd241daa-7e34-4e21-9ef1-c8f15771bf45",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "116",
-      "span_id": "a875ab9a-c1a5-4c46-a0f7-9e67d1cfd9e0",
-      "parent_span_id": "1a016995-101f-4f4a-931e-5684c103f2d5",
+      "span_id": "6e6a63a3-4ef6-4892-aae3-b667efa46b9d",
+      "parent_span_id": "cd241daa-7e34-4e21-9ef1-c8f15771bf45",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "116",
-      "span_id": "0ae6eca4-1e1a-4e6e-bca0-37970e3a716f",
+      "span_id": "265a52b8-c3ab-4568-9a15-09c5fb1c44cc",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "1d1bdcf4-c3c1-43ad-b673-62fc3e4cf610",
+  "run_id": "5df4404e-fd2a-4510-a963-248c3aba993d",
   "task": {
     "description": " According to Sandel, eugenics and genetic enhancement can be seen to be wrong from a religious perspective because Options: (A) their use would lead to atheism or agnosticism. (B) in using them, we would confuse our role in creation with God's role. (C) the Bible explicitly opposes all forms of technological enhancement. (D) all of the above"
   },

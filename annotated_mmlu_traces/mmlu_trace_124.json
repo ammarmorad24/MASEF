@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.174257Z",
+  "export_time": "2026-04-28T16:38:51.621621Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "124",
-      "span_id": "097dc507-0cc9-41c4-9301-e5a8f129ea5e",
+      "span_id": "c77e71ae-0b18-4743-8897-dab9bcb70e7f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "124",
-      "span_id": "c523df75-81ed-48d0-a415-fc6b0446261e",
-      "parent_span_id": "097dc507-0cc9-41c4-9301-e5a8f129ea5e",
+      "span_id": "96a571bc-2299-4a03-ba7a-a576c050f765",
+      "parent_span_id": "c77e71ae-0b18-4743-8897-dab9bcb70e7f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "124",
-      "span_id": "c168b16b-d2e0-4257-b136-49d1fa040911",
+      "span_id": "126d869e-2043-49f4-8aef-97cf1cd5cc76",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "124",
-      "span_id": "806bafd5-ff7e-461d-b690-a0feed8013e0",
-      "parent_span_id": "c168b16b-d2e0-4257-b136-49d1fa040911",
+      "span_id": "72efdd41-7b76-48e5-b33a-559b9d3669f6",
+      "parent_span_id": "126d869e-2043-49f4-8aef-97cf1cd5cc76",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "124",
-      "span_id": "eb4a22fa-b12b-44fa-9272-8763aaad9dd7",
+      "span_id": "4c4f1436-368d-4fe8-90e8-0614812c8cee",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "124",
-      "span_id": "6d90ed16-3216-491b-9d9e-5c09bc69db92",
-      "parent_span_id": "eb4a22fa-b12b-44fa-9272-8763aaad9dd7",
+      "span_id": "2951116c-5e29-4418-ad9e-6e547155af9f",
+      "parent_span_id": "4c4f1436-368d-4fe8-90e8-0614812c8cee",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "124",
-      "span_id": "56486170-7cab-4035-a5b1-2dfba852eaf2",
+      "span_id": "6a5b03c0-d1e1-4012-a8e3-8e14042e906f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "124",
-      "span_id": "6e140fa3-731b-4195-9eb7-c1e56e5acaa5",
-      "parent_span_id": "56486170-7cab-4035-a5b1-2dfba852eaf2",
+      "span_id": "f649ff59-289b-4c4a-b262-8b90a6ff5e0c",
+      "parent_span_id": "6a5b03c0-d1e1-4012-a8e3-8e14042e906f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "124",
-      "span_id": "456ec6ee-54db-4391-ba25-5548468e78e0",
-      "parent_span_id": "56486170-7cab-4035-a5b1-2dfba852eaf2",
+      "span_id": "4d0b24c4-d28b-464d-a6e2-91d4460a9a8f",
+      "parent_span_id": "6a5b03c0-d1e1-4012-a8e3-8e14042e906f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "124",
-      "span_id": "2e895046-3bf3-4e6c-822c-7f0476166bfa",
+      "span_id": "2841f39c-8418-48e8-ab76-276d44c781e3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "124",
-      "span_id": "c2dd8b62-9a56-4fdf-a08b-b28a9b0ce332",
-      "parent_span_id": "2e895046-3bf3-4e6c-822c-7f0476166bfa",
+      "span_id": "96feb5ee-62dc-4074-9719-9c0aae315e7c",
+      "parent_span_id": "2841f39c-8418-48e8-ab76-276d44c781e3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "124",
-      "span_id": "33f328f2-0225-46e0-b096-bdd474846fb6",
-      "parent_span_id": "2e895046-3bf3-4e6c-822c-7f0476166bfa",
+      "span_id": "9da58a0c-d28e-4c7f-8beb-31af12afd205",
+      "parent_span_id": "2841f39c-8418-48e8-ab76-276d44c781e3",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "124",
-      "span_id": "d8f119a5-c534-4c89-840f-ea1cb10b08f1",
+      "span_id": "083948bf-788c-4ce5-8ffa-c3c775e89e5b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "124",
-      "span_id": "b92a59c0-cec9-45cf-99c6-4d8c03eb123c",
-      "parent_span_id": "d8f119a5-c534-4c89-840f-ea1cb10b08f1",
+      "span_id": "936b3498-c078-4feb-953a-a2fad1cf9d30",
+      "parent_span_id": "083948bf-788c-4ce5-8ffa-c3c775e89e5b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "124",
-      "span_id": "6ec14ab1-2148-4418-9869-ca66f0da4b64",
+      "span_id": "e9a7b33f-cfc2-4c5e-857c-ec61879e0d95",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "88a95659-8b05-4c40-b494-62076c1ab69d",
+  "run_id": "ebce9f91-665d-4bfa-903e-2aca57fe0d70",
   "task": {
     "description": "Which one of the following manoeuvres is not a central painful stimulus? Options: (A) Supra-orbital ridge pressure. (B) Pressure on the little finger pulp. (C) Trapezius squeeze. (D) Sternal rub."
   },

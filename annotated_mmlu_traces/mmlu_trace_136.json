@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.269673Z",
+  "export_time": "2026-04-28T16:38:51.794368Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "136",
-      "span_id": "c5e4c3c4-4708-4545-8c64-fb2ca7926eb5",
+      "span_id": "0387618f-62ce-48c3-9e7d-9fade716ae42",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "136",
-      "span_id": "3396a084-fa7a-4bbe-b290-3afcce3916c2",
-      "parent_span_id": "c5e4c3c4-4708-4545-8c64-fb2ca7926eb5",
+      "span_id": "6a8dc1bc-0db7-4239-ba3a-b52452258796",
+      "parent_span_id": "0387618f-62ce-48c3-9e7d-9fade716ae42",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "136",
-      "span_id": "2fb762d8-9249-4d0c-b7ad-eb80f5ba1a59",
+      "span_id": "5afe377a-73a1-47fa-b50e-30b6bd2dbbde",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "136",
-      "span_id": "d549cfcf-50d4-4737-92c5-c3e66566e582",
-      "parent_span_id": "2fb762d8-9249-4d0c-b7ad-eb80f5ba1a59",
+      "span_id": "53335a03-5d84-436d-9d06-83bedbcf3291",
+      "parent_span_id": "5afe377a-73a1-47fa-b50e-30b6bd2dbbde",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "136",
-      "span_id": "e46fe0ab-bdf8-48bc-9252-f5afbcc12cd2",
+      "span_id": "4aa2dcbc-8116-4ecf-bc3a-faf9fe2324c5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "136",
-      "span_id": "bc552d4b-f866-4547-87c7-d2c72b3441bd",
-      "parent_span_id": "e46fe0ab-bdf8-48bc-9252-f5afbcc12cd2",
+      "span_id": "1755e438-e27c-4abe-9f3a-51bb7f05915a",
+      "parent_span_id": "4aa2dcbc-8116-4ecf-bc3a-faf9fe2324c5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "136",
-      "span_id": "65752f2f-cbb0-4de5-b3a6-0697fcc5e3cd",
+      "span_id": "048858c2-c4d5-4e81-a8a1-fb2824881a74",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "136",
-      "span_id": "0904e3c0-8afb-419f-96e7-21d593a28ddc",
-      "parent_span_id": "65752f2f-cbb0-4de5-b3a6-0697fcc5e3cd",
+      "span_id": "5ce3b110-9690-4617-85f3-2e3683597d1b",
+      "parent_span_id": "048858c2-c4d5-4e81-a8a1-fb2824881a74",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "136",
-      "span_id": "bf1e45d1-8f39-495c-bb9b-6496c563d8fe",
-      "parent_span_id": "65752f2f-cbb0-4de5-b3a6-0697fcc5e3cd",
+      "span_id": "520066ad-987d-4ad6-bdf5-98057b2a21a3",
+      "parent_span_id": "048858c2-c4d5-4e81-a8a1-fb2824881a74",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "136",
-      "span_id": "701e0285-bdd1-4642-af0f-5a3ffa8faae5",
+      "span_id": "08856994-776d-46f3-94a9-3dd89ffc3c15",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "136",
-      "span_id": "725a1b16-c6fe-4ff5-a454-01b78d2f41c5",
-      "parent_span_id": "701e0285-bdd1-4642-af0f-5a3ffa8faae5",
+      "span_id": "100d28e7-b11d-411e-a891-b295704ad15a",
+      "parent_span_id": "08856994-776d-46f3-94a9-3dd89ffc3c15",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "136",
-      "span_id": "18905e16-8dcb-4c17-a743-a3cd2e08f7a8",
-      "parent_span_id": "701e0285-bdd1-4642-af0f-5a3ffa8faae5",
+      "span_id": "f7fddfc7-1423-4406-8f8f-1c86bb293533",
+      "parent_span_id": "08856994-776d-46f3-94a9-3dd89ffc3c15",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "136",
-      "span_id": "4d34008d-40ff-48d4-a62e-4f4695ba4dd9",
+      "span_id": "dde167a6-167d-4c62-bf83-ba6cbc49a24d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "136",
-      "span_id": "2bb446f1-5d40-4f47-9c84-7834661f0173",
-      "parent_span_id": "4d34008d-40ff-48d4-a62e-4f4695ba4dd9",
+      "span_id": "4d5b7314-ff36-4b6f-8d3a-b2f73a86c669",
+      "parent_span_id": "dde167a6-167d-4c62-bf83-ba6cbc49a24d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "136",
-      "span_id": "bcd72e6b-cfd8-4100-9320-721799fdff2f",
+      "span_id": "8f4b6549-e8ba-48c0-adbc-b9bcdb518d06",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "b43255d2-0fa8-4bb5-b5d6-82a50a880959",
+  "run_id": "f6ef3282-f7e0-4add-9fe4-153b32481656",
   "task": {
     "description": "A single line is seen in the 31P spectrum of a solution of sodium phosphate. The 31P chemical shifts of H2PO4\u203e and HPO42\u2013 are 3.42 ppm and 5.82 ppm respectively. What is the chemical shift when the pH of the solution equals the pKa of H2PO4\u203e? Options: (A) 3.41 ppm (B) 3.98 ppm (C) 4.33 ppm (D) 4.62 ppm"
   },

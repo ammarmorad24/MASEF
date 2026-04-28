@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.658700Z",
+  "export_time": "2026-04-28T16:38:50.081867Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "43",
-      "span_id": "f4ee13f5-510a-4d24-8cba-796f8d9d1125",
+      "span_id": "9e412be9-08ce-4f9d-90c5-fb7b436fc8d8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "43",
-      "span_id": "8cbab9ad-a970-4976-8a2f-adb6e0e69528",
-      "parent_span_id": "f4ee13f5-510a-4d24-8cba-796f8d9d1125",
+      "span_id": "a90011cd-c45c-4c78-a7bb-90dbe0c63352",
+      "parent_span_id": "9e412be9-08ce-4f9d-90c5-fb7b436fc8d8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "43",
-      "span_id": "ada7257e-908c-4eaf-bb2a-9b05871ddbef",
+      "span_id": "46161b7b-4666-433f-adcd-7317f30ef1f1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "43",
-      "span_id": "6e496035-e508-42fd-99de-91e4aefbead3",
-      "parent_span_id": "ada7257e-908c-4eaf-bb2a-9b05871ddbef",
+      "span_id": "fe811ef3-ebeb-4c15-aa1a-255b18222579",
+      "parent_span_id": "46161b7b-4666-433f-adcd-7317f30ef1f1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "43",
-      "span_id": "f75ed95f-8cc6-498d-92a3-9c363f7d17c6",
+      "span_id": "28f1a9af-9401-417d-804e-9138730941da",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "43",
-      "span_id": "baa98bea-e10d-4ddd-a94a-755f2931eac6",
-      "parent_span_id": "f75ed95f-8cc6-498d-92a3-9c363f7d17c6",
+      "span_id": "e7a6ad91-6436-4cc2-b0a2-d985472a72ed",
+      "parent_span_id": "28f1a9af-9401-417d-804e-9138730941da",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "43",
-      "span_id": "ddf68da2-7086-439b-b1d8-4215c2c0a5e1",
+      "span_id": "fdc59462-900f-4af9-b10a-ea22326c8b1e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "43",
-      "span_id": "4ac6927a-15c5-418b-b1f0-e250625f1d40",
-      "parent_span_id": "ddf68da2-7086-439b-b1d8-4215c2c0a5e1",
+      "span_id": "7b39f919-9ede-48e8-ae5a-e91aa9e5ab35",
+      "parent_span_id": "fdc59462-900f-4af9-b10a-ea22326c8b1e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "43",
-      "span_id": "591b2254-d0a6-4959-a0f9-bc4e60be46e7",
-      "parent_span_id": "ddf68da2-7086-439b-b1d8-4215c2c0a5e1",
+      "span_id": "8f58b3a0-7400-4691-9681-1d11fd118221",
+      "parent_span_id": "fdc59462-900f-4af9-b10a-ea22326c8b1e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "43",
-      "span_id": "d332c3fc-9712-42ce-8c81-5b49da3248c3",
+      "span_id": "8420ce21-7ee4-4935-84fb-f085f0ffd9f4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "43",
-      "span_id": "b608db23-7afb-418d-afa8-a4d875ab167e",
-      "parent_span_id": "d332c3fc-9712-42ce-8c81-5b49da3248c3",
+      "span_id": "96259c29-549a-4179-b5df-b35bf88628ab",
+      "parent_span_id": "8420ce21-7ee4-4935-84fb-f085f0ffd9f4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "43",
-      "span_id": "72df59fc-b2ad-4f9f-a404-a70891844132",
-      "parent_span_id": "d332c3fc-9712-42ce-8c81-5b49da3248c3",
+      "span_id": "28e0d0c2-c812-4aa6-80ec-a672045c6126",
+      "parent_span_id": "8420ce21-7ee4-4935-84fb-f085f0ffd9f4",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "43",
-      "span_id": "5b25816c-da4c-4562-af0c-1674732ff26a",
+      "span_id": "23febc65-a626-458f-ac11-0523c77b69bf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "43",
-      "span_id": "3d1781ef-5935-4994-8a09-e282a648e8eb",
-      "parent_span_id": "5b25816c-da4c-4562-af0c-1674732ff26a",
+      "span_id": "84acc510-7a96-42da-87b6-d1fa007fc4d2",
+      "parent_span_id": "23febc65-a626-458f-ac11-0523c77b69bf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "43",
-      "span_id": "46da8bd2-ae39-4fb7-98ed-2a4395a7e740",
+      "span_id": "b521bb19-5809-4e58-855c-5fec9c7c560a",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "3be62eac-4ea4-4d78-a8b8-808b31c046be",
+  "run_id": "bda2b0f3-b2d5-476e-a88f-9fba3360a63f",
   "task": {
     "description": "In an e-commerce environment that requires that the information technology (IT) system be available on a continuous basis, more emphasis will be placed on which of the following aspects of the planning than in a traditional organization? Options: (A) Maintain appropriate written source documents so the data can be re-entered if it is lost or compromised (B) Maintain redundant systems for instant availability to assure the flow of transactions (C) Review additional expenses to obtain the required amount of business interruption insurance coverage for the organization (D) Assure that appropriate data backups are stored in an off-site location"
   },

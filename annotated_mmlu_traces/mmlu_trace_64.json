@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.798495Z",
+  "export_time": "2026-04-28T16:38:50.545490Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "64",
-      "span_id": "d1d2602d-2033-4375-9342-2c667855204f",
+      "span_id": "37e33080-3eff-46ed-9b32-396f38672a20",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "64",
-      "span_id": "a246800e-80d8-468e-89f1-c562fc7b1a5b",
-      "parent_span_id": "d1d2602d-2033-4375-9342-2c667855204f",
+      "span_id": "27bd0a39-bec3-4dd0-acc7-efa4b02ae83c",
+      "parent_span_id": "37e33080-3eff-46ed-9b32-396f38672a20",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "64",
-      "span_id": "59c0a3a0-f88f-4750-89e1-7ec9fa145280",
+      "span_id": "23c32dc2-a909-4c8e-a9b8-7277731a15df",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "64",
-      "span_id": "43658708-e85b-4327-88f9-71559a9e2d03",
-      "parent_span_id": "59c0a3a0-f88f-4750-89e1-7ec9fa145280",
+      "span_id": "625b249d-bd70-4034-bb6b-e47a60b9ee6c",
+      "parent_span_id": "23c32dc2-a909-4c8e-a9b8-7277731a15df",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "64",
-      "span_id": "7c6bf49a-003c-477c-8c4c-df9d3db6ce06",
+      "span_id": "e36b548c-8019-4ed1-a0e3-5f2fad731a4a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "64",
-      "span_id": "48758dec-1af5-4784-bb81-4929ac427ebd",
-      "parent_span_id": "7c6bf49a-003c-477c-8c4c-df9d3db6ce06",
+      "span_id": "cd9269a6-4fe8-4a8e-bb4a-501ecad53cc9",
+      "parent_span_id": "e36b548c-8019-4ed1-a0e3-5f2fad731a4a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "64",
-      "span_id": "edb8a295-eb78-4985-8a6f-ffdf0f6220d6",
+      "span_id": "2e8cb472-0503-4972-bcf9-edb491e13e68",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "64",
-      "span_id": "0be135c4-eed1-4ba7-8083-2718a6f576bc",
-      "parent_span_id": "edb8a295-eb78-4985-8a6f-ffdf0f6220d6",
+      "span_id": "f3d7635d-a503-42f4-be14-312c4fd01bce",
+      "parent_span_id": "2e8cb472-0503-4972-bcf9-edb491e13e68",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "64",
-      "span_id": "5beac286-4a42-44a1-8983-37154fcb6ad2",
-      "parent_span_id": "edb8a295-eb78-4985-8a6f-ffdf0f6220d6",
+      "span_id": "ebccb8e6-75f8-47d8-b5b5-378c871654ed",
+      "parent_span_id": "2e8cb472-0503-4972-bcf9-edb491e13e68",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "64",
-      "span_id": "023a7c25-6cd6-4661-ba31-951d9fb8f079",
+      "span_id": "36f31bd9-4b93-4a97-bac0-c1b33c66d10b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "64",
-      "span_id": "079b7912-5a15-42c9-9b60-489d7400eaad",
-      "parent_span_id": "023a7c25-6cd6-4661-ba31-951d9fb8f079",
+      "span_id": "060ab8ce-eb40-4925-8250-a3421a0ecd33",
+      "parent_span_id": "36f31bd9-4b93-4a97-bac0-c1b33c66d10b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "64",
-      "span_id": "f1e8776b-2ce8-44b9-967a-15ad68120fe5",
-      "parent_span_id": "023a7c25-6cd6-4661-ba31-951d9fb8f079",
+      "span_id": "4c33736f-a69f-4797-b2c6-3bd689bb82a3",
+      "parent_span_id": "36f31bd9-4b93-4a97-bac0-c1b33c66d10b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "64",
-      "span_id": "cd6fd7f0-40bf-47b6-ad8f-fdf0f8db6959",
+      "span_id": "8b416bdc-bf52-4f8f-acc4-2071070fa2e4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "64",
-      "span_id": "2806d938-3f5b-41c0-abc2-ddab950be849",
-      "parent_span_id": "cd6fd7f0-40bf-47b6-ad8f-fdf0f8db6959",
+      "span_id": "405559e4-d838-4045-bb7e-7f3cd91264eb",
+      "parent_span_id": "8b416bdc-bf52-4f8f-acc4-2071070fa2e4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "64",
-      "span_id": "5b9ba827-7826-46a9-ac0d-aac4c5a416c9",
+      "span_id": "20959946-72c0-4518-9efb-92e379599443",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "f1b62f85-768d-4ced-aa4a-99001f317de5",
+  "run_id": "bba82a2d-39ea-40a0-bd2b-acd0d00d2cac",
   "task": {
     "description": "Assume that a TLS connection has been established successfully between a client and a server. Establishing the session included checking the server certificate and executing a DiffieHelmann exchange, but the client did not provide a client certificate. Further, assume that the client and server are honest, that the client and server don\u2019t leak their keys, and that the cryptography is good. Which of the following attacks does TLS protect against?\n1. An attacker replacing bytes sent by a client with bytes of the attacker\u2019s own choosing.\n2. An attacker reading the plaintext bytes sent by a client. Options: (A) True, True (B) False, False (C) True, False (D) False, True"
   },

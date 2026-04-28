@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.749850Z",
+  "export_time": "2026-04-28T16:38:50.408946Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "58",
-      "span_id": "3ab9470e-79b5-4377-a882-058f1a05540e",
+      "span_id": "2caec05e-5968-4cb3-90d1-13f7560c4809",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "58",
-      "span_id": "0f2e18a9-a0f1-4f51-9953-a70351dd2d80",
-      "parent_span_id": "3ab9470e-79b5-4377-a882-058f1a05540e",
+      "span_id": "aa0616f5-808a-4e08-be65-cfd2191f4345",
+      "parent_span_id": "2caec05e-5968-4cb3-90d1-13f7560c4809",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "58",
-      "span_id": "79876c56-ae68-4f70-b33b-afa54de5234b",
+      "span_id": "fa9800d2-2a51-455f-9feb-f3ad7b0f9314",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "58",
-      "span_id": "231a4924-8cab-4ce4-abcb-01d41c157ac3",
-      "parent_span_id": "79876c56-ae68-4f70-b33b-afa54de5234b",
+      "span_id": "f3fea1ad-dbd9-4683-b3c1-2408062e7eaf",
+      "parent_span_id": "fa9800d2-2a51-455f-9feb-f3ad7b0f9314",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "58",
-      "span_id": "e21aab48-bebe-4db7-b7a4-7a56afa51ed0",
+      "span_id": "06d6f9c2-2a5e-48aa-b076-5243d3ccb8dc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "58",
-      "span_id": "33d8e640-d85e-4494-ab81-e54b912d96af",
-      "parent_span_id": "e21aab48-bebe-4db7-b7a4-7a56afa51ed0",
+      "span_id": "198dd6f3-f6f3-4ad8-91bc-bab227a2ecd6",
+      "parent_span_id": "06d6f9c2-2a5e-48aa-b076-5243d3ccb8dc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "58",
-      "span_id": "475ea5fd-d63d-4784-87fd-552ef905fcb9",
+      "span_id": "06a45d79-b67d-4ac1-9e29-f56f90cc885f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "58",
-      "span_id": "a6bed635-09fc-40e5-849a-2245eba49544",
-      "parent_span_id": "475ea5fd-d63d-4784-87fd-552ef905fcb9",
+      "span_id": "d541cfd7-dd59-4889-b20e-61461c2991b8",
+      "parent_span_id": "06a45d79-b67d-4ac1-9e29-f56f90cc885f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "58",
-      "span_id": "93605a04-8237-4a3c-b142-3cfd45a9419d",
-      "parent_span_id": "475ea5fd-d63d-4784-87fd-552ef905fcb9",
+      "span_id": "5e2ae1f1-078b-4893-8800-08b7014ce650",
+      "parent_span_id": "06a45d79-b67d-4ac1-9e29-f56f90cc885f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "58",
-      "span_id": "203ad2b2-78e7-4033-a9d2-d51e01d0c37d",
+      "span_id": "eeccdd6e-fd09-4bca-8c70-ffac24cf800d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "58",
-      "span_id": "91cf0eb3-2b58-45f9-9a1b-9e34a88fd5ca",
-      "parent_span_id": "203ad2b2-78e7-4033-a9d2-d51e01d0c37d",
+      "span_id": "c77b7871-3378-47a3-a636-11f71abf100e",
+      "parent_span_id": "eeccdd6e-fd09-4bca-8c70-ffac24cf800d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "58",
-      "span_id": "51abb95f-0a36-4ce9-9eed-eff9cef98983",
-      "parent_span_id": "203ad2b2-78e7-4033-a9d2-d51e01d0c37d",
+      "span_id": "832e18a1-6501-43f0-aa92-1f55ef5f83ac",
+      "parent_span_id": "eeccdd6e-fd09-4bca-8c70-ffac24cf800d",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "58",
-      "span_id": "4755c06b-812d-487f-82af-2c5391553661",
+      "span_id": "d9eb8d2e-09bf-424f-8daf-d9031c2b169e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "58",
-      "span_id": "2d33a013-c84e-4016-bb40-cd64291c7c89",
-      "parent_span_id": "4755c06b-812d-487f-82af-2c5391553661",
+      "span_id": "8246acdd-477f-41b3-9f5e-662b3946ed5a",
+      "parent_span_id": "d9eb8d2e-09bf-424f-8daf-d9031c2b169e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "58",
-      "span_id": "fb4556d8-b5c2-483b-a830-8a6b4414da33",
+      "span_id": "1d97ef83-477d-4944-838e-4fa5f4abf5e8",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "85bc1c03-49a9-4c31-81f1-ee767c3df193",
+  "run_id": "d6135d23-646c-4349-87a4-88ee877e4709",
   "task": {
     "description": "Suppose the real interest rate in a country rises. What can be expected to happen to the demand for this nation's currency and therefore the value of its currency and net exports? Demand for currency \u00a0\u00a0\u00a0\u00a0 Value of currency \u00a0\u00a0\u00a0\u00a0 Net exports Options: (A) Decreases \u00a0\u00a0\u00a0\u00a0  \u00a0\u00a0\u00a0\u00a0 Appreciate \u00a0\u00a0\u00a0\u00a0 Decreases  (B) Decreases \u00a0\u00a0\u00a0\u00a0  \u00a0\u00a0\u00a0\u00a0 Depreciate \u00a0\u00a0\u00a0\u00a0 Decreases (C) Decreases \u00a0\u00a0\u00a0\u00a0  \u00a0\u00a0\u00a0\u00a0 Depreciate \u00a0\u00a0\u00a0\u00a0 Increases (D) Increases \u00a0\u00a0\u00a0\u00a0  \u00a0\u00a0\u00a0\u00a0 Appreciate \u00a0\u00a0\u00a0\u00a0 Increases"
   },

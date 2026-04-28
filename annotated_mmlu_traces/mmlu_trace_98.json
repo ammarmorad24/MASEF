@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.994705Z",
+  "export_time": "2026-04-28T16:38:51.169194Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "98",
-      "span_id": "36105dd2-8011-46e8-b9f1-0533ae53c5e9",
+      "span_id": "e12a5cce-e732-4fe7-b84f-d4efd8d6d7ae",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "98",
-      "span_id": "ee098151-11e4-42b0-882e-1b9607e7f0e9",
-      "parent_span_id": "36105dd2-8011-46e8-b9f1-0533ae53c5e9",
+      "span_id": "60dc3485-3c65-4541-990e-343739f880a3",
+      "parent_span_id": "e12a5cce-e732-4fe7-b84f-d4efd8d6d7ae",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "98",
-      "span_id": "04b4fe02-48a8-4742-91df-c06ca1b35cc6",
+      "span_id": "b7263b2e-0531-45dd-8149-a4521d6d7a2a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "98",
-      "span_id": "663a801a-59a7-4ca2-b5ca-7ed4297dc69e",
-      "parent_span_id": "04b4fe02-48a8-4742-91df-c06ca1b35cc6",
+      "span_id": "3de248f2-1b7e-47db-a06b-95c66a09911b",
+      "parent_span_id": "b7263b2e-0531-45dd-8149-a4521d6d7a2a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "98",
-      "span_id": "3e5f0a17-f06d-4d11-92d2-aff7db2f5d4c",
+      "span_id": "428451ab-63b2-4ef9-b8f2-0a1ca9dacded",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "98",
-      "span_id": "1fbe117c-92d3-4a7a-acf4-79170c928640",
-      "parent_span_id": "3e5f0a17-f06d-4d11-92d2-aff7db2f5d4c",
+      "span_id": "6fadb575-a8ce-47b6-bd54-d29f09cec362",
+      "parent_span_id": "428451ab-63b2-4ef9-b8f2-0a1ca9dacded",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "98",
-      "span_id": "729d16ed-f3d5-4042-bc8e-503f5f6841ef",
+      "span_id": "8db7ee1e-967b-4460-90df-74bad51a875c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "98",
-      "span_id": "d5460ea4-bd61-4e01-b7d0-67236a10bbea",
-      "parent_span_id": "729d16ed-f3d5-4042-bc8e-503f5f6841ef",
+      "span_id": "e5937fc2-d286-48b6-9eb4-04d8ebc496a1",
+      "parent_span_id": "8db7ee1e-967b-4460-90df-74bad51a875c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "98",
-      "span_id": "bde21056-f604-46c0-96a5-a4692fd7efac",
-      "parent_span_id": "729d16ed-f3d5-4042-bc8e-503f5f6841ef",
+      "span_id": "3bfe398a-e45c-48b5-835d-fdd7b4d59d03",
+      "parent_span_id": "8db7ee1e-967b-4460-90df-74bad51a875c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "98",
-      "span_id": "168b9513-001b-4f39-91a9-b9f7b4d8c4b4",
+      "span_id": "2869afc7-8716-4c75-a5fa-b041f9165838",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "98",
-      "span_id": "fb28fad8-cc15-4148-bdba-452dcb85cdb2",
-      "parent_span_id": "168b9513-001b-4f39-91a9-b9f7b4d8c4b4",
+      "span_id": "2d1cbe91-2127-4b23-9cdb-0bc94056844c",
+      "parent_span_id": "2869afc7-8716-4c75-a5fa-b041f9165838",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "98",
-      "span_id": "5a05f49e-8393-4955-b92f-b1d82a965188",
-      "parent_span_id": "168b9513-001b-4f39-91a9-b9f7b4d8c4b4",
+      "span_id": "6c1c1aa4-7788-4e59-9162-dff2c1589c09",
+      "parent_span_id": "2869afc7-8716-4c75-a5fa-b041f9165838",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "98",
-      "span_id": "5e158ff3-42eb-45c5-be80-45d2a703d748",
+      "span_id": "7beb4bf4-c93c-41e3-95ba-ed62ad5d044c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "98",
-      "span_id": "706f7b05-293a-46e4-a1db-309599cc9450",
-      "parent_span_id": "5e158ff3-42eb-45c5-be80-45d2a703d748",
+      "span_id": "fd52b7f9-e85a-496d-8157-1bb7daaa2f74",
+      "parent_span_id": "7beb4bf4-c93c-41e3-95ba-ed62ad5d044c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "98",
-      "span_id": "f38519ed-bb77-40d8-8b30-a35952e39bda",
+      "span_id": "a025e6f0-7e86-40e3-9438-188b51e1e6fb",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "91d2d2fe-ac30-48a4-8d64-b3a822550849",
+  "run_id": "30b2fd46-c07d-4c10-b3cf-8554e9b24828",
   "task": {
     "description": "One of the reasons that the government discourages and regulates monopolies is that Options: (A) producer surplus is lost and consumer surplus is gained. (B) monopoly prices ensure productive efficiency but cost society allocative efficiency. (C) monopoly firms do not engage in significant research and development. (D) consumer surplus is lost with higher prices and lower levels of output."
   },

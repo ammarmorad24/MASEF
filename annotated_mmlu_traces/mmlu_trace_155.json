@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.396803Z",
+  "export_time": "2026-04-28T16:38:52.043678Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "155",
-      "span_id": "7057014d-f5f9-4a46-875b-bc6e86f38770",
+      "span_id": "5e682d00-33a6-47b5-b725-e3ccf8357059",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "155",
-      "span_id": "f8d651d1-0740-40d5-b5e0-6e9f00fa5e1f",
-      "parent_span_id": "7057014d-f5f9-4a46-875b-bc6e86f38770",
+      "span_id": "ef8f7de7-c585-4292-9e7b-ac96fabdb1dc",
+      "parent_span_id": "5e682d00-33a6-47b5-b725-e3ccf8357059",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "155",
-      "span_id": "8ba211a9-1fa6-4f1c-8c95-bddf1a1b1024",
+      "span_id": "5a8a9e1c-95a2-4cec-8163-b416a49d96b2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "155",
-      "span_id": "6110b102-d096-4e50-8d80-2786927215d8",
-      "parent_span_id": "8ba211a9-1fa6-4f1c-8c95-bddf1a1b1024",
+      "span_id": "53af4183-963d-4a40-b00d-674a14bbfc6f",
+      "parent_span_id": "5a8a9e1c-95a2-4cec-8163-b416a49d96b2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "155",
-      "span_id": "d3a5aca2-3245-4eeb-98ef-ea5abcb5f86c",
+      "span_id": "44add8f1-286b-49b4-9b13-0059cf5e4689",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "155",
-      "span_id": "730472d5-4e0e-407f-8a8e-9c64ca13f658",
-      "parent_span_id": "d3a5aca2-3245-4eeb-98ef-ea5abcb5f86c",
+      "span_id": "e3dcb35c-1182-485d-b2f6-f8610bfe080b",
+      "parent_span_id": "44add8f1-286b-49b4-9b13-0059cf5e4689",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "155",
-      "span_id": "2a730292-069f-4c25-b785-d131643352e7",
+      "span_id": "d76e342b-f420-4459-8300-ae9bc4476f89",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "155",
-      "span_id": "4a1c0324-90e8-42f6-b143-cbd2670c8a71",
-      "parent_span_id": "2a730292-069f-4c25-b785-d131643352e7",
+      "span_id": "d6132928-57a6-4597-9a98-427e21904248",
+      "parent_span_id": "d76e342b-f420-4459-8300-ae9bc4476f89",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "155",
-      "span_id": "54cceaa3-6971-46e9-8e39-4c504a654a34",
-      "parent_span_id": "2a730292-069f-4c25-b785-d131643352e7",
+      "span_id": "2f499a85-71d4-4607-a2ef-13c973ea2cae",
+      "parent_span_id": "d76e342b-f420-4459-8300-ae9bc4476f89",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "155",
-      "span_id": "e380c56d-8b42-4261-9eb2-c9373a05873c",
+      "span_id": "36ec912d-5603-427b-b8b2-e8ea672e6091",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "155",
-      "span_id": "94678887-44e3-4977-ac51-4e5c93881bf0",
-      "parent_span_id": "e380c56d-8b42-4261-9eb2-c9373a05873c",
+      "span_id": "64fb5375-f6a7-485f-acc7-c0b1e1aacf9c",
+      "parent_span_id": "36ec912d-5603-427b-b8b2-e8ea672e6091",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "155",
-      "span_id": "22207f7e-7dc2-4c54-bc07-59d365507849",
-      "parent_span_id": "e380c56d-8b42-4261-9eb2-c9373a05873c",
+      "span_id": "d6a8f972-94c2-42fc-834b-f3a1f38d1074",
+      "parent_span_id": "36ec912d-5603-427b-b8b2-e8ea672e6091",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "155",
-      "span_id": "8bfad70e-86f0-43cd-8d1e-f32c114bbdb2",
+      "span_id": "dc50da57-f27b-46ca-b6f4-eab9d556ad44",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "155",
-      "span_id": "10be7e8a-7b0c-4051-a9e4-e563106261d1",
-      "parent_span_id": "8bfad70e-86f0-43cd-8d1e-f32c114bbdb2",
+      "span_id": "29d2d7e5-44e7-410d-a34e-b1799fbfdcc5",
+      "parent_span_id": "dc50da57-f27b-46ca-b6f4-eab9d556ad44",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "155",
-      "span_id": "9a2a53f1-37a1-4d2c-9dfa-908762718690",
+      "span_id": "0b8c8f53-bebd-452b-bc07-32a85c226fd6",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "24eca343-d660-43b1-87d3-3ad9f3371e46",
+  "run_id": "e3c61662-297b-4a7d-9e8c-bdf76e7c2223",
   "task": {
     "description": "Danny and Sandy are coworkers. Sandy sees Danny in the break room and says \"Hey Stud! Nice buns! Wanna do it?\" This would be considered harrassment if: Options: (A) Sandy is Danny's supervisor (B) Danny has previously told Sandy that he does not appreciate her advances (C) Danny responds with \"Sure baby your office or mine?\" (D) both A and B"
   },

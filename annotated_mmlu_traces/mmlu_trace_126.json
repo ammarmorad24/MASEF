@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.194572Z",
+  "export_time": "2026-04-28T16:38:51.651645Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "126",
-      "span_id": "d3fc4b00-3b0b-47f0-abe9-af9847a8ee77",
+      "span_id": "c667c709-bf00-447f-a4f5-8ef22d4a4fcf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "126",
-      "span_id": "e8aa3c54-e74c-4f72-a4d7-35d6d7094fd8",
-      "parent_span_id": "d3fc4b00-3b0b-47f0-abe9-af9847a8ee77",
+      "span_id": "95438108-2b6c-49e2-ad5b-35cd673f77d3",
+      "parent_span_id": "c667c709-bf00-447f-a4f5-8ef22d4a4fcf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "126",
-      "span_id": "5a8c5ea3-c11b-40d5-a452-afef3d3a75fc",
+      "span_id": "7c039825-76e9-4181-b677-588c2340261e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "126",
-      "span_id": "acdc1b47-6d76-4998-9459-c14afebfcf0d",
-      "parent_span_id": "5a8c5ea3-c11b-40d5-a452-afef3d3a75fc",
+      "span_id": "d49ea45c-b341-4ce1-9d31-2641fba1ada2",
+      "parent_span_id": "7c039825-76e9-4181-b677-588c2340261e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "126",
-      "span_id": "0bf1a39d-813a-40de-a3d9-01a8eed7a93f",
+      "span_id": "8a75891e-eda1-4525-9657-9bed55018307",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "126",
-      "span_id": "d1bd7e5b-8563-43c0-93b0-493a6f593159",
-      "parent_span_id": "0bf1a39d-813a-40de-a3d9-01a8eed7a93f",
+      "span_id": "965297e9-8e93-46c7-bf13-0b91864c409f",
+      "parent_span_id": "8a75891e-eda1-4525-9657-9bed55018307",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "126",
-      "span_id": "62f068fe-23a3-4c71-910e-ec5add788faa",
+      "span_id": "2d293e06-1833-4c3d-be09-0b4fea9c3107",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "126",
-      "span_id": "002ba7a2-0ae3-4b34-84c0-86384d32f093",
-      "parent_span_id": "62f068fe-23a3-4c71-910e-ec5add788faa",
+      "span_id": "492f700d-8574-4edb-8048-bf45e5858aa1",
+      "parent_span_id": "2d293e06-1833-4c3d-be09-0b4fea9c3107",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "126",
-      "span_id": "3b2a7bb8-be75-4218-8736-5ee227ece1fe",
-      "parent_span_id": "62f068fe-23a3-4c71-910e-ec5add788faa",
+      "span_id": "65fe268e-30ea-4fe7-ad5c-340806b10d3a",
+      "parent_span_id": "2d293e06-1833-4c3d-be09-0b4fea9c3107",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "126",
-      "span_id": "fb844dba-f5c3-48b7-8b4e-72860142be39",
+      "span_id": "b0b218a1-fedb-4b00-a47e-72c29c6381cd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "126",
-      "span_id": "7d15b86a-3a34-40c7-8d25-b3a4622f6706",
-      "parent_span_id": "fb844dba-f5c3-48b7-8b4e-72860142be39",
+      "span_id": "1fa09fff-bbad-4e1b-b23e-8edf79bb7102",
+      "parent_span_id": "b0b218a1-fedb-4b00-a47e-72c29c6381cd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "126",
-      "span_id": "b3b21508-c7a7-4af9-91ce-302c4e95a885",
-      "parent_span_id": "fb844dba-f5c3-48b7-8b4e-72860142be39",
+      "span_id": "80d03a5c-197c-4980-a902-412d8b63990d",
+      "parent_span_id": "b0b218a1-fedb-4b00-a47e-72c29c6381cd",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "126",
-      "span_id": "9480b81e-4aa4-40ac-835c-8f6206ae34f7",
+      "span_id": "d91252ff-706e-40a5-b6fa-f7cbb97bb7cc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "126",
-      "span_id": "8ddbcca9-f78f-4df3-856b-d93370c98f90",
-      "parent_span_id": "9480b81e-4aa4-40ac-835c-8f6206ae34f7",
+      "span_id": "2858481d-69d4-4e6f-90a1-ee07eb8dc6a6",
+      "parent_span_id": "d91252ff-706e-40a5-b6fa-f7cbb97bb7cc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "126",
-      "span_id": "e99a8e9d-6c9a-4082-8227-a083f473698a",
+      "span_id": "0094be0e-e0f7-4098-95be-9ca26e78e3cb",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "1bcc3411-17f1-4f0a-848e-9d9f0c6fda17",
+  "run_id": "f4939a1f-ec20-4d5a-b729-513b8aeea54d",
   "task": {
     "description": "This question refers to the following information.\nRead the following governmental regulation.\nPress Law\nSo long as this decree shall remain in force no publication which appears in the form of daily issues, or as a serial not exceeding twenty sheets of printed matter, shall go to press in any state of the union without the previous knowledge and approval of the state officials. Writings which do not belong to one of the above-mentioned classes shall be treated according to the laws now in force, or which may be enacted, in the individual states of the union. . . . Each state of the union is responsible, not only to the state against which the offense is directly committed, but to the whole Confederation, for every publication appearing under its supervision in which the honor or security of other states is infringed or their constitution or administration attacked. . . .\n\u2014Carlsbad Resolutions adopted by the Germanic States, 1819\nThe Carlsbad Resolutions were another of Metternich's schemes, like the Concert of Europe, which aimed to accomplish which of the following? Options: (A) Establish control of European states by democracy in the tradition of the Enlightenment. (B) Suppress all voices in government other than his own and control all aspects of his citizens' lives. (C) Suppress all nationalist revolutions across the continent. (D) Suppress all speech but that of monarchs and the churches that they approve of."
   },

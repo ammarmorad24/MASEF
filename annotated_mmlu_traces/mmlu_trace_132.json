@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.242894Z",
+  "export_time": "2026-04-28T16:38:51.736015Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "132",
-      "span_id": "3ceeb568-4a07-4470-b4d5-b4822218d0b0",
+      "span_id": "56fa2c76-60d8-4ebb-8d02-e43e7ea5b5d2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "132",
-      "span_id": "e14cd076-473d-471d-b309-f5bda2146b6d",
-      "parent_span_id": "3ceeb568-4a07-4470-b4d5-b4822218d0b0",
+      "span_id": "aacd19d7-0886-404f-92e9-84d6cd137963",
+      "parent_span_id": "56fa2c76-60d8-4ebb-8d02-e43e7ea5b5d2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "132",
-      "span_id": "39952992-a9f1-4eca-b5d8-6b387f1e3e15",
+      "span_id": "93a5f736-0515-4ecf-abb1-34a1228d3e32",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "132",
-      "span_id": "f4e42369-76ea-4f7a-bd6f-fd15894520d7",
-      "parent_span_id": "39952992-a9f1-4eca-b5d8-6b387f1e3e15",
+      "span_id": "0a453ebf-7bd3-4e96-82f0-1c3ec470aeba",
+      "parent_span_id": "93a5f736-0515-4ecf-abb1-34a1228d3e32",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "132",
-      "span_id": "b327a04c-5deb-462b-b0d7-e4e5fa46784d",
+      "span_id": "b7869786-0e25-4cb3-96c5-0f9d79e9708a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "132",
-      "span_id": "e2203072-ed90-4211-90f2-23e71be28ef1",
-      "parent_span_id": "b327a04c-5deb-462b-b0d7-e4e5fa46784d",
+      "span_id": "f868e786-d3d6-445f-8492-fd42b6518bcb",
+      "parent_span_id": "b7869786-0e25-4cb3-96c5-0f9d79e9708a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "132",
-      "span_id": "31e4f745-6c13-4c37-b9b7-7cc2b11d289d",
+      "span_id": "cb30bd96-84a3-4880-93c6-37ea6920a164",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "132",
-      "span_id": "8dd3ef5d-6269-4e50-8a0e-737ce29ad420",
-      "parent_span_id": "31e4f745-6c13-4c37-b9b7-7cc2b11d289d",
+      "span_id": "49684814-a514-42ec-b9c0-89d4e324e069",
+      "parent_span_id": "cb30bd96-84a3-4880-93c6-37ea6920a164",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "132",
-      "span_id": "b53494d0-2849-4b6b-b6d3-17b538e759fd",
-      "parent_span_id": "31e4f745-6c13-4c37-b9b7-7cc2b11d289d",
+      "span_id": "be08e199-95b2-40c6-b9d2-392ffeef9d32",
+      "parent_span_id": "cb30bd96-84a3-4880-93c6-37ea6920a164",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "132",
-      "span_id": "cb05b32b-c6f5-46e8-ba67-61ffff3ef577",
+      "span_id": "f86c999f-e051-43cf-af49-f04a21aa7f74",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "132",
-      "span_id": "78b5be1c-a67c-42d0-a0f8-7e1fdc2afd0a",
-      "parent_span_id": "cb05b32b-c6f5-46e8-ba67-61ffff3ef577",
+      "span_id": "65059b55-2f68-4cfa-98d7-20d4ff8e6d57",
+      "parent_span_id": "f86c999f-e051-43cf-af49-f04a21aa7f74",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "132",
-      "span_id": "818c73e3-b33c-4a91-a321-23d017b9492f",
-      "parent_span_id": "cb05b32b-c6f5-46e8-ba67-61ffff3ef577",
+      "span_id": "a7e9b793-e038-45f3-a425-1551d51ee284",
+      "parent_span_id": "f86c999f-e051-43cf-af49-f04a21aa7f74",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "132",
-      "span_id": "09c63e4e-cb85-4198-a156-f804f63d9ee6",
+      "span_id": "2ad7cee5-f558-4f2e-91c5-504e368667d4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "132",
-      "span_id": "35b1911f-a245-4e6a-82ab-bd5b7620d69b",
-      "parent_span_id": "09c63e4e-cb85-4198-a156-f804f63d9ee6",
+      "span_id": "2ed2a4c5-fabc-4a78-8d9b-7ec56e668680",
+      "parent_span_id": "2ad7cee5-f558-4f2e-91c5-504e368667d4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "132",
-      "span_id": "38918650-a956-40be-a410-a716c7f9fa97",
+      "span_id": "a9779cd4-2442-4e22-a6c9-25d2e6fef5ad",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "'None'",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "4fc25db2-b982-4760-9b3d-a22161ec8217",
+  "run_id": "8963a618-e25f-42fe-9262-a8ef84509f1f",
   "task": {
     "description": "Predict the number of lines in the EPR spectrum of a solution of dimethylnitroxide (CH3)2NO\u2022 assuming the lines do not overlap. Options: (A) 21 (B) 3 (C) 7 (D) 24"
   },

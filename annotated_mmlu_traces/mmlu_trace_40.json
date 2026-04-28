@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.645691Z",
+  "export_time": "2026-04-28T16:38:49.985385Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "40",
-      "span_id": "6ab848bd-9445-4465-86b2-e9392add88ac",
+      "span_id": "5ea5e3a6-6abc-49e1-8bdc-dfd43ca99811",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "40",
-      "span_id": "6321b7e8-8093-4ee5-9f70-59eb10c6d709",
-      "parent_span_id": "6ab848bd-9445-4465-86b2-e9392add88ac",
+      "span_id": "868d106d-d71d-44ad-8a87-084cf4e02046",
+      "parent_span_id": "5ea5e3a6-6abc-49e1-8bdc-dfd43ca99811",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "40",
-      "span_id": "c52bfec6-89ce-46ae-ae5d-768454f80739",
+      "span_id": "c8bfa5dd-fb84-4ec0-b01f-58d788f326d8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "40",
-      "span_id": "498194ed-2dbf-4b81-bf08-6156a0016665",
-      "parent_span_id": "c52bfec6-89ce-46ae-ae5d-768454f80739",
+      "span_id": "4007b824-eedd-495a-a03d-94850006a1d9",
+      "parent_span_id": "c8bfa5dd-fb84-4ec0-b01f-58d788f326d8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "40",
-      "span_id": "1adc3381-5554-4c2b-b426-c0b2b34c8f72",
+      "span_id": "e39a791b-4b27-48d7-8f48-71576eff709b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "40",
-      "span_id": "881b2cd9-c2ea-41ca-89c5-3cff23522243",
-      "parent_span_id": "1adc3381-5554-4c2b-b426-c0b2b34c8f72",
+      "span_id": "e665a859-349b-40a5-9e1b-8b5ce4d87a8a",
+      "parent_span_id": "e39a791b-4b27-48d7-8f48-71576eff709b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "40",
-      "span_id": "14c8abf6-1c82-496b-a6d5-b0496ceb1445",
+      "span_id": "5bccce94-e53e-4313-b737-0612a950c64c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "40",
-      "span_id": "840d617b-313a-4060-95df-ee9294effc77",
-      "parent_span_id": "14c8abf6-1c82-496b-a6d5-b0496ceb1445",
+      "span_id": "534a98a0-e029-47e7-bebb-0d19f28fb537",
+      "parent_span_id": "5bccce94-e53e-4313-b737-0612a950c64c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "40",
-      "span_id": "e253c3c8-5d94-41b9-9351-eeb6a0b81d03",
-      "parent_span_id": "14c8abf6-1c82-496b-a6d5-b0496ceb1445",
+      "span_id": "047f4b50-5c00-478b-8823-f172d8f08bbd",
+      "parent_span_id": "5bccce94-e53e-4313-b737-0612a950c64c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "40",
-      "span_id": "b0c26196-2753-4a9b-8ba4-f9316aa0a8a6",
+      "span_id": "474aaa1a-74f9-48ff-a042-580e6d68cea8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "40",
-      "span_id": "8bbc6b0e-a055-4a52-ae21-4751defcaf58",
-      "parent_span_id": "b0c26196-2753-4a9b-8ba4-f9316aa0a8a6",
+      "span_id": "8950706a-0817-4ab1-aeda-d554bf51f45d",
+      "parent_span_id": "474aaa1a-74f9-48ff-a042-580e6d68cea8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "40",
-      "span_id": "f16415b2-9064-448b-8df9-4edb6c9154cd",
-      "parent_span_id": "b0c26196-2753-4a9b-8ba4-f9316aa0a8a6",
+      "span_id": "f653e872-8e41-44f4-ba9c-d63a4beea9bf",
+      "parent_span_id": "474aaa1a-74f9-48ff-a042-580e6d68cea8",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "40",
-      "span_id": "e1dc5834-4962-400c-ba6f-dd300de748fa",
+      "span_id": "77cdc45d-e8fd-4ea8-8d33-2ff5aaf19915",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "40",
-      "span_id": "0c489515-5ccd-496f-97c9-1d6f0d917535",
-      "parent_span_id": "e1dc5834-4962-400c-ba6f-dd300de748fa",
+      "span_id": "efb32f69-6984-4dbd-9f67-d5c2aa118ea9",
+      "parent_span_id": "77cdc45d-e8fd-4ea8-8d33-2ff5aaf19915",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "40",
-      "span_id": "97affb92-39e4-420c-af6d-a7a3682f08b7",
+      "span_id": "cd6e1cef-6a68-4178-bacc-b50c3e541b88",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "e66317b1-8417-47fb-815f-6be0183e7571",
+  "run_id": "a89e2883-6218-40bb-82ab-909ae2f57329",
   "task": {
     "description": "Why do scientists think Mars was once warmer and wetter? Options: (A) Mars shows evidence of significant volcanism which implies that the climate was once warmer and therefore wetter (B) early observations showed what appeared to be changing vegetation patterns and canals indicating the presence of water (C) there are many geologic features on Mars that are difficult to explain unless liquid water was once stable at the surface (D) all planets tend to begin with warm wet climates and gradually become cold and dry with smaller planets cooling faster than larger planets"
   },

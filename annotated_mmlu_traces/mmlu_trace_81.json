@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.888541Z",
+  "export_time": "2026-04-28T16:38:50.893906Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "81",
-      "span_id": "39612350-faff-4295-9b35-e347936deed1",
+      "span_id": "bf3e5277-63c4-44f2-bb1f-07d92f27a01c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "81",
-      "span_id": "1940ff99-3329-49c5-bff3-a87e6c2436c9",
-      "parent_span_id": "39612350-faff-4295-9b35-e347936deed1",
+      "span_id": "1eb413c5-9ebe-4255-a208-953fa778a125",
+      "parent_span_id": "bf3e5277-63c4-44f2-bb1f-07d92f27a01c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "81",
-      "span_id": "b43034cf-8e59-4419-a493-1019d81654ef",
+      "span_id": "1d47fc08-345a-4239-a13d-259b75c852a4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "81",
-      "span_id": "8f96f7fa-f041-4895-84ba-02e44b93c5ca",
-      "parent_span_id": "b43034cf-8e59-4419-a493-1019d81654ef",
+      "span_id": "d47af7e0-c5b1-4f7a-963b-f06372d2bde0",
+      "parent_span_id": "1d47fc08-345a-4239-a13d-259b75c852a4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "81",
-      "span_id": "fdee99c1-20e7-48c7-9f0f-3e0db366283b",
+      "span_id": "38deaf28-89b2-42dd-815a-34bad11ec3a4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "81",
-      "span_id": "013cae4a-0109-4026-ad1b-a4b260971575",
-      "parent_span_id": "fdee99c1-20e7-48c7-9f0f-3e0db366283b",
+      "span_id": "7c18a877-229a-4fed-8437-309a012dc5fe",
+      "parent_span_id": "38deaf28-89b2-42dd-815a-34bad11ec3a4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "81",
-      "span_id": "12a3c9ea-05f0-4a91-bf28-fa94907bc508",
+      "span_id": "2c61c4dc-5f2e-4f4c-baa4-242b5d42949b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "81",
-      "span_id": "e75702e8-7e73-4218-8c1b-62c17c3adbfc",
-      "parent_span_id": "12a3c9ea-05f0-4a91-bf28-fa94907bc508",
+      "span_id": "fe981ccc-8dad-4a0c-b1cd-3743ea73fc4f",
+      "parent_span_id": "2c61c4dc-5f2e-4f4c-baa4-242b5d42949b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "81",
-      "span_id": "cc4f187c-f963-4403-8856-192b7c179984",
-      "parent_span_id": "12a3c9ea-05f0-4a91-bf28-fa94907bc508",
+      "span_id": "8ed20380-3f76-47d7-a352-de80892f4634",
+      "parent_span_id": "2c61c4dc-5f2e-4f4c-baa4-242b5d42949b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "81",
-      "span_id": "8bd11b73-51db-4f7f-9134-eba1295864f0",
+      "span_id": "6942ab6e-598e-4232-bb38-0758b19e0f6e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "81",
-      "span_id": "01532953-2ed1-4063-a976-1ca1a230080e",
-      "parent_span_id": "8bd11b73-51db-4f7f-9134-eba1295864f0",
+      "span_id": "a79e0757-67d1-40c5-8dfb-81d30dbf10b4",
+      "parent_span_id": "6942ab6e-598e-4232-bb38-0758b19e0f6e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "81",
-      "span_id": "0cf31321-053a-4e2c-a4db-582aefcb6ab0",
-      "parent_span_id": "8bd11b73-51db-4f7f-9134-eba1295864f0",
+      "span_id": "2fdfc3ed-12db-4b8a-8db3-adcb4dc0f532",
+      "parent_span_id": "6942ab6e-598e-4232-bb38-0758b19e0f6e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "81",
-      "span_id": "cfffdc92-d500-4103-a272-77437860cf4b",
+      "span_id": "773d0033-c607-4194-8221-5b047a2cc6fe",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "81",
-      "span_id": "4b1c9693-f623-471d-b0e1-9b6fcbb23293",
-      "parent_span_id": "cfffdc92-d500-4103-a272-77437860cf4b",
+      "span_id": "f523b9b6-c6bf-471f-8787-4ef9c82d507b",
+      "parent_span_id": "773d0033-c607-4194-8221-5b047a2cc6fe",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "81",
-      "span_id": "b059aea6-02e5-4a92-a68a-ad99125562e0",
+      "span_id": "45bfee91-9943-4ab8-9053-14951064e3a6",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "2def6425-78fd-498d-ad91-2383797d5f3a",
+  "run_id": "b84c50f3-19a4-4de3-a062-621750c6f8d5",
   "task": {
     "description": "A 37-year-old man comes to the emergency department because he has felt nauseated and light-headed for the past hour. Medical history is significant for esophageal varices secondary to alcohol-related cirrhosis and ascites treated with spironolactone. He drinks eight to ten alcoholic beverages daily. While you are obtaining additional history, the patient vomits a large volume of bright red blood and becomes difficult to arouse. Vital signs are temperature 36.0\u00b0C (96.8\u00b0F), pulse 110/min, respirations 12/min, and blood pressure 90/50 mm Hg. Following initiation of intravenous fluids, which of the following is the most appropriate immediate management? Options: (A) Arrange for transjugular intrahepatic portal vein shunting (B) Begin intravenous vasopressin therapy (C) Do endotracheal intubation (D) Do upper endoscopy"
   },

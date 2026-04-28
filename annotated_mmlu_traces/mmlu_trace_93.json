@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.947477Z",
+  "export_time": "2026-04-28T16:38:51.099948Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "93",
-      "span_id": "4ec0c59c-105a-4d18-8ff7-161947dc77e1",
+      "span_id": "7794c6ee-3fba-4a39-818c-3af9f693dbe8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "93",
-      "span_id": "e4d6faa6-171e-4e98-b6ab-1f48963cb57b",
-      "parent_span_id": "4ec0c59c-105a-4d18-8ff7-161947dc77e1",
+      "span_id": "f7bc449e-98e3-4c4e-8881-f949df874796",
+      "parent_span_id": "7794c6ee-3fba-4a39-818c-3af9f693dbe8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "93",
-      "span_id": "f90ec23a-ceee-4866-aefb-3349351cb0bb",
+      "span_id": "a9eccce9-d824-48c0-92c8-189aa82773d2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "93",
-      "span_id": "af50c6f7-19b5-4e11-9d42-2cd674a3bf11",
-      "parent_span_id": "f90ec23a-ceee-4866-aefb-3349351cb0bb",
+      "span_id": "ac75c4e8-1427-4aed-8c6e-416160400958",
+      "parent_span_id": "a9eccce9-d824-48c0-92c8-189aa82773d2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "93",
-      "span_id": "49074472-94e7-4498-97cf-65e3801677c7",
+      "span_id": "5651f769-249d-4f29-9863-3e137a78e817",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "93",
-      "span_id": "657203c5-51ec-4706-a4fa-9a7bb98d8048",
-      "parent_span_id": "49074472-94e7-4498-97cf-65e3801677c7",
+      "span_id": "652b8515-9e6a-4437-b253-5b0609205b0a",
+      "parent_span_id": "5651f769-249d-4f29-9863-3e137a78e817",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "93",
-      "span_id": "005ada16-441f-45e8-9f6c-9ad786a0a755",
+      "span_id": "89fcc471-15ac-485d-b37e-e8a509a4d059",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "93",
-      "span_id": "b54c847e-9114-4ee6-8291-4dc212fda88a",
-      "parent_span_id": "005ada16-441f-45e8-9f6c-9ad786a0a755",
+      "span_id": "dae27342-9a05-4653-b03a-a0de9c1d78c6",
+      "parent_span_id": "89fcc471-15ac-485d-b37e-e8a509a4d059",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "93",
-      "span_id": "7cbf74a1-21f6-43da-9ab7-a3a3cca0fdad",
-      "parent_span_id": "005ada16-441f-45e8-9f6c-9ad786a0a755",
+      "span_id": "a44c57e4-516a-4927-8f02-8192779d3ad8",
+      "parent_span_id": "89fcc471-15ac-485d-b37e-e8a509a4d059",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "93",
-      "span_id": "86bd13dd-986e-43b0-9850-6c948b6ace46",
+      "span_id": "a4fd7ec8-84f7-4f07-9d7f-86687a577107",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "93",
-      "span_id": "5a867a20-71c3-4a8b-90d0-655972d08806",
-      "parent_span_id": "86bd13dd-986e-43b0-9850-6c948b6ace46",
+      "span_id": "f4068d7c-4df2-43a1-88e7-867a53e3374d",
+      "parent_span_id": "a4fd7ec8-84f7-4f07-9d7f-86687a577107",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "93",
-      "span_id": "1e87d495-4038-4390-b345-e0d13f9bc7b9",
-      "parent_span_id": "86bd13dd-986e-43b0-9850-6c948b6ace46",
+      "span_id": "228e6128-c395-465c-8a9e-8b70df592822",
+      "parent_span_id": "a4fd7ec8-84f7-4f07-9d7f-86687a577107",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "93",
-      "span_id": "56affadf-e523-4a84-8655-0a20854936e2",
+      "span_id": "a51c90bc-aab1-4776-bfdb-2f067e91a56c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "93",
-      "span_id": "3261ea92-9c80-4d4d-97e2-9b0ff1e22dc3",
-      "parent_span_id": "56affadf-e523-4a84-8655-0a20854936e2",
+      "span_id": "5b0ef5bb-21f0-44e9-876b-0ad68d84ea06",
+      "parent_span_id": "a51c90bc-aab1-4776-bfdb-2f067e91a56c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "93",
-      "span_id": "4a1d2aef-6956-4111-ac22-4eb1661b01bd",
+      "span_id": "aa366792-9d5b-4610-89bb-5e5d6586888d",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "3d26f257-4818-41ab-94e4-c3ea32576ff2",
+  "run_id": "b7b0f329-708f-4498-8f03-56466a1d9283",
   "task": {
     "description": "Which of the following is true of automatic fiscal policy stabilizers? Options: (A) For a given level of government spending they produce a deficit during a recession and a surplus during an expansion. (B) They serve to prolong recessionary and inflationary periods. (C) The regressive tax system is a fundamental component of automatic stabilizers. (D) For a given level of government spending they produce a surplus during a recession and a surplus during an expansion."
   },

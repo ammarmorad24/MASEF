@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.666562Z",
+  "export_time": "2026-04-28T16:38:50.143473Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "45",
-      "span_id": "7fdef35d-6471-4d5a-a76d-f0aed4e9e815",
+      "span_id": "57a06fb1-4797-4c07-a690-73f4755e16f2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "45",
-      "span_id": "47e76908-b9cb-4a36-b9eb-81196207060b",
-      "parent_span_id": "7fdef35d-6471-4d5a-a76d-f0aed4e9e815",
+      "span_id": "41c61b17-78c2-4d1a-8906-f5fd7f6a3ab3",
+      "parent_span_id": "57a06fb1-4797-4c07-a690-73f4755e16f2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "45",
-      "span_id": "94242d2b-af4c-4201-b6d2-3c61e6c7ce36",
+      "span_id": "ad68e4a2-f66a-4ed3-80fa-15fe358277f9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "45",
-      "span_id": "da9ebe71-f1ce-4fb7-9b62-dc5051ef7680",
-      "parent_span_id": "94242d2b-af4c-4201-b6d2-3c61e6c7ce36",
+      "span_id": "5624528c-02d4-42e5-a4c1-313b43f39247",
+      "parent_span_id": "ad68e4a2-f66a-4ed3-80fa-15fe358277f9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "45",
-      "span_id": "4d27ab23-fd0c-4bd8-a8c6-87f2aa88386a",
+      "span_id": "ce898d4f-948a-4c8e-ac7a-24c44aa2cd5a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "45",
-      "span_id": "93265c48-a1f0-449a-bd49-4c36483e8f7d",
-      "parent_span_id": "4d27ab23-fd0c-4bd8-a8c6-87f2aa88386a",
+      "span_id": "ec426f18-2fd5-4e9d-8291-52c5a9ec4157",
+      "parent_span_id": "ce898d4f-948a-4c8e-ac7a-24c44aa2cd5a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "45",
-      "span_id": "def9a8c1-121a-43e6-ae3e-8599c411294b",
+      "span_id": "b41efdae-6a4d-4527-a8d9-8a18be751dc0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "45",
-      "span_id": "d953de0c-b8ec-4c72-b44d-1aefba77ea3c",
-      "parent_span_id": "def9a8c1-121a-43e6-ae3e-8599c411294b",
+      "span_id": "f584fd72-3f38-425b-96cb-a0eb987010f9",
+      "parent_span_id": "b41efdae-6a4d-4527-a8d9-8a18be751dc0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "45",
-      "span_id": "a8395799-4286-4b8f-8d7d-4d83b3e6390c",
-      "parent_span_id": "def9a8c1-121a-43e6-ae3e-8599c411294b",
+      "span_id": "cab246e4-9434-4cf3-ae6e-ba1cd0306d2c",
+      "parent_span_id": "b41efdae-6a4d-4527-a8d9-8a18be751dc0",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "45",
-      "span_id": "9d1bbaff-6c26-45b1-a88b-973dad526222",
+      "span_id": "206f3c21-aa69-457f-ad39-f1ae74251a47",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "45",
-      "span_id": "78082e7b-e4f4-42ab-b13b-dbf0de7051dd",
-      "parent_span_id": "9d1bbaff-6c26-45b1-a88b-973dad526222",
+      "span_id": "7eccfd23-cc0b-4748-b561-5029488abf87",
+      "parent_span_id": "206f3c21-aa69-457f-ad39-f1ae74251a47",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "45",
-      "span_id": "9aaa60ff-a5ec-4580-be52-94fb4644ce15",
-      "parent_span_id": "9d1bbaff-6c26-45b1-a88b-973dad526222",
+      "span_id": "47c8d407-b8fc-4b2f-92f4-f4014723a183",
+      "parent_span_id": "206f3c21-aa69-457f-ad39-f1ae74251a47",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "45",
-      "span_id": "1f647cf5-5430-48be-b7b3-ece9b9563261",
+      "span_id": "7d0bdb30-098f-459e-a028-03a597cc0a9f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "45",
-      "span_id": "15b92803-7174-4dc5-865e-7b93f8867f2d",
-      "parent_span_id": "1f647cf5-5430-48be-b7b3-ece9b9563261",
+      "span_id": "22b72a8e-58b9-4285-9937-8ba650153fad",
+      "parent_span_id": "7d0bdb30-098f-459e-a028-03a597cc0a9f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "45",
-      "span_id": "cab5185a-882f-4a53-97f3-9a96675b975c",
+      "span_id": "37801bf1-3d2f-4247-842a-08c84242fd51",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "03cb7c66-021a-4e69-a672-d13940c020eb",
+  "run_id": "4b5ba68a-22f8-43b5-b273-b2b1f3545492",
   "task": {
     "description": "Two traveling waves of equal frequency, one of amplitude 4 cm and the other of amplitude 6 cm, superimpose in a single medium. Which of the following best describes the displacement, D, of the resultant wave? Options: (A) 2 cm \u2264 D \u2264 10 cm (B) D = 5 cm (C) D = 10 cm (D) 10 cm \u2264 D \u2264 12 cm"
   },

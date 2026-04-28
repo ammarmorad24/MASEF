@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.013431Z",
+  "export_time": "2026-04-28T16:38:51.202180Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "103",
-      "span_id": "3ab44222-21e4-485d-bc9c-b4aaacf73857",
+      "span_id": "c5f5abee-2904-4073-995a-ef0dd4e60ce2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "103",
-      "span_id": "f9659254-e544-40a2-ad34-7048e4cb1505",
-      "parent_span_id": "3ab44222-21e4-485d-bc9c-b4aaacf73857",
+      "span_id": "84bb56be-1579-48a4-b55c-7809f4da38e3",
+      "parent_span_id": "c5f5abee-2904-4073-995a-ef0dd4e60ce2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "103",
-      "span_id": "8a98a7be-6101-44cf-97f4-e7853dbf43ec",
+      "span_id": "1bab7f54-2f8e-4546-b1db-b2d10b6a26e6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "103",
-      "span_id": "7dd025cf-d699-40a6-82fd-070a4d1339cc",
-      "parent_span_id": "8a98a7be-6101-44cf-97f4-e7853dbf43ec",
+      "span_id": "d5f53406-db2e-4757-97d0-8476fcbc74a9",
+      "parent_span_id": "1bab7f54-2f8e-4546-b1db-b2d10b6a26e6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "103",
-      "span_id": "b63fa4d4-837d-466b-8059-4f147e4c74c7",
+      "span_id": "eb5de1ed-18b7-4854-b28e-65e87f7051bc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "103",
-      "span_id": "6ebea6b7-c748-429f-95dc-3fc5a3d9b647",
-      "parent_span_id": "b63fa4d4-837d-466b-8059-4f147e4c74c7",
+      "span_id": "15ca0d1e-de8c-435b-81c7-a6678d89d91f",
+      "parent_span_id": "eb5de1ed-18b7-4854-b28e-65e87f7051bc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "103",
-      "span_id": "bc618991-4b76-49a1-8b85-529d6c7404ed",
+      "span_id": "f86fd3c1-0da6-47be-9bbd-6f625e140169",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "103",
-      "span_id": "2fcbcd2c-10f0-441c-b3a6-90c7b5b63ed1",
-      "parent_span_id": "bc618991-4b76-49a1-8b85-529d6c7404ed",
+      "span_id": "73d9fa12-a0d6-4039-b76d-e5c90c6bbadf",
+      "parent_span_id": "f86fd3c1-0da6-47be-9bbd-6f625e140169",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "103",
-      "span_id": "05a573b0-410a-4c2a-8684-6771d6aead95",
-      "parent_span_id": "bc618991-4b76-49a1-8b85-529d6c7404ed",
+      "span_id": "df193561-61b9-4aa2-86b4-f10156afff63",
+      "parent_span_id": "f86fd3c1-0da6-47be-9bbd-6f625e140169",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "103",
-      "span_id": "2c0413d0-801e-4548-847e-f9b6965fe792",
+      "span_id": "65245bb1-c338-4d48-a6b3-21409aa6d999",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "103",
-      "span_id": "b3ab87a9-b209-4d6d-9516-3b6072e33ada",
-      "parent_span_id": "2c0413d0-801e-4548-847e-f9b6965fe792",
+      "span_id": "897e7e15-d807-4f15-9184-3823500c176c",
+      "parent_span_id": "65245bb1-c338-4d48-a6b3-21409aa6d999",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "103",
-      "span_id": "251f5bea-686c-493f-afd1-8edd29339901",
-      "parent_span_id": "2c0413d0-801e-4548-847e-f9b6965fe792",
+      "span_id": "46e3f8d1-0491-42c6-8e35-aaa585bca731",
+      "parent_span_id": "65245bb1-c338-4d48-a6b3-21409aa6d999",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "103",
-      "span_id": "084f910a-6260-4f3d-ad9e-547028454db5",
+      "span_id": "b28c70cc-3373-4b0b-8eb0-e9d0fb606c7d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "103",
-      "span_id": "eaf9d931-e687-4902-b959-4cda3b2eb509",
-      "parent_span_id": "084f910a-6260-4f3d-ad9e-547028454db5",
+      "span_id": "98771788-248e-4ca3-80b5-5d75d69623d6",
+      "parent_span_id": "b28c70cc-3373-4b0b-8eb0-e9d0fb606c7d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "103",
-      "span_id": "fc9e3573-276f-4120-9a3b-0ce419e1d466",
+      "span_id": "d39a1f4a-6b6d-4262-90b8-409fedb91d23",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "fbbca3ab-16a2-4135-a677-5db6d5f6bf2a",
+  "run_id": "0db30bf7-d35c-487b-b083-de235b4d4cd5",
   "task": {
     "description": "Which of the following statements are true concerning a triangular or recursive system?"
   },

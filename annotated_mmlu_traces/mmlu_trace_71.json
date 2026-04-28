@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.851612Z",
+  "export_time": "2026-04-28T16:38:50.735100Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "71",
-      "span_id": "37785e1b-3cbf-4cc6-8aca-f5505a145de1",
+      "span_id": "97756e3c-ecbf-4af0-915b-cdfa3798fb39",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "71",
-      "span_id": "0d489084-5645-4d23-af75-d68165487c64",
-      "parent_span_id": "37785e1b-3cbf-4cc6-8aca-f5505a145de1",
+      "span_id": "1a1c7318-c59c-4c6b-9380-142012d08f0c",
+      "parent_span_id": "97756e3c-ecbf-4af0-915b-cdfa3798fb39",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "71",
-      "span_id": "429157b6-d41b-4a66-869d-5431566e3e4b",
+      "span_id": "2565abf4-9797-4980-ad1a-bc19b579fcbb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "71",
-      "span_id": "23868da7-d482-4945-9853-3988dd568cbe",
-      "parent_span_id": "429157b6-d41b-4a66-869d-5431566e3e4b",
+      "span_id": "8d52de57-ffaa-4ab5-8ee0-2f379b60a7b8",
+      "parent_span_id": "2565abf4-9797-4980-ad1a-bc19b579fcbb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "71",
-      "span_id": "0c2ac19f-f12c-47f1-930a-f51d17fb85ec",
+      "span_id": "bcf53e2f-14e4-446d-a264-4ba054ad87f4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "71",
-      "span_id": "9ded23ce-5abb-42f9-8a5e-e6b702f4b6d1",
-      "parent_span_id": "0c2ac19f-f12c-47f1-930a-f51d17fb85ec",
+      "span_id": "6bbd6a25-d1c4-439e-a788-c0c573cc23d6",
+      "parent_span_id": "bcf53e2f-14e4-446d-a264-4ba054ad87f4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "71",
-      "span_id": "e2b80105-42dc-4655-b333-3bec633415b1",
+      "span_id": "12961ff6-80b4-4c70-8573-2406d0dc3e04",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "71",
-      "span_id": "b8a18908-0bf2-4438-92f1-f9a89d2ab619",
-      "parent_span_id": "e2b80105-42dc-4655-b333-3bec633415b1",
+      "span_id": "b71c0c3a-c480-4ad0-b942-749d5342cd2f",
+      "parent_span_id": "12961ff6-80b4-4c70-8573-2406d0dc3e04",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "71",
-      "span_id": "4fb99a95-575f-44ec-82ac-4b5af4b14829",
-      "parent_span_id": "e2b80105-42dc-4655-b333-3bec633415b1",
+      "span_id": "6807b311-ad91-4a2f-a363-88dfac7e1bb6",
+      "parent_span_id": "12961ff6-80b4-4c70-8573-2406d0dc3e04",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "71",
-      "span_id": "4c0f16ef-7fd7-41e2-8602-4ab430a66cf6",
+      "span_id": "26437d94-a8ef-47ff-9525-877320bda51a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "71",
-      "span_id": "02380f19-a118-46a9-83e3-30f552a82a85",
-      "parent_span_id": "4c0f16ef-7fd7-41e2-8602-4ab430a66cf6",
+      "span_id": "c7a80d09-62e5-48ed-adee-a48d66b3c6f5",
+      "parent_span_id": "26437d94-a8ef-47ff-9525-877320bda51a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "71",
-      "span_id": "1c2ae7b8-0ff2-45fa-809b-3ff8ce05161c",
-      "parent_span_id": "4c0f16ef-7fd7-41e2-8602-4ab430a66cf6",
+      "span_id": "ed788489-3739-467a-b8c3-75fc8c31dc3c",
+      "parent_span_id": "26437d94-a8ef-47ff-9525-877320bda51a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "71",
-      "span_id": "d6bf0b17-8fcf-464a-a2b4-02bf98d9b180",
+      "span_id": "8f4df9e3-b109-4abe-bb18-f588e9d59b79",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "71",
-      "span_id": "39166550-f4a4-469a-ae16-c41272a712e1",
-      "parent_span_id": "d6bf0b17-8fcf-464a-a2b4-02bf98d9b180",
+      "span_id": "205f265c-61cd-4c2d-a17b-ad539444c451",
+      "parent_span_id": "8f4df9e3-b109-4abe-bb18-f588e9d59b79",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "71",
-      "span_id": "585c8577-7ff6-4f37-b700-6105839ad1e2",
+      "span_id": "853e7081-91dc-41a9-af14-ad6bfa792859",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "9078b56b-db4d-477b-965a-2e1b19d549af",
+  "run_id": "7412bd3a-1dcd-40ba-bc8b-446bc77b6028",
   "task": {
     "description": "A student at a private university was receiving financial aid from the university based on a financial aid application he completed at the time of his enrollment. During finals at the end of the fall semester, the student was caught cheating. His chemistry professor saw him looking at a fellow student's exam paper and copying the answers to three multiple choice questions. The professor notified the honor committee, which immediately found an honor code violation and ordered that the student receive a failing grade in the course. In addition, in accordance with the rules of the university, the student's financial aid was terminated. The student filed a lawsuit seeking reinstatement of his financial aid. The student's only argument was that his due process rights were violated in that he did not receive a notice of, or a hearing on, the alleged honor code violation. Which of the following facts, if true, would be most helpful to the student? Options: (A) The university was in financial difficulties and could not meet its payroll expenses. (B) The university did not re-allocate the student's financial aid to another deserving student. (C) The university received support from the state. (D) The honor committee sent the student a letter to advise him of the hearing date."
   },

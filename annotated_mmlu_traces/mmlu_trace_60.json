@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.769703Z",
+  "export_time": "2026-04-28T16:38:50.446496Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "60",
-      "span_id": "5e68307a-caf3-4dc7-a558-8771a18b640f",
+      "span_id": "6624f973-4320-49cc-a218-199e1942130b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "60",
-      "span_id": "6c264688-96d7-4848-87d1-9529cfe128e7",
-      "parent_span_id": "5e68307a-caf3-4dc7-a558-8771a18b640f",
+      "span_id": "94edf0be-6eac-41c6-aa71-1c0612aef81d",
+      "parent_span_id": "6624f973-4320-49cc-a218-199e1942130b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "60",
-      "span_id": "efc6ca78-acbe-4400-8d35-ecc0b42abdc6",
+      "span_id": "d9cd76dd-e3c4-42de-82ae-90734f1dcfbb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "60",
-      "span_id": "bdca609e-c10b-4506-ab5d-d1a9b572a617",
-      "parent_span_id": "efc6ca78-acbe-4400-8d35-ecc0b42abdc6",
+      "span_id": "83405387-7720-48b9-889d-20f26aa234d3",
+      "parent_span_id": "d9cd76dd-e3c4-42de-82ae-90734f1dcfbb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "60",
-      "span_id": "af72dbcd-54cd-4e79-a9e1-d81ac40fefcb",
+      "span_id": "1be2def0-2feb-4d79-9146-8505a76f132a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "60",
-      "span_id": "928115aa-ee0c-4faf-84e8-623fbe392651",
-      "parent_span_id": "af72dbcd-54cd-4e79-a9e1-d81ac40fefcb",
+      "span_id": "ecc2fe76-c84b-46e2-953c-98e9f988ca8f",
+      "parent_span_id": "1be2def0-2feb-4d79-9146-8505a76f132a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "60",
-      "span_id": "f588bbf2-3b49-4d44-8f69-cbda3bb291d4",
+      "span_id": "6b9c1567-e5e1-4214-af0b-0e4d5fd58329",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "60",
-      "span_id": "307cf12f-d29e-48be-b8d1-17ed5d211223",
-      "parent_span_id": "f588bbf2-3b49-4d44-8f69-cbda3bb291d4",
+      "span_id": "b7685b09-d20d-46b5-8052-4cb10af14e6a",
+      "parent_span_id": "6b9c1567-e5e1-4214-af0b-0e4d5fd58329",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "60",
-      "span_id": "0710996b-7dd3-4e33-8cce-59b17c225193",
-      "parent_span_id": "f588bbf2-3b49-4d44-8f69-cbda3bb291d4",
+      "span_id": "756d23dc-4960-418c-a428-b487501dc8b8",
+      "parent_span_id": "6b9c1567-e5e1-4214-af0b-0e4d5fd58329",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "60",
-      "span_id": "62e1be80-d8f3-45be-81a6-473f030937fa",
+      "span_id": "56cfb051-8813-4b80-9f03-12090e745bb2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "60",
-      "span_id": "1a845e4f-5230-472d-97ea-78c01ae540da",
-      "parent_span_id": "62e1be80-d8f3-45be-81a6-473f030937fa",
+      "span_id": "356cc30c-17f2-4886-9985-e1c6f0677519",
+      "parent_span_id": "56cfb051-8813-4b80-9f03-12090e745bb2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "60",
-      "span_id": "f26340b7-2d7b-4f52-82ed-c87a1a1dd12e",
-      "parent_span_id": "62e1be80-d8f3-45be-81a6-473f030937fa",
+      "span_id": "063a2624-5384-489f-905f-4df74eedc6b6",
+      "parent_span_id": "56cfb051-8813-4b80-9f03-12090e745bb2",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "60",
-      "span_id": "86d38806-3100-4b8b-8233-cf263e771ed7",
+      "span_id": "aa0dc1ce-0315-4e4f-9a65-c0b7a47027aa",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "60",
-      "span_id": "bc95c584-d1dd-498a-a22d-228c78dd8c46",
-      "parent_span_id": "86d38806-3100-4b8b-8233-cf263e771ed7",
+      "span_id": "0a000b43-a497-47eb-b51c-e36d1dee0071",
+      "parent_span_id": "aa0dc1ce-0315-4e4f-9a65-c0b7a47027aa",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "60",
-      "span_id": "29532247-12b9-4ea9-bd07-7ff99a0edae1",
+      "span_id": "8ca36397-9113-4c95-85a2-29bcb2f91457",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "5d56cb5f-491e-46de-b5ee-08fff7adfa8b",
+  "run_id": "9b9c66df-42cd-452b-b29d-4fcc8b007b82",
   "task": {
     "description": "To which of the following parties will a CPA be liable if the CPA fraudulently issues an unqualified opinion on a corporation's materially misstated financial statements? Corporate shareholders, Corporate bondholders Options: (A) Yes Yes (B) Yes No (C) No Yes (D) No No"
   },

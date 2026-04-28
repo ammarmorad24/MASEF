@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.778286Z",
+  "export_time": "2026-04-28T16:38:50.461165Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "61",
-      "span_id": "5cec8aa2-1a54-4dc7-9634-5118fb0e008b",
+      "span_id": "74b770a2-7cde-4045-b95f-406d06cf9dff",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "61",
-      "span_id": "0d088a74-5194-4009-b744-90277dee5c7b",
-      "parent_span_id": "5cec8aa2-1a54-4dc7-9634-5118fb0e008b",
+      "span_id": "e1bdb837-30bf-4ad3-8c14-e1e6b1a8909f",
+      "parent_span_id": "74b770a2-7cde-4045-b95f-406d06cf9dff",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "61",
-      "span_id": "d6280b5c-b7f0-4a1d-a4c4-200870ba8d46",
+      "span_id": "edab37ce-dfbd-484e-9179-b469af9f7438",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "61",
-      "span_id": "c4b3d34f-a79b-4f8d-a684-c61f849ba0d7",
-      "parent_span_id": "d6280b5c-b7f0-4a1d-a4c4-200870ba8d46",
+      "span_id": "e5408e65-fc5b-47c9-a845-137a2ab1074b",
+      "parent_span_id": "edab37ce-dfbd-484e-9179-b469af9f7438",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "61",
-      "span_id": "8c330211-94b1-4a5e-b1d2-20e24b69adb3",
+      "span_id": "742c5e89-beb4-4ef3-b612-d3f03f0213d6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "61",
-      "span_id": "00c404fd-a02f-4794-9abe-009c11bfc8f5",
-      "parent_span_id": "8c330211-94b1-4a5e-b1d2-20e24b69adb3",
+      "span_id": "a83acec0-df5e-410b-986d-524eef7f2c87",
+      "parent_span_id": "742c5e89-beb4-4ef3-b612-d3f03f0213d6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "61",
-      "span_id": "c805a739-751c-4efa-8463-08f6b26c2c2a",
+      "span_id": "8afd7ec3-97d8-46aa-ad75-fd60aacf1b24",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "61",
-      "span_id": "82a9b87c-e2a6-4ed7-946a-dad1eceefd8c",
-      "parent_span_id": "c805a739-751c-4efa-8463-08f6b26c2c2a",
+      "span_id": "49aef93c-34a0-46c2-b354-fac6d10d483d",
+      "parent_span_id": "8afd7ec3-97d8-46aa-ad75-fd60aacf1b24",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "61",
-      "span_id": "e8cd2877-6ad6-40ac-93ed-cf5a7d67cf29",
+      "span_id": "3172f263-1fb8-40e1-a871-394e3d1740eb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "61",
-      "span_id": "13bd62a5-907f-47ac-aace-1f9b4327bbf9",
-      "parent_span_id": "e8cd2877-6ad6-40ac-93ed-cf5a7d67cf29",
+      "span_id": "a273c6b0-4e97-4ffe-8249-24a5c909723e",
+      "parent_span_id": "3172f263-1fb8-40e1-a871-394e3d1740eb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "61",
-      "span_id": "01e8cc60-4bd7-40d4-88b8-70d656e89142",
-      "parent_span_id": "e8cd2877-6ad6-40ac-93ed-cf5a7d67cf29",
+      "span_id": "aa80a0e4-28b9-4bcb-b295-cabcf5fbc8ce",
+      "parent_span_id": "3172f263-1fb8-40e1-a871-394e3d1740eb",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "61",
-      "span_id": "2d1a2d7e-9851-48b1-abd0-fd3ca19ea27b",
+      "span_id": "9d0d57ac-59f4-4bd9-ab49-b09a5e828828",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "61",
-      "span_id": "407d2be9-c29c-4aa0-a25a-47078ef02ab8",
-      "parent_span_id": "2d1a2d7e-9851-48b1-abd0-fd3ca19ea27b",
+      "span_id": "2cd3ff02-46be-4144-af55-43b3b80a7bb4",
+      "parent_span_id": "9d0d57ac-59f4-4bd9-ab49-b09a5e828828",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "61",
-      "span_id": "02105270-870e-4a7c-95b8-56739a529314",
-      "parent_span_id": "2d1a2d7e-9851-48b1-abd0-fd3ca19ea27b",
+      "span_id": "e0579a40-20fd-4d72-a1a0-a16c7b3378af",
+      "parent_span_id": "9d0d57ac-59f4-4bd9-ab49-b09a5e828828",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "61",
-      "span_id": "fc8f4d83-cf9d-4cd9-a076-3531e5d20628",
+      "span_id": "1a64436f-f67e-4264-8328-0b9dd9eabd51",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "61",
-      "span_id": "a48865e0-1460-4bd8-aa11-86a9d500e1d6",
-      "parent_span_id": "fc8f4d83-cf9d-4cd9-a076-3531e5d20628",
+      "span_id": "09545b4f-113a-4ce0-aad3-e66cb30b914a",
+      "parent_span_id": "1a64436f-f67e-4264-8328-0b9dd9eabd51",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "61",
-      "span_id": "f1671d09-3729-4a63-b4a2-8b32f81af601",
+      "span_id": "d850d313-dc44-4cab-9ec7-3fafcf75c8a5",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "b29de2e8-40ab-49ca-92e6-a7d00ddfd5b2",
+  "run_id": "e9b4d660-251e-4642-bb95-fb6476a482f5",
   "task": {
     "description": "Which of the following most accurately states the impact of the Civil Rights Act of 1964 on school desegregation in the South? Options: (A) Because it included no enforcement provisions, the Civil Rights Act of 1964 had no appreciable effect on school desegregation. (B) By overturning the \"separate but equal\" principle, the Civil Rights Act of 1964 ended segregation in public schools. (C) The Civil Rights Act of 1964 hastened school desegregation by cutting off federal funds to discriminatory school systems. (D) The Civil Rights Act of 1964 sent federal troops to every segregated public school in the South to force school desegregation."
   },

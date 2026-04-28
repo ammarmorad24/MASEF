@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.162529Z",
+  "export_time": "2026-04-28T16:38:51.607344Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "123",
-      "span_id": "d85cf87a-9369-4f97-ac8f-f868ba174499",
+      "span_id": "476c048e-fe97-44a8-aa13-e422fd76ab3f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "123",
-      "span_id": "336978a6-bb25-4224-bf11-2ec31b41872c",
-      "parent_span_id": "d85cf87a-9369-4f97-ac8f-f868ba174499",
+      "span_id": "ecb4373e-2d8e-45b8-85e7-21b677bd953f",
+      "parent_span_id": "476c048e-fe97-44a8-aa13-e422fd76ab3f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "123",
-      "span_id": "0c45787c-39b5-4e89-b605-4d1268a4a93d",
+      "span_id": "57609f0b-0f39-4aa0-87b9-a96c4dea29ad",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "123",
-      "span_id": "20a40565-098d-4e59-beb8-417320e47e21",
-      "parent_span_id": "0c45787c-39b5-4e89-b605-4d1268a4a93d",
+      "span_id": "c747479e-0c08-4640-991b-09a429103c2e",
+      "parent_span_id": "57609f0b-0f39-4aa0-87b9-a96c4dea29ad",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "123",
-      "span_id": "045dddce-c783-4513-8a25-62a500107090",
+      "span_id": "7b7922f3-9c4f-4d2e-87c3-c439865bc07d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "123",
-      "span_id": "4cff9a7f-f1c4-428d-8c12-d57f55d47a7e",
-      "parent_span_id": "045dddce-c783-4513-8a25-62a500107090",
+      "span_id": "5ed95757-6dd8-4afd-b425-42de6c5d568a",
+      "parent_span_id": "7b7922f3-9c4f-4d2e-87c3-c439865bc07d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "123",
-      "span_id": "7bb6e2f5-da68-44b1-828d-f7b4dd51b419",
+      "span_id": "5b1e8c87-b6a8-4827-8631-93a5cf89820b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "123",
-      "span_id": "17211159-5cb7-4abb-b090-58f415395744",
-      "parent_span_id": "7bb6e2f5-da68-44b1-828d-f7b4dd51b419",
+      "span_id": "4d81b825-fc75-4376-b025-b6946a434b31",
+      "parent_span_id": "5b1e8c87-b6a8-4827-8631-93a5cf89820b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "123",
-      "span_id": "91376a00-000d-4c36-be4d-354fc4399d70",
-      "parent_span_id": "7bb6e2f5-da68-44b1-828d-f7b4dd51b419",
+      "span_id": "e7c920a3-ac71-4294-9de9-4d67c36b28fb",
+      "parent_span_id": "5b1e8c87-b6a8-4827-8631-93a5cf89820b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "123",
-      "span_id": "39656233-1cb7-4c43-8f0f-4db60b8ed279",
+      "span_id": "0044f6de-4d18-4d41-b09d-1fb5e19beb1b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "123",
-      "span_id": "38ea9ab1-0dcd-4c1e-9189-28b5e3f28b2e",
-      "parent_span_id": "39656233-1cb7-4c43-8f0f-4db60b8ed279",
+      "span_id": "4d1cbecf-7cea-4394-ba43-0976bdd1a938",
+      "parent_span_id": "0044f6de-4d18-4d41-b09d-1fb5e19beb1b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "123",
-      "span_id": "5856c037-abbf-46fb-b10b-02dba4e23c02",
-      "parent_span_id": "39656233-1cb7-4c43-8f0f-4db60b8ed279",
+      "span_id": "27fd9784-afd4-4dd6-8920-6ba2517cff73",
+      "parent_span_id": "0044f6de-4d18-4d41-b09d-1fb5e19beb1b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "123",
-      "span_id": "eba5bdfc-23b5-44d9-9f6f-8cce8c2d8d0e",
+      "span_id": "922ebe17-f636-40d8-a46e-2558c14b098e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "123",
-      "span_id": "959cc901-83a5-4a65-b5c6-db833995ccd8",
-      "parent_span_id": "eba5bdfc-23b5-44d9-9f6f-8cce8c2d8d0e",
+      "span_id": "cb79f7f1-7a78-4e09-aaf8-dbf1c4b32d90",
+      "parent_span_id": "922ebe17-f636-40d8-a46e-2558c14b098e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "123",
-      "span_id": "058c5ba4-a51c-4431-a01a-ba1049f9558a",
+      "span_id": "0205e9c7-baba-47f0-9b45-b3bf2f3082c0",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "7a8c25e8-2885-4aa3-9f2f-158045f1e5e4",
+  "run_id": "ae547c10-7423-4b36-b198-77f5ec8aa8b8",
   "task": {
     "description": "Which of the following is not a feature of globalization? Options: (A) an increasing awareness of the world as a whole (B) the extended power of nation states (C) the destruction of distance through communications technologies (D) the stretching of social relations beyond national boundaries"
   },

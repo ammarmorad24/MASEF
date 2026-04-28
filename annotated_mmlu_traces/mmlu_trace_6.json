@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.485283Z",
+  "export_time": "2026-04-28T16:38:49.344107Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager"
         ],
@@ -17,6 +18,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -25,7 +27,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -34,7 +37,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -87,7 +91,7 @@
     {
       "name": "Step_1",
       "trace_id": "6",
-      "span_id": "ed01e414-95c7-44e6-bd18-239c8230d67b",
+      "span_id": "25c0a03d-0739-4b90-896b-6eda19e15fae",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -105,8 +109,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "6",
-      "span_id": "ffd5bf9b-673f-4ad0-8c82-ee67f9c16701",
-      "parent_span_id": "ed01e414-95c7-44e6-bd18-239c8230d67b",
+      "span_id": "c5e6b455-1fd5-4fc4-a791-0f6ba63e5686",
+      "parent_span_id": "25c0a03d-0739-4b90-896b-6eda19e15fae",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -117,7 +121,7 @@
     {
       "name": "Step_2",
       "trace_id": "6",
-      "span_id": "0f6263d9-a28f-4c57-8d0e-50681b6f7aa8",
+      "span_id": "010d4b05-9307-42cc-aedc-49feaeddd083",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -135,8 +139,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "6",
-      "span_id": "94dba894-bef5-4249-9474-0f8eb6eb5da8",
-      "parent_span_id": "0f6263d9-a28f-4c57-8d0e-50681b6f7aa8",
+      "span_id": "5ee1c897-4bab-4e09-96e0-8437b73fd0dc",
+      "parent_span_id": "010d4b05-9307-42cc-aedc-49feaeddd083",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -147,7 +151,7 @@
     {
       "name": "Step_3",
       "trace_id": "6",
-      "span_id": "e2f09001-1ff7-4015-8bf5-87221116da9c",
+      "span_id": "7f7dc736-49f1-4f6c-affd-ec38c08fc1d3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -165,8 +169,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "6",
-      "span_id": "56e49891-10e1-4cc4-a0f6-ef58ca568428",
-      "parent_span_id": "e2f09001-1ff7-4015-8bf5-87221116da9c",
+      "span_id": "a76b76ff-ed6c-4f1d-80e1-b78dd514f4e2",
+      "parent_span_id": "7f7dc736-49f1-4f6c-affd-ec38c08fc1d3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -177,7 +181,7 @@
     {
       "name": "Step_4",
       "trace_id": "6",
-      "span_id": "36658540-2f5a-45be-80c6-03320fcad7d9",
+      "span_id": "44369d12-717d-4804-864b-b69e7c6a5af2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -195,8 +199,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "6",
-      "span_id": "9f250c26-7d7c-4d28-9606-2c8736c30b01",
-      "parent_span_id": "36658540-2f5a-45be-80c6-03320fcad7d9",
+      "span_id": "7076b781-a8e7-4f6a-8e9d-662101006cb3",
+      "parent_span_id": "44369d12-717d-4804-864b-b69e7c6a5af2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -207,7 +211,7 @@
     {
       "name": "Step_5",
       "trace_id": "6",
-      "span_id": "1030be7d-56a5-4631-a322-9677c5b6775f",
+      "span_id": "fd0f095f-7149-48b6-b051-89bec13d1f2d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -225,8 +229,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "6",
-      "span_id": "42c61cb5-14c1-41bb-9d50-b4f9125adb12",
-      "parent_span_id": "1030be7d-56a5-4631-a322-9677c5b6775f",
+      "span_id": "4fbc3c4b-e408-4600-9a29-8d7259d2bc0f",
+      "parent_span_id": "fd0f095f-7149-48b6-b051-89bec13d1f2d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -237,7 +241,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "6",
-      "span_id": "efacd075-e803-4032-bbe6-0bd7e733a997",
+      "span_id": "22abe498-1a9b-4392-8b48-620228186f13",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -245,7 +249,7 @@
       }
     }
   ],
-  "run_id": "647c80cf-2526-4281-b03f-353279d4f2e2",
+  "run_id": "602507d4-e58c-4efa-8fad-4438a12ba78f",
   "task": {
     "description": "An expected side effect of creatine supplementation is: Options: (A) muscle weakness. (B) gain in body mass. (C) muscle cramps. (D) loss of electrolytes."
   },

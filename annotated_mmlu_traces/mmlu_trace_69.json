@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.835376Z",
+  "export_time": "2026-04-28T16:38:50.688730Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "69",
-      "span_id": "b233bd14-4fe8-4d38-8d64-7d840dd079e3",
+      "span_id": "dc86265e-2d85-4d08-b6ce-f7aa58be70c7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "69",
-      "span_id": "fbabe470-d54d-40dc-9432-76c5bebbbf21",
-      "parent_span_id": "b233bd14-4fe8-4d38-8d64-7d840dd079e3",
+      "span_id": "cf24acb5-acaa-4ad3-a29b-ad39ff7bc3f9",
+      "parent_span_id": "dc86265e-2d85-4d08-b6ce-f7aa58be70c7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "69",
-      "span_id": "4d04b2b9-95e7-495b-95f5-f15c0565e61d",
+      "span_id": "562c4510-38bb-4400-9e87-a8ad5b6d5df5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "69",
-      "span_id": "bac4b148-e336-42d7-8b75-c06e8011d383",
-      "parent_span_id": "4d04b2b9-95e7-495b-95f5-f15c0565e61d",
+      "span_id": "f65f0e71-2f9f-4be1-bfbd-dd0602903f89",
+      "parent_span_id": "562c4510-38bb-4400-9e87-a8ad5b6d5df5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "69",
-      "span_id": "397527d4-9a60-4778-bd1f-675a58804b9a",
+      "span_id": "47e70589-4e7a-49c8-aeb6-dd81cde93dfd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "69",
-      "span_id": "9f76d46d-47bc-4735-bfe6-8f9e2c9592e1",
-      "parent_span_id": "397527d4-9a60-4778-bd1f-675a58804b9a",
+      "span_id": "657f9260-de65-47c9-b00c-4a28ecf825f3",
+      "parent_span_id": "47e70589-4e7a-49c8-aeb6-dd81cde93dfd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "69",
-      "span_id": "fbb3b6b5-694e-424a-888c-5d21f0768204",
+      "span_id": "217d0441-3c36-4cd9-af1c-57fee0883146",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "69",
-      "span_id": "10514332-c043-42f7-abec-bf5d14fe10ff",
-      "parent_span_id": "fbb3b6b5-694e-424a-888c-5d21f0768204",
+      "span_id": "1a433e78-48f6-46de-bc1e-c7135bfd469e",
+      "parent_span_id": "217d0441-3c36-4cd9-af1c-57fee0883146",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "69",
-      "span_id": "acbdf58b-406c-4dc8-8cf7-2c861a98539d",
+      "span_id": "f11d2852-0230-4156-9879-2e5007b61c71",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "69",
-      "span_id": "c9addbbe-e28a-4dce-b2f8-ae9740985811",
-      "parent_span_id": "acbdf58b-406c-4dc8-8cf7-2c861a98539d",
+      "span_id": "502b59a9-726c-46ef-b9ed-5e266ae5ff2a",
+      "parent_span_id": "f11d2852-0230-4156-9879-2e5007b61c71",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "69",
-      "span_id": "f96b0597-6080-4e2b-b2b0-03a2f1b6cd89",
-      "parent_span_id": "acbdf58b-406c-4dc8-8cf7-2c861a98539d",
+      "span_id": "ed38a5b7-5d53-4fdd-8363-479c1cdcacc1",
+      "parent_span_id": "f11d2852-0230-4156-9879-2e5007b61c71",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "69",
-      "span_id": "e7560a0e-fe4f-45f2-ac22-fbf17fe0cdfd",
+      "span_id": "dff31b11-6ede-4f99-bc6d-15c6965854a5",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "69",
-      "span_id": "b856fdcc-e865-45df-933b-5654cbe75146",
-      "parent_span_id": "e7560a0e-fe4f-45f2-ac22-fbf17fe0cdfd",
+      "span_id": "e958e611-fa7d-458f-9710-5808c59349d5",
+      "parent_span_id": "dff31b11-6ede-4f99-bc6d-15c6965854a5",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "69",
-      "span_id": "e7d36d46-7e6a-4198-be3f-30b5bca164de",
-      "parent_span_id": "e7560a0e-fe4f-45f2-ac22-fbf17fe0cdfd",
+      "span_id": "bd342eba-1d04-432f-bab0-3cc5ebdb9b98",
+      "parent_span_id": "dff31b11-6ede-4f99-bc6d-15c6965854a5",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "69",
-      "span_id": "bdf68f2a-6be8-439e-b1f4-91c9d52626a2",
+      "span_id": "8aecc034-153f-4495-bb44-e63b11088ef1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "69",
-      "span_id": "90719269-4cf6-4ea0-8c63-a6a89fb732d2",
-      "parent_span_id": "bdf68f2a-6be8-439e-b1f4-91c9d52626a2",
+      "span_id": "de8ab64f-a86a-4645-bbdd-afb77f42998c",
+      "parent_span_id": "8aecc034-153f-4495-bb44-e63b11088ef1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "69",
-      "span_id": "d74f8e8a-75bb-467b-aa93-2cba2b826995",
+      "span_id": "1006d206-18b9-48d1-8d2e-9e1b06ea70d0",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "cbc912ee-08a3-48bf-88e0-2f3b31ba8211",
+  "run_id": "a8b5f5e3-1467-41cd-b532-6696353f0fdf",
   "task": {
     "description": "An enterprise analysis shows an average return of $151 for each $100 of feed fed to hogs last year and a return of $130 for each $100 of feed fed to hogs this year. Assuming that feed costs are stable and there are no major death losses, which of the following is the most likely explanation for the difference in returns? Options: (A) Lower feed efficiency (B) Poor record keeping (C) Lower market prices (D) Lower purchase prices"
   },

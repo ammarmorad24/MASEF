@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.846049Z",
+  "export_time": "2026-04-28T16:38:50.716094Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "70",
-      "span_id": "822dc90e-c482-4c2d-870d-17e4d016f730",
+      "span_id": "aa106bf0-a9d2-4a3c-b22a-9698a5716c62",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "70",
-      "span_id": "e458daf8-3cab-4f84-8d47-edbfd723ccd7",
-      "parent_span_id": "822dc90e-c482-4c2d-870d-17e4d016f730",
+      "span_id": "a8ae0dcf-2f68-4e93-8afc-7ac8da9bab08",
+      "parent_span_id": "aa106bf0-a9d2-4a3c-b22a-9698a5716c62",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "70",
-      "span_id": "8b9eb399-8a6f-4e9d-8eec-7f1b5d21763e",
+      "span_id": "4cb6ab5b-568b-4e58-ab98-5ff65c3dc5c6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "70",
-      "span_id": "a3072e06-f477-45bc-be0a-8096b9e2f77c",
-      "parent_span_id": "8b9eb399-8a6f-4e9d-8eec-7f1b5d21763e",
+      "span_id": "a8d76fb8-fcba-4a53-98d5-cf22163984d9",
+      "parent_span_id": "4cb6ab5b-568b-4e58-ab98-5ff65c3dc5c6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "70",
-      "span_id": "45aa702b-6c7b-4629-88c4-b5f58bf07205",
+      "span_id": "780d068c-621b-48bb-b0f5-785b3cc71023",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "70",
-      "span_id": "d9d24abe-4f85-44fc-b240-422188aa35ba",
-      "parent_span_id": "45aa702b-6c7b-4629-88c4-b5f58bf07205",
+      "span_id": "cccc33c0-9847-4481-a793-7f2a646013b0",
+      "parent_span_id": "780d068c-621b-48bb-b0f5-785b3cc71023",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "70",
-      "span_id": "1bfe6dbc-5f54-42fb-aa63-88a53c30c5d8",
+      "span_id": "d8ee1fe0-2c92-4fdf-9f61-a55dfbfe4522",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "70",
-      "span_id": "fd5608fd-8761-4615-b50d-4c573f629de2",
-      "parent_span_id": "1bfe6dbc-5f54-42fb-aa63-88a53c30c5d8",
+      "span_id": "8833c9e1-85a9-4784-874b-b90071779c5d",
+      "parent_span_id": "d8ee1fe0-2c92-4fdf-9f61-a55dfbfe4522",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "70",
-      "span_id": "1a29a783-223d-4051-8d01-e583c6ec74e4",
-      "parent_span_id": "1bfe6dbc-5f54-42fb-aa63-88a53c30c5d8",
+      "span_id": "bf3fb83d-6bab-431d-8451-77557539f91f",
+      "parent_span_id": "d8ee1fe0-2c92-4fdf-9f61-a55dfbfe4522",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "70",
-      "span_id": "4358ac9c-efc9-4f20-badb-72305b36b9bb",
+      "span_id": "ef7806dd-0eda-4bee-9836-cee0944af202",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "70",
-      "span_id": "2675133e-d708-4b60-bc67-f7687af52094",
-      "parent_span_id": "4358ac9c-efc9-4f20-badb-72305b36b9bb",
+      "span_id": "2d0b6be1-b6bc-4018-9302-37663330fde3",
+      "parent_span_id": "ef7806dd-0eda-4bee-9836-cee0944af202",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "70",
-      "span_id": "14dfe9be-eecc-4af5-9852-c44adea3c6b6",
-      "parent_span_id": "4358ac9c-efc9-4f20-badb-72305b36b9bb",
+      "span_id": "1e592f5e-8a1a-4de0-b83e-636b5ab4e1ec",
+      "parent_span_id": "ef7806dd-0eda-4bee-9836-cee0944af202",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "70",
-      "span_id": "156ac7be-e58f-4a5e-81bf-16111797946f",
+      "span_id": "adab8ffc-db5f-4349-9834-61ab25c236de",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "70",
-      "span_id": "2251658b-acef-4508-9515-ae1a30f18fee",
-      "parent_span_id": "156ac7be-e58f-4a5e-81bf-16111797946f",
+      "span_id": "5a56f49b-bb71-48ad-a597-c0a8e5b5d6cd",
+      "parent_span_id": "adab8ffc-db5f-4349-9834-61ab25c236de",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "70",
-      "span_id": "ee47ce7c-6a0e-4a92-8e5f-2ed4d901e81f",
+      "span_id": "227fde97-503a-4966-a1c9-7f284d891102",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "a8a704a0-dc39-4b5e-ba30-91214e66dce5",
+  "run_id": "a9385cf4-d76c-429b-b58b-91ae22a1e9b1",
   "task": {
     "description": "What literary work is the source of the quote 'Abandon every hope all you who enter here'? Options: (A) Paradise Lost' (B) The Wizard of Oz' (C) The Divine Comedy' (D) Beowulf'"
   },

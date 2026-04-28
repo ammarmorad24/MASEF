@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.372732Z",
+  "export_time": "2026-04-28T16:38:51.997805Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "152",
-      "span_id": "8d80a883-c048-49ce-ba4f-380c7e46c97e",
+      "span_id": "f3081bdd-3696-4236-86ea-97d31c878f73",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "152",
-      "span_id": "9bca9e23-d9dd-4a6e-8adf-0a836bc3fbc0",
-      "parent_span_id": "8d80a883-c048-49ce-ba4f-380c7e46c97e",
+      "span_id": "4329b0e2-ba0f-4a57-855d-80ac27bdad53",
+      "parent_span_id": "f3081bdd-3696-4236-86ea-97d31c878f73",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "152",
-      "span_id": "0c34440e-b3a3-4322-ac5a-dc958a044e8d",
+      "span_id": "11ba5bc4-d6db-4e77-9b06-5c40008f3fe1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "152",
-      "span_id": "aa9d4dd4-5112-4dbf-9369-56f6de05baac",
-      "parent_span_id": "0c34440e-b3a3-4322-ac5a-dc958a044e8d",
+      "span_id": "4087b7df-0b29-4552-9cb9-c2daac585612",
+      "parent_span_id": "11ba5bc4-d6db-4e77-9b06-5c40008f3fe1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "152",
-      "span_id": "7ef943cb-d5fe-4286-9c4d-407b66895a76",
+      "span_id": "8f910890-c1bd-4cf2-bcfd-0f6217223556",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "152",
-      "span_id": "c19c14c8-1631-4d41-8906-61e749ee873a",
-      "parent_span_id": "7ef943cb-d5fe-4286-9c4d-407b66895a76",
+      "span_id": "f45ccc19-3b15-4731-b763-a198ec93f323",
+      "parent_span_id": "8f910890-c1bd-4cf2-bcfd-0f6217223556",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "152",
-      "span_id": "6c5fa6d8-a76a-429a-ba1a-c2412c3a7689",
+      "span_id": "8c179be7-fef1-40f5-a6ef-50d291053979",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "152",
-      "span_id": "a39d325b-65fc-413e-a2f6-a3a02f7966c5",
-      "parent_span_id": "6c5fa6d8-a76a-429a-ba1a-c2412c3a7689",
+      "span_id": "877f0276-b0a5-4ae7-a8fd-a3563a5aadfa",
+      "parent_span_id": "8c179be7-fef1-40f5-a6ef-50d291053979",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "152",
-      "span_id": "cc440c5e-4f25-4b75-87b9-29ab85bcc7e5",
-      "parent_span_id": "6c5fa6d8-a76a-429a-ba1a-c2412c3a7689",
+      "span_id": "733aacb7-0828-4357-9b85-d4d13818a582",
+      "parent_span_id": "8c179be7-fef1-40f5-a6ef-50d291053979",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "152",
-      "span_id": "eca393af-93ed-4b67-bab8-4cd8a3a6dd40",
+      "span_id": "d52a7ecc-d1a1-4ed0-b804-8c333c76628c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "152",
-      "span_id": "79a459c1-f36e-4626-b665-5fcc603f78dc",
-      "parent_span_id": "eca393af-93ed-4b67-bab8-4cd8a3a6dd40",
+      "span_id": "31d21374-e7af-46b4-bb6c-e2d06d1bea68",
+      "parent_span_id": "d52a7ecc-d1a1-4ed0-b804-8c333c76628c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "152",
-      "span_id": "1381d3f3-640d-4809-b765-6e9190a988fd",
-      "parent_span_id": "eca393af-93ed-4b67-bab8-4cd8a3a6dd40",
+      "span_id": "c4177070-72e4-45ef-a6b6-1368a66b91a0",
+      "parent_span_id": "d52a7ecc-d1a1-4ed0-b804-8c333c76628c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "152",
-      "span_id": "f86d54f9-c1db-4dab-93de-1a052b663ecc",
+      "span_id": "97836d26-5559-4614-b5e3-145aa00cd28c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "152",
-      "span_id": "fbaa5f54-1abc-4b19-b305-96508fcadddf",
-      "parent_span_id": "f86d54f9-c1db-4dab-93de-1a052b663ecc",
+      "span_id": "fdd946e7-2b51-4c23-b0cd-63564e096dcd",
+      "parent_span_id": "97836d26-5559-4614-b5e3-145aa00cd28c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "152",
-      "span_id": "db3d5c47-ca76-4f02-bdbf-6275303f672d",
+      "span_id": "8adc1fbb-3e2f-41db-9e8f-c25d01f7f2c8",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "f5f338f3-d0c5-4ed9-9718-599d07ac8109",
+  "run_id": "67f1a8f7-0da8-4150-9565-b44572195b3b",
   "task": {
     "description": "Piaget proposed that children develop knowledge by Options: (A) constructing reality out of their own experiences (B) participating in traditional learning environments (C) responding to physiological changes (D) modeling various cultural influences"
   },

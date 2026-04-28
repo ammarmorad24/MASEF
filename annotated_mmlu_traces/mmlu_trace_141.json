@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.305221Z",
+  "export_time": "2026-04-28T16:38:51.865266Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "141",
-      "span_id": "193a075f-3104-4293-8b68-2a2ea2177c46",
+      "span_id": "45157bc1-5c80-4ee7-820d-6376e78d4253",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "141",
-      "span_id": "a3265846-cd5c-48a1-9cf7-6caf0991bfde",
-      "parent_span_id": "193a075f-3104-4293-8b68-2a2ea2177c46",
+      "span_id": "c4b31cc8-0311-4c20-82ed-535b6b4dbb14",
+      "parent_span_id": "45157bc1-5c80-4ee7-820d-6376e78d4253",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "141",
-      "span_id": "4d2f40b6-f4a3-4cd0-a65b-001c05191a99",
+      "span_id": "c6a3d47a-7e43-4ed4-a3e7-1db0d53dd343",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "141",
-      "span_id": "a8f6e662-b3f6-4c1b-b199-c8ad2bf77897",
-      "parent_span_id": "4d2f40b6-f4a3-4cd0-a65b-001c05191a99",
+      "span_id": "8ccdbff4-22f7-440a-ae77-5f9a3faa62ee",
+      "parent_span_id": "c6a3d47a-7e43-4ed4-a3e7-1db0d53dd343",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "141",
-      "span_id": "e1a51397-473d-4b66-a4bd-37b8125e3e0b",
+      "span_id": "64f97624-75f1-4e73-a219-18d44f0d9711",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "141",
-      "span_id": "9a8404a5-c104-4001-8757-46e8a83976af",
-      "parent_span_id": "e1a51397-473d-4b66-a4bd-37b8125e3e0b",
+      "span_id": "d6d2b218-67c5-4f50-8e9b-1f426fff5bc4",
+      "parent_span_id": "64f97624-75f1-4e73-a219-18d44f0d9711",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "141",
-      "span_id": "5e06a7f2-db81-45f0-ac74-f50565b08b22",
+      "span_id": "843199a2-6f73-4722-b456-ea632522fc2a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "141",
-      "span_id": "23cbe2db-e3fb-4656-99b2-a644f60ea8ed",
-      "parent_span_id": "5e06a7f2-db81-45f0-ac74-f50565b08b22",
+      "span_id": "3d9c6594-0f59-4ce5-9296-f04f7178bb1d",
+      "parent_span_id": "843199a2-6f73-4722-b456-ea632522fc2a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "141",
-      "span_id": "bc9bc791-3d91-4345-bd97-3e2c8c9b51fb",
-      "parent_span_id": "5e06a7f2-db81-45f0-ac74-f50565b08b22",
+      "span_id": "8144087c-1840-4592-a039-a0bec5e23958",
+      "parent_span_id": "843199a2-6f73-4722-b456-ea632522fc2a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "141",
-      "span_id": "76d70bc0-2d95-452b-ade2-ae734d9cf142",
+      "span_id": "31ad5749-9a98-4259-83fa-fd61c9fee299",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "141",
-      "span_id": "bc02cd11-f7a4-49f3-9e31-a97236e565a0",
-      "parent_span_id": "76d70bc0-2d95-452b-ade2-ae734d9cf142",
+      "span_id": "57b56a5d-8336-445d-81ae-461dcd12fc59",
+      "parent_span_id": "31ad5749-9a98-4259-83fa-fd61c9fee299",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "141",
-      "span_id": "6440804f-da32-42a2-a910-661b438f1fea",
-      "parent_span_id": "76d70bc0-2d95-452b-ade2-ae734d9cf142",
+      "span_id": "dfbea949-b977-49ee-b1dd-cd517dd57d85",
+      "parent_span_id": "31ad5749-9a98-4259-83fa-fd61c9fee299",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "141",
-      "span_id": "e054a6db-df1b-4ac9-838b-4e58b44c63ed",
+      "span_id": "934004c4-0fd1-4454-9bb0-42bfdb74e879",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "141",
-      "span_id": "c5f7fac2-f1f1-4d72-ab88-10955eb74fbc",
-      "parent_span_id": "e054a6db-df1b-4ac9-838b-4e58b44c63ed",
+      "span_id": "c87fccfd-68d3-46f1-b5fb-427d8060fb00",
+      "parent_span_id": "934004c4-0fd1-4454-9bb0-42bfdb74e879",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "141",
-      "span_id": "c3f6943f-0c00-4ba1-945a-2967e3132929",
+      "span_id": "d68a5549-fee0-48ae-9560-ef751c739a52",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "45cd37cf-ed6d-4a5e-afb0-02a038bb5245",
+  "run_id": "6ddf1896-2626-4700-9d8b-142813be450f",
   "task": {
     "description": "CONTINGENCY CONTRACTING refers to establishing a formal, written contract that specifies target behaviors and the reinforcers and contractors. Which element out of the following ones is not one of an effective contract? Options: (A) informative about treatment strategies and expected outcomes (B) behaviors are capable of being monitored (C) elicits participation form client (D) only minimum participation from client is required"
   },

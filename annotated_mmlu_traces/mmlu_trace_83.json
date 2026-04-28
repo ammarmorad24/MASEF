@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.895814Z",
+  "export_time": "2026-04-28T16:38:50.938698Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "83",
-      "span_id": "21cdf12e-a0c7-47e5-b135-5933f49e468e",
+      "span_id": "1594a615-8ca6-4d35-8aba-6e848bc56dda",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "83",
-      "span_id": "577c0d5e-fa76-4bc3-82ae-a7afb8d7c88b",
-      "parent_span_id": "21cdf12e-a0c7-47e5-b135-5933f49e468e",
+      "span_id": "77880297-6758-43b9-bd40-0c48d6c370eb",
+      "parent_span_id": "1594a615-8ca6-4d35-8aba-6e848bc56dda",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "83",
-      "span_id": "de40d4fb-2b06-4e7c-a76b-01375c633e40",
+      "span_id": "442fadc1-0806-4ede-a4ec-89d10708c0c4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "83",
-      "span_id": "ef157594-3208-4592-a829-766a589b09a4",
-      "parent_span_id": "de40d4fb-2b06-4e7c-a76b-01375c633e40",
+      "span_id": "dafa4cca-94d3-44b6-b413-d9011ff8aa10",
+      "parent_span_id": "442fadc1-0806-4ede-a4ec-89d10708c0c4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "83",
-      "span_id": "0e857486-6df7-46b7-a689-31d247bb5654",
+      "span_id": "1c18c836-a205-47f5-8c20-59c256f7d620",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "83",
-      "span_id": "224a9c14-7f68-4f40-97ee-71c3d74b38f8",
-      "parent_span_id": "0e857486-6df7-46b7-a689-31d247bb5654",
+      "span_id": "6d51939b-6355-44d9-926d-67a10d15999d",
+      "parent_span_id": "1c18c836-a205-47f5-8c20-59c256f7d620",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "83",
-      "span_id": "2501396f-9ef0-4299-ba7f-85e288b966d5",
+      "span_id": "27801873-c857-4a7e-a6ea-f1ce3aa054e4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "83",
-      "span_id": "d5bdb9e1-770e-49cf-a811-2dc429d3478e",
-      "parent_span_id": "2501396f-9ef0-4299-ba7f-85e288b966d5",
+      "span_id": "b8952b0a-f5a2-46ac-8a42-561161c599dd",
+      "parent_span_id": "27801873-c857-4a7e-a6ea-f1ce3aa054e4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "83",
-      "span_id": "f479dd41-51bc-4d2b-bd13-1ae1654ca6af",
+      "span_id": "583b8e1e-f7b4-49f2-b265-266d57562c8c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "83",
-      "span_id": "a1f76bcf-b00c-4cd7-88b1-48c877c1252e",
-      "parent_span_id": "f479dd41-51bc-4d2b-bd13-1ae1654ca6af",
+      "span_id": "99839a43-4915-496f-9a29-f7e85b9f371d",
+      "parent_span_id": "583b8e1e-f7b4-49f2-b265-266d57562c8c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "83",
-      "span_id": "4de47ab1-937b-4995-8478-0f6ec6300a9b",
-      "parent_span_id": "f479dd41-51bc-4d2b-bd13-1ae1654ca6af",
+      "span_id": "f190afbd-3ac9-4505-bab6-0f7b8a341ddc",
+      "parent_span_id": "583b8e1e-f7b4-49f2-b265-266d57562c8c",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "83",
-      "span_id": "997633cc-f847-4a73-8f65-1ff6d4b9d432",
+      "span_id": "01c19800-2097-4b28-ac7a-eddf4c3ddb7e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "83",
-      "span_id": "6c466167-1b5c-4e4d-83e9-de0d5371a06e",
-      "parent_span_id": "997633cc-f847-4a73-8f65-1ff6d4b9d432",
+      "span_id": "dd93fd74-e876-40d5-90b5-bd4bc98af0fe",
+      "parent_span_id": "01c19800-2097-4b28-ac7a-eddf4c3ddb7e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "83",
-      "span_id": "f3f4c31a-f77e-4a48-b43b-c43b19f69c80",
-      "parent_span_id": "997633cc-f847-4a73-8f65-1ff6d4b9d432",
+      "span_id": "c1a42759-4c43-4d14-b781-9358e0a11cca",
+      "parent_span_id": "01c19800-2097-4b28-ac7a-eddf4c3ddb7e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "83",
-      "span_id": "67a940a1-7532-4219-af09-ba9e439890f9",
+      "span_id": "7ba132ab-f5cf-4335-a9a0-c7be00db1882",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "83",
-      "span_id": "f5237556-f2ae-408d-aaa4-9f84bba8f990",
-      "parent_span_id": "67a940a1-7532-4219-af09-ba9e439890f9",
+      "span_id": "f51ae55d-63ab-42d0-b6da-c69275c2ac4d",
+      "parent_span_id": "7ba132ab-f5cf-4335-a9a0-c7be00db1882",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "83",
-      "span_id": "f2e3324a-8ef5-4fa7-b424-3bab48448833",
+      "span_id": "916c24e3-14ca-4b9b-a232-3ed6902c4b3c",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "48792cee-be10-493f-8533-8f8c22b50403",
+  "run_id": "a014694b-e9f2-401b-a3e4-49e7a93276ca",
   "task": {
     "description": "A major difference between programmed and unprogrammed theories of senescence is that programmed theories Options: (A) Attribute senescence only to environmental factors (B) Are far too difficulty to test (C) Claim that senescence follows a predetermined plan (D) Rely too heavily on computer models"
   },

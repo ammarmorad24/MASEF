@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.330235Z",
+  "export_time": "2026-04-28T16:38:51.909774Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "144",
-      "span_id": "725b4764-6a24-4932-ae5d-aab8d47a48a2",
+      "span_id": "1d816c35-a325-4fff-8323-4f5332249458",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "144",
-      "span_id": "3e4cb404-ac6f-494f-abe0-1940bb79bcc3",
-      "parent_span_id": "725b4764-6a24-4932-ae5d-aab8d47a48a2",
+      "span_id": "1c822986-09cf-489c-956f-75d3e4f88493",
+      "parent_span_id": "1d816c35-a325-4fff-8323-4f5332249458",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "144",
-      "span_id": "21814415-b929-4130-8241-4dc17b269485",
+      "span_id": "109d1acc-ccd8-4948-b77c-2310bb1e1edc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "144",
-      "span_id": "24ec9abd-7c15-4db7-a659-ca7b1cb91311",
-      "parent_span_id": "21814415-b929-4130-8241-4dc17b269485",
+      "span_id": "f957658c-fe29-4eeb-b0c6-1809ebf06c90",
+      "parent_span_id": "109d1acc-ccd8-4948-b77c-2310bb1e1edc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "144",
-      "span_id": "39e7c4fb-8fce-4078-9540-629ee70ba5a1",
+      "span_id": "ed0a8f8e-dc61-4b9a-83e4-50b827a70b4f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "144",
-      "span_id": "98df0743-fe8a-4709-b990-10fc3be2bb42",
-      "parent_span_id": "39e7c4fb-8fce-4078-9540-629ee70ba5a1",
+      "span_id": "d2369d4d-01cf-4e31-aae6-1b5fd3a57a9d",
+      "parent_span_id": "ed0a8f8e-dc61-4b9a-83e4-50b827a70b4f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "144",
-      "span_id": "c9f51013-9692-4f4e-91d7-1f054616b6ea",
+      "span_id": "8c611d5f-05dc-4df9-9bd2-1bbf0a100aeb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "144",
-      "span_id": "f7ea4ec8-45b7-4b7e-9a56-0e94536de596",
-      "parent_span_id": "c9f51013-9692-4f4e-91d7-1f054616b6ea",
+      "span_id": "a4b86b14-becc-422c-aaa3-5ba6a5f237c4",
+      "parent_span_id": "8c611d5f-05dc-4df9-9bd2-1bbf0a100aeb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "144",
-      "span_id": "af659264-233e-4b28-a25d-adc4a4ff47c2",
-      "parent_span_id": "c9f51013-9692-4f4e-91d7-1f054616b6ea",
+      "span_id": "0c387ff7-0773-43b6-96a1-222b14a45668",
+      "parent_span_id": "8c611d5f-05dc-4df9-9bd2-1bbf0a100aeb",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "144",
-      "span_id": "6806f0e6-3790-4e0f-a740-ca48c4e04454",
+      "span_id": "dd745ee2-765d-4e12-8673-aa36f5a3e857",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "144",
-      "span_id": "d1533d8f-a357-4e0d-be86-53aa12f1f98d",
-      "parent_span_id": "6806f0e6-3790-4e0f-a740-ca48c4e04454",
+      "span_id": "036517bc-78f8-4d3b-b047-c905116b197d",
+      "parent_span_id": "dd745ee2-765d-4e12-8673-aa36f5a3e857",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "144",
-      "span_id": "843e907e-b2df-48ed-b885-e6a44848eb5e",
-      "parent_span_id": "6806f0e6-3790-4e0f-a740-ca48c4e04454",
+      "span_id": "102020ae-42b8-4390-8bca-959d263208d1",
+      "parent_span_id": "dd745ee2-765d-4e12-8673-aa36f5a3e857",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "144",
-      "span_id": "a6551083-00af-49c3-8339-87f93ac15dd4",
+      "span_id": "1392ca71-827c-4d10-962b-abd3d39280ca",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "144",
-      "span_id": "1984e288-264a-4701-856b-4665d04536ad",
-      "parent_span_id": "a6551083-00af-49c3-8339-87f93ac15dd4",
+      "span_id": "61cc8b3e-76ec-4b2f-b379-7311ea6a3e84",
+      "parent_span_id": "1392ca71-827c-4d10-962b-abd3d39280ca",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "144",
-      "span_id": "df741970-01da-40bd-8e83-14f61722dd17",
+      "span_id": "056683d9-9372-4711-b0b9-066029af32ad",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "d0d46ad1-33ad-4d74-aa13-e22a5cd8c777",
+  "run_id": "f397ef74-6884-4e19-a26c-79c75095d674",
   "task": {
     "description": "An elementary school student is able to follow fast and slow songs by playing appropriate rhythm patterns on the drum. Which of the following attributes of music does the student understand? Options: (A) Dynamics (B) Pitch (C) Tempo (D) Harmony"
   },

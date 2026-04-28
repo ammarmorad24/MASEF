@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.554294Z",
+  "export_time": "2026-04-28T16:38:49.604141Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "21",
-      "span_id": "c52a1840-51c8-48b0-ae58-688e5be444f2",
+      "span_id": "3b3204c4-5214-4eb3-a0f0-2ee0264ba916",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "21",
-      "span_id": "181a6462-4a2d-4e7c-8712-cfb8826ff6cc",
-      "parent_span_id": "c52a1840-51c8-48b0-ae58-688e5be444f2",
+      "span_id": "313e6dfd-bd7d-45b2-9ca5-ed5fb28416e2",
+      "parent_span_id": "3b3204c4-5214-4eb3-a0f0-2ee0264ba916",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "21",
-      "span_id": "92528927-0a0d-4284-a927-534e0655b438",
+      "span_id": "eff212e2-1ba0-475c-8c4e-e2e315eb8cdb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "21",
-      "span_id": "b5301d4e-11de-4d2d-a207-3e92b6cb81a1",
-      "parent_span_id": "92528927-0a0d-4284-a927-534e0655b438",
+      "span_id": "818c040b-8842-4dc3-8300-a854b69699a5",
+      "parent_span_id": "eff212e2-1ba0-475c-8c4e-e2e315eb8cdb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "21",
-      "span_id": "8c1b3b80-f16a-4436-bd66-7f0637889a97",
+      "span_id": "d1bee369-9938-4f84-974a-9be752286e25",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "21",
-      "span_id": "55f2f9f3-d7ad-49cf-a7d2-30428a904208",
-      "parent_span_id": "8c1b3b80-f16a-4436-bd66-7f0637889a97",
+      "span_id": "f2baaa3e-f824-460a-97de-9ee5aec78279",
+      "parent_span_id": "d1bee369-9938-4f84-974a-9be752286e25",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "21",
-      "span_id": "a7f12ba9-70ec-43f7-9263-2a6bf9de6b2f",
+      "span_id": "70f4f94d-526a-45ae-adbb-66f526f38ca4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "21",
-      "span_id": "30ced8a7-e193-43f5-b54d-7c1ae3175f99",
-      "parent_span_id": "a7f12ba9-70ec-43f7-9263-2a6bf9de6b2f",
+      "span_id": "bc416fc3-513a-4e17-9fb5-6dc10f8b0f23",
+      "parent_span_id": "70f4f94d-526a-45ae-adbb-66f526f38ca4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "21",
-      "span_id": "ee7073cf-a01b-4881-ba98-59d24621d3fe",
+      "span_id": "2f305933-974e-47b8-9c30-75cb6ff753dc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "21",
-      "span_id": "76d6c835-7be0-431b-bbe9-f697a6920dc9",
-      "parent_span_id": "ee7073cf-a01b-4881-ba98-59d24621d3fe",
+      "span_id": "465e8f39-1423-42be-8b5a-bd45da032368",
+      "parent_span_id": "2f305933-974e-47b8-9c30-75cb6ff753dc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "21",
-      "span_id": "485b1a4d-f405-4d86-98ec-5bc3ac403b27",
-      "parent_span_id": "ee7073cf-a01b-4881-ba98-59d24621d3fe",
+      "span_id": "392cdc6a-3eaa-4d17-96e5-6c60288a6f55",
+      "parent_span_id": "2f305933-974e-47b8-9c30-75cb6ff753dc",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "21",
-      "span_id": "124f4e07-4b95-4e75-8c37-c276218d4e84",
+      "span_id": "0cbda9dc-b3e3-42f2-9acd-ff286ea8ea71",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "21",
-      "span_id": "8a5dadf5-4d88-41ab-a22f-12d8385bf0d1",
-      "parent_span_id": "124f4e07-4b95-4e75-8c37-c276218d4e84",
+      "span_id": "955a7da9-3700-4a17-b8e4-e09ce220ea46",
+      "parent_span_id": "0cbda9dc-b3e3-42f2-9acd-ff286ea8ea71",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "21",
-      "span_id": "d3208412-4daf-4307-a181-20cd135644a3",
-      "parent_span_id": "124f4e07-4b95-4e75-8c37-c276218d4e84",
+      "span_id": "cb518569-a271-485f-971b-954ba4f09e94",
+      "parent_span_id": "0cbda9dc-b3e3-42f2-9acd-ff286ea8ea71",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "21",
-      "span_id": "bd1ffcc1-0b3d-47e7-a1da-7b32f439bc0a",
+      "span_id": "7473cba5-5c3a-4ea4-8c91-eaed43fba111",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "21",
-      "span_id": "5a767c4d-94d8-463d-9d16-f014e54b2c14",
-      "parent_span_id": "bd1ffcc1-0b3d-47e7-a1da-7b32f439bc0a",
+      "span_id": "91c6907a-f475-4931-bbaa-0933aaa5134d",
+      "parent_span_id": "7473cba5-5c3a-4ea4-8c91-eaed43fba111",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "21",
-      "span_id": "80ce70de-7558-42d0-91a3-9017e1b47225",
+      "span_id": "17a1bc43-21ff-4496-8792-b4eacc2053c0",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "5c5866d2-cf1a-4f54-822f-af0a78272d13",
+  "run_id": "1563b8b0-6d82-4eb4-8ab2-4f7fe1b6f796",
   "task": {
     "description": "This question refers to the following information.\nWe have, by this perpetual and irrevocable edict, established and proclaimed:\n\"First, that the recollection of everything done be one party or the other \u2026 during all the preceding period of troubles, remain obliterated and forgotten, as if no such things had ever happened. \u2026\n\"We ordain that the Catholic Apostolic and Roman religion shall be restored and reestablished in all places and localities of this our kingdom and countries subject to our sway, where the exercise of the same has been interrupted, in order that it may be peaceably and freely exercised, without any trouble or hindrance. \u2026\n\"And in order to leave no occasion for troubles or differences between our subjects, we have permitted, and herewith permit, those of the said religion called Reformed to live and abide in all the cities and places of this our kingdom and countries of our sway, and without being annoyed, molested, or compelled to do anything in the matter of religion contrary to their consciences. \u2026\"\nHenry IV of France, The Edict of Nantes, 1598\nFrom the passage, one may infer that Options: (A) Henry IV was a Catholic (B) Henry IV was a Protestant (C) prior to 1598, France had been free of religious conflict (D) prior to 1598, France was stricken with religious conflict"
   },

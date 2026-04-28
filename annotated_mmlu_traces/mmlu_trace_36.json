@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.616837Z",
+  "export_time": "2026-04-28T16:38:49.826978Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "36",
-      "span_id": "3e89a7a6-81f6-482e-affe-d635a50ba7eb",
+      "span_id": "f5799a8e-a01e-4b6f-a2a8-8ae93b726b29",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "36",
-      "span_id": "6511285f-0743-43d9-b82f-b5c730ba0bdc",
-      "parent_span_id": "3e89a7a6-81f6-482e-affe-d635a50ba7eb",
+      "span_id": "fa9975f2-801c-411e-acfc-bf6011352ba1",
+      "parent_span_id": "f5799a8e-a01e-4b6f-a2a8-8ae93b726b29",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "36",
-      "span_id": "934b85cd-450e-46c0-92b5-5a609b1873e9",
+      "span_id": "49a4d9a5-b01e-4f95-9386-ae2ecc267a1c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "36",
-      "span_id": "459b493e-b437-46dc-a4b5-4dfa1e52b172",
-      "parent_span_id": "934b85cd-450e-46c0-92b5-5a609b1873e9",
+      "span_id": "09705962-7b63-4e66-9622-16db2ac3325b",
+      "parent_span_id": "49a4d9a5-b01e-4f95-9386-ae2ecc267a1c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "36",
-      "span_id": "21740ef4-b83b-4f2e-b15f-8c43eb741d92",
+      "span_id": "93492bd7-d7bc-4278-a00b-d7f9ec7b6817",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "36",
-      "span_id": "1213c1e3-3802-4ce5-a143-ab8820b299f2",
-      "parent_span_id": "21740ef4-b83b-4f2e-b15f-8c43eb741d92",
+      "span_id": "66ccd724-ac8c-49db-a50a-b56bdb87980d",
+      "parent_span_id": "93492bd7-d7bc-4278-a00b-d7f9ec7b6817",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "36",
-      "span_id": "a42557f2-eb1a-45fa-83c4-b74c6db576a6",
+      "span_id": "facd1cba-7e03-450b-b08c-4213488ccf94",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "36",
-      "span_id": "f745d4e9-3afe-4af6-8b6d-11f3a8c5fb7a",
-      "parent_span_id": "a42557f2-eb1a-45fa-83c4-b74c6db576a6",
+      "span_id": "04da837e-856d-4b4e-8aff-7b0be4cc7b2f",
+      "parent_span_id": "facd1cba-7e03-450b-b08c-4213488ccf94",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "36",
-      "span_id": "d2abca26-7e98-4ebd-a291-77c3bd3f1906",
-      "parent_span_id": "a42557f2-eb1a-45fa-83c4-b74c6db576a6",
+      "span_id": "7f747460-dc64-4170-aaf8-f9d849b2bfd3",
+      "parent_span_id": "facd1cba-7e03-450b-b08c-4213488ccf94",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "36",
-      "span_id": "4c186f14-5a8d-49a2-9ce8-1a0f7bcf4968",
+      "span_id": "fbe4d337-d202-412d-9e23-10e72cd3ec62",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "36",
-      "span_id": "682bc78c-3d09-4f34-b35c-9dae37305ac0",
-      "parent_span_id": "4c186f14-5a8d-49a2-9ce8-1a0f7bcf4968",
+      "span_id": "3a063b40-c170-45a8-8d5e-9936ac292a5b",
+      "parent_span_id": "fbe4d337-d202-412d-9e23-10e72cd3ec62",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "36",
-      "span_id": "aa4287c8-b4b1-4bf5-80b1-f2bcaf3fd817",
-      "parent_span_id": "4c186f14-5a8d-49a2-9ce8-1a0f7bcf4968",
+      "span_id": "bd447e9e-9bd0-4106-b21b-91769c3410cf",
+      "parent_span_id": "fbe4d337-d202-412d-9e23-10e72cd3ec62",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "36",
-      "span_id": "2da8089a-37b3-4c8c-8fca-aede8efac551",
+      "span_id": "60acf067-e019-4b57-9c48-1629e2c59acc",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "36",
-      "span_id": "f25ee3a1-3f9d-4b8d-a34d-df7814361dc2",
-      "parent_span_id": "2da8089a-37b3-4c8c-8fca-aede8efac551",
+      "span_id": "599febec-4661-45e7-9b2e-de55e6b8fa1d",
+      "parent_span_id": "60acf067-e019-4b57-9c48-1629e2c59acc",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "36",
-      "span_id": "7a504702-a91b-4716-915f-a36af09e2c92",
+      "span_id": "18a31beb-58c5-4179-816c-5d48d8e3ccfc",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "8f00b4d2-adb3-4e71-92fb-63d329ef0ab9",
+  "run_id": "1c8dce57-f3b5-4bac-8f78-2a82d7f6d5db",
   "task": {
     "description": "Federal judges are subject to which of the following disciplinary actions? Options: (A) Impeachment, conviction, and removal from office by Congress (B) Removal from office by the appointing president (C) Removal from office by the president-elect (D) Recall elections by citizens residing in the district over which the judge has jurisdiction"
   },

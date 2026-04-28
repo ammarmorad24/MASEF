@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.473071Z",
+  "export_time": "2026-04-28T16:38:49.292327Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "3",
-      "span_id": "d8bb8bc7-ac12-403e-b2ae-13eafe49ba78",
+      "span_id": "b729f810-381c-4a1d-bba5-c8137652e9ff",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "3",
-      "span_id": "0311dba9-86d3-4017-a23c-3f6c6377b8ef",
-      "parent_span_id": "d8bb8bc7-ac12-403e-b2ae-13eafe49ba78",
+      "span_id": "de804647-13d5-49b8-9eb2-88292398c3d1",
+      "parent_span_id": "b729f810-381c-4a1d-bba5-c8137652e9ff",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "3",
-      "span_id": "555fc130-4366-4827-83fd-f386da7ccadd",
+      "span_id": "46eae50e-5d65-40da-b373-ff4027637308",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "3",
-      "span_id": "81307aa2-713e-49f2-9985-66c068aa8954",
-      "parent_span_id": "555fc130-4366-4827-83fd-f386da7ccadd",
+      "span_id": "d97dc8da-897b-4e59-88dd-0c6b0670d00a",
+      "parent_span_id": "46eae50e-5d65-40da-b373-ff4027637308",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "3",
-      "span_id": "f6533f0b-e9d0-4105-a480-5e41bc59f0db",
+      "span_id": "a3961f77-b265-461e-8c5c-621b88fc5ebf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "3",
-      "span_id": "0987d6ce-2f50-4d37-9382-591ced1b0701",
-      "parent_span_id": "f6533f0b-e9d0-4105-a480-5e41bc59f0db",
+      "span_id": "0aee6cee-fe04-4a36-b475-9cfba89f29bf",
+      "parent_span_id": "a3961f77-b265-461e-8c5c-621b88fc5ebf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "3",
-      "span_id": "a00ba724-597f-42f5-b544-144c39c62abe",
+      "span_id": "400ba1d8-86c1-430b-8c03-d91bf843aa55",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "3",
-      "span_id": "3e498c28-c499-44ee-b7ec-246e59155ef6",
-      "parent_span_id": "a00ba724-597f-42f5-b544-144c39c62abe",
+      "span_id": "9e7af1fb-6120-40f4-980d-3a570f26b8e6",
+      "parent_span_id": "400ba1d8-86c1-430b-8c03-d91bf843aa55",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "3",
-      "span_id": "d06b5c11-c354-470c-aaab-04a0f122309f",
-      "parent_span_id": "a00ba724-597f-42f5-b544-144c39c62abe",
+      "span_id": "ad1d4201-2fbf-45f2-9c49-1a23da0883bd",
+      "parent_span_id": "400ba1d8-86c1-430b-8c03-d91bf843aa55",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "3",
-      "span_id": "cf85c030-719e-460b-9215-3c4f61c64660",
+      "span_id": "cee060f7-aa67-435a-a502-61900db00821",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "3",
-      "span_id": "3fe79a26-0234-498c-8e5f-43aa24261543",
-      "parent_span_id": "cf85c030-719e-460b-9215-3c4f61c64660",
+      "span_id": "d924c0bc-c23d-4970-810e-b7d4d829ea14",
+      "parent_span_id": "cee060f7-aa67-435a-a502-61900db00821",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "3",
-      "span_id": "9ecbe23f-64c7-4dd5-829d-74adbd57930c",
-      "parent_span_id": "cf85c030-719e-460b-9215-3c4f61c64660",
+      "span_id": "943ab426-8e7b-4623-8bdb-ef86b6e326e8",
+      "parent_span_id": "cee060f7-aa67-435a-a502-61900db00821",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "3",
-      "span_id": "5ced92f3-a7a6-43b2-85fc-fb5c7a02c906",
+      "span_id": "07c3cac8-ed07-4a28-9cec-27fa64d61801",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "3",
-      "span_id": "583c4c63-2299-48d6-858d-65f42dc0564a",
-      "parent_span_id": "5ced92f3-a7a6-43b2-85fc-fb5c7a02c906",
+      "span_id": "65c1cad7-67f7-43a4-9fa2-41263ded7690",
+      "parent_span_id": "07c3cac8-ed07-4a28-9cec-27fa64d61801",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "3",
-      "span_id": "7468d675-79f3-4cf2-912f-6bc38eb04ff7",
+      "span_id": "17d9392b-d4c2-4b5c-a5ce-bcbfc871e66a",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "69fa9cc1-8d29-41b7-8782-d7974e39bbda",
+  "run_id": "3a0b230f-a679-4d55-960a-aa53a44771e7",
   "task": {
     "description": "Which of the following neurotransmitters is most explicitly associated with the experience of pleasure? Options: (A) GABA (B) Acetylcholine (C) Serotonin (D) Dopamine"
   },

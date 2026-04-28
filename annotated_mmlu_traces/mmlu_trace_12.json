@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.522467Z",
+  "export_time": "2026-04-28T16:38:49.447923Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "12",
-      "span_id": "81d6d8a4-fd02-4037-9226-0b21bf943ad0",
+      "span_id": "b63db393-fcf4-49ef-a349-6f99b51c926c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "12",
-      "span_id": "e86a8cd0-c6cc-48c4-b76d-39c64af28182",
-      "parent_span_id": "81d6d8a4-fd02-4037-9226-0b21bf943ad0",
+      "span_id": "48be1b08-5d1c-4553-82ba-063cc70f97a4",
+      "parent_span_id": "b63db393-fcf4-49ef-a349-6f99b51c926c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "12",
-      "span_id": "03fd00d8-c9c3-4390-aadf-f308daff9791",
+      "span_id": "bb1380ca-580c-40e8-895a-8b2a3c61d89e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "12",
-      "span_id": "4ae6baac-8c97-4203-8ba5-72ebe812966c",
-      "parent_span_id": "03fd00d8-c9c3-4390-aadf-f308daff9791",
+      "span_id": "26ad7856-2144-4994-883b-01b65037f7e4",
+      "parent_span_id": "bb1380ca-580c-40e8-895a-8b2a3c61d89e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "12",
-      "span_id": "a115d83c-b5bc-4b83-aa25-c621664b6004",
+      "span_id": "cd4bfb85-2f1b-40a5-ace1-d950910f3bef",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "12",
-      "span_id": "6b2ed747-dfa3-4f92-abd2-fbdd3a9e1e2e",
-      "parent_span_id": "a115d83c-b5bc-4b83-aa25-c621664b6004",
+      "span_id": "292b2348-4e80-407b-92c4-bfc60b726213",
+      "parent_span_id": "cd4bfb85-2f1b-40a5-ace1-d950910f3bef",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "12",
-      "span_id": "b22872cc-9238-42e0-bf11-1cbca17642a2",
+      "span_id": "dac331ec-7a0b-4ea0-a054-959d358b96b0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "12",
-      "span_id": "dea05e24-af1e-4df6-a2c8-a84cc25fd558",
-      "parent_span_id": "b22872cc-9238-42e0-bf11-1cbca17642a2",
+      "span_id": "d773b898-52ac-4091-8571-be2d6e983339",
+      "parent_span_id": "dac331ec-7a0b-4ea0-a054-959d358b96b0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "12",
-      "span_id": "1dd9fa87-c908-40c6-b676-174ddfe3571e",
-      "parent_span_id": "b22872cc-9238-42e0-bf11-1cbca17642a2",
+      "span_id": "f5f90267-5ba5-4c3d-9997-30a8a2cf040a",
+      "parent_span_id": "dac331ec-7a0b-4ea0-a054-959d358b96b0",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "12",
-      "span_id": "3e2f9ef1-2e85-4c0e-986b-ee29795bac1e",
+      "span_id": "09d62f69-0bc9-459d-9bfa-f086efe501d0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "12",
-      "span_id": "103517ed-4fef-4c49-b604-605c34209fe1",
-      "parent_span_id": "3e2f9ef1-2e85-4c0e-986b-ee29795bac1e",
+      "span_id": "38b9c025-838d-407b-b1ac-2213eafe13b7",
+      "parent_span_id": "09d62f69-0bc9-459d-9bfa-f086efe501d0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "12",
-      "span_id": "7dfe064e-eaf4-4fef-872c-451252274cd2",
-      "parent_span_id": "3e2f9ef1-2e85-4c0e-986b-ee29795bac1e",
+      "span_id": "b0f352ad-a074-44b2-a89f-cbbe22f3d6c0",
+      "parent_span_id": "09d62f69-0bc9-459d-9bfa-f086efe501d0",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "12",
-      "span_id": "76cee53f-ea83-4bf9-beba-633a0121e2aa",
+      "span_id": "79c13288-fc3e-4af2-b606-846697794920",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "12",
-      "span_id": "ad78459a-234a-4bd1-acd2-ef82679610b9",
-      "parent_span_id": "76cee53f-ea83-4bf9-beba-633a0121e2aa",
+      "span_id": "26c70ca9-e381-4ebf-9245-cf6c9d562c44",
+      "parent_span_id": "79c13288-fc3e-4af2-b606-846697794920",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "12",
-      "span_id": "dfb684ef-c032-490b-a471-a0c73e011bcb",
+      "span_id": "f1d77fb2-2993-4ed3-8bfc-efe6843a6b03",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "f3c05b7f-493e-4b07-afa8-d2d85120d4c6",
+  "run_id": "e82d1fbe-143c-4f1a-8c97-42b8377e4db6",
   "task": {
     "description": "During a Developmental Research, the variables are assessed as a function of time. How does the cross-sectional design works? Options: (A) some people are studied over a long period of time (B) different group divided by age are assessed at the same time (C) combines longitudinal and cross-sequential design (D) representative samples of different ages are assessed multiple times"
   },

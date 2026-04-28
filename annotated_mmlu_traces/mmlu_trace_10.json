@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.502270Z",
+  "export_time": "2026-04-28T16:38:49.396151Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "10",
-      "span_id": "fb219289-5145-4108-b7c5-e15feb584762",
+      "span_id": "9ff89fbc-53d8-4b6e-ad8f-3d65d949e502",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "10",
-      "span_id": "988f6b8c-feac-468e-aae4-458a0407a83c",
-      "parent_span_id": "fb219289-5145-4108-b7c5-e15feb584762",
+      "span_id": "7cc342eb-cc65-46b7-95b8-95e6a5074027",
+      "parent_span_id": "9ff89fbc-53d8-4b6e-ad8f-3d65d949e502",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "10",
-      "span_id": "f5c13625-659a-42c7-87b8-f5cfbf4c3d2b",
+      "span_id": "11da4e1c-56c1-423b-a683-2fd4b475f161",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "10",
-      "span_id": "4ca349d8-159c-4f46-a43a-4caa247da80f",
-      "parent_span_id": "f5c13625-659a-42c7-87b8-f5cfbf4c3d2b",
+      "span_id": "c238155e-3a50-4c43-82ae-56ca2f31a331",
+      "parent_span_id": "11da4e1c-56c1-423b-a683-2fd4b475f161",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "10",
-      "span_id": "c1ce2005-9458-40f1-8e6c-c739b1a6449f",
+      "span_id": "20a44bbf-2e0c-4a38-aa95-fa75f9e83db1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "10",
-      "span_id": "013676df-a7ac-4531-86f6-a222620c59af",
-      "parent_span_id": "c1ce2005-9458-40f1-8e6c-c739b1a6449f",
+      "span_id": "f5599137-ee77-48b7-9408-896016821340",
+      "parent_span_id": "20a44bbf-2e0c-4a38-aa95-fa75f9e83db1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "10",
-      "span_id": "e0e24870-aa42-4cca-b23a-b2d803a7c2b5",
+      "span_id": "d4bd27b8-2a22-456a-af36-a12b8fb84b84",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "10",
-      "span_id": "11d893cf-b898-4755-a275-3a7ae7fbe70a",
-      "parent_span_id": "e0e24870-aa42-4cca-b23a-b2d803a7c2b5",
+      "span_id": "f2ce48f3-52ac-4b7c-8468-7ab01b896356",
+      "parent_span_id": "d4bd27b8-2a22-456a-af36-a12b8fb84b84",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "10",
-      "span_id": "25627b76-0c28-4d5f-8b83-867080ec7cda",
+      "span_id": "fe580787-4411-434b-bd7f-b1c1ea75839d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "10",
-      "span_id": "3b1b614f-254f-417b-a28f-7871cd658c18",
-      "parent_span_id": "25627b76-0c28-4d5f-8b83-867080ec7cda",
+      "span_id": "4a7d3a89-9702-44c6-a8d9-2fca6aabf045",
+      "parent_span_id": "fe580787-4411-434b-bd7f-b1c1ea75839d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "10",
-      "span_id": "05112caa-1905-4318-8dac-2b5b2b5a27a7",
-      "parent_span_id": "25627b76-0c28-4d5f-8b83-867080ec7cda",
+      "span_id": "681a98a5-b0dc-4b6c-bf83-6be75fcbdb98",
+      "parent_span_id": "fe580787-4411-434b-bd7f-b1c1ea75839d",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "10",
-      "span_id": "b67d8d94-5d77-4842-8c66-9ab84cfba978",
+      "span_id": "18ab3ace-59cf-4c7f-8b10-32b77507ef98",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "10",
-      "span_id": "eb068a11-474f-495b-8a89-5e3d9894113c",
-      "parent_span_id": "b67d8d94-5d77-4842-8c66-9ab84cfba978",
+      "span_id": "f4d4a3d4-392c-4408-9e50-82c2f9a87a49",
+      "parent_span_id": "18ab3ace-59cf-4c7f-8b10-32b77507ef98",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "10",
-      "span_id": "53e27417-2335-4842-b686-d4a5e40559dd",
-      "parent_span_id": "b67d8d94-5d77-4842-8c66-9ab84cfba978",
+      "span_id": "63194902-956d-4d90-bc9a-5ca12d0c1045",
+      "parent_span_id": "18ab3ace-59cf-4c7f-8b10-32b77507ef98",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "10",
-      "span_id": "7ae22576-5906-4c27-8157-39450e9a698d",
+      "span_id": "bc4e40be-2ce7-432f-8276-6bb3ccb570cf",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "10",
-      "span_id": "b22cc96e-0692-4d10-98ce-e34f60236e02",
-      "parent_span_id": "7ae22576-5906-4c27-8157-39450e9a698d",
+      "span_id": "50b395a6-0269-4a09-ae27-986710983565",
+      "parent_span_id": "bc4e40be-2ce7-432f-8276-6bb3ccb570cf",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "10",
-      "span_id": "e112087a-7a8d-490a-876e-614be10da017",
+      "span_id": "6ce184d7-22d8-48af-a35a-d550a7781531",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "4b9a1a6c-0bab-4767-b99c-dfd05f2230c6",
+  "run_id": "f5fa091f-d184-4968-b792-92906d1af442",
   "task": {
     "description": "While performing interim audit procedures of accounts receivable, numerous unexpected errors are found resulting in a change of risk assessment. Which of the following audit responses would be most appropriate? Options: (A) Move detailed analytical procedures from year-end to interim. (B) Increase the dollar threshold of vouching customer invoices (C) Send negative accounts receivable confirmations instead of positive accounts receivable confirmations (D) Use more experienced audit team members to perform year-end testing"
   },

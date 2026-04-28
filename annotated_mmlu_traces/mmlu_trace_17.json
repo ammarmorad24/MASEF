@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.534092Z",
+  "export_time": "2026-04-28T16:38:49.499205Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "17",
-      "span_id": "69b17f50-b277-4c8e-a839-7759c3a38811",
+      "span_id": "a6646754-b7ba-4c56-9c13-0132a92ed6a6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "17",
-      "span_id": "933a61e7-2adc-4b8b-a8c9-78e212878f77",
-      "parent_span_id": "69b17f50-b277-4c8e-a839-7759c3a38811",
+      "span_id": "287cc5af-898b-4cdb-982d-08c263d0b802",
+      "parent_span_id": "a6646754-b7ba-4c56-9c13-0132a92ed6a6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "17",
-      "span_id": "be288a42-2db3-4690-9365-c0775068e585",
+      "span_id": "cb9aff74-baba-4dd6-83e9-feb59e682e6c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "17",
-      "span_id": "891eb1c2-aa03-418c-b98e-29bfc4d6339c",
-      "parent_span_id": "be288a42-2db3-4690-9365-c0775068e585",
+      "span_id": "d1d7a860-3ff7-4028-b996-26ef58e798c9",
+      "parent_span_id": "cb9aff74-baba-4dd6-83e9-feb59e682e6c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "17",
-      "span_id": "c91c8fcc-c179-4bbe-bc80-3ba93e3144bc",
+      "span_id": "096097d3-1689-4244-8716-05167cf15ef8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "17",
-      "span_id": "b969a423-6606-42a8-98a5-3c508161d011",
-      "parent_span_id": "c91c8fcc-c179-4bbe-bc80-3ba93e3144bc",
+      "span_id": "e549ca01-1790-4e3b-baa3-cbed7fc56abe",
+      "parent_span_id": "096097d3-1689-4244-8716-05167cf15ef8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "17",
-      "span_id": "f8e7febb-8786-468b-b6c5-4313eed3652f",
+      "span_id": "66699b1b-cb62-409a-8fee-c18e237581b0",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "17",
-      "span_id": "f2a19c5c-ae1d-471c-84f0-4cc5cc54a737",
-      "parent_span_id": "f8e7febb-8786-468b-b6c5-4313eed3652f",
+      "span_id": "f08e5d59-5b4c-4a97-bac2-4137467960ce",
+      "parent_span_id": "66699b1b-cb62-409a-8fee-c18e237581b0",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "17",
-      "span_id": "0f73589c-bc93-41e5-b6be-7cd68ede6618",
-      "parent_span_id": "f8e7febb-8786-468b-b6c5-4313eed3652f",
+      "span_id": "3dd2d087-cf8e-4acd-86f4-666d4bc50634",
+      "parent_span_id": "66699b1b-cb62-409a-8fee-c18e237581b0",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "17",
-      "span_id": "87fb2ede-4a13-4d7c-bd2f-abbd65800492",
+      "span_id": "e4f62efc-ebea-45a1-b47f-29a7874658d4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "17",
-      "span_id": "558e22d7-bd96-4009-8fc7-048c7ff5a801",
-      "parent_span_id": "87fb2ede-4a13-4d7c-bd2f-abbd65800492",
+      "span_id": "5c64ff90-a32f-452a-9eea-19397f38fb5a",
+      "parent_span_id": "e4f62efc-ebea-45a1-b47f-29a7874658d4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "17",
-      "span_id": "acc741ff-373d-4d4d-ab3e-be55187e5bd5",
-      "parent_span_id": "87fb2ede-4a13-4d7c-bd2f-abbd65800492",
+      "span_id": "656a5b5a-530b-4d44-8b15-fb906a0ed975",
+      "parent_span_id": "e4f62efc-ebea-45a1-b47f-29a7874658d4",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "17",
-      "span_id": "66e21bfb-84c7-4a1d-88ca-4759d50d46d0",
+      "span_id": "0bb26288-5756-490d-86f1-2b7e4fbcd248",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "17",
-      "span_id": "e7cbd4a4-769c-4efd-a2ad-98e7a5fa924d",
-      "parent_span_id": "66e21bfb-84c7-4a1d-88ca-4759d50d46d0",
+      "span_id": "e1cdb181-344e-46c7-9596-85f77fd15dd1",
+      "parent_span_id": "0bb26288-5756-490d-86f1-2b7e4fbcd248",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "17",
-      "span_id": "1b77b317-af8d-478c-886f-55a0be9c493c",
+      "span_id": "212cb5a2-fc05-4fbd-b5cd-7165139ab0b4",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "C",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "0d6a1b5a-4d66-4379-9f45-b7b17ea07947",
+  "run_id": "6f9ebe2b-742a-4644-a9c8-e9ae145351a8",
   "task": {
     "description": "A form of marketing communications that uses the Internet for the purpose of advertising, aiming to increase website traffic and/or encourage product trial, purchase, and repeat purchase activity is called: Options: (A) Search marketing. (B) E-mail marketing. (C) Internet advertising. (D) Social web marketing."
   },

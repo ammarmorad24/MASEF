@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:28.045071Z",
+  "export_time": "2026-04-28T16:38:51.248448Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "107",
-      "span_id": "06d5d99f-86bf-4798-921c-83d7ba39c68b",
+      "span_id": "948afac8-4f7d-42ea-a72d-e80f66bb4ac8",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "107",
-      "span_id": "4765afa6-9782-4d25-a927-56dbf125c2ad",
-      "parent_span_id": "06d5d99f-86bf-4798-921c-83d7ba39c68b",
+      "span_id": "d41ca931-a21c-4cc7-8afd-872dc9a9461c",
+      "parent_span_id": "948afac8-4f7d-42ea-a72d-e80f66bb4ac8",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "107",
-      "span_id": "da363eae-323c-4619-b8e4-ccb20554faa5",
+      "span_id": "773e9fce-ded0-4340-8083-b867dc225bbb",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "107",
-      "span_id": "10e3e74a-e831-47b4-a222-ec80cde25ff6",
-      "parent_span_id": "da363eae-323c-4619-b8e4-ccb20554faa5",
+      "span_id": "a83fab40-8dfc-4577-b657-7854b8a539e7",
+      "parent_span_id": "773e9fce-ded0-4340-8083-b867dc225bbb",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "107",
-      "span_id": "bdb40397-dd2b-4e4d-bbbb-f716159d63e4",
+      "span_id": "1b25fa24-2b4c-401c-90e5-f782c6b3491a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "107",
-      "span_id": "f66d70aa-193c-40e8-abcb-a34b587d3690",
-      "parent_span_id": "bdb40397-dd2b-4e4d-bbbb-f716159d63e4",
+      "span_id": "f80f9f0e-02d3-40b6-8637-ebca140ce8a8",
+      "parent_span_id": "1b25fa24-2b4c-401c-90e5-f782c6b3491a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "107",
-      "span_id": "cdb5ef1f-ccf1-48c3-a1cc-0277d1d404c9",
+      "span_id": "baf7a326-0e33-4ee2-ae2c-d18bfd7dc5d3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "107",
-      "span_id": "66bb2e2f-3790-48ff-9d18-9456ee9360b1",
-      "parent_span_id": "cdb5ef1f-ccf1-48c3-a1cc-0277d1d404c9",
+      "span_id": "70c0d693-d082-49ac-80c4-2bdd7383d824",
+      "parent_span_id": "baf7a326-0e33-4ee2-ae2c-d18bfd7dc5d3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "107",
-      "span_id": "5871063b-a955-4b0d-a3d9-36271d11a3f2",
-      "parent_span_id": "cdb5ef1f-ccf1-48c3-a1cc-0277d1d404c9",
+      "span_id": "56d55502-4592-441b-ad6c-a18ce8f5d950",
+      "parent_span_id": "baf7a326-0e33-4ee2-ae2c-d18bfd7dc5d3",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "107",
-      "span_id": "73110863-c2fb-4a65-b602-ad0abaf77d0c",
+      "span_id": "7f911f17-e23f-492c-a13a-61c56455be0e",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "107",
-      "span_id": "be1bfc02-d2ce-467f-9b60-988170c8319b",
-      "parent_span_id": "73110863-c2fb-4a65-b602-ad0abaf77d0c",
+      "span_id": "3147d1f5-68a1-447a-b2c4-73f7ab68f91b",
+      "parent_span_id": "7f911f17-e23f-492c-a13a-61c56455be0e",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "107",
-      "span_id": "022a1455-ab53-46a3-8165-174a89319136",
-      "parent_span_id": "73110863-c2fb-4a65-b602-ad0abaf77d0c",
+      "span_id": "03835c6c-fcfa-4229-8786-cdd8f9029302",
+      "parent_span_id": "7f911f17-e23f-492c-a13a-61c56455be0e",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "107",
-      "span_id": "79554148-1ebd-493a-a1de-a936932e4b18",
+      "span_id": "a7edeaa9-9b15-4a09-bb21-b4cfcba52543",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "107",
-      "span_id": "e9ad0aa3-32d2-47e7-afa0-82ee166c511c",
-      "parent_span_id": "79554148-1ebd-493a-a1de-a936932e4b18",
+      "span_id": "8b283444-fb82-4edd-9e86-3b519ef97d4f",
+      "parent_span_id": "a7edeaa9-9b15-4a09-bb21-b4cfcba52543",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "107",
-      "span_id": "cac10082-d8a5-417a-a5ca-f9e71d78631b",
+      "span_id": "ca876dd8-bd8b-4b2c-b93a-baf69dd24161",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "cb127f23-6dcb-497e-bb94-63467f0fd174",
+  "run_id": "07ca1649-60ea-46da-a033-b497bf28cee2",
   "task": {
     "description": "Singer claims that famine relief organizations direct our aid to distant refugees: Options: (A) more effectively than we could get it to our close neighbors. (B) almost as effectively as we could get it to our close neighbors. (C) quite inefficiently, but they are still worth donating to. (D) very inefficiently, and are therefore not worth donating to."
   },

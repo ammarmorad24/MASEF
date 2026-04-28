@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.546876Z",
+  "export_time": "2026-04-28T16:38:49.573692Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "19",
-      "span_id": "140476d3-9a96-42a5-9871-dd6e47f1a6b6",
+      "span_id": "3d77e314-7664-4390-8ef0-49c56a9e1678",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "19",
-      "span_id": "8b1d2ac6-275b-4931-9dbf-01f5b39d0e47",
-      "parent_span_id": "140476d3-9a96-42a5-9871-dd6e47f1a6b6",
+      "span_id": "a9448b3b-8de8-47b0-8b74-4694349705ca",
+      "parent_span_id": "3d77e314-7664-4390-8ef0-49c56a9e1678",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "19",
-      "span_id": "32768bff-f273-4a74-9855-005c2bf405b0",
+      "span_id": "522c216a-fe53-4ad8-b007-69c1e8a2b79b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "19",
-      "span_id": "18365368-7447-4831-8bc2-579b19312523",
-      "parent_span_id": "32768bff-f273-4a74-9855-005c2bf405b0",
+      "span_id": "e0b11555-e6b6-4964-ac6c-b9a17c8e1797",
+      "parent_span_id": "522c216a-fe53-4ad8-b007-69c1e8a2b79b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "19",
-      "span_id": "54a790b9-a326-4b00-b3b8-b419ab535d28",
+      "span_id": "efb9bfa6-3fe5-4167-a670-96491d596a25",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "19",
-      "span_id": "8da3d9f9-3815-48be-b3d8-990e38c543b3",
-      "parent_span_id": "54a790b9-a326-4b00-b3b8-b419ab535d28",
+      "span_id": "6b240c38-f3bd-4cec-a870-febb335392d1",
+      "parent_span_id": "efb9bfa6-3fe5-4167-a670-96491d596a25",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "19",
-      "span_id": "914ed1db-c78c-42f4-8204-ad2fba467f1e",
+      "span_id": "63e306f2-e4f3-467a-95dd-fc6b85a0b72b",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "19",
-      "span_id": "9d2d6001-6538-4b78-92ed-217ad50a65b6",
-      "parent_span_id": "914ed1db-c78c-42f4-8204-ad2fba467f1e",
+      "span_id": "e348062e-3c36-46eb-8e35-d71b6fe24b1a",
+      "parent_span_id": "63e306f2-e4f3-467a-95dd-fc6b85a0b72b",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "19",
-      "span_id": "4e38ccef-e6e2-4988-9272-b7a82460cf89",
-      "parent_span_id": "914ed1db-c78c-42f4-8204-ad2fba467f1e",
+      "span_id": "48d321a3-1af2-470d-9dda-ce42c091643f",
+      "parent_span_id": "63e306f2-e4f3-467a-95dd-fc6b85a0b72b",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "19",
-      "span_id": "534541c5-d9b2-4830-94d6-738e10fbdd6e",
+      "span_id": "24840d89-fee9-4943-b149-a2a0a444e976",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "19",
-      "span_id": "47e4a534-9ac7-411e-87e1-6c91c40c558a",
-      "parent_span_id": "534541c5-d9b2-4830-94d6-738e10fbdd6e",
+      "span_id": "35e11c2c-083b-4a45-9572-58b780c812b9",
+      "parent_span_id": "24840d89-fee9-4943-b149-a2a0a444e976",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "19",
-      "span_id": "53c2585f-d56a-4016-8cea-b6a9b697ff0f",
-      "parent_span_id": "534541c5-d9b2-4830-94d6-738e10fbdd6e",
+      "span_id": "dbe903b9-5309-4744-b233-33e8b58407e6",
+      "parent_span_id": "24840d89-fee9-4943-b149-a2a0a444e976",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "19",
-      "span_id": "ef3939d8-eccb-42d8-a1d2-303f8af752c5",
+      "span_id": "fd7d0646-9474-4f4b-8158-48cc742a3acd",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "19",
-      "span_id": "7b345b12-4120-467e-9a1b-ca981020d28b",
-      "parent_span_id": "ef3939d8-eccb-42d8-a1d2-303f8af752c5",
+      "span_id": "7263eb5f-1879-4662-a150-bec6e60df07e",
+      "parent_span_id": "fd7d0646-9474-4f4b-8158-48cc742a3acd",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "19",
-      "span_id": "f1cabc64-91b2-447f-9d61-bf47805aafa4",
+      "span_id": "30090214-fe49-4a50-bec1-7f1510e9d0fd",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "b06146bb-b9f2-4dda-b00c-7787d561ff5c",
+  "run_id": "e76f697b-eb80-48c1-afd4-9729b8d0cf96",
   "task": {
     "description": " According to Aquinas, the first precept of natural law is Options: (A) \"good is to be done, evil to be avoided.\" (B) \"one ought to do what one will.\" (C) \"one ought to do only what can be done without contradiction.\" (D) \"pleasure is to be sought, pain to be avoided.\""
   },

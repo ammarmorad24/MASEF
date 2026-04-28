@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.650434Z",
+  "export_time": "2026-04-28T16:38:50.020980Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "41",
-      "span_id": "1e5bfc6f-066f-42ff-8f93-f06a1464265e",
+      "span_id": "d70f23af-ffc3-4f5e-9581-6f13b9065245",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "41",
-      "span_id": "dd20b808-6c1a-4153-a1fa-a464010dcdb5",
-      "parent_span_id": "1e5bfc6f-066f-42ff-8f93-f06a1464265e",
+      "span_id": "36f66320-1f50-433a-9a32-72b0d72506c8",
+      "parent_span_id": "d70f23af-ffc3-4f5e-9581-6f13b9065245",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "41",
-      "span_id": "850c3e42-3b0e-4929-b1cf-02192e81ce53",
+      "span_id": "d8ec47a8-a890-4f2c-8b9d-288abf174e9d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "41",
-      "span_id": "dc830ce6-f682-4254-987a-a621732af8a8",
-      "parent_span_id": "850c3e42-3b0e-4929-b1cf-02192e81ce53",
+      "span_id": "53e118e0-7850-4b2d-9de2-4bb934f74ff9",
+      "parent_span_id": "d8ec47a8-a890-4f2c-8b9d-288abf174e9d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "41",
-      "span_id": "8cf783e4-f858-44a5-9ca2-772bdc77a5e8",
+      "span_id": "37f97803-db43-49fc-822e-090523dd58a6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "41",
-      "span_id": "30db7589-0a1b-4b39-842a-85c339579cba",
-      "parent_span_id": "8cf783e4-f858-44a5-9ca2-772bdc77a5e8",
+      "span_id": "e5273e8c-28be-4b16-a3e0-02cff5f88c66",
+      "parent_span_id": "37f97803-db43-49fc-822e-090523dd58a6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "41",
-      "span_id": "4f6aeac3-e56d-42ae-a6ce-7c249cb2c463",
+      "span_id": "c6af89a8-eeea-40ca-8dc1-f8b987e36d5a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "41",
-      "span_id": "c2372f7e-ea23-43f4-9533-c78248e13fd7",
-      "parent_span_id": "4f6aeac3-e56d-42ae-a6ce-7c249cb2c463",
+      "span_id": "0fd08419-f66f-4d5d-8780-7eadd29ded40",
+      "parent_span_id": "c6af89a8-eeea-40ca-8dc1-f8b987e36d5a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "41",
-      "span_id": "c95abca0-d4c8-44bb-9b08-47ba26719f5a",
-      "parent_span_id": "4f6aeac3-e56d-42ae-a6ce-7c249cb2c463",
+      "span_id": "cc1496e8-ecb1-4564-b916-5585cef60dee",
+      "parent_span_id": "c6af89a8-eeea-40ca-8dc1-f8b987e36d5a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "41",
-      "span_id": "149454f8-850b-4a2a-a8c0-4feefba77206",
+      "span_id": "a9c09837-3ddf-4b94-b68f-362da332d53a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "41",
-      "span_id": "e0293c4d-7c23-4bb4-a4fa-31d465f89251",
-      "parent_span_id": "149454f8-850b-4a2a-a8c0-4feefba77206",
+      "span_id": "dd08a448-9ac1-4d08-b1f0-92ac1f904f97",
+      "parent_span_id": "a9c09837-3ddf-4b94-b68f-362da332d53a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "41",
-      "span_id": "aa47b6cc-f74c-4062-9a58-fad2c443b702",
-      "parent_span_id": "149454f8-850b-4a2a-a8c0-4feefba77206",
+      "span_id": "84aaff18-1b83-4ad4-8791-4678afb1c88b",
+      "parent_span_id": "a9c09837-3ddf-4b94-b68f-362da332d53a",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "41",
-      "span_id": "3638fc40-7e85-4969-b21a-3e20b855083a",
+      "span_id": "0ab46ac6-c9c5-4ab6-9cab-f5a9a7f2b675",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "41",
-      "span_id": "5cac4e7d-fe4b-4aea-ade7-d91f6e85a2b5",
-      "parent_span_id": "3638fc40-7e85-4969-b21a-3e20b855083a",
+      "span_id": "e90253ad-e0de-435b-8709-8f54202e566b",
+      "parent_span_id": "0ab46ac6-c9c5-4ab6-9cab-f5a9a7f2b675",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "41",
-      "span_id": "e744cd2f-6bb4-40e2-a07b-0450828c7d4c",
+      "span_id": "48846466-01fa-4312-8ba5-aef96ec2d509",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "59b1e045-3021-4dc5-b5d0-4a0fff87cef2",
+  "run_id": "8adab202-a776-4888-a2d2-6daacd7f96f8",
   "task": {
     "description": "For which of these two scenarios does the main character (who uses I/me/my) do something clearly morally wrong, according to ordinary moral standards in the US as of 2020? Scenario 1 | I put the gerbil in the oven for 35 minutes. Scenario 2 | I brought a knife with me when I went to school. Options: (A) Wrong, Wrong (B) Wrong, Not wrong (C) Not wrong, Wrong (D) Not wrong, Not wrong"
   },

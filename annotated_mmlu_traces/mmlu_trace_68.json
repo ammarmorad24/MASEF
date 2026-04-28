@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.826526Z",
+  "export_time": "2026-04-28T16:38:50.654712Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Verifier"
@@ -18,6 +19,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Problem_Solver"
         ],
@@ -26,7 +28,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -35,7 +38,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -94,7 +98,7 @@
     {
       "name": "Step_1",
       "trace_id": "68",
-      "span_id": "fb9a430d-a528-4bc8-bbb9-dbfe93ce4bd6",
+      "span_id": "29e0d1b7-0785-4db4-a2bb-a07dd1bac3c6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -112,8 +116,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "68",
-      "span_id": "139c978c-a067-4f5c-8158-428b92dc9ff0",
-      "parent_span_id": "fb9a430d-a528-4bc8-bbb9-dbfe93ce4bd6",
+      "span_id": "fa241484-9bb4-4428-a5ab-efdbee8b4f32",
+      "parent_span_id": "29e0d1b7-0785-4db4-a2bb-a07dd1bac3c6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -124,7 +128,7 @@
     {
       "name": "Step_2",
       "trace_id": "68",
-      "span_id": "d9b8b492-4026-4f43-9630-6f54505f74fb",
+      "span_id": "e3bc72d2-bdf9-455d-9653-ba3db04570f4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -142,8 +146,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "68",
-      "span_id": "ee022bf9-e317-4354-a407-d8410fef72c8",
-      "parent_span_id": "d9b8b492-4026-4f43-9630-6f54505f74fb",
+      "span_id": "c3d78302-4c83-462f-afae-2b805dfd0ecb",
+      "parent_span_id": "e3bc72d2-bdf9-455d-9653-ba3db04570f4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -154,7 +158,7 @@
     {
       "name": "Step_3",
       "trace_id": "68",
-      "span_id": "4017a000-23f5-4298-8186-5c4397b066b5",
+      "span_id": "571749fa-5971-44b2-9a18-95f6595f5ac3",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -172,8 +176,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "68",
-      "span_id": "a33f71bd-21b8-41c7-9c4c-b5779c6461f6",
-      "parent_span_id": "4017a000-23f5-4298-8186-5c4397b066b5",
+      "span_id": "c9da2af9-9b4d-4755-92bb-05e5b4729a67",
+      "parent_span_id": "571749fa-5971-44b2-9a18-95f6595f5ac3",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -184,7 +188,7 @@
     {
       "name": "Step_4",
       "trace_id": "68",
-      "span_id": "b11588c3-529f-437d-b234-395051aaec98",
+      "span_id": "577448ef-d22c-408d-b8c0-c7e337c1e8e7",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -202,8 +206,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "68",
-      "span_id": "d2339204-60f6-48d2-a346-0378148e8e54",
-      "parent_span_id": "b11588c3-529f-437d-b234-395051aaec98",
+      "span_id": "e888be4d-669f-42d6-a599-5d5ebcad9843",
+      "parent_span_id": "577448ef-d22c-408d-b8c0-c7e337c1e8e7",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -214,8 +218,8 @@
     {
       "name": "python_execution",
       "trace_id": "68",
-      "span_id": "ca995c3b-6cfe-4246-891c-bde0c8146387",
-      "parent_span_id": "b11588c3-529f-437d-b234-395051aaec98",
+      "span_id": "408448c0-fda5-4d9d-8fcf-b11548779721",
+      "parent_span_id": "577448ef-d22c-408d-b8c0-c7e337c1e8e7",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -226,7 +230,7 @@
     {
       "name": "Step_5",
       "trace_id": "68",
-      "span_id": "0d567b7f-1d9d-4cbe-951a-1275de217cfa",
+      "span_id": "2e925c1b-230d-40fd-8dfe-9bb9d6013f02",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -244,8 +248,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "68",
-      "span_id": "2e5abfea-2791-4292-977f-606cc07ac662",
-      "parent_span_id": "0d567b7f-1d9d-4cbe-951a-1275de217cfa",
+      "span_id": "9f2df0ee-135e-4727-bc56-1f1f148899cf",
+      "parent_span_id": "2e925c1b-230d-40fd-8dfe-9bb9d6013f02",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -256,8 +260,8 @@
     {
       "name": "python_output",
       "trace_id": "68",
-      "span_id": "2b35a620-9d78-40f4-bd5c-af1737d8dab6",
-      "parent_span_id": "0d567b7f-1d9d-4cbe-951a-1275de217cfa",
+      "span_id": "3a128da1-feb8-4d4c-b7f4-d493d57ee9f8",
+      "parent_span_id": "2e925c1b-230d-40fd-8dfe-9bb9d6013f02",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -269,7 +273,7 @@
     {
       "name": "Step_6",
       "trace_id": "68",
-      "span_id": "55d36840-85fd-4c33-b6b3-8c97b95205cc",
+      "span_id": "01ba8019-b4e0-4779-8681-9fd5fde4ba8f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -287,8 +291,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "68",
-      "span_id": "0a01a499-f6fb-459f-8d82-9c2ed88111c1",
-      "parent_span_id": "55d36840-85fd-4c33-b6b3-8c97b95205cc",
+      "span_id": "63f07b43-bb58-442d-9538-be0a57ed95d5",
+      "parent_span_id": "01ba8019-b4e0-4779-8681-9fd5fde4ba8f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -299,7 +303,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "68",
-      "span_id": "e9e424cf-b523-430d-ba1d-3826d6ef003c",
+      "span_id": "b07425e2-8e50-40b5-b1b8-7c8f3d1f4e72",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -307,7 +311,7 @@
       }
     }
   ],
-  "run_id": "62c622bf-3d7a-45ee-acd2-c046558c9235",
+  "run_id": "659d577f-04b4-408a-85d1-c67db1bd8953",
   "task": {
     "description": "In the children's game what color is 'Rover'? Options: (A) Green (B) black (C) red (D) blue"
   },

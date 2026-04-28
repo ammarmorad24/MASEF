@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.634851Z",
+  "export_time": "2026-04-28T16:38:49.908649Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "38",
-      "span_id": "8a882ae5-b177-44fb-8c79-23f859eae528",
+      "span_id": "3c9e6e99-7b88-40b5-88c8-cb421158d45c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "38",
-      "span_id": "59074a60-a709-4d2e-b829-86d9a2eb834f",
-      "parent_span_id": "8a882ae5-b177-44fb-8c79-23f859eae528",
+      "span_id": "0f2e1bff-619a-4dd8-88ab-1db01b234317",
+      "parent_span_id": "3c9e6e99-7b88-40b5-88c8-cb421158d45c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "38",
-      "span_id": "1ffff2f3-0ec9-4506-ab78-29e766b267ec",
+      "span_id": "d20fcdb6-089a-49bd-ac49-729e90110c37",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "38",
-      "span_id": "ecc789d1-12ed-439a-a515-0edc7c9b88d1",
-      "parent_span_id": "1ffff2f3-0ec9-4506-ab78-29e766b267ec",
+      "span_id": "6b5e772c-2dac-47aa-a738-a64cd2c63198",
+      "parent_span_id": "d20fcdb6-089a-49bd-ac49-729e90110c37",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "38",
-      "span_id": "be879c71-0405-419c-b7a1-73f280ab1694",
+      "span_id": "b27b6950-4eb1-4c31-8469-5ef887dccaac",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "38",
-      "span_id": "5a695c56-f8d9-4da4-869d-759d02c13f7b",
-      "parent_span_id": "be879c71-0405-419c-b7a1-73f280ab1694",
+      "span_id": "dcf942f1-59da-4098-b4d9-944282ca0920",
+      "parent_span_id": "b27b6950-4eb1-4c31-8469-5ef887dccaac",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "38",
-      "span_id": "989ca82b-e8ef-489d-b8dc-7329724de8e9",
+      "span_id": "ecd83782-9d35-4d8c-819a-5c6408da9e43",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "38",
-      "span_id": "9ba0d50c-280f-4098-91e2-cae31831617c",
-      "parent_span_id": "989ca82b-e8ef-489d-b8dc-7329724de8e9",
+      "span_id": "a68eba13-68e4-4f38-9308-305d66c863f7",
+      "parent_span_id": "ecd83782-9d35-4d8c-819a-5c6408da9e43",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -221,7 +225,7 @@
     {
       "name": "Step_5",
       "trace_id": "38",
-      "span_id": "f2638f97-5f95-49e7-aa65-d6e7a0ca1a14",
+      "span_id": "f35a2a73-c340-4f00-80aa-4234e9fdf888",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -239,8 +243,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "38",
-      "span_id": "9a01161b-3c2f-495f-84a7-4177a2fee905",
-      "parent_span_id": "f2638f97-5f95-49e7-aa65-d6e7a0ca1a14",
+      "span_id": "b9c53d04-0842-420d-9ca3-dced2f3fb8ce",
+      "parent_span_id": "f35a2a73-c340-4f00-80aa-4234e9fdf888",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -251,8 +255,8 @@
     {
       "name": "python_execution",
       "trace_id": "38",
-      "span_id": "d5d73cf6-befe-4eb5-a79c-e432a32e2da0",
-      "parent_span_id": "f2638f97-5f95-49e7-aa65-d6e7a0ca1a14",
+      "span_id": "e6a97f9a-677f-44f7-82ae-16251fdedcec",
+      "parent_span_id": "f35a2a73-c340-4f00-80aa-4234e9fdf888",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -263,7 +267,7 @@
     {
       "name": "Step_6",
       "trace_id": "38",
-      "span_id": "9ab0a265-4fd2-4a0b-95de-b77016ae78ab",
+      "span_id": "72cafe90-3f3f-4c3b-a550-e64d7bc8737f",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -281,8 +285,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "38",
-      "span_id": "2037a82d-cf33-45f8-92b3-f790b9686e2b",
-      "parent_span_id": "9ab0a265-4fd2-4a0b-95de-b77016ae78ab",
+      "span_id": "bfaab820-69fd-4639-998a-1340cc7d9915",
+      "parent_span_id": "72cafe90-3f3f-4c3b-a550-e64d7bc8737f",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -293,8 +297,8 @@
     {
       "name": "python_output",
       "trace_id": "38",
-      "span_id": "b5ab9e6f-bc4b-4fa2-809e-39b242b91b5c",
-      "parent_span_id": "9ab0a265-4fd2-4a0b-95de-b77016ae78ab",
+      "span_id": "de8216dc-e14b-4bd1-b20c-0cd364c3ab7e",
+      "parent_span_id": "72cafe90-3f3f-4c3b-a550-e64d7bc8737f",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "38",
-      "span_id": "75a469af-a39d-48af-9202-a0fcc9d61a25",
+      "span_id": "ab2c58c3-8707-4704-ba3b-2840fbae5c25",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "38",
-      "span_id": "3cf0a6ec-bfba-41f8-a271-496f9dd5d1d5",
-      "parent_span_id": "75a469af-a39d-48af-9202-a0fcc9d61a25",
+      "span_id": "fe9d092b-f324-4135-a7ca-69334f81128c",
+      "parent_span_id": "ab2c58c3-8707-4704-ba3b-2840fbae5c25",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "38",
-      "span_id": "88927417-59d2-4ff8-8ce8-d18cea1236cb",
+      "span_id": "a405841e-84df-477b-87ba-6b017e34e1af",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "A",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "f3018b04-da44-4daa-a177-fe4406873f19",
+  "run_id": "43b3c2aa-4cdf-421f-8035-99039f256e79",
   "task": {
     "description": "Habermas distinguishes between 'law as medium' and 'law as institution'. Which statement below most accurately describes this distinction? Options: (A) Law as medium' describes law as a body of formal, general rules that control the state and the economy; 'law as institution' inhabits the 'lifeworld' and expresses its shared values and norms in institutional form. (B) Law as medium' consists of the manner in which law is presented by the media; 'law as institution' describes the courts. (C) Law as medium' concerns the manner in which the law expresses its rules in simplified terms; 'law as institution' refers to the formal declaration of laws by legislative bodies. (D) Law as medium' is defined as the intermediate stage of legal development; 'law as institution' is the advanced stage."
   },

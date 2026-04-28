@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.906052Z",
+  "export_time": "2026-04-28T16:38:50.981657Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Code_Executor",
@@ -19,6 +20,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -27,7 +29,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -36,7 +39,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -101,7 +105,7 @@
     {
       "name": "Step_1",
       "trace_id": "85",
-      "span_id": "e7d1a8d5-b802-448c-b086-9d0016a58488",
+      "span_id": "7f03166a-435d-4946-963c-08467a1eb566",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -119,8 +123,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "85",
-      "span_id": "e55e74b3-096c-4568-9b8a-c4136ff52f50",
-      "parent_span_id": "e7d1a8d5-b802-448c-b086-9d0016a58488",
+      "span_id": "a525f3e3-b108-4f23-bd95-e8a608658251",
+      "parent_span_id": "7f03166a-435d-4946-963c-08467a1eb566",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -131,7 +135,7 @@
     {
       "name": "Step_2",
       "trace_id": "85",
-      "span_id": "c0033607-031e-480d-9b3b-9be0ac36c96d",
+      "span_id": "0258c658-59d1-4de7-89fd-cda13d8b480d",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -149,8 +153,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "85",
-      "span_id": "014b782e-d6ed-4af1-b64e-e4b38d760a91",
-      "parent_span_id": "c0033607-031e-480d-9b3b-9be0ac36c96d",
+      "span_id": "891be86e-c1d3-4f70-8e05-fa40cb5a8b1a",
+      "parent_span_id": "0258c658-59d1-4de7-89fd-cda13d8b480d",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -161,7 +165,7 @@
     {
       "name": "Step_3",
       "trace_id": "85",
-      "span_id": "b6fe4d2a-3b0c-466d-913d-c21bdc5b38ed",
+      "span_id": "264d7cad-125c-4668-bdd0-97e618bd007a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -179,8 +183,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "85",
-      "span_id": "34211c85-0a71-4937-815b-49a18bcfce50",
-      "parent_span_id": "b6fe4d2a-3b0c-466d-913d-c21bdc5b38ed",
+      "span_id": "8e5226a2-a146-41a0-b92a-15f68c49124e",
+      "parent_span_id": "264d7cad-125c-4668-bdd0-97e618bd007a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -191,7 +195,7 @@
     {
       "name": "Step_4",
       "trace_id": "85",
-      "span_id": "0afac3e9-1af9-4877-836b-97c9ad5c962d",
+      "span_id": "b87170f3-be36-4d56-a59c-f0c3e8b812d4",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -209,8 +213,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "85",
-      "span_id": "9217a1e5-bc05-4fb5-9383-1568e179834b",
-      "parent_span_id": "0afac3e9-1af9-4877-836b-97c9ad5c962d",
+      "span_id": "43818577-6b33-4343-b456-c49a12d3ff64",
+      "parent_span_id": "b87170f3-be36-4d56-a59c-f0c3e8b812d4",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -221,8 +225,8 @@
     {
       "name": "python_execution",
       "trace_id": "85",
-      "span_id": "1dcdd65b-9d16-411a-b396-27eb47549e87",
-      "parent_span_id": "0afac3e9-1af9-4877-836b-97c9ad5c962d",
+      "span_id": "9466d36a-2283-4c3c-a823-a7f67a3a8c5e",
+      "parent_span_id": "b87170f3-be36-4d56-a59c-f0c3e8b812d4",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -233,7 +237,7 @@
     {
       "name": "Step_5",
       "trace_id": "85",
-      "span_id": "750f5798-bd46-4f2c-ab62-6f4981a7e52b",
+      "span_id": "e44517f8-370d-4c5a-848c-5e38b6cf1eb6",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -251,8 +255,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "85",
-      "span_id": "b873841e-64fc-4a1f-b30c-e35c6f1faa16",
-      "parent_span_id": "750f5798-bd46-4f2c-ab62-6f4981a7e52b",
+      "span_id": "899f74ba-f57d-4338-88c8-054daedd714f",
+      "parent_span_id": "e44517f8-370d-4c5a-848c-5e38b6cf1eb6",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -263,8 +267,8 @@
     {
       "name": "python_output",
       "trace_id": "85",
-      "span_id": "972b4d27-2fa3-4a38-bf4a-a5e388e36da1",
-      "parent_span_id": "750f5798-bd46-4f2c-ab62-6f4981a7e52b",
+      "span_id": "f00ea4eb-e300-45ca-8f0c-746b174c81d7",
+      "parent_span_id": "e44517f8-370d-4c5a-848c-5e38b6cf1eb6",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -276,7 +280,7 @@
     {
       "name": "Step_6",
       "trace_id": "85",
-      "span_id": "d244e6b0-ae66-4030-8b64-7bf5e204654f",
+      "span_id": "6bbb9fc4-9081-4d1e-8f09-2c6cceebee49",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -294,8 +298,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "85",
-      "span_id": "680ce8ee-abd1-48c4-bbf1-42d7908e6d0d",
-      "parent_span_id": "d244e6b0-ae66-4030-8b64-7bf5e204654f",
+      "span_id": "acc80ca9-894b-453f-a992-32a72f71a760",
+      "parent_span_id": "6bbb9fc4-9081-4d1e-8f09-2c6cceebee49",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -306,7 +310,7 @@
     {
       "name": "Step_7",
       "trace_id": "85",
-      "span_id": "d470ff2b-68c1-445e-9ab9-23dbeee956b5",
+      "span_id": "03236162-9fc4-41c3-954b-d7f2c2b211e9",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -324,8 +328,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "85",
-      "span_id": "1bf94904-876c-4f61-83e6-d9b6145ce343",
-      "parent_span_id": "d470ff2b-68c1-445e-9ab9-23dbeee956b5",
+      "span_id": "773519d6-d736-4906-9680-66b03a7fff19",
+      "parent_span_id": "03236162-9fc4-41c3-954b-d7f2c2b211e9",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -336,7 +340,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "85",
-      "span_id": "008e7fcd-6b03-43d7-9c57-3dd8654b19a8",
+      "span_id": "52e520ad-3144-4dbd-a2fd-db63c1e2d0bc",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "D",
@@ -344,7 +348,7 @@
       }
     }
   ],
-  "run_id": "b41f7a12-1fba-441e-b135-eef85493b0ff",
+  "run_id": "15718201-5f17-4301-b758-8bfaef6b9b5c",
   "task": {
     "description": " Which of the following is a view that Dershowitz argues for? Options: (A) Torture is permissible in the \"ticking bomb\" case. (B) No democratic society should allow public officials to engage in illegal actions \"off the books.\" (C) \"Torture warrants\" should be part of a legal system regulating the practice of torture. (D) all of the above"
   },

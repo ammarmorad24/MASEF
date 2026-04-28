@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T14:31:27.856017Z",
+  "export_time": "2026-04-28T16:38:50.758148Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -7,7 +7,8 @@
       {
         "agent_name": "Agent_Verifier",
         "node_name": "Agent_Verifier",
-        "description": "MMLU Agent: Agent_Verifier",
+        "description": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
+        "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
           "Agent_Problem_Solver",
@@ -20,6 +21,7 @@
         "agent_name": "chat_manager",
         "node_name": "chat_manager",
         "description": "MMLU Agent: chat_manager",
+        "system_prompt": null,
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -28,7 +30,8 @@
       {
         "agent_name": "Agent_Problem_Solver",
         "node_name": "Agent_Problem_Solver",
-        "description": "MMLU Agent: Agent_Problem_Solver",
+        "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
           "Agent_Code_Executor"
         ],
@@ -37,7 +40,8 @@
       {
         "agent_name": "Agent_Code_Executor",
         "node_name": "Agent_Code_Executor",
-        "description": "MMLU Agent: Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -114,7 +118,7 @@
     {
       "name": "Step_1",
       "trace_id": "72",
-      "span_id": "2c1a776f-dc91-43d8-83ee-1fa25943db06",
+      "span_id": "6bb4c444-58b3-43ad-a902-ec4fcb3fe18c",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -132,8 +136,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "72",
-      "span_id": "749c4d9d-e58f-4456-a796-3f64255f4a0f",
-      "parent_span_id": "2c1a776f-dc91-43d8-83ee-1fa25943db06",
+      "span_id": "453e1a20-1efa-4918-a12b-0de8f9dc50e0",
+      "parent_span_id": "6bb4c444-58b3-43ad-a902-ec4fcb3fe18c",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -144,7 +148,7 @@
     {
       "name": "Step_2",
       "trace_id": "72",
-      "span_id": "20b59824-3309-4d66-b377-3e8fec8d14bf",
+      "span_id": "213b1720-e3c7-48d9-a409-a7b40ae13e36",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -162,8 +166,8 @@
     {
       "name": "chat_manager_Message",
       "trace_id": "72",
-      "span_id": "21ab666b-1940-4186-89e2-48c09f2f6cbe",
-      "parent_span_id": "20b59824-3309-4d66-b377-3e8fec8d14bf",
+      "span_id": "312fa5bd-ee90-4299-8e3e-cd8cb2f384a4",
+      "parent_span_id": "213b1720-e3c7-48d9-a409-a7b40ae13e36",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -174,7 +178,7 @@
     {
       "name": "Step_3",
       "trace_id": "72",
-      "span_id": "a5479937-3034-4399-9dcf-87e67c73633e",
+      "span_id": "5e4ae2b3-2fc5-49eb-a249-d3cf8beb3110",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -192,8 +196,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "72",
-      "span_id": "6d6cb6c3-ec2a-491f-a75d-52612e4ebf8d",
-      "parent_span_id": "a5479937-3034-4399-9dcf-87e67c73633e",
+      "span_id": "570a5a83-c5cc-4e76-9d7c-76617a724be3",
+      "parent_span_id": "5e4ae2b3-2fc5-49eb-a249-d3cf8beb3110",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -204,7 +208,7 @@
     {
       "name": "Step_4",
       "trace_id": "72",
-      "span_id": "45e7267a-bde6-419b-a968-4337285a2420",
+      "span_id": "7d4e122f-2182-4494-9039-f37a4ccedbd2",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -222,8 +226,8 @@
     {
       "name": "Agent_Problem_Solver_Message",
       "trace_id": "72",
-      "span_id": "2d5e3b57-1883-46bb-a6ca-72a486172be8",
-      "parent_span_id": "45e7267a-bde6-419b-a968-4337285a2420",
+      "span_id": "60a915fc-8f0e-4e66-8ab8-2133109ee592",
+      "parent_span_id": "7d4e122f-2182-4494-9039-f37a4ccedbd2",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
@@ -234,7 +238,7 @@
     {
       "name": "Step_5",
       "trace_id": "72",
-      "span_id": "16abe98f-c1c1-4442-be76-788422fd5c56",
+      "span_id": "debc9ef1-29df-4f0c-b529-3e5215be7c95",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -252,8 +256,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "72",
-      "span_id": "c512ce75-d588-4beb-88ad-679c7f2c3b16",
-      "parent_span_id": "16abe98f-c1c1-4442-be76-788422fd5c56",
+      "span_id": "9898a78d-dbe3-43c8-8552-116d1c8b80e7",
+      "parent_span_id": "debc9ef1-29df-4f0c-b529-3e5215be7c95",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -264,7 +268,7 @@
     {
       "name": "Step_6",
       "trace_id": "72",
-      "span_id": "7e487b0d-a988-4ddb-90d9-55dfe0aadf09",
+      "span_id": "719ef64a-aeac-41b9-a616-1680ba2b099a",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -282,8 +286,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "72",
-      "span_id": "1f1d8f7e-53c2-4769-b159-0475b59e6648",
-      "parent_span_id": "7e487b0d-a988-4ddb-90d9-55dfe0aadf09",
+      "span_id": "6da44855-c6a4-4442-bc58-690c640c50ee",
+      "parent_span_id": "719ef64a-aeac-41b9-a616-1680ba2b099a",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -294,7 +298,7 @@
     {
       "name": "Step_7",
       "trace_id": "72",
-      "span_id": "c14854dd-9852-42f6-9663-a099a668e509",
+      "span_id": "984eaf94-b6f9-432c-a49b-9fda7e5891e1",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -312,8 +316,8 @@
     {
       "name": "Agent_Code_Executor_Message",
       "trace_id": "72",
-      "span_id": "5fe9a0ef-a76f-4448-b31a-9ec5700d31b2",
-      "parent_span_id": "c14854dd-9852-42f6-9663-a099a668e509",
+      "span_id": "4c6a13a8-e690-4b5d-a195-5f08ee3e4ab5",
+      "parent_span_id": "984eaf94-b6f9-432c-a49b-9fda7e5891e1",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
@@ -324,8 +328,8 @@
     {
       "name": "python_execution",
       "trace_id": "72",
-      "span_id": "4ac9e8be-b179-483c-bc94-aaa327f855c8",
-      "parent_span_id": "c14854dd-9852-42f6-9663-a099a668e509",
+      "span_id": "a8a427d6-2b5e-4582-a40d-b657fddc4fd5",
+      "parent_span_id": "984eaf94-b6f9-432c-a49b-9fda7e5891e1",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -336,7 +340,7 @@
     {
       "name": "Step_8",
       "trace_id": "72",
-      "span_id": "28a18ded-4738-4287-b22a-7f190aff5da5",
+      "span_id": "ded06126-03a1-4f98-83c3-e7c208cf38ae",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -354,8 +358,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "72",
-      "span_id": "c12b8906-9c80-4965-8190-862199f61d1d",
-      "parent_span_id": "28a18ded-4738-4287-b22a-7f190aff5da5",
+      "span_id": "2f759720-bc64-4088-b7ea-91269560cff4",
+      "parent_span_id": "ded06126-03a1-4f98-83c3-e7c208cf38ae",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -366,8 +370,8 @@
     {
       "name": "python_output",
       "trace_id": "72",
-      "span_id": "0f10b840-ea4f-44cc-8fa4-2cc75376f59d",
-      "parent_span_id": "28a18ded-4738-4287-b22a-7f190aff5da5",
+      "span_id": "7d98cd29-862f-4a98-94fe-7be5b83c270c",
+      "parent_span_id": "ded06126-03a1-4f98-83c3-e7c208cf38ae",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
@@ -379,7 +383,7 @@
     {
       "name": "Step_9",
       "trace_id": "72",
-      "span_id": "65b34c52-a1ce-4d66-9c0f-914f6419d850",
+      "span_id": "e6de4514-55c3-4596-a365-162d56555585",
       "parent_span_id": null,
       "start_time": null,
       "end_time": null,
@@ -397,8 +401,8 @@
     {
       "name": "Agent_Verifier_Message",
       "trace_id": "72",
-      "span_id": "0060782a-6b36-4fed-85ca-e873351e155f",
-      "parent_span_id": "65b34c52-a1ce-4d66-9c0f-914f6419d850",
+      "span_id": "f8868868-621a-4159-8010-64a5279ccc23",
+      "parent_span_id": "e6de4514-55c3-4596-a365-162d56555585",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
@@ -409,7 +413,7 @@
     {
       "name": "Final_Decision",
       "trace_id": "72",
-      "span_id": "c1944e99-55cd-4d53-97b2-fdb2198d0b60",
+      "span_id": "21ecd83a-04b5-482c-a23c-caed4f2685e3",
       "span_kind": "CHAIN",
       "attributes": {
         "output_value": "B",
@@ -417,7 +421,7 @@
       }
     }
   ],
-  "run_id": "99aec7e8-6c96-4f8e-beb7-8341da292316",
+  "run_id": "a5fd69a2-78fd-4e8b-bb87-5bf520f1dae6",
   "task": {
     "description": "A witness lived next door to a victim. Late one night, the witness overheard the victim scream, \"The defendant, please don't do it!\" The next day the victim was found dead in her bedroom. The defendant was arrested and charged with murdering the victim. At trial, the witness proposes to testify to the victim's statement. Upon objection by defendant's counsel, the court should rule the witness's testimony regarding the victim's statement Options: (A) admissible as a dying declaration if the jury determines that the victim believed that her death was imminent. (B) admissible as a dying declaration if the judge, by preponderance of the evidence, determines that the victim believed that her death was imminent. (C) inadmissible, because the probative value is substantially outweighed by the danger of unfair prejudice. (D) inadmissible as hearsay not within any recognized exception."
   },
