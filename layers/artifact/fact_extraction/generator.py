@@ -40,7 +40,6 @@ class Fact:
     span_id: str = ''           # span_id for cross-layer linking
     tool_opportunity_flag: bool = False  # True if agent fact looks like a question/task
                                          # but no tool was used at the next step
-    calling_agent: str = ''     # For tool facts: the agent that invoked this tool
 
 
 # ============================================================================
@@ -315,9 +314,6 @@ class LLMFactExtractor:
 
         # Deterministic tool-opportunity enrichment
         self._enrich_tool_opportunity_flags(all_facts, interactions)
-
-        # Enrich tool facts with calling_agent (which agent invoked the tool)
-        self._enrich_calling_agents(all_facts, data)
 
         return all_facts
 
@@ -905,102 +901,6 @@ class LLMFactExtractor:
 
         return sorted(facts, key=_sort_key)
 
-
-    @classmethod
-    def _enrich_calling_agents(
-        cls,
-        facts: List[Fact],
-        raw_trace: Dict[str, Any],
-    ) -> None:
-        """Deterministic post-LLM pass: resolve which agent invoked each tool.
-
-        Builds a span_id → agent_name mapping from the raw trace's span
-        tree, then for each tool fact, walks up the parent_span_id chain
-        to find the calling agent.
-        """
-        # Build span_id → agent_name from the trace
-        span_to_agent: Dict[str, str] = {}
-        span_to_parent: Dict[str, str] = {}
-
-        # MAS format: flat spans list
-        for span in raw_trace.get("spans", []):
-            sid = span.get("span_id", "")
-            parent = span.get("parent_span_id")
-            attrs = span.get("attributes", {})
-
-            # Extract agent name from span attributes
-            agent_name = (
-                attrs.get("agent")
-                or attrs.get("mas.message.sender")
-                or attrs.get("openinference.agent_name")
-                or ""
-            )
-
-            if sid:
-                span_to_parent[sid] = parent or ""
-                if agent_name:
-                    span_to_agent[sid] = agent_name
-
-        # OTEL format: nested session → span hierarchy
-        for session in raw_trace.get("sessions", []):
-            for span in session.get("spans", []):
-                sid = span.get("span_id", "")
-                parent = span.get("parent_span_id")
-                attrs = span.get("attributes", {})
-
-                agent_name = (
-                    attrs.get("openinference.agent_name")
-                    or attrs.get("agent")
-                    or ""
-                )
-
-                # For LLM spans, try resolving via parent
-                span_kind = attrs.get("openinference.span.kind", "")
-                if span_kind == "LLM" and not agent_name:
-                    # Will be resolved via parent chain below
-                    pass
-
-                if sid:
-                    span_to_parent[sid] = parent or ""
-                    if agent_name:
-                        span_to_agent[sid] = agent_name
-
-        def _resolve_calling_agent(span_id: str) -> str:
-            """Walk up the parent span chain to find an agent name."""
-            visited = set()
-            current = span_id
-            while current and current not in visited:
-                visited.add(current)
-                # Check if this span itself has an agent
-                if current in span_to_agent:
-                    return span_to_agent[current]
-                # Move to parent
-                current = span_to_parent.get(current, "")
-            return ""
-
-        enriched = 0
-        for fact in facts:
-            if not fact.source_type.startswith("tool:"):
-                continue
-            if fact.calling_agent:
-                continue  # Already set
-
-            if fact.span_id:
-                calling = _resolve_calling_agent(fact.span_id)
-                if calling:
-                    fact.calling_agent = calling
-                    enriched += 1
-                else:
-                    # Fallback: try the parent of this tool span
-                    parent = span_to_parent.get(fact.span_id, "")
-                    if parent:
-                        calling = _resolve_calling_agent(parent)
-                        if calling:
-                            fact.calling_agent = calling
-                            enriched += 1
-
-        if enriched:
-            print(f"  [INFO] Enriched {enriched} tool fact(s) with calling_agent")
 
     @classmethod
     def _enrich_tool_opportunity_flags(
