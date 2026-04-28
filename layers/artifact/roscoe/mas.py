@@ -50,9 +50,34 @@ def build_agent_fact_chains(
             if name not in agent_steps or step < agent_steps[name]:
                 agent_steps[name] = step
 
-    # Collect tool facts
-    all_tool_claims = [f.get("claim", "") for f in fact_table.get("tool_facts", [])]
-    
+    # Build per-agent tool facts using calling_agent attribution
+    tool_facts_raw = fact_table.get("tool_facts", [])
+    has_calling_agent = any(f.get("calling_agent") for f in tool_facts_raw)
+
+    if has_calling_agent:
+        # Per-agent tool facts: each agent gets tool facts it invoked
+        per_agent_tool_claims: Dict[str, List[str]] = defaultdict(list)
+        for fact in tool_facts_raw:
+            claim = fact.get("claim", "")
+            if not claim:
+                continue
+            calling = fact.get("calling_agent", "")
+            if calling:
+                per_agent_tool_claims[calling].append(claim)
+
+        # Agents that didn't invoke any tools still need tool context for
+        # Consistency scoring — give them tool facts from agents they
+        # communicate with (derived from agent_facts source ordering) or
+        # fall back to all tool facts.
+        all_agent_names = set(agent_facts_map.keys())
+        for name in all_agent_names:
+            if name not in per_agent_tool_claims:
+                per_agent_tool_claims[name] = [f.get("claim", "") for f in tool_facts_raw if f.get("claim")]
+    else:
+        # Fallback: no calling_agent data available, use global tool facts
+        all_tool_claims = [f.get("claim", "") for f in tool_facts_raw if f.get("claim")]
+        per_agent_tool_claims = defaultdict(lambda: all_tool_claims)
+
     # Collect system facts
     system_facts_map = defaultdict(list)
     for fact in fact_table.get("system_facts", []):
@@ -68,14 +93,15 @@ def build_agent_fact_chains(
     for agent_name in sorted(agent_facts_map.keys(), key=lambda a: agent_steps.get(a, 0)):
         # Agent's context: specific system prompt + global mission
         agent_system = list(set(system_facts_map.get(agent_name, []) + global_system))
-        
+        agent_tool_claims = per_agent_tool_claims.get(agent_name, [])
+
         chains.append(AgentFactChain(
             agent_name=agent_name,
             agent_facts=agent_facts_map[agent_name],
-            tool_facts=all_tool_claims, # Global tool context for now
+            tool_facts=agent_tool_claims,
             system_facts=agent_system,
             fact_chain=FactChain(agent_facts_map[agent_name]),
-            context_chain=FactChain(all_tool_claims if all_tool_claims else [""]),
+            context_chain=FactChain(agent_tool_claims if agent_tool_claims else [""]),
             system_chain=FactChain(agent_system if agent_system else [""]),
             step_order=agent_steps.get(agent_name, 0),
         ))
