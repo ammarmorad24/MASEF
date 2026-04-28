@@ -1,7 +1,7 @@
 import json
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 
@@ -112,7 +112,8 @@ class MMLUConverter:
             task_desc = steps[0].content.split('\n\n')[0] # Usually the first part of Step 1
 
         run_id = str(uuid.uuid4())
-        export_time = datetime.utcnow().isoformat() + "Z"
+        base_time = datetime.utcnow()
+        export_time = base_time.isoformat() + "Z"
         
         spans = []
         agents = {}
@@ -121,14 +122,11 @@ class MMLUConverter:
         system_prompts = {}
         for step in steps:
             if step.agent == "chat_manager":
-                # Look for agent definitions like "Agent_Name: description"
-                # Pattern: Agent_Name: (lines of description)
                 parts = re.split(r'(\bAgent_[\w_]+:)', step.content)
                 if len(parts) > 1:
                     for i in range(1, len(parts), 2):
                         name = parts[i].strip(':')
                         desc = parts[i+1].strip()
-                        # Clean up description (remove empty lines and extra spaces)
                         desc = '\n'.join(line.strip() for line in desc.split('\n') if line.strip())
                         system_prompts[name] = desc
 
@@ -147,19 +145,25 @@ class MMLUConverter:
                     "participated": True
                 }
 
-        # Build spans and graph
-        prev_step_span_id = None
+        # Build spans and graph with synthesized timestamps
+        current_time = base_time
         for i, step in enumerate(steps):
             step_span_id = str(uuid.uuid4())
             
+            # Synthesize 5 seconds per step
+            step_start = current_time
+            step_end = step_start + timedelta(seconds=5)
+            current_time = step_end
+
             # Chain span for the step
             step_span = {
                 "name": f"Step_{step.step_num}",
                 "trace_id": trace_id,
                 "span_id": step_span_id,
                 "parent_span_id": None,
-                "start_time": None,
-                "end_time": None,
+                "start_time": step_start.isoformat() + "Z",
+                "end_time": step_end.isoformat() + "Z",
+                "duration_ms": 5000.0,
                 "status": "OK",
                 "kind": "INTERNAL",
                 "service_name": "MMLU_Framework",
@@ -180,6 +184,8 @@ class MMLUConverter:
                 "trace_id": trace_id,
                 "span_id": msg_span_id,
                 "parent_span_id": step_span_id,
+                "start_time": step_start.isoformat() + "Z",
+                "end_time": step_end.isoformat() + "Z",
                 "span_kind": "message",
                 "attributes": {
                     "mas.message.sender": step.agent,
@@ -196,6 +202,8 @@ class MMLUConverter:
                     "trace_id": trace_id,
                     "span_id": tool_span_id,
                     "parent_span_id": step_span_id,
+                    "start_time": step_start.isoformat() + "Z",
+                    "end_time": step_end.isoformat() + "Z",
                     "span_kind": "TOOL",
                     "attributes": {
                         "tool.name": "python",
@@ -204,13 +212,15 @@ class MMLUConverter:
                     }
                 })
 
-            # Execution result (as output of previous tool or its own span)
+            # Execution result
             if step.execution_result:
                 spans.append({
                     "name": "python_output",
                     "trace_id": trace_id,
                     "span_id": str(uuid.uuid4()),
                     "parent_span_id": step_span_id,
+                    "start_time": step_start.isoformat() + "Z",
+                    "end_time": step_end.isoformat() + "Z",
                     "span_kind": "TOOL",
                     "attributes": {
                         "tool.name": "python",
