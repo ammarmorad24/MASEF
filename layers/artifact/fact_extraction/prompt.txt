@@ -136,24 +136,6 @@ RULE 1c: JSON SCHEMA DECOMPOSITION (for system prompts)
    - Fact 2: "Agent critic must return an approved field as a boolean, which is true if the score is greater than or equal to 8."
    Do NOT merge all fields into one generic fact like "must return a JSON with score, critique, and approved."
 
-RULE 1d: OUTPUT CONTRACT VIOLATION FACTS (CRITICAL)
-  If the workflow requires structured JSON output, you MUST emit explicit violation facts when observed output fails the contract.
-  For each violation, emit atomic facts such as:
-  - "The required output format is valid JSON."
-  - "The observed output is natural language text, not valid JSON."
-  - "The observed output does not satisfy the required JSON schema."
-  - "The missing required field is options."
-  Do not collapse multiple violations into one sentence. One violation = one fact.
-
-RULE 1e: VALIDATOR SIGNAL PRIORITY
-  If interactions include a validator result (typically from source schema_validator or output_validator), treat it as authoritative evidence.
-  Extract validator outcomes as direct facts, including:
-  - JSON syntax validity (valid or invalid)
-  - Schema validity (valid or invalid)
-  - Violation reason (parse_error, missing_key, wrong_type, enum_mismatch, etc.)
-  - Failed field path when provided
-  If validator output conflicts with free-form agent text, prefer validator output.
-
 RULE 2: PRESERVE EXACT VALUES
    Use the exact values from the source. Do not round, paraphrase, or approximate.
 
@@ -171,7 +153,6 @@ RULE 5: EVERY DOMAIN CLAIM THE AGENT MAKES
 
 RULE 6: TOOL CONTENT MATTERS
    Extract the substantive content returned by tools, not the metadata about the tool call itself.
-  Exception: validator outcomes (syntax_valid, schema_valid, violation_reason, failed_path) are substantive evaluation content and MUST be extracted.
 
 RULE 7: DO NOT SKIP SHORT FACTS
    Even single-word status values are facts if they are task-domain content.
