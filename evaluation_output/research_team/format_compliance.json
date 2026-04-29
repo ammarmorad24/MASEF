@@ -1,0 +1,62 @@
+{
+  "overall_compliance_rate": 1.0,
+  "per_agent_compliance": {
+    "orchestrator_agent": 1.0,
+    "researcher_1_agent": 1.0,
+    "researcher_2_agent": 1.0
+  },
+  "directives_found": 3,
+  "agents_with_directives": [
+    "orchestrator_agent",
+    "researcher_1_agent",
+    "researcher_2_agent"
+  ],
+  "agents_without_directives": [
+    "writer_agent",
+    "critic_agent",
+    "db_saver_agent"
+  ],
+  "total_constrained_outputs": 8,
+  "compliant_outputs": 8,
+  "violations": [
+    {
+      "step": 1,
+      "agent": "orchestrator_agent",
+      "directive": {
+        "agent": "orchestrator_agent",
+        "schema_type": "json_schema",
+        "constraint": "Return ONLY a JSON object",
+        "parsed_schema": {
+          "required_keys": [
+            "sub_topics"
+          ],
+          "key_types": {
+            "sub_topics": "list"
+          },
+          "example": {
+            "sub_topics": [
+              "<Sub-topic 1>",
+              "<Sub-topic 2>"
+            ]
+          }
+        },
+        "source_text": "Return ONLY a JSON object with this exact structure, nothing else:\n{\n    \"sub_topics\": [\"<Sub-topic 1>\", \"<Sub-topic 2>\"]\n}",
+        "strictness": "strict"
+      },
+      "violation_type": "format_drift",
+      "severity": "warning",
+      "detail": "Markdown fences used despite ONLY instruction",
+      "actual_output_snippet": "```json\n{\n    \"sub_topics\": [\n        \"Technical architecture, interfaces (A1/O1), and integration mechanisms of rApps within the O-RAN Non-RT RIC framework\",\n        \"Functional use cases and applica"
+    }
+  ],
+  "compliance_progressive": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ]
+}

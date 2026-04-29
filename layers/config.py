@@ -36,6 +36,9 @@ CODE_EVAL_SUPPORTED_LANGUAGES = ['python', 'py', 'javascript', 'js', 'typescript
 # Output Settings
 DEFAULT_OUTPUT_DIR = "evaluation_output"
 
+# Artifact Format Compliance
+FORMAT_COMPLIANCE_STRICT = True
+
 # ── Performance Layer Configuration ──
 PERFORMANCE_METRICS = ["latency", "throughput", "resource_utilization", "cost_analysis", "scalability"]
 LATENCY_HOTSPOT_SIGMA = 2.0        # Agents > mean + 2σ flagged as latency hotspots
