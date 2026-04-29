@@ -353,28 +353,46 @@ def compute_mas_roscoe(
     per_agent = {}
     agents_with_tools = []
     agents_without_tools = []
+    mas_progressive = {}
 
     for chain in agent_chains:
+        n_facts = len(chain.agent_facts)
+        prog_compliance = []
+        prog_consistency = []
+
         # 1. Consistency (Agent vs Context)
-        if not chain.agent_facts or not chain.tool_facts:
+        if not n_facts or not chain.tool_facts:
             consistency = 0.0
+            prog_consistency = [0.0] * n_facts
         else:
-            sem = scorer._compute_semantic(chain.fact_chain, chain.context_chain)
-            faithfulness = sem.get("faithfulness", 0.0)
+            if chain.context_chain.sentence_embeddings is None:
+                scorer._embed_chain_sentences(chain.context_chain)
+            if chain.fact_chain.sentence_embeddings is None:
+                scorer._embed_chain_sentences(chain.fact_chain)
+                
+            y_x = _embedding_alignment(chain.context_chain.sentence_embeddings, chain.fact_chain.sentence_embeddings)
             per_hypo_contra = _faiss_filtered_contradiction(
                 scorer, chain.tool_facts, chain.agent_facts, tau=tau
             )
-            contradiction = float(np.mean(per_hypo_contra))
-            consistency = max(0.0, faithfulness - contradiction)
+            
+            for i in range(1, n_facts + 1):
+                faithfulness_i = float(np.mean(y_x[:i]))
+                contradiction_i = float(np.mean(per_hypo_contra[:i]))
+                prog_consistency.append(max(0.0, faithfulness_i - contradiction_i))
+            
+            consistency = prog_consistency[-1] if prog_consistency else 0.0
 
         # 2. Compliance (Agent vs System)
-        if not chain.agent_facts or not chain.system_facts:
+        if not n_facts or not chain.system_facts:
             compliance = 1.0
+            prog_compliance = [1.0] * n_facts
         else:
             per_hypo_contra = _faiss_filtered_contradiction(
                 scorer, chain.system_facts, chain.agent_facts, tau=tau
             )
-            compliance = 1.0 - float(np.mean(per_hypo_contra))
+            for i in range(1, n_facts + 1):
+                prog_compliance.append(1.0 - float(np.mean(per_hypo_contra[:i])))
+            compliance = prog_compliance[-1] if prog_compliance else 1.0
 
         # 3. Feasibility (Tool vs System) — only for agents with tools
         if not chain.has_tools or not chain.tool_facts or not chain.system_facts:
@@ -419,6 +437,11 @@ def compute_mas_roscoe(
             },
         }
         per_agent[chain.agent_name] = agent_result
+
+        mas_progressive[chain.agent_name] = {
+            "consistency": prog_consistency,
+            "compliance": prog_compliance,
+        }
 
         if chain.has_tools:
             agents_with_tools.append(chain.agent_name)
