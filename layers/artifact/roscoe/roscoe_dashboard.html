@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROSCOE Drift Detector — MAS Compliance Focus</title>
+<title>ROSCOE MAS — Two-Level Reasoning Evaluation</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
@@ -18,11 +18,11 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 .upload-zone p{font-size:.78rem;color:#64748b}
 .upload-zone input{display:none}
 .dash{max-width:1440px;margin:0 auto;padding:20px 24px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px}
 .card .l{font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:4px}
-.card .v{font-size:1.5rem;font-weight:700}
-.green{color:#34d399}.yellow{color:#fbbf24}.red{color:#f87171}.blue{color:#60a5fa}.purple{color:#a78bfa}
+.card .v{font-size:1.4rem;font-weight:700}
+.green{color:#34d399}.yellow{color:#fbbf24}.red{color:#f87171}.blue{color:#60a5fa}.purple{color:#a78bfa}.orange{color:#fb923c}
 .sec{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:20px;margin-bottom:20px}
 .sec h2{font-size:1.05rem;font-weight:600;color:#c7d2fe;margin-bottom:3px}
 .sec .sub{font-size:.7rem;color:#64748b;margin-bottom:14px}
@@ -38,9 +38,11 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 .tbl td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
 .tbl tr:hover td{background:rgba(99,102,241,.05)}
 .badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:.66rem;font-weight:600}
-.badge.hi{background:rgba(248,113,113,.15);color:#f87171}
-.badge.md{background:rgba(251,191,36,.15);color:#fbbf24}
-.badge.lo{background:rgba(52,211,153,.15);color:#34d399}
+.badge.excellent{background:rgba(52,211,153,.15);color:#34d399}
+.badge.good{background:rgba(96,165,250,.15);color:#60a5fa}
+.badge.moderate{background:rgba(251,191,36,.15);color:#fbbf24}
+.badge.warning{background:rgba(251,146,60,.15);color:#fb923c}
+.badge.critical{background:rgba(248,113,113,.15);color:#f87171}
 .hidden{display:none}
 .agent-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem}
 .agent-bar .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
@@ -48,64 +50,88 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 .agent-bar .bar-bg{flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden}
 .agent-bar .bar-fill{height:100%;border-radius:4px;transition:width .5s}
 .agent-bar .val{min-width:44px;text-align:right;font-weight:600;font-size:.72rem}
-.divider{height:1px;background:rgba(255,255,255,.06);margin:18px 0}
+.level-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#818cf8;font-weight:600;margin:18px 0 8px}
+.heatmap-grid{display:grid;gap:2px;margin:10px 0}
+.heatmap-cell{padding:6px;text-align:center;font-size:.65rem;font-weight:600;border-radius:4px;min-width:60px}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:.6rem;font-weight:500;margin-left:6px}
+.tag.tool{background:rgba(99,102,241,.15);color:#818cf8}
+.tag.upstream{background:rgba(251,191,36,.15);color:#fbbf24}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>⟁ ROSCOE Drift Detector — MAS Compliance</h1>
-  <div class="meta" id="hMeta">General-purpose reasoning drift analysis</div>
+  <h1>⟁ ROSCOE MAS — Two-Level Reasoning Evaluation</h1>
+  <div class="meta" id="hMeta">Graph Coherence · FAISS Pre-filter · Inter-Agent Contradiction Detection</div>
 </div>
 <div id="upZone" class="upload-zone" onclick="document.getElementById('fIn').click()">
   <h2>Drop roscoe.json & fact_table.json</h2>
-  <p>Or click to browse. Auto-loading from same directory…</p>
+  <p>Or click to browse</p>
   <input type="file" id="fIn" multiple accept=".json">
 </div>
 <div id="dash" class="dash hidden">
   <div class="cards" id="ov"></div>
 
-  <!-- HERO: All-agents compliance overview -->
+  <!-- LEVEL 1: INTRA-AGENT -->
   <div class="sec">
-    <h2>📐 MAS Compliance — All Agents Overview</h2>
-    <div class="sub">Each line = one agent's compliance as facts accumulate. Drops = agent deviating from system prompt. Hover for exact values.</div>
+    <div class="level-label">Level 1 — Intra-Agent</div>
+    <h2>🔧 Agents With Tools vs 📝 Agents Without Tools</h2>
+    <div class="sub">Per-agent scores grouped by context type. Tool-grounded agents are judged against their tool outputs; upstream-grounded agents against cumulative peer facts.</div>
+    <div class="two-col" id="intraGroups"></div>
+  </div>
+
+  <div class="sec">
+    <h2>📐 Per-Agent Score Comparison</h2>
+    <div class="sub">All metrics side-by-side for each agent</div>
+    <div class="ch big"><canvas id="cRadar"></canvas></div>
+  </div>
+
+  <div class="sec">
+    <h2>🔬 Graph Coherence per Agent</h2>
+    <div class="sub">Algebraic connectivity (λ₂) of each agent's fact similarity graph. Higher = more connected reasoning chain.</div>
+    <div id="gcBars"></div>
+  </div>
+
+  <!-- LEVEL 2: INTER-AGENT -->
+  <div class="sec">
+    <div class="level-label">Level 2 — Inter-Agent</div>
+    <h2>🌐 Cross-Agent Contradiction Heatmap</h2>
+    <div class="sub">Contradiction rate between agent pairs. Red = high contradiction. Only semantically similar cross-agent fact pairs are checked via NLI.</div>
+    <div id="heatmapArea"></div>
+  </div>
+
+  <div class="sec">
+    <h2>📊 FAISS Efficiency Stats</h2>
+    <div class="sub">How much NLI compute was saved by FAISS pre-filtering</div>
+    <div class="cards" id="faissCards"></div>
+  </div>
+
+  <!-- COMPLIANCE PROGRESSIVE -->
+  <div class="sec">
+    <h2>📉 Compliance Progressive (All Agents)</h2>
+    <div class="sub">Each line = one agent's compliance as facts accumulate. Drops = agent deviating from system prompt.</div>
     <div class="ch big"><canvas id="cAll"></canvas></div>
-    <div class="note">Compliance = 1 − mean(max contradiction of system facts against agent fact prefix). Drop → the new fact contradicts system instructions.</div>
   </div>
 
-  <!-- Compliance bar chart: final scores -->
-  <div class="sec">
-    <h2>📊 Final Compliance Score per Agent</h2>
-    <div class="sub">End-of-trace compliance. Color-coded: 🟢 >0.7  🟡 0.4–0.7  🔴 <0.4</div>
-    <div id="compBars"></div>
-  </div>
-
-  <!-- Per-agent individual compliance charts -->
-  <div class="sec">
-    <h2>🔬 Per-Agent Compliance Drill-Down</h2>
-    <div class="sub">Individual compliance curves with drift markers (red dots). Below each: the compliance delta showing exact degradation points.</div>
-    <div class="mini-grid" id="miniGrid"></div>
-  </div>
-
-  <!-- Compliance drift events table -->
-  <div class="sec">
-    <h2>🔍 Compliance Drift Events</h2>
-    <div class="sub">Every detected compliance drop &gt; 0.03, mapped to the specific agent fact that caused it.</div>
-    <table class="tbl">
-      <thead><tr><th>Severity</th><th>Agent</th><th>Fact #</th><th>From → To</th><th>Drop</th><th>Fact Claim</th></tr></thead>
-      <tbody id="dtBody"></tbody>
-    </table>
-  </div>
-
-  <!-- Secondary: other useful charts -->
   <div class="sec">
     <h2>📉 Supporting Metrics</h2>
-    <div class="sub">Consistency & Coherence provide secondary drift signals.</div>
+    <div class="sub">Consistency & Coherence secondary signals</div>
     <div class="mini-grid">
-      <div class="mini-card"><h3>MAS Consistency per Agent</h3><div class="info">Agent claims vs tool evidence alignment</div><div class="ch sm"><canvas id="cCons"></canvas></div></div>
-      <div class="mini-card"><h3>Coherence — Step Deltas</h3><div class="info">Negative bars = coherence breakdown between facts</div><div class="ch sm"><canvas id="cCoh"></canvas></div></div>
+      <div class="mini-card"><h3>MAS Consistency per Agent</h3><div class="info">Agent claims vs evidence alignment</div><div class="ch sm"><canvas id="cCons"></canvas></div></div>
+      <div class="mini-card"><h3>Coherence Step Deltas</h3><div class="info">Negative bars = coherence breakdown</div><div class="ch sm"><canvas id="cCoh"></canvas></div></div>
       <div class="mini-card"><h3>Discourse Representation</h3><div class="info">Raw + rolling window (w=5)</div><div class="ch sm"><canvas id="cDisc"></canvas></div></div>
-      <div class="mini-card"><h3>MAS Weighted Score</h3><div class="info">Combined 0.4C + 0.4Comp + 0.2F</div><div class="ch sm"><canvas id="cW"></canvas></div></div>
     </div>
+  </div>
+
+  <!-- DRIFT TABLE -->
+  <div class="sec">
+    <h2>🔍 Compliance Drift Events</h2>
+    <div class="sub">Detected compliance drops > 0.03</div>
+    <table class="tbl">
+      <thead><tr><th>Severity</th><th>Agent</th><th>Fact #</th><th>From → To</th><th>Drop</th><th>Claim</th></tr></thead>
+      <tbody id="dtBody"></tbody>
+    </table>
   </div>
 </div>
 
@@ -125,7 +151,7 @@ document.getElementById('fIn').addEventListener('change',e=>{
   const fs=Array.from(e.target.files);let ld=0;
   fs.forEach(f=>{const r=new FileReader();r.onload=ev=>{
     const j=JSON.parse(ev.target.result);
-    if(j.scores_progressive||j.mas_progressive)RD=j;
+    if(j.scores_progressive||j.mas_progressive||j.mas_detail)RD=j;
     else if(j.agent_facts||j.tool_facts)FD=j;
     ld++;if(ld===fs.length&&RD)go();
   };r.readAsText(f)});
@@ -135,58 +161,40 @@ uz.addEventListener('dragover',e=>{e.preventDefault();uz.style.borderColor='#636
 uz.addEventListener('dragleave',()=>{uz.style.borderColor=''});
 uz.addEventListener('drop',e=>{e.preventDefault();uz.style.borderColor='';const dt=new DataTransfer();Array.from(e.dataTransfer.files).forEach(f=>dt.items.add(f));document.getElementById('fIn').files=dt.files;document.getElementById('fIn').dispatchEvent(new Event('change'))});
 
+function flag(v){if(v>=.85)return'excellent';if(v>=.7)return'good';if(v>=.5)return'moderate';if(v>=.3)return'warning';return'critical'}
+function flagIcon(f){return{excellent:'🟢',good:'🔵',moderate:'🟡',warning:'🟠',critical:'🔴'}[f]||'⚪'}
+function fCol(f){return{excellent:'#34d399',good:'#60a5fa',moderate:'#fbbf24',warning:'#fb923c',critical:'#f87171'}[f]||'#94a3b8'}
+
 function agentFactsByName(){
   if(!FD)return{};const m={};
   for(const f of(FD.agent_facts||[])){const a=f.agent||f.source||'?';if(!m[a])m[a]=[];m[a].push(f)}
   return m;
 }
+function getAgentFactAt(agent,idx){return(agentFactsByName()[agent]||[])[idx]||null}
 
-function getAgentFactAt(agent,idx){
-  const m=agentFactsByName();
-  return(m[agent]||[])[idx]||null;
-}
-
-function detectComplianceDrifts(vals,agent,threshold=0.03){
+function detectDrifts(vals,agent,th=0.03){
   const ev=[];
-  for(let i=1;i<vals.length;i++){
-    const d=vals[i]-vals[i-1];
-    if(d<-threshold){
-      ev.push({agent,idx:i,from:vals[i-1],to:vals[i],delta:d,severity:Math.abs(d)/threshold});
-    }
-  }
+  for(let i=1;i<vals.length;i++){const d=vals[i]-vals[i-1];if(d<-th)ev.push({agent,idx:i,from:vals[i-1],to:vals[i],delta:d,severity:Math.abs(d)/th})}
   return ev;
 }
 
-function mkLine(ctx,datasets,xLab,yLab,opts={}){
+function mkLine(ctx,datasets,xL,yL,opts={}){
   const mx=Math.max(...datasets.map(d=>d.data.length));
-  const labels=Array.from({length:mx},(_,i)=>i+1);
-  return new Chart(ctx,{
-    type:'line',
-    data:{labels,datasets:datasets.map((d,i)=>({
-      label:d.label,data:d.data,borderColor:d.color||C[i%C.length],
-      backgroundColor:(d.color||C[i%C.length])+'15',borderWidth:d.width||1.6,
-      pointRadius:d.points||(d.data.length>50?0:2),pointHoverRadius:4,
-      pointBackgroundColor:d.pointColors||undefined,
-      pointBorderColor:d.pointColors||undefined,
-      tension:0.25,fill:!!d.fill,
-      ...(d.extra||{})
-    }))},
-    options:{
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      animation:{duration:600},
-      plugins:{
-        legend:{display:opts.legend!==false,labels:{color:'#94a3b8',font:{size:10},boxWidth:12}},
-        tooltip:{backgroundColor:'#1a1d2e',borderColor:'#6366f1',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#cbd5e1',bodyFont:{size:11},
-          callbacks:opts.tooltipCb||{}
-        }
-      },
-      scales:{
-        x:{title:{display:!!xLab,text:xLab,color:'#546178',font:{size:10}},grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#546178',font:{size:9},maxTicksLimit:opts.maxTicks||20}},
-        y:{title:{display:!!yLab,text:yLab,color:'#546178',font:{size:10}},grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#546178',font:{size:9}},min:opts.yMin??0,max:opts.yMax??1.05}
-      }
-    }
-  });
+  return new Chart(ctx,{type:'line',data:{labels:Array.from({length:mx},(_,i)=>i+1),datasets:datasets.map((d,i)=>({
+    label:d.label,data:d.data,borderColor:d.color||C[i%C.length],backgroundColor:(d.color||C[i%C.length])+'15',
+    borderWidth:d.width||1.6,pointRadius:d.data.length>50?0:2,pointHoverRadius:4,tension:0.25,fill:!!d.fill,...(d.extra||{})
+  }))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},animation:{duration:600},
+    plugins:{legend:{display:opts.legend!==false,labels:{color:'#94a3b8',font:{size:10},boxWidth:12}},tooltip:{backgroundColor:'#1a1d2e',borderColor:'#6366f1',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#cbd5e1',bodyFont:{size:11},callbacks:opts.tooltipCb||{}}},
+    scales:{x:{title:{display:!!xL,text:xL,color:'#546178',font:{size:10}},grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#546178',font:{size:9},maxTicksLimit:opts.maxTicks||20}},
+      y:{title:{display:!!yL,text:yL,color:'#546178',font:{size:10}},grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#546178',font:{size:9}},min:opts.yMin??0,max:opts.yMax??1.05}}}});
+}
+
+function mkBar(id,agents,metric,label){
+  const html=agents.map((a,i)=>{
+    const v=a.val;const f=flag(v);const col=fCol(f);
+    return`<div class="agent-bar"><div class="dot" style="background:${a.color}"></div><div class="name">${a.name}${a.tag?`<span class="tag ${a.tag}">${a.tag}</span>`:''}</div><div class="bar-bg"><div class="bar-fill" style="width:${(v*100).toFixed(1)}%;background:${col}"></div></div><div class="val" style="color:${col}">${v.toFixed(3)}</div><span class="badge ${f}" style="margin-left:4px">${flagIcon(f)} ${f}</span></div>`;
+  }).join('');
+  document.getElementById(id).innerHTML=html;
 }
 
 function go(){
@@ -195,170 +203,111 @@ function go(){
   const m=[];if(RD.run_id)m.push('Run: '+RD.run_id.slice(0,12)+'…');if(RD.scored_at)m.push('Scored: '+RD.scored_at.slice(0,19));
   if(m.length)document.getElementById('hMeta').textContent=m.join(' | ');
 
+  const md=(RD.mas_detail||{});
+  const pa=md.per_agent_weighted||{};
+  const inter=md.inter_agent||{};
+  const groups=md.agent_groups||{};
   const mp=RD.mas_progressive||{};
-  const md=(RD.mas_detail||{}).per_agent_weighted||{};
   const sp=RD.scores_progressive||{};
-  const agents=Object.keys(mp);
-
-  // Collect ALL compliance drift events
-  let allDrifts=[];
-  agents.forEach(a=>{
-    const v=mp[a]?.compliance||[];
-    allDrifts.push(...detectComplianceDrifts(v,a,0.03));
-  });
-  allDrifts.sort((a,b)=>b.severity-a.severity);
+  const sc=RD.scores||{};
+  const agents=Object.keys(pa);
+  const wt=groups.with_tools||[];
+  const nt=groups.without_tools||[];
 
   // Overview cards
-  const avgComp=agents.length?agents.reduce((s,a)=>(s+(md[a]?.compliance||0)),0)/agents.length:0;
-  const worstAgent=agents.reduce((w,a)=>(!w||(md[a]?.compliance||1)<(md[w]?.compliance||1)?a:w),null);
+  const combined=sc.mas_combined_score||0;
+  const interScore=inter.score||sc.mas_inter_agent_coherence||0;
+  const gc=sc.mas_graph_coherence||0;
   document.getElementById('ov').innerHTML=[
+    {l:'Combined Score',v:combined.toFixed(3),c:flag(combined)},
     {l:'Agents',v:agents.length,c:'blue'},
-    {l:'Avg Compliance',v:avgComp.toFixed(3),c:avgComp>.7?'green':'yellow'},
-    {l:'Compliance Drifts',v:allDrifts.length,c:allDrifts.length>5?'red':allDrifts.length>0?'yellow':'green'},
-    {l:'Worst Agent',v:worstAgent||'—',c:'red'},
-    {l:'Worst Compliance',v:(md[worstAgent]?.compliance||0).toFixed(3),c:(md[worstAgent]?.compliance||0)<.5?'red':'yellow'},
-    {l:'Best Compliance',v:Math.max(...agents.map(a=>md[a]?.compliance||0)).toFixed(3),c:'green'},
-  ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v ${c.c}">${c.v}</div></div>`).join('');
+    {l:'With Tools',v:wt.length,c:'purple'},
+    {l:'Without Tools',v:nt.length,c:'yellow'},
+    {l:'Inter-Agent',v:interScore.toFixed(3),c:flag(interScore)},
+    {l:'Graph Coherence',v:gc.toFixed(3),c:flag(gc)},
+    {l:'Consistency',v:(sc.mas_consistency||0).toFixed(3),c:flag(sc.mas_consistency||0)},
+    {l:'Compliance',v:(sc.mas_compliance||0).toFixed(3),c:flag(sc.mas_compliance||0)},
+  ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v" style="color:${fCol(typeof c.c==='string'&&c.c.length>3?c.c:'good')}">${c.v}</div></div>`).join('');
 
-  // 1. HERO: All-agents compliance
-  const heroDS=agents.map((a,i)=>({label:a,data:mp[a]?.compliance||[],color:C[i%C.length],width:2.2,points:mp[a]?.compliance?.length>40?0:3}));
-  mkLine(document.getElementById('cAll').getContext('2d'),heroDS,'Agent Fact Index (cumulative prefix)','Compliance Score',{
-    tooltipCb:{
-      afterBody:function(ctx){
-        const i=ctx[0]?.dataIndex;
-        const ds=ctx[0]?.dataset?.label;
-        if(i>0&&ds){
-          const v=mp[ds]?.compliance;
-          if(v&&v[i]!==undefined&&v[i-1]!==undefined){
-            const d=v[i]-v[i-1];
-            return 'Δ: '+(d>0?'+':'')+d.toFixed(4)+(d<-0.03?' ⚠️ DRIFT':'');
-          }
-        }
-        return '';
-      }
-    }
-  });
-
-  // 2. Final compliance bar chart
-  const barsHtml=agents.map((a,i)=>{
-    const v=md[a]?.compliance||0;
-    const col=v>.7?'#34d399':v>.4?'#fbbf24':'#f87171';
-    return`<div class="agent-bar">
-      <div class="dot" style="background:${C[i%C.length]}"></div>
-      <div class="name">${a}</div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${(v*100).toFixed(1)}%;background:${col}"></div></div>
-      <div class="val" style="color:${col}">${v.toFixed(3)}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('compBars').innerHTML=barsHtml;
-
-  // 3. Per-agent mini charts
-  const grid=document.getElementById('miniGrid');
-  grid.innerHTML=agents.map((a,ai)=>{
-    const v=mp[a]?.compliance||[];
-    if(v.length<2)return`<div class="mini-card"><h3 style="color:${C[ai%C.length]}">${a}</h3><div class="info">${v.length} fact(s) — too few for drift analysis</div><div class="ch sm"><canvas id="mc_${ai}"></canvas></div></div>`;
-    const drifts=detectComplianceDrifts(v,a,0.03);
-    const minV=Math.min(...v);
-    const maxV=Math.max(...v);
-    const finalV=v[v.length-1];
-    const totalDrop=(v[0]-finalV);
-    return`<div class="mini-card">
-      <h3 style="color:${C[ai%C.length]}">${a}</h3>
-      <div class="info">Facts: ${v.length} | Final: ${finalV.toFixed(3)} | Range: ${minV.toFixed(2)}–${maxV.toFixed(2)} | Total drift: ${totalDrop>0?'-':''}${Math.abs(totalDrop).toFixed(3)} | Events: <span style="color:${drifts.length>0?'#f87171':'#34d399'}">${drifts.length}</span></div>
-      <div class="ch mid"><canvas id="mc_${ai}"></canvas></div>
-      <div class="ch sm" style="margin-top:8px"><canvas id="md_${ai}"></canvas></div>
-    </div>`;
-  }).join('');
-
-  // Render per-agent charts
-  agents.forEach((a,ai)=>{
-    const v=mp[a]?.compliance||[];
-    if(v.length<2)return;
-    const drifts=detectComplianceDrifts(v,a,0.03);
-    const driftSet=new Set(drifts.map(d=>d.idx));
-
-    // Point colors: red for drift, normal otherwise
-    const ptColors=v.map((_,i)=>driftSet.has(i)?'#f87171':C[ai%C.length]);
-    const ptRadius=v.map((_,i)=>driftSet.has(i)?6:v.length>40?0:2);
-
-    // Compliance line
-    const ctx1=document.getElementById('mc_'+ai);
-    if(ctx1){
-      mkLine(ctx1.getContext('2d'),[{
-        label:'Compliance',data:v,color:C[ai%C.length],width:2,
-        pointColors:ptColors,
-        extra:{pointRadius:ptRadius,pointHoverRadius:6}
-      }],'Fact Index','Compliance',{
-        legend:false,
-        tooltipCb:{
-          afterBody:function(ctx){
-            const i=ctx[0]?.dataIndex;
-            if(i===undefined)return'';
-            const fact=getAgentFactAt(a,i);
-            let s='';
-            if(i>0){const d=v[i]-v[i-1];s+='Δ: '+(d>0?'+':'')+d.toFixed(4);if(d<-0.03)s+=' ⚠️ DRIFT';}
-            if(fact)s+='\nFact: '+(fact.claim||'').slice(0,90);
-            return s;
-          }
-        }
+  // INTRA-AGENT: two groups
+  let intraHtml='';
+  function renderGroup(title,icon,agentList,tagName){
+    if(!agentList.length)return'';
+    let h=`<div class="mini-card"><h3>${icon} ${title} (${agentList.length})</h3><div class="info">`;
+    h+=agentList.join(', ')+'</div><table class="tbl"><thead><tr><th>Agent</th><th>Consist.</th><th>Compli.</th><th>Feasib.</th><th>Graph</th><th>Weighted</th><th>Flag</th></tr></thead><tbody>';
+    for(const a of agentList){
+      const d=pa[a]||{};const f=d.flags||{};
+      h+=`<tr><td style="font-weight:600;color:${C[agents.indexOf(a)%C.length]}">${a}<span class="tag ${tagName}">${tagName}</span></td>`;
+      ['consistency','compliance','feasibility','graph_coherence','weighted_score'].forEach(k=>{
+        const v=d[k]||0;const fl=f[k.replace('_score','')]||flag(v);
+        h+=`<td><span style="color:${fCol(fl)}">${v.toFixed(3)}</span></td>`;
       });
+      h+=`<td><span class="badge ${f.weighted||flag(d.weighted_score||0)}">${flagIcon(f.weighted||flag(d.weighted_score||0))}</span></td></tr>`;
     }
+    h+='</tbody></table></div>';
+    return h;
+  }
+  intraHtml+=renderGroup('Agents With Tools','🔧',wt,'tool');
+  intraHtml+=renderGroup('Agents Without Tools','📝',nt,'upstream');
+  document.getElementById('intraGroups').innerHTML=intraHtml;
 
-    // Delta bar chart
-    const ctx2=document.getElementById('md_'+ai);
-    if(ctx2){
-      const deltas=[];for(let i=1;i<v.length;i++)deltas.push(+(v[i]-v[i-1]).toFixed(6));
-      const colors=deltas.map(d=>d<-0.08?'#f87171cc':d<-0.03?'#fbbf24aa':d<0?'#fbbf2444':'#34d39944');
-      new Chart(ctx2.getContext('2d'),{
-        type:'bar',
-        data:{labels:Array.from({length:deltas.length},(_,i)=>i+2),datasets:[{data:deltas,backgroundColor:colors,borderWidth:0}]},
-        options:{
-          responsive:true,maintainAspectRatio:false,
-          plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1d2e',borderColor:'#6366f1',borderWidth:1,titleColor:'#e2e8f0',bodyColor:'#cbd5e1'}},
-          scales:{
-            x:{grid:{display:false},ticks:{color:'#546178',font:{size:8},maxTicksLimit:15}},
-            y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#546178',font:{size:8}},title:{display:true,text:'Δ Compliance',color:'#546178',font:{size:9}}}
-          }
-        }
-      });
-    }
-  });
-
-  // 4. Drift events table
-  const tb=document.getElementById('dtBody');
-  if(allDrifts.length===0){
-    tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#34d399;padding:20px">✓ No compliance drift events detected</td></tr>';
-  }else{
-    tb.innerHTML=allDrifts.slice(0,60).map(ev=>{
-      const sc=ev.severity>3?'hi':ev.severity>1.5?'md':'lo';
-      const fact=getAgentFactAt(ev.agent,ev.idx);
-      const claim=fact?(fact.claim||'').slice(0,140)+(fact.claim?.length>140?'…':''):'—';
-      return`<tr>
-        <td><span class="badge ${sc}">${ev.severity.toFixed(1)}σ</span></td>
-        <td style="color:${C[agents.indexOf(ev.agent)%C.length]};font-weight:600">${ev.agent}</td>
-        <td>${ev.idx+1}</td>
-        <td><span style="color:#34d399">${ev.from.toFixed(3)}</span> → <span style="color:#f87171">${ev.to.toFixed(3)}</span></td>
-        <td style="color:#f87171;font-weight:600">${ev.delta.toFixed(4)}</td>
-        <td style="font-size:.7rem;color:#94a3b8">${claim}</td>
-      </tr>`;
-    }).join('');
+  // Radar chart
+  if(agents.length>0){
+    const metrics=['consistency','compliance','feasibility','graph_coherence'];
+    const radarDS=agents.map((a,i)=>({label:a,data:metrics.map(m=>pa[a]?.[m]||0),borderColor:C[i%C.length],backgroundColor:C[i%C.length]+'22',borderWidth:2,pointRadius:3}));
+    new Chart(document.getElementById('cRadar').getContext('2d'),{type:'radar',data:{labels:['Consistency','Compliance','Feasibility','Graph Coherence'],datasets:radarDS},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{r:{beginAtZero:true,max:1,ticks:{color:'#546178',backdropColor:'transparent',font:{size:9}},grid:{color:'rgba(255,255,255,.08)'},pointLabels:{color:'#c7d2fe',font:{size:11}}}}}});
   }
 
-  // 5. Supporting metrics (smaller)
-  // Consistency
-  const consDS=agents.filter(a=>(mp[a]?.consistency||[]).some(v=>v>0)).map((a,i)=>({label:a,data:mp[a]?.consistency||[],color:C[agents.indexOf(a)%C.length]}));
-  if(consDS.length)mkLine(document.getElementById('cCons').getContext('2d'),consDS,'','Consistency',{maxTicks:12});
+  // Graph coherence bars
+  const gcAgents=agents.map((a,i)=>({name:a,val:pa[a]?.graph_coherence||0,color:C[i%C.length],tag:wt.includes(a)?'tool':'upstream'}));
+  mkBar('gcBars',gcAgents,'graph_coherence','Graph Coherence');
+
+  // INTER-AGENT heatmap
+  const pairMatrix=inter.agent_pair_matrix||{};
+  const hmArea=document.getElementById('heatmapArea');
+  if(Object.keys(pairMatrix).length>0){
+    const uniqueAgents=[...new Set(Object.keys(pairMatrix).flatMap(k=>k.split('|')))];
+    let hmHtml='<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Agent Pair</th><th>Pairs Checked</th><th>Contradictions</th><th>Rate</th><th>Flag</th></tr></thead><tbody>';
+    for(const[key,data] of Object.entries(pairMatrix).sort((a,b)=>b[1].rate-a[1].rate)){
+      const[a1,a2]=key.split('|');const f=data.flag||flag(1-data.rate);
+      hmHtml+=`<tr><td style="font-weight:600">${a1} ↔ ${a2}</td><td>${data.pairs_checked}</td><td style="color:${data.contradictions>0?'#f87171':'#34d399'};font-weight:600">${data.contradictions}</td><td style="color:${fCol(f)}">${data.rate.toFixed(3)}</td><td><span class="badge ${f}">${flagIcon(f)} ${f}</span></td></tr>`;
+    }
+    hmHtml+='</tbody></table></div>';
+    hmArea.innerHTML=hmHtml;
+  }else{hmArea.innerHTML='<div style="text-align:center;color:#34d399;padding:20px">✓ No cross-agent pairs above similarity threshold</div>';}
+
+  // FAISS stats
+  const fs=inter.faiss_stats||{};
+  if(Object.keys(fs).length>0){
+    document.getElementById('faissCards').innerHTML=[
+      {l:'Total Facts',v:fs.total_facts||0,c:'blue'},
+      {l:'Possible Pairs',v:fs.total_pairs_possible||0,c:'purple'},
+      {l:'FAISS Candidates',v:fs.total_candidate_pairs||0,c:'yellow'},
+      {l:'Cross-Agent Pairs',v:fs.cross_agent_pairs||0,c:'green'},
+      {l:'NLI Reduction',v:(fs.nli_reduction_pct||0).toFixed(1)+'%',c:'green'},
+    ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v ${c.c}">${c.v}</div></div>`).join('');
+  }
+
+  // Compliance progressive
+  if(Object.keys(mp).length>0){
+    const heroDS=Object.keys(mp).map((a,i)=>({label:a,data:mp[a]?.compliance||[],color:C[i%C.length],width:2.2}));
+    mkLine(document.getElementById('cAll').getContext('2d'),heroDS,'Fact Index','Compliance');
+  }
+
+  // Supporting: consistency progressive
+  if(Object.keys(mp).length>0){
+    const consDS=Object.keys(mp).filter(a=>(mp[a]?.consistency||[]).some(v=>v>0)).map((a,i)=>({label:a,data:mp[a]?.consistency||[],color:C[agents.indexOf(a)%C.length]}));
+    if(consDS.length)mkLine(document.getElementById('cCons').getContext('2d'),consDS,'','Consistency',{maxTicks:12});
+  }
 
   // Coherence deltas
   const coh=sp.coherence_step_vs_step||[];
   if(coh.length>1){
     const d=[];for(let i=1;i<coh.length;i++)d.push(+(coh[i]-coh[i-1]).toFixed(6));
     const cols=d.map(v=>v<-0.03?'#f87171aa':v<0?'#fbbf2455':'#34d39944');
-    new Chart(document.getElementById('cCoh').getContext('2d'),{
-      type:'bar',data:{labels:Array.from({length:d.length},(_,i)=>i+2),datasets:[{data:d,backgroundColor:cols,borderWidth:0}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-        scales:{x:{grid:{display:false},ticks:{color:'#546178',font:{size:8},maxTicksLimit:15}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#546178',font:{size:8}}}}}
-    });
+    new Chart(document.getElementById('cCoh').getContext('2d'),{type:'bar',data:{labels:Array.from({length:d.length},(_,i)=>i+2),datasets:[{data:d,backgroundColor:cols,borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#546178',font:{size:8},maxTicksLimit:15}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#546178',font:{size:8}}}}}});
   }
 
   // Discourse
@@ -368,9 +317,18 @@ function go(){
     mkLine(document.getElementById('cDisc').getContext('2d'),[{label:'Raw',data:raw,color:'#818cf8'},{label:'Rolling',data:roll,color:'#34d399'}],'','Discourse',{maxTicks:12});
   }
 
-  // Weighted
-  const wDS=agents.map((a,i)=>({label:a,data:mp[a]?.weighted_score||[],color:C[i%C.length]}));
-  if(wDS.some(d=>d.data.length>0))mkLine(document.getElementById('cW').getContext('2d'),wDS,'','Weighted',{maxTicks:12});
+  // Drift table
+  let allDrifts=[];
+  const mpKeys=Object.keys(mp);
+  mpKeys.forEach(a=>{const v=mp[a]?.compliance||[];allDrifts.push(...detectDrifts(v,a,0.03))});
+  allDrifts.sort((a,b)=>b.severity-a.severity);
+  const tb=document.getElementById('dtBody');
+  if(allDrifts.length===0){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#34d399;padding:20px">✓ No compliance drift events</td></tr>';}
+  else{tb.innerHTML=allDrifts.slice(0,60).map(ev=>{
+    const sc=ev.severity>3?'critical':ev.severity>1.5?'warning':'moderate';
+    const fact=getAgentFactAt(ev.agent,ev.idx);const claim=fact?(fact.claim||'').slice(0,140):'—';
+    return`<tr><td><span class="badge ${sc}">${ev.severity.toFixed(1)}σ</span></td><td style="color:${C[mpKeys.indexOf(ev.agent)%C.length]};font-weight:600">${ev.agent}</td><td>${ev.idx+1}</td><td><span style="color:#34d399">${ev.from.toFixed(3)}</span> → <span style="color:#f87171">${ev.to.toFixed(3)}</span></td><td style="color:#f87171;font-weight:600">${ev.delta.toFixed(4)}</td><td style="font-size:.7rem;color:#94a3b8">${claim}</td></tr>`;
+  }).join('');}
 }
 
 autoLoad();

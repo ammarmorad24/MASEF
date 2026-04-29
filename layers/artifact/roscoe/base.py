@@ -335,13 +335,20 @@ class RoscoeFactScorer:
 
         # MAS Integration
         if kwargs.get("mas_score_groups"):
-            from layers.artifact.roscoe.mas import compute_mas_roscoe
+            from layers.artifact.roscoe.mas import compute_mas_roscoe, print_mas_scores
             mas_result = compute_mas_roscoe(data, self, **kwargs)
             if mas_result.get("status") == "scored":
-                all_scores.update(mas_result.get("scores", {}))
+                mas_scores = mas_result.get("scores", {})
+                # Flatten numeric scores into top-level (skip nested dicts like 'flags')
+                for k, v in mas_scores.items():
+                    if isinstance(v, (int, float)):
+                        all_scores[k] = v
                 result["mas_detail"] = mas_result.get("detail", {})
+                result["mas_scores_flags"] = mas_scores.get("flags", {})
                 if "mas_progressive" in mas_result:
                     result["mas_progressive"] = mas_result["mas_progressive"]
+                # Pretty-print two-level results
+                print_mas_scores(mas_result)
 
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
