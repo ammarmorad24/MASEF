@@ -53,7 +53,7 @@ class ModelManager:
             if self.device.type == "cuda":
                 self._nli_model = AutoModelForSequenceClassification.from_pretrained(
                     self.nli_model_name, 
-                    torch_dtype=torch.float16
+                    dtype=torch.float16
                 ).to(self.device)
             else:
                 self._nli_model = AutoModelForSequenceClassification.from_pretrained(
