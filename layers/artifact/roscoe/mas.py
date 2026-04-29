@@ -617,21 +617,4 @@ class MASRoscoeScorer:
 
     def score(self, fact_table_path: str, **kwargs) -> Dict[str, Any]:
         return self.scorer.score_fact_table(fact_table_path, **kwargs)
-ter_agent'))}")
-    print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
-    print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
-    print("=" * 70 + "\n")
 
-
-# ---------------------------------------------------------------------------
-#  Standalone wrapper
-# ---------------------------------------------------------------------------
-
-class MASRoscoeScorer:
-    """Standalone wrapper for MAS metrics."""
-    def __init__(self, **kwargs):
-        from layers.artifact.roscoe.base import RoscoeFactScorer
-        self.scorer = RoscoeFactScorer(**kwargs)
-
-    def score(self, fact_table_path: str, **kwargs) -> Dict[str, Any]:
-        return self.scorer.score_fact_table(fact_table_path, **kwargs)
