@@ -488,6 +488,8 @@ def compute_mas_roscoe(
         },
     }
 
+    result["mas_progressive"] = mas_progressive
+
     return result
 
 
@@ -598,6 +600,24 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     print(f"  Feasibility           : {_fs(scores.get('mas_feasibility', 0), flags.get('feasibility'))}")
     print(f"  Graph Coherence       : {_fs(scores.get('mas_graph_coherence', 0), flags.get('graph_coherence'))}")
     print(f"  Inter-Agent Coherence : {_fs(scores.get('mas_inter_agent_coherence', 0), flags.get('inter_agent'))}")
+    print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
+    print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
+    print("=" * 70 + "\n")
+
+
+# ---------------------------------------------------------------------------
+#  Standalone wrapper
+# ---------------------------------------------------------------------------
+
+class MASRoscoeScorer:
+    """Standalone wrapper for MAS metrics."""
+    def __init__(self, **kwargs):
+        from layers.artifact.roscoe.base import RoscoeFactScorer
+        self.scorer = RoscoeFactScorer(**kwargs)
+
+    def score(self, fact_table_path: str, **kwargs) -> Dict[str, Any]:
+        return self.scorer.score_fact_table(fact_table_path, **kwargs)
+ter_agent'))}")
     print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
     print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
     print("=" * 70 + "\n")
