@@ -19,10 +19,11 @@ from layers.artifact.code_extraction import CodeBlock, extract_code_blocks, writ
 from layers.artifact.code_eval import CodeEvaluator
 from layers.artifact.roscoe import RoscoeFactScorer
 from layers.artifact.metrics.groundedness import GroundednessMetric
+from layers.artifact.metrics.format_compliance import FormatComplianceMetric
 from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("parse", "facts", "groundedness", "roscoe", "code_eval", "all")
+ARTIFACT_STEPS = ("parse", "facts", "format_compliance", "groundedness", "roscoe", "code_eval", "all")
 CODE_EVAL_MODES = ("judge", "tests", "full")
 
 
@@ -419,6 +420,39 @@ def run_code_eval(
     }
 
 
+def run_format_compliance(
+    trace_file: str | Path,
+    *,
+    output_dir: str | Path | None = None,
+    run_id: str | None = None,
+) -> dict:
+    trace_path = Path(trace_file)
+    layout = ensure_run_layout(output_root=output_dir, trace_file=trace_path, run_id=run_id)
+    
+    if not layout.artifact_layer_traces_path.exists():
+        print("  Generating artifact_layer_traces.json first...")
+        parse_artifact_trace(trace_path, output_dir=output_dir, run_id=run_id)
+        
+    print("=" * 60)
+    print("  FORMAT COMPLIANCE EVALUATION")
+    print("=" * 60)
+    print(f"  Trace  : {layout.artifact_layer_traces_path}")
+    
+    output_path = layout.example_dir / "format_compliance.json"
+    
+    metric = FormatComplianceMetric()
+    analysis = metric.analyze(str(layout.artifact_layer_traces_path), str(output_path))
+    metric.print_report(analysis)
+    
+    update_run_manifest(layout, trace_file=trace_path, selected_layers=["artifact"])
+    
+    return {
+        "run_id": layout.example_name,
+        "format_compliance_path": str(output_path),
+        "result": analysis,
+    }
+
+
 def run_artifact_layer(
     *,
     step: str,
@@ -455,6 +489,11 @@ def run_artifact_layer(
             include_benchmarks=code_eval_benchmarks,
         )
 
+    if step == "format_compliance":
+        if not trace_file:
+            raise ValueError("Artifact format_compliance requires a trace file.")
+        return run_format_compliance(trace_file, output_dir=output_dir, run_id=run_id)
+
     if step in {"facts", "all"}:
         if not trace_file:
             raise ValueError("Artifact facts/all requires a trace file.")
@@ -476,6 +515,16 @@ def run_artifact_layer(
             mode=code_eval_mode,
             model=model,
             include_benchmarks=code_eval_benchmarks,
+        )
+
+        # Run format compliance as part of 'all'
+        print("\n" + "=" * 60)
+        print("  ARTIFACT STEP : Format Compliance")
+        print("=" * 60)
+        run_format_compliance(
+            trace_file=trace_file,
+            output_dir=output_dir,
+            run_id=run_id,
         )
 
     if not fact_table_path:
