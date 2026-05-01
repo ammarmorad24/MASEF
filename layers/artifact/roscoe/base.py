@@ -166,7 +166,6 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    import torch.amp
                     with torch.amp.autocast("cuda"):
                         logits = model(**enc).logits.float()
                 else:
