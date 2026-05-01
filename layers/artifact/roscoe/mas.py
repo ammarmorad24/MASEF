@@ -445,6 +445,12 @@ def compute_mas_roscoe(
 
     # ── INTER-AGENT SCORING ──────────────────────────────────────────────
     inter_agent = _compute_inter_agent_coherence(scorer, agent_chains, tau=tau)
+    
+    # Global MAS Reasoning Graph (Level 2)
+    all_agent_facts = []
+    for chain in agent_chains:
+        all_agent_facts.extend(chain.agent_facts)
+    global_reasoning_detail = reasoning_graph_score(all_agent_facts, scorer)
 
     # ── AGGREGATE SCORES ─────────────────────────────────────────────────
     all_weighted = [v["weighted_score"] for v in per_agent.values()]
