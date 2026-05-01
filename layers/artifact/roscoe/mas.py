@@ -27,10 +27,7 @@ from layers.artifact.roscoe.faiss_filter import (
     filter_cross_agent_pairs,
     DEFAULT_TAU,
 )
-from layers.artifact.roscoe.graph_coherence import (
-    graph_coherence_score,
-    graph_coherence_detail,
-)
+from layers.artifact.roscoe.reasoning_graph import reasoning_graph_score
 
 # ---------------------------------------------------------------------------
 #  Score quality flags

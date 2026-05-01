@@ -75,3 +75,15 @@ class ModelManager:
             return label2id_lower["contradiction"]
         # Fallback for standard 3-label NLI models
         return 2
+
+    @property
+    def entailment_idx(self) -> int:
+        """Dynamically detect entailment label index."""
+        model, _ = self.get_nli_model()
+        label2id = getattr(model.config, "label2id", {})
+        label2id_lower = {k.lower(): v for k, v in label2id.items()}
+        # Standard labels are entailment, neutral, contradiction
+        if "entailment" in label2id_lower:
+            return label2id_lower["entailment"]
+        # Fallback to index 0 (standard for many models)
+        return 0

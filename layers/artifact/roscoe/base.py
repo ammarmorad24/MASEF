@@ -137,7 +137,37 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    with autocast():
+                    with torch.amp.autocast("cuda"):
+                        logits = model(**enc).logits.float()
+                else:
+                    logits = model(**enc).logits
+            
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+        return all_probs
+
+    def _bulk_entailment(self, premises: List[str], hypotheses: List[str]) -> List[float]:
+        model, tokenizer = self.models.get_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        all_probs: List[float] = []
+        idx = self.models.entailment_idx
+        use_amp = self.models.device.type == "cuda"
+
+        for start in tqdm(range(0, n, self.nli_batch), desc="    NLI (Entail)", leave=False):
+            end = min(start + self.nli_batch, n)
+            batch_p = premises[start:end]
+            batch_h = hypotheses[start:end]
+
+            enc = tokenizer(batch_p, batch_h, truncation=True, padding=True, return_tensors="pt").to(self.models.device)
+            
+            with torch.no_grad():
+                if use_amp:
+                    import torch.amp
+                    with torch.amp.autocast("cuda"):
                         logits = model(**enc).logits.float()
                 else:
                     logits = model(**enc).logits
