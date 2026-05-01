@@ -400,10 +400,8 @@ def compute_mas_roscoe(
             )
             feasibility = 1.0 - float(np.mean(per_hypo_contra))
 
-        # 4. Graph Coherence (per agent)
-        if chain.fact_chain.sentence_embeddings is None:
-            scorer._embed_chain_sentences(chain.fact_chain)
-        gc_detail = graph_coherence_detail(chain.fact_chain.sentence_embeddings, tau=tau)
+        # 4. Reasoning Graph Coherence (per agent)
+        gc_detail = reasoning_graph_score(chain.agent_facts, scorer)
         g_coherence = gc_detail["score"]
 
         # Weighted intra-agent score
@@ -475,6 +473,7 @@ def compute_mas_roscoe(
         "mas_feasibility": _avg(all_feasibility),
         "mas_graph_coherence": _avg(all_gc),
         "mas_inter_agent_coherence": inter_score,
+        "mas_global_reasoning": global_reasoning_detail.get("score", 0.0),
         # Flags
         "flags": {
             "combined": _flag(combined_avg),
@@ -483,6 +482,7 @@ def compute_mas_roscoe(
             "feasibility": _flag(_avg(all_feasibility)),
             "graph_coherence": _flag(_avg(all_gc)),
             "inter_agent": _flag(inter_score),
+            "global_reasoning": _flag(global_reasoning_detail.get("score", 0.0)),
         },
     }
 
@@ -620,6 +620,9 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     print(f"  Feasibility           : {_fs(scores.get('mas_feasibility', 0), flags.get('feasibility'))}")
     print(f"  Graph Coherence       : {_fs(scores.get('mas_graph_coherence', 0), flags.get('graph_coherence'))}")
     print(f"  Inter-Agent Coherence : {_fs(scores.get('mas_inter_agent_coherence', 0), flags.get('inter_agent'))}")
+    print(f"  Global MAS Reasoning  : {_fs(scores.get('mas_global_reasoning', 0), flags.get('global_reasoning'))}")
+    if "mas_loop_detection" in scores:
+        print(f"  MAS Loop Detection    : {_fs(scores.get('mas_loop_detection', 0))}")
     print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
     print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
     print("=" * 70 + "\n")

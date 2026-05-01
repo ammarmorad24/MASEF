@@ -344,6 +344,11 @@ class RoscoeFactScorer:
         agent_facts = data.get("agent_facts", [])
         if not agent_facts: return {"scores": {}, "detail": "No agent facts"}
 
+        # If MAS is enabled, drop the flawed legacy base metrics to save massive compute,
+        # but keep 'repetition_step' which is valuable for detecting MAS echo chambers.
+        if kwargs.get("mas_score_groups"):
+            self.requested_scores = [s for s in self.requested_scores if s == REPETITION_SENT]
+
         context_chain = FactChain([f["claim"] for f in tool_facts]) if tool_facts else FactChain([""])
         hypo_chain = FactChain([f["claim"] for f in agent_facts])
 
@@ -369,10 +374,17 @@ class RoscoeFactScorer:
             mas_result = compute_mas_roscoe(data, self, **kwargs)
             if mas_result.get("status") == "scored":
                 mas_scores = mas_result.get("scores", {})
-                # Flatten numeric scores into top-level (skip nested dicts like 'flags')
+                # Flatten numeric scores into top-level
                 for k, v in mas_scores.items():
                     if isinstance(v, (int, float)):
                         all_scores[k] = v
+                
+                # Rename the only remaining base metric to signify its MAS purpose
+                if "repetition_step" in all_scores:
+                    all_scores["mas_loop_detection"] = all_scores.pop("repetition_step")
+                if "repetition_step" in progressive_scores:
+                    progressive_scores["mas_loop_detection"] = progressive_scores.pop("repetition_step")
+                    
                 result["mas_detail"] = mas_result.get("detail", {})
                 result["mas_scores_flags"] = mas_scores.get("flags", {})
                 if "mas_progressive" in mas_result:
