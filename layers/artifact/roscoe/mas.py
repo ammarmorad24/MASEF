@@ -466,9 +466,16 @@ def compute_mas_roscoe(
     def _avg(lst):
         return float(np.mean(lst)) if lst else 0.0
 
-    # Final combined score includes inter-agent coherence
+    # Final combined score includes inter-agent coherence and global reasoning
     inter_score = inter_agent["score"]
-    combined_avg = _avg(all_weighted) * (1.0 - weights.get("w5", 0.15)) + inter_score * weights.get("w5", 0.15)
+    global_reasoning_score = global_reasoning_detail.get("score", 0.0)
+    
+    w5 = weights.get("w5", 0.15)
+    w6 = weights.get("w6", 0.10)
+    # Re-normalize intra-agent weight to account for the new w6
+    intra_weight = 1.0 - (w5 + w6)
+    
+    combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
 
     result["scores"] = {
         # Top-level aggregates

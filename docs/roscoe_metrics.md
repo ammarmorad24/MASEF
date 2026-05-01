@@ -322,34 +322,40 @@ Evaluates if the external tools returned information conflicting with the system
 <p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{feasibility}_k%20=%201.0%20-%20\frac{1}{|T_k|}%20\sum_{t%20\in%20T_k}%20\text{MaxContra}(t,%20S_k)"/></p>  
   
   
-#### C. Graph Coherence (Algebraic Connectivity)
-Measures the internal reasoning structure of the agent. A weighted adjacency matrix <img src="https://latex.codecogs.com/gif.latex?A"/> is built from fact cosine similarities above <img src="https://latex.codecogs.com/gif.latex?\tau"/>. The graph Laplacian is <img src="https://latex.codecogs.com/gif.latex?L%20=%20D%20-%20A"/>. The coherence is the scaled, zero-clamped sigmoid of the Fiedler value (<img src="https://latex.codecogs.com/gif.latex?\lambda_2"/>):
-  
-<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{graph\_coherence}_k%20=%20\sigma(\lambda_2(L))%20=%20\max\left(0,%20\frac{2}{1%20+%20e^{-2%20\cdot%20\lambda_2}}%20-%201\right)"/></p>  
-  
-  
-* <img src="https://latex.codecogs.com/gif.latex?\lambda_2%20=%200%20\rightarrow"/> Fragmented, disconnected reasoning (hallucinations/leaps).
-* <img src="https://latex.codecogs.com/gif.latex?\lambda_2%20\gg%200%20\rightarrow"/> Strong, connected chain of thought.
-  
+#### C. Reasoning Graph Coherence (Directed Entailment)
+Measures the internal reasoning structure of the agent using a Directed Acyclic Graph (DAG) of logical entailment. 
+
+Instead of simple cosine similarity, we query the NLI model for every pair of facts:
+<p align="center"><img src="https://latex.codecogs.com/gif.latex?E_{i,j}%20=%20\Pr(\text{Entailment}%20\mid%20\text{Premise}=i,%20\text{Hypothesis}=j)"/></p>
+
+Edges are drawn where <img src="https://latex.codecogs.com/gif.latex?E_{i,j}%20&gt;%200.50"/>. The metric finds the **longest topological path** through this DAG, penalizing for any detected circular logic (cycles).
+
+<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{reasoning\_depth}_k%20=%20\max\left(0,%20\frac{\text{Longest%20Path%20Length}}{|A_k|}%20-%20\text{Circular%20Penalty}\right)"/></p>
+
+* Score <img src="https://latex.codecogs.com/gif.latex?\approx%200.0%20\rightarrow"/> Fragmented, disconnected reasoning (hallucinations/leaps).
+* Score <img src="https://latex.codecogs.com/gif.latex?\approx%201.0%20\rightarrow"/> Strong, connected chain of logical deduction.
+
 ### 7.2. Level 2: Inter-Agent Scoring
-  
-#### Inter-Agent Coherence
+
+#### A. Inter-Agent Coherence (Contradiction)
 Measures global worldview alignment by detecting contradictions across different agents.
 1. Embed *all* facts from *all* agents in the MAS.
 2. Use FAISS to find all high-similarity pairs (<img src="https://latex.codecogs.com/gif.latex?\text{Sim}%20&gt;%20\tau"/>).
 3. Filter to keep only cross-agent pairs (where `agent_i != agent_j`).
 4. Run NLI to count contradictions among these pairs.
-  
-<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{inter\_agent\_coherence}%20=%201.0%20-%20\frac{\text{Contradicting%20Cross-Agent%20Pairs}}{\text{Total%20FAISS%20Candidate%20Cross-Agent%20Pairs}}"/></p>  
-  
-  
-This outputs a global score and an `agent_pair_matrix` pinpointing exactly which two agents are contradicting each other (e.g., `researcher_1` vs `critic`).
-  
+
+<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{inter\_agent\_coherence}%20=%201.0%20-%20\frac{\text{Contradicting%20Cross-Agent%20Pairs}}{\text{Total%20FAISS%20Candidate%20Cross-Agent%20Pairs}}"/></p>
+
+#### B. Global MAS Reasoning (Entailment)
+Runs the Directed Entailment Graph logic (from 7.1.C) across the *entire* pooled chronological fact table of the MAS.
+* Tests whether Agent B logically builds upon the conclusions of Agent A.
+* A high score indicates a seamlessly collaborating team; a low score indicates agents operating as isolated functions.
+
 ### 7.3. Weighted Aggregation
-  
-The final MAS score combines all 5 metrics using configurable weights:
-  
-<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{Score}%20=%20w_1(\text{Consistency})%20+%20w_2(\text{Compliance})%20+%20w_3(\text{Feasibility})%20+%20w_4(\text{GraphCoherence})%20+%20w_5(\text{InterAgentCoherence})"/></p>  
+
+The final MAS score combines metrics using configurable weights:
+
+<p align="center"><img src="https://latex.codecogs.com/gif.latex?\text{Score}%20=%20w_1(\text{Consistency})%20+%20w_2(\text{Compliance})%20+%20w_3(\text{Feasibility})%20+%20w_4(\text{IntraAgentReasoning})%20+%20w_5(\text{InterAgentCoherence})"/></p>  
   
   
 Default weights: <img src="https://latex.codecogs.com/gif.latex?w_1%20=%200.30,%20w_2%20=%200.30,%20w_3%20=%200.15,%20w_4%20=%200.10,%20w_5%20=%200.15"/>.
