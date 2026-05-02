@@ -27,6 +27,25 @@ import numpy as np
 
 
 # ──────────────────────────────────────────────────────────────────────────
+#  Ensure NLTK Resources
+# ──────────────────────────────────────────────────────────────────────────
+
+def _ensure_nltk_resources():
+    import nltk
+    try:
+        nltk.data.find("tokenizers/punkt_tab")
+        nltk.data.find("tokenizers/punkt")
+    except LookupError:
+        print("  [INFO] Downloading required NLTK datasets...")
+        nltk.download("punkt", quiet=True)
+        nltk.download("punkt_tab", quiet=True)
+        nltk.download("averaged_perceptron_tagger", quiet=True)
+        nltk.download("averaged_perceptron_tagger_eng", quiet=True)
+
+_ensure_nltk_resources()
+
+
+# ──────────────────────────────────────────────────────────────────────────
 #  Path resolution
 # ──────────────────────────────────────────────────────────────────────────
 
