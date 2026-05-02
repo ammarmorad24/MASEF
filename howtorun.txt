@@ -119,6 +119,31 @@ python run_evaluation.py --layer all -t traces/latest_trace.json
 
 
 # ============================================================
+#  9. ReCEval Reasoning Evaluation
+# ============================================================
+
+# ReCEval evaluates reasoning chains using 5 metrics:
+#   entail      - NLI entailment (does each step follow from premises?)
+#   contradict  - Contradiction detection (is any step contradicted?)
+#   pvi         - Pointwise V-Information (do premises inform conclusion?)
+#   ll-info     - Log-likelihood info-gain (does each step help reach the goal?)
+#   pvi-info    - PVI info-gain variant
+
+# STEP 1: Convert fact table to reasoning trees
+# Takes --run-id and auto-finds fact_table.json + artifact_layer_traces.json
+python -m layers.artifact.receval.receval_artifact_adapter --run-id research_team
+
+# STEP 2: Run the evaluation (requires GPU for full metrics)
+python -m layers.artifact.receval.run_receval_artifact --run-id research_team
+
+# Run with specific metrics only (lighter, no GPU needed for entail+contradict)
+python -m layers.artifact.receval.run_receval_artifact --run-id research_team --metrics entail contradict
+
+# Validate existing trees without regenerating
+python -m layers.artifact.receval.receval_artifact_adapter --validate-only evaluation_output/research_team/receval_trees/artifact_facts.jsonl
+
+
+# ============================================================
 #  Artifact Output Structure (evaluation_output/<run_id>/)
 # ============================================================
 #
@@ -126,6 +151,9 @@ python run_evaluation.py --layer all -t traces/latest_trace.json
 # ├── fact_table.json             # Extracted atomic facts
 # ├── groundedness.json           # Groundedness analysis (hallucination)
 # ├── roscoe.json                 # Reasoning scores
+# ├── receval.json                # ReCEval reasoning evaluation results
+# ├── receval_trees/              # ReCEval reasoning trees (JSONL)
+# │   └── artifact_facts.jsonl
 # ├── code_blocks.json            # Extracted code snippets
 # └── code_eval/                  # Detailed code assessment
 #     ├── judge_scores.json
