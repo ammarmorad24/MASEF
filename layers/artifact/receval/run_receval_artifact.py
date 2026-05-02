@@ -131,7 +131,7 @@ def ensure_pvi_models(models_dir=None):
     if inp_ok and noinp_ok:
         n_inp = len(list(inp_dir.iterdir()))
         n_noinp = len(list(noinp_dir.iterdir()))
-        print(f"  ✅ PVI models already present  "
+        print(f"PVI models already present  "
               f"(inp_models: {n_inp} files, noinp_models: {n_noinp} files)")
         return inp_dir, noinp_dir
 
@@ -199,16 +199,16 @@ def ensure_pvi_models(models_dir=None):
                 if noinp_dir.exists():
                     shutil.rmtree(noinp_dir)
                 shutil.copytree(src, str(noinp_dir))
-                print(f"  ✅ noinp_models: {len(list(noinp_dir.iterdir()))} files")
+                print(f"noinp_models: {len(list(noinp_dir.iterdir()))} files")
             else:
-                print("  ❌ Could not find model files in noinp extract")
+                print("Could not find model files in noinp extract")
 
     finally:
         # Clean up temp files regardless of success/failure
         for tmp in [tmp_download, tmp_extract_inp, tmp_extract_noinp]:
             if tmp.exists():
                 shutil.rmtree(tmp, ignore_errors=True)
-        print("  ✅ Temp files cleaned up")
+        print("Temp files cleaned up")
 
     # Final verification
     inp_ok = (inp_dir / "config.json").exists()
