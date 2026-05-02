@@ -23,7 +23,7 @@ from layers.artifact.metrics.format_compliance import FormatComplianceMetric
 from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("parse", "facts", "format_compliance", "groundedness", "roscoe", "code_eval", "all")
+ARTIFACT_STEPS = ("parse", "facts", "format_compliance", "groundedness", "roscoe", "code_eval", "receval", "all")
 CODE_EVAL_MODES = ("judge", "tests", "full")
 
 
@@ -274,6 +274,48 @@ def run_artifact_metrics(
 
     update_run_manifest(layout, selected_layers=["artifact"])
     return results
+
+
+def run_receval_evaluation(
+    fact_table_path: str | Path,
+    trace_path: str | Path,
+    *,
+    output_dir: str | Path | None = None,
+    run_id: str | None = None,
+    receval_metrics: list[str] | None = None,
+) -> dict:
+    from layers.artifact.receval.receval_artifact_adapter import run_adapter
+    from layers.artifact.receval.run_receval_artifact import run_evaluation
+    
+    layout = infer_run_layout(fact_table_path, output_root=output_dir, run_id=run_id)
+    
+    print("\n" + "=" * 60)
+    print("  ARTIFACT STEP : ReCEval Reasoning Score")
+    print("=" * 60)
+    
+    output_jsonl = layout.example_dir / "receval_trees" / "artifact_facts.jsonl"
+    run_adapter(
+        run_id=layout.example_name,
+        fact_table_path=fact_table_path,
+        traces_path=trace_path,
+        output_path=output_jsonl
+    )
+    
+    output_json = layout.example_dir / "receval.json"
+    receval_metrics = receval_metrics or ["entail", "pvi", "contradict", "ll-info"]
+    result = run_evaluation(
+        run_id=layout.example_name,
+        input_path=output_jsonl,
+        output_path=output_json,
+        score_keys=receval_metrics
+    )
+    
+    update_run_manifest(layout, selected_layers=["artifact"])
+    return {
+        "run_id": layout.example_name,
+        "receval_path": str(output_json),
+        "result": result
+    }
 
 
 def _find_matching_fact_id(code: str, facts: list[dict]) -> int:
@@ -528,7 +570,7 @@ def run_artifact_layer(
         )
 
     if not fact_table_path:
-        raise ValueError("Artifact groundedness/roscoe requires a fact table path.")
+        raise ValueError("Artifact groundedness/roscoe/receval requires a fact table path.")
 
     if step == "groundedness":
         return run_artifact_metrics(
@@ -550,12 +592,21 @@ def run_artifact_layer(
             run_groundedness=False,
             run_roscoe=True,
         )
+    if step == "receval":
+        if not trace_file:
+            raise ValueError("Artifact receval requires a trace file.")
+        return run_receval_evaluation(
+            fact_table_path=fact_table_path,
+            trace_path=trace_file,
+            output_dir=output_dir,
+            run_id=run_id,
+        )
     
     # "all" step continues to metrics
     print("\n" + "=" * 60)
     print("  ARTIFACT STEP : Groundedness & ROSCOE Metrics")
     print("=" * 60)
-    return run_artifact_metrics(
+    metrics_result = run_artifact_metrics(
         fact_table_path,
         output_dir=output_dir,
         run_id=run_id,
@@ -564,6 +615,18 @@ def run_artifact_layer(
         run_groundedness=True,
         run_roscoe=True,
     )
+    
+    receval_result = run_receval_evaluation(
+        fact_table_path=fact_table_path,
+        trace_path=trace_file,
+        output_dir=output_dir,
+        run_id=run_id,
+    )
+    
+    return {
+        "metrics": metrics_result,
+        "receval": receval_result
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -610,8 +673,8 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.step in {"parse", "facts", "all"} and not args.trace_file:
         parser.error("parse/facts/all requires --trace")
-    if args.step in {"groundedness", "roscoe"} and not args.fact_table:
-        parser.error("groundedness/roscoe requires --fact-table")
+    if args.step in {"groundedness", "roscoe", "receval"} and not args.fact_table:
+        parser.error("groundedness/roscoe/receval requires --fact-table")
     if args.step == "code_eval" and not args.trace_file and not args.code_blocks_file:
         parser.error("code_eval requires --trace or --code-blocks")
     if args.trace_file and not os.path.exists(args.trace_file):
