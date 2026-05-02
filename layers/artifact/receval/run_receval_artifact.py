@@ -35,7 +35,7 @@ import numpy as np
 #  NLTK Resources
 # ──────────────────────────────────────────────────────────────────────────
 
-def _nltk_resources():
+def _ensure_nltk_resources():
     import nltk
     try:
         nltk.data.find("tokenizers/punkt_tab")
@@ -47,7 +47,8 @@ def _nltk_resources():
         nltk.download("averaged_perceptron_tagger", quiet=True)
         nltk.download("averaged_perceptron_tagger_eng", quiet=True)
 
-_nltk_resources()
+_ensure_nltk_resources()
+
 
 # ──────────────────────────────────────────────────────────────────────────
 #  Path resolution
