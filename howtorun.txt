@@ -129,6 +129,11 @@ python run_evaluation.py --layer all -t traces/latest_trace.json
 #   ll-info     - Log-likelihood info-gain (does each step help reach the goal?)
 #   pvi-info    - PVI info-gain variant
 
+#STEP 0 : ntlk 
+
+python -c "import nltk; nltk.download('punkt', quiet=True); nltk.download('punkt_tab', quiet=True); nltk.download('averaged_perceptron_tagger', quiet=True); nltk.download('averaged_perceptron_tagger_eng', quiet=True)"
+
+
 # STEP 1: Convert fact table to reasoning trees
 # Takes --run-id and auto-finds fact_table.json + artifact_layer_traces.json
 python -m layers.artifact.receval.receval_artifact_adapter --run-id research_team
