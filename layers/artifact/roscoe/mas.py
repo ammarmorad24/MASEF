@@ -15,6 +15,7 @@ FAISS pre-filtering replaces O(N²) Cartesian NLI with O(N log N) ANN search.
 
 from __future__ import annotations
 
+import re
 import numpy as np
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -27,10 +28,7 @@ from layers.artifact.roscoe.faiss_filter import (
     filter_cross_agent_pairs,
     DEFAULT_TAU,
 )
-from layers.artifact.roscoe.graph_coherence import (
-    graph_coherence_score,
-    graph_coherence_detail,
-)
+from layers.artifact.roscoe.reasoning_graph import reasoning_graph_score
 
 # ---------------------------------------------------------------------------
 #  Score quality flags
@@ -53,9 +51,34 @@ def _flag(score: float) -> str:
 #  Data structures
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+#  Meta-fact classification (ported from receval_artifact_adapter)
+# ---------------------------------------------------------------------------
+
+_META_PATTERNS = [
+    r"^The (?:agent|orchestrator|researcher|writer|critic|planner|reviewer|analyzer|coordinator|assistant|solver|evaluator) (?:planned|considered|reasoned|decided|evaluated|understood|recalled|acknowledged|identified|recognized)",
+    r"^The (?:agent|orchestrator|researcher|writer|critic|planner|reviewer|analyzer|coordinator|assistant|solver|evaluator) (?:planned to|decided to|considered using|chose to|thought about|reflected on)",
+    r"^The (?:system|workflow|pipeline) (?:orchestrated|coordinated|delegated|routed)",
+]
+_META_REGEXES = [re.compile(p, re.IGNORECASE) for p in _META_PATTERNS]
+
+
+def is_meta_fact(claim: str) -> bool:
+    """True if the fact is about what the agent thought/planned (meta-reasoning)
+    rather than a domain assertion."""
+    for regex in _META_REGEXES:
+        if regex.search(claim):
+            return True
+    return False
+
+
 @dataclass
 class AgentFactChain:
-    """Facts attributed to a single agent, paired with their grounding context."""
+    """Facts attributed to a single agent, paired with their grounding context.
+
+    Carries both the original flat fact chain (for ROSCOE compatibility) and
+    domain/meta splits (for ReCEval PVI/InfoGain computation).
+    """
     agent_name: str
     agent_facts: List[str]
     tool_facts: List[str]
@@ -65,6 +88,11 @@ class AgentFactChain:
     system_chain: FactChain = None
     step_order: int = 0
     has_tools: bool = False  # True if this agent called tools directly
+    # ReCEval domain/meta splits
+    domain_facts: List[str] = field(default_factory=list)
+    meta_facts: List[str] = field(default_factory=list)
+    domain_chain: Optional[FactChain] = None
+    meta_chain: Optional[FactChain] = None
 
 
 def _extract_name(source: str, source_type: str) -> str:
@@ -129,19 +157,28 @@ def build_agent_fact_chains(
         else:
             context_claims = [""]
 
+        # Split agent facts into domain vs meta-reasoning
+        all_agent = agent_facts_map[agent_name]
+        domain = [f for f in all_agent if not is_meta_fact(f)]
+        meta = [f for f in all_agent if is_meta_fact(f)]
+
         chains.append(AgentFactChain(
             agent_name=agent_name,
-            agent_facts=agent_facts_map[agent_name],
+            agent_facts=all_agent,
             tool_facts=context_claims,
             system_facts=agent_system,
-            fact_chain=FactChain(agent_facts_map[agent_name]),
+            fact_chain=FactChain(all_agent),
             context_chain=FactChain(context_claims),
             system_chain=FactChain(agent_system if agent_system else [""]),
             step_order=agent_steps.get(agent_name, 0),
             has_tools=has_tools,
+            domain_facts=domain,
+            meta_facts=meta,
+            domain_chain=FactChain(domain) if domain else None,
+            meta_chain=FactChain(meta) if meta else None,
         ))
 
-        cumulative_upstream_facts.extend(agent_facts_map[agent_name])
+        cumulative_upstream_facts.extend(all_agent)
 
     return chains
 
@@ -324,9 +361,13 @@ def compute_mas_roscoe(
     scorer: Any,
     weights: Dict[str, float] = None,
     tau: float = DEFAULT_TAU,
+    trace_metrics: Dict[str, Any] = None,
+    receval_enabled: bool = False,
+    receval_infogain: bool = True,
+    agent_hypotheses: Optional[Dict[str, str]] = None,
     **kwargs,
 ) -> Dict[str, Any]:
-    """Compute two-level MAS ROSCOE scores.
+    """Compute two-level MAS ROSCOE scores with optional ReCEval integration.
 
     INTRA-AGENT level:
         Consistency, Compliance, Feasibility, GraphCoherence (per agent)
@@ -334,13 +375,23 @@ def compute_mas_roscoe(
 
     INTER-AGENT level:
         InterAgentCoherence — cross-agent contradiction rate
+
+    ReCEval (optional, enabled via receval_enabled=True):
+        Per-agent PVI (domain + meta), InfoGain, Cognitive Depth,
+        Global pipeline PVI, Knowledge Dump detection.
+
+    VRAM lifecycle (T4-safe):
+        Phase 1: NLI + embeddings for core ROSCOE
+        Phase 2: Unload NLI, load PVI T5 models
+        Phase 3: Unload PVI, load GPT-2-XL for InfoGain
     """
     weights = weights or {
-        "w1": 0.30,   # consistency
-        "w2": 0.30,   # compliance
+        "w1": 0.25,   # consistency
+        "w2": 0.25,   # compliance
         "w3": 0.15,   # feasibility
-        "w4": 0.10,   # graph_coherence
+        "w4": 0.10,   # graph_coherence / cognitive_depth
         "w5": 0.15,   # inter_agent_coherence
+        "w6": 0.10,   # global_reasoning
     }
     agent_chains = build_agent_fact_chains(fact_table)
 
@@ -403,10 +454,8 @@ def compute_mas_roscoe(
             )
             feasibility = 1.0 - float(np.mean(per_hypo_contra))
 
-        # 4. Graph Coherence (per agent)
-        if chain.fact_chain.sentence_embeddings is None:
-            scorer._embed_chain_sentences(chain.fact_chain)
-        gc_detail = graph_coherence_detail(chain.fact_chain.sentence_embeddings, tau=tau)
+        # 4. Reasoning Graph Coherence (per agent)
+        gc_detail = reasoning_graph_score(chain.agent_facts, scorer)
         g_coherence = gc_detail["score"]
 
         # Weighted intra-agent score
@@ -450,6 +499,12 @@ def compute_mas_roscoe(
 
     # ── INTER-AGENT SCORING ──────────────────────────────────────────────
     inter_agent = _compute_inter_agent_coherence(scorer, agent_chains, tau=tau)
+    
+    # Global MAS Reasoning Graph (Level 2)
+    all_agent_facts = []
+    for chain in agent_chains:
+        all_agent_facts.extend(chain.agent_facts)
+    global_reasoning_detail = reasoning_graph_score(all_agent_facts, scorer)
 
     # ── AGGREGATE SCORES ─────────────────────────────────────────────────
     all_weighted = [v["weighted_score"] for v in per_agent.values()]
@@ -465,9 +520,16 @@ def compute_mas_roscoe(
     def _avg(lst):
         return float(np.mean(lst)) if lst else 0.0
 
-    # Final combined score includes inter-agent coherence
+    # Final combined score includes inter-agent coherence and global reasoning
     inter_score = inter_agent["score"]
-    combined_avg = _avg(all_weighted) * (1.0 - weights.get("w5", 0.15)) + inter_score * weights.get("w5", 0.15)
+    global_reasoning_score = global_reasoning_detail.get("score", 0.0)
+    
+    w5 = weights.get("w5", 0.15)
+    w6 = weights.get("w6", 0.10)
+    # Re-normalize intra-agent weight to account for the new w6
+    intra_weight = 1.0 - (w5 + w6)
+    
+    combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
 
     result["scores"] = {
         # Top-level aggregates
@@ -478,6 +540,7 @@ def compute_mas_roscoe(
         "mas_feasibility": _avg(all_feasibility),
         "mas_graph_coherence": _avg(all_gc),
         "mas_inter_agent_coherence": inter_score,
+        "mas_global_reasoning": global_reasoning_detail.get("score", 0.0),
         # Flags
         "flags": {
             "combined": _flag(combined_avg),
@@ -486,6 +549,7 @@ def compute_mas_roscoe(
             "feasibility": _flag(_avg(all_feasibility)),
             "graph_coherence": _flag(_avg(all_gc)),
             "inter_agent": _flag(inter_score),
+            "global_reasoning": _flag(global_reasoning_detail.get("score", 0.0)),
         },
     }
 
@@ -512,6 +576,163 @@ def compute_mas_roscoe(
     }
 
     result["mas_progressive"] = mas_progressive
+
+    # ── RECEVAL INTEGRATION ───────────────────────────────────────────────
+    receval_detail = {}
+    if receval_enabled:
+        from layers.artifact.roscoe.receval_bridge import (
+            compute_receval_for_agent,
+            compute_global_pipeline_pvi,
+            compute_infogain_chain,
+            compute_cognitive_depth,
+            detect_knowledge_dumps,
+        )
+
+        print("\n" + "─" * 70)
+        print("  RECEVAL — Cognitive Reasoning Metrics")
+        print("─" * 70)
+
+        # ── Phase 2: Unload NLI, load PVI ────────────────────────────────
+        print("\n  Phase 2: PVI computation...")
+        scorer.models.unload_nli()
+
+        # Per-agent PVI (domain + meta + full)
+        per_agent_receval = {}
+        for chain in agent_chains:
+            print(f"    Computing PVI for {chain.agent_name}...")
+            agent_receval = compute_receval_for_agent(
+                scorer.models, chain,
+                compute_infogain=False,  # InfoGain in separate phase
+            )
+            per_agent_receval[chain.agent_name] = agent_receval
+
+            # Compute cognitive depth (pure PVI — no entailment blending)
+            pvi_mean = agent_receval["full_pvi"]["pvi_mean"]
+            cog_depth = compute_cognitive_depth(pvi_mean)
+            per_agent_receval[chain.agent_name]["cognitive_depth"] = cog_depth
+
+            # Update the per-agent result with cognitive depth
+            per_agent[chain.agent_name]["cognitive_depth"] = cog_depth
+            per_agent[chain.agent_name]["flags"]["cognitive_depth"] = _flag(cog_depth)
+
+        # Global pipeline PVI
+        print("    Computing global pipeline PVI...")
+        global_pvi = compute_global_pipeline_pvi(scorer.models, all_agent_facts)
+
+        # ── Phase 3: Unload PVI, load GPT-2-XL for InfoGain ─────────────
+        if receval_infogain:
+            print("\n  Phase 3: InfoGain computation...")
+            scorer.models.unload_pvi()
+
+            hypotheses = agent_hypotheses or {}
+            for chain in agent_chains:
+                hyp = hypotheses.get(chain.agent_name, "")
+                if not hyp and chain.agent_facts:
+                    hyp = chain.agent_facts[-1]  # fallback: last fact as hypothesis
+
+                if chain.domain_facts and len(chain.domain_facts) >= 2 and hyp:
+                    print(f"    Computing InfoGain for {chain.agent_name}...")
+                    ig = compute_infogain_chain(scorer.models, chain.domain_facts, hyp)
+                    per_agent_receval[chain.agent_name]["infogain"] = ig
+                else:
+                    per_agent_receval[chain.agent_name]["infogain"] = {
+                        "infogain_scores": [], "infogain_mean": 0.0,
+                        "infogain_min": 0.0, "positive_steps": 0,
+                        "negative_steps": 0, "num_steps": 0,
+                    }
+
+            scorer.models.unload_infogain()
+        else:
+            scorer.models.unload_pvi()
+
+        # ── Knowledge Dump Detection ────────────────────────────────────
+        all_knowledge_dumps = []
+        for chain in agent_chains:
+            ar = per_agent_receval.get(chain.agent_name, {})
+            pvi_data = ar.get("full_pvi", {})
+            pvi_scores = pvi_data.get("pvi_scores", [])
+            consistency = per_agent.get(chain.agent_name, {}).get("consistency", 1.0)
+
+            dumps = detect_knowledge_dumps(
+                chain.agent_name, chain.agent_facts,
+                pvi_scores, consistency,
+            )
+            if dumps:
+                per_agent_receval[chain.agent_name]["knowledge_dumps"] = dumps
+                all_knowledge_dumps.extend(dumps)
+
+        # ── Merge ReCEval into scores ───────────────────────────────────
+        all_cog_depth = [per_agent_receval[a].get("cognitive_depth", 0.0) for a in per_agent_receval]
+        all_pvi_mean = [per_agent_receval[a]["full_pvi"]["pvi_mean"] for a in per_agent_receval]
+
+        result["scores"]["mas_cognitive_depth"] = _avg(all_cog_depth)
+        result["scores"]["mas_pvi_mean"] = _avg(all_pvi_mean)
+        result["scores"]["mas_global_pvi"] = global_pvi.get("pvi_mean", 0.0)
+        result["scores"]["flags"]["cognitive_depth"] = _flag(_avg(all_cog_depth))
+
+        if any(per_agent_receval[a].get("infogain") for a in per_agent_receval):
+            all_ig = [per_agent_receval[a].get("infogain", {}).get("infogain_mean", 0.0) for a in per_agent_receval]
+            result["scores"]["mas_infogain_mean"] = _avg(all_ig)
+
+        result["scores"]["mas_knowledge_dumps"] = len(all_knowledge_dumps)
+
+        # ── Rebalance weights for ReCEval mode ──────────────────────────
+        # When the user explicitly enables --receval, they're saying
+        # "I care about reasoning depth." We promote cognitive_depth (w4)
+        # from 0.10 to 0.20 and slightly reduce consistency/compliance
+        # (0.25 → 0.20 each). Graph coherence (entailment-based) is
+        # demoted to diagnostic-only since ReCEval exists precisely
+        # because entailment alone is insufficient.
+        receval_weights = {
+            "w1": 0.20,   # consistency (was 0.25)
+            "w2": 0.20,   # compliance  (was 0.25)
+            "w3": 0.15,   # feasibility (unchanged)
+            "w4": 0.20,   # cognitive_depth — pure PVI (was 0.10 graph_coherence)
+        }
+
+        # Recompute per-agent weighted scores with new weights + pure PVI
+        for a in per_agent:
+            cd = per_agent[a].get("cognitive_depth", per_agent[a]["graph_coherence"])
+            per_agent[a]["weighted_score"] = (
+                receval_weights["w1"] * per_agent[a]["consistency"]
+                + receval_weights["w2"] * per_agent[a]["compliance"]
+                + receval_weights["w3"] * per_agent[a]["feasibility"]
+                + receval_weights["w4"] * cd
+            )
+            per_agent[a]["flags"]["weighted"] = _flag(per_agent[a]["weighted_score"])
+
+        # Recompute combined score
+        all_weighted = [v["weighted_score"] for v in per_agent.values()]
+        w5 = weights.get("w5", 0.15)
+        w6 = weights.get("w6", 0.10)
+        intra_weight = 1.0 - (w5 + w6)
+        combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
+        result["scores"]["mas_combined_score"] = combined_avg
+        result["scores"]["mas_weighted_avg"] = _avg(all_weighted)
+        result["scores"]["flags"]["combined"] = _flag(combined_avg)
+
+        receval_detail = {
+            "per_agent": per_agent_receval,
+            "global_pipeline_pvi": global_pvi,
+            "knowledge_dumps": all_knowledge_dumps,
+        }
+        result["detail"]["receval"] = receval_detail
+
+        # Reload NLI if anything downstream needs it
+        # (currently nothing does, but defensive)
+
+    if trace_metrics:
+        result["trace_metrics"] = trace_metrics
+        tsr = trace_metrics.get("tool_success_rate", {})
+        if tsr:
+            result["scores"]["mas_tool_success_rate"] = tsr.get("score", 1.0)
+            result["scores"]["flags"]["tool_success_rate"] = _flag(tsr.get("score", 1.0))
+        cd = trace_metrics.get("claim_diversity", {})
+        if cd:
+            result["scores"]["mas_claim_diversity"] = cd.get("score", 1.0)
+        info_flow = trace_metrics.get("information_flow", {})
+        if info_flow:
+            result["scores"]["mas_information_flow"] = info_flow.get("score", 1.0)
 
     return result
 
@@ -623,8 +844,98 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     print(f"  Feasibility           : {_fs(scores.get('mas_feasibility', 0), flags.get('feasibility'))}")
     print(f"  Graph Coherence       : {_fs(scores.get('mas_graph_coherence', 0), flags.get('graph_coherence'))}")
     print(f"  Inter-Agent Coherence : {_fs(scores.get('mas_inter_agent_coherence', 0), flags.get('inter_agent'))}")
+    print(f"  Global MAS Reasoning  : {_fs(scores.get('mas_global_reasoning', 0), flags.get('global_reasoning'))}")
+    if "mas_loop_detection" in scores:
+        print(f"  MAS Loop Detection    : {_fs(scores.get('mas_loop_detection', 0))}")
+    if "mas_tool_success_rate" in scores:
+        print(f"  Tool Success Rate     : {_fs(scores.get('mas_tool_success_rate', 0), flags.get('tool_success_rate'))}")
+    if "mas_claim_diversity" in scores:
+        print(f"  Claim Diversity       : {_fs(scores.get('mas_claim_diversity', 0))}")
+    if "mas_information_flow" in scores:
+        print(f"  Information Flow      : {_fs(scores.get('mas_information_flow', 0))}")
+    if "mas_cognitive_depth" in scores:
+        print(f"  Cognitive Depth       : {_fs(scores.get('mas_cognitive_depth', 0), flags.get('cognitive_depth'))}")
+    if "mas_pvi_mean" in scores:
+        print(f"  PVI Mean              : {scores.get('mas_pvi_mean', 0):.4f}")
+    if "mas_global_pvi" in scores:
+        print(f"  Global Pipeline PVI   : {scores.get('mas_global_pvi', 0):.4f}")
+    if "mas_infogain_mean" in scores:
+        print(f"  InfoGain Mean         : {scores.get('mas_infogain_mean', 0):.4f}")
+    if "mas_knowledge_dumps" in scores:
+        n_dumps = scores.get("mas_knowledge_dumps", 0)
+        dump_icon = "🔴" if n_dumps > 0 else "🟢"
+        print(f"  Knowledge Dumps       : {dump_icon} {n_dumps} detected")
     print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
     print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
+
+    # ── ReCEval Detail ──
+    receval = detail.get("receval", {})
+    if receval:
+        print("\n" + "─" * 70)
+        print("  RECEVAL — Cognitive Reasoning Metrics")
+        print("─" * 70)
+
+        receval_agents = receval.get("per_agent", {})
+        for a, rd in receval_agents.items():
+            domain_pvi = rd.get("domain_pvi", {})
+            meta_pvi = rd.get("meta_pvi", {})
+            full_pvi = rd.get("full_pvi", {})
+            ig = rd.get("infogain", {})
+            cd = rd.get("cognitive_depth", 0)
+
+            print(f"\n  ┌─ {a}")
+            print(f"  │  Cognitive Depth  : {_fs(cd)}")
+            if full_pvi.get("num_steps", 0) > 0:
+                print(f"  │  Full PVI         : mean={full_pvi['pvi_mean']:.4f}  min={full_pvi['pvi_min']:.4f}  ({full_pvi['num_steps']} steps)")
+            if domain_pvi.get("num_steps", 0) > 0:
+                print(f"  │  Domain PVI       : mean={domain_pvi['pvi_mean']:.4f}  ({domain_pvi['num_steps']} steps)")
+            if meta_pvi.get("num_steps", 0) > 0:
+                print(f"  │  Meta PVI         : mean={meta_pvi['pvi_mean']:.4f}  ({meta_pvi['num_steps']} steps)")
+            if ig.get("num_steps", 0) > 0:
+                print(f"  │  InfoGain         : mean={ig['infogain_mean']:.4f}  (+{ig['positive_steps']}/-{ig['negative_steps']} steps)")
+
+            dumps = rd.get("knowledge_dumps", [])
+            if dumps:
+                print(f"  │  ⚠️  Knowledge Dumps: {len(dumps)} facts flagged")
+                for dump in dumps[:3]:  # Show top 3
+                    print(f"  │      fact[{dump['fact_idx']}] PVI={dump['pvi']:.3f} — {dump['fact'][:80]}")
+            print(f"  └─")
+
+        # Global pipeline
+        global_pvi = receval.get("global_pipeline_pvi", {})
+        if global_pvi.get("num_steps", 0) > 0:
+            print(f"\n  Global Pipeline PVI   : mean={global_pvi['pvi_mean']:.4f}  min={global_pvi['pvi_min']:.4f}  ({global_pvi['num_steps']} steps)")
+
+        all_dumps = receval.get("knowledge_dumps", [])
+        if all_dumps:
+            print(f"\n  🔴 Total Knowledge Dumps: {len(all_dumps)} facts across all agents")
+
+    # ── Trace-Direct Metrics ──
+    trace_m = result.get("trace_metrics", {})
+    if trace_m:
+        print("\n" + "─" * 70)
+        print("  TRACE-DIRECT METRICS (Tier 1)")
+        print("─" * 70)
+        tsr = trace_m.get("tool_success_rate", {})
+        if tsr:
+            print(f"  Tool Success Rate     : {_fs(tsr['score'])} ({tsr.get('succeeded',0)}/{tsr.get('total',0)} succeeded)")
+            for tool, td in tsr.get("per_tool", {}).items():
+                print(f"    {tool}: {td['succeeded']}/{td['total']} (rate={td['rate']:.3f})")
+        cd = trace_m.get("claim_diversity", {})
+        if cd:
+            print(f"  Claim Diversity       : {_fs(cd['score'])}")
+            for agent, div in cd.get("per_agent", {}).items():
+                print(f"    {agent}: {div:.4f}")
+        info = trace_m.get("information_flow", {})
+        if info:
+            print(f"  Information Flow      : {_fs(info['score'])}")
+        cas = trace_m.get("cross_agent_similarity", {})
+        if cas:
+            print(f"  Echo Chamber Score    : {_fs(cas.get('echo_chamber_score', 1.0))}")
+        tor = trace_m.get("thinking_output_ratio", {})
+        if tor:
+            print(f"  Thinking/Output Ratio : {tor.get('score', 0):.4f}")
+
     print("=" * 70 + "\n")
 
 

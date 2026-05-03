@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from torch.cuda.amp import autocast
+import torch.amp
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
@@ -137,7 +137,36 @@ class RoscoeFactScorer:
             
             with torch.no_grad():
                 if use_amp:
-                    with autocast():
+                    with torch.amp.autocast("cuda"):
+                        logits = model(**enc).logits.float()
+                else:
+                    logits = model(**enc).logits
+            
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+        return all_probs
+
+    def _bulk_entailment(self, premises: List[str], hypotheses: List[str]) -> List[float]:
+        model, tokenizer = self.models.get_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        all_probs: List[float] = []
+        idx = self.models.entailment_idx
+        use_amp = self.models.device.type == "cuda"
+
+        for start in tqdm(range(0, n, self.nli_batch), desc="    NLI (Entail)", leave=False):
+            end = min(start + self.nli_batch, n)
+            batch_p = premises[start:end]
+            batch_h = hypotheses[start:end]
+
+            enc = tokenizer(batch_p, batch_h, truncation=True, padding=True, return_tensors="pt").to(self.models.device)
+            
+            with torch.no_grad():
+                if use_amp:
+                    with torch.amp.autocast("cuda"):
                         logits = model(**enc).logits.float()
                 else:
                     logits = model(**enc).logits
@@ -314,6 +343,11 @@ class RoscoeFactScorer:
         agent_facts = data.get("agent_facts", [])
         if not agent_facts: return {"scores": {}, "detail": "No agent facts"}
 
+        # If MAS is enabled, drop the flawed legacy base metrics to save massive compute,
+        # but keep 'repetition_step' which is valuable for detecting MAS echo chambers.
+        if kwargs.get("mas_score_groups"):
+            self.requested_scores = [s for s in self.requested_scores if s == REPETITION_SENT]
+
         context_chain = FactChain([f["claim"] for f in tool_facts]) if tool_facts else FactChain([""])
         hypo_chain = FactChain([f["claim"] for f in agent_facts])
 
@@ -339,10 +373,17 @@ class RoscoeFactScorer:
             mas_result = compute_mas_roscoe(data, self, **kwargs)
             if mas_result.get("status") == "scored":
                 mas_scores = mas_result.get("scores", {})
-                # Flatten numeric scores into top-level (skip nested dicts like 'flags')
+                # Flatten numeric scores into top-level
                 for k, v in mas_scores.items():
                     if isinstance(v, (int, float)):
                         all_scores[k] = v
+                
+                # Rename the only remaining base metric to signify its MAS purpose
+                if "repetition_step" in all_scores:
+                    all_scores["mas_loop_detection"] = all_scores.pop("repetition_step")
+                if "repetition_step" in progressive_scores:
+                    progressive_scores["mas_loop_detection"] = progressive_scores.pop("repetition_step")
+                    
                 result["mas_detail"] = mas_result.get("detail", {})
                 result["mas_scores_flags"] = mas_scores.get("flags", {})
                 if "mas_progressive" in mas_result:

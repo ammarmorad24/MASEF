@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROSCOE MAS — Two-Level Reasoning Evaluation</title>
+<title>ROSCOE MAS — Reasoning Evaluation</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
@@ -22,7 +22,7 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px}
 .card .l{font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8;margin-bottom:4px}
 .card .v{font-size:1.4rem;font-weight:700}
-.green{color:#34d399}.yellow{color:#fbbf24}.red{color:#f87171}.blue{color:#60a5fa}.purple{color:#a78bfa}.orange{color:#fb923c}
+.green{color:#34d399}.yellow{color:#fbbf24}.red{color:#f87171}.blue{color:#60a5fa}.purple{color:#a78bfa}.orange{color:#fb923c}.cyan{color:#22d3ee}
 .sec{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:20px;margin-bottom:20px}
 .sec h2{font-size:1.05rem;font-weight:600;color:#c7d2fe;margin-bottom:3px}
 .sec .sub{font-size:.7rem;color:#64748b;margin-bottom:14px}
@@ -57,13 +57,14 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 .tag.tool{background:rgba(99,102,241,.15);color:#818cf8}
 .tag.upstream{background:rgba(251,191,36,.15);color:#fbbf24}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:768px){.two-col,.three-col{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>⟁ ROSCOE MAS — Two-Level Reasoning Evaluation</h1>
-  <div class="meta" id="hMeta">Graph Coherence · FAISS Pre-filter · Inter-Agent Contradiction Detection</div>
+  <h1>ROSCOE MAS — Reasoning Evaluation</h1>
+  <div class="meta" id="hMeta">Tier 1 Trace-Direct + Tier 2 NLI Scoring</div>
 </div>
 <div id="upZone" class="upload-zone" onclick="document.getElementById('fIn').click()">
   <h2>Drop roscoe.json & fact_table.json</h2>
@@ -73,60 +74,114 @@ body{font-family:'Inter',sans-serif;background:#0b0d14;color:#e2e8f0;min-height:
 <div id="dash" class="dash hidden">
   <div class="cards" id="ov"></div>
 
+  <!-- TIER 1: TRACE-DIRECT METRICS -->
+  <div class="sec" id="tier1Sec">
+    <div class="level-label">Tier 1 — Trace-Direct Metrics</div>
+    <h2>Signal-Level Quality (No NLI)</h2>
+    <div class="sub">Embedding + pattern-based metrics computed directly on trace interactions. No model inference required.</div>
+    <div class="cards" id="tier1Cards"></div>
+    <div class="three-col" id="tier1Detail"></div>
+  </div>
+
+  <!-- TOOL OPPORTUNITY -->
+  <div class="sec" id="toolOpSec">
+    <h2>Tool Opportunity Analysis</h2>
+    <div class="sub">Agent thinking steps with high similarity to tool descriptions that did NOT result in a tool call — potential missed tool use.</div>
+    <div class="cards" id="toolOpCards"></div>
+    <table class="tbl" id="toolOpTbl">
+      <thead><tr><th>Agent</th><th>Step</th><th>Closest Tool</th><th>Similarity</th><th>Flag</th></tr></thead>
+      <tbody id="toolOpBody"></tbody>
+    </table>
+  </div>
+
   <!-- LEVEL 1: INTRA-AGENT -->
   <div class="sec">
-    <div class="level-label">Level 1 — Intra-Agent</div>
-    <h2>🔧 Agents With Tools vs 📝 Agents Without Tools</h2>
-    <div class="sub">Per-agent scores grouped by context type. Tool-grounded agents are judged against their tool outputs; upstream-grounded agents against cumulative peer facts.</div>
+    <div class="level-label">Tier 2 — Intra-Agent (NLI)</div>
+    <h2>Agents With Tools vs Agents Without Tools</h2>
+    <div class="sub">Per-agent NLI scores grouped by context type. Tool-grounded agents are judged against their tool outputs; upstream-grounded agents against cumulative peer facts.</div>
     <div class="two-col" id="intraGroups"></div>
   </div>
 
   <div class="sec">
-    <h2>📐 Per-Agent Score Comparison</h2>
+    <h2>Per-Agent Score Comparison</h2>
     <div class="sub">All metrics side-by-side for each agent</div>
     <div class="ch big"><canvas id="cRadar"></canvas></div>
   </div>
 
   <div class="sec">
-    <h2>🔬 Graph Coherence per Agent</h2>
-    <div class="sub">Algebraic connectivity (λ₂) of each agent's fact similarity graph. Higher = more connected reasoning chain.</div>
+    <h2>Reasoning Depth per Agent</h2>
+    <div class="sub">Length of the longest Directed Entailment chain in the agent's reasoning. Higher = deeper logical deduction.</div>
     <div id="gcBars"></div>
   </div>
 
   <!-- LEVEL 2: INTER-AGENT -->
   <div class="sec">
-    <div class="level-label">Level 2 — Inter-Agent</div>
-    <h2>🌐 Cross-Agent Contradiction Heatmap</h2>
-    <div class="sub">Contradiction rate between agent pairs. Red = high contradiction. Only semantically similar cross-agent fact pairs are checked via NLI.</div>
+    <div class="level-label">Tier 2 — Inter-Agent (NLI)</div>
+    <h2>Cross-Agent Contradiction Heatmap</h2>
+    <div class="sub">Contradiction rate between agent pairs. Red = high contradiction. Only semantically similar cross-agent fact pairs are checked via FAISS+NLI.</div>
     <div id="heatmapArea"></div>
   </div>
 
   <div class="sec">
-    <h2>📊 FAISS Efficiency Stats</h2>
+    <h2>FAISS Efficiency Stats</h2>
     <div class="sub">How much NLI compute was saved by FAISS pre-filtering</div>
     <div class="cards" id="faissCards"></div>
   </div>
 
-  <!-- COMPLIANCE PROGRESSIVE -->
+  <!-- RECEVAL: COGNITIVE REASONING METRICS -->
+  <div class="sec" id="recevalSec">
+    <div class="level-label">ReCEval — Cognitive Reasoning Metrics</div>
+    <h2>PVI & InfoGain Analysis</h2>
+    <div class="sub">Information-theoretic evaluation of reasoning depth. PVI measures how much each step informs the next; InfoGain measures contribution toward the hypothesis.</div>
+    <div class="cards" id="recevalCards"></div>
+  </div>
+
+  <div class="sec" id="cogDepthSec">
+    <h2>Cognitive Depth per Agent</h2>
+    <div class="sub">Blended score of graph coherence (60%) + PVI (40%). Higher = deeper logical deduction with genuine information contribution.</div>
+    <div id="cogBars"></div>
+  </div>
+
+  <div class="sec" id="pviChartSec">
+    <h2>PVI Progressive (Per Agent)</h2>
+    <div class="sub">Step-by-step Pointwise V-Information. Positive = premises genuinely inform the conclusion. Drops below zero = the step adds no useful information beyond random chance.</div>
+    <div class="ch big"><canvas id="cPVI"></canvas></div>
+  </div>
+
+  <div class="sec" id="igChartSec">
+    <h2>InfoGain Flow</h2>
+    <div class="sub">Per-step information gain across domain facts. Positive = step increases confidence in the hypothesis. Negative (red) = redundant or misleading reasoning.</div>
+    <div class="ch mid"><canvas id="cIG"></canvas></div>
+  </div>
+
+  <div class="sec" id="kdumpSec">
+    <h2>Knowledge Dump Detection</h2>
+    <div class="sub">Facts with high information content (PVI) but poor logical connection (low entailment). These are “data dumps” — factual but not reasoned through.</div>
+    <table class="tbl">
+      <thead><tr><th>Agent</th><th>Fact #</th><th>PVI</th><th>Entailment</th><th>Diagnosis</th><th>Fact</th></tr></thead>
+      <tbody id="kdumpBody"></tbody>
+    </table>
+  </div>
+
+  <!-- PROGRESSIVE CHARTS -->
   <div class="sec">
-    <h2>📉 Compliance Progressive (All Agents)</h2>
+    <h2>Compliance Progressive (All Agents)</h2>
     <div class="sub">Each line = one agent's compliance as facts accumulate. Drops = agent deviating from system prompt.</div>
     <div class="ch big"><canvas id="cAll"></canvas></div>
   </div>
 
   <div class="sec">
-    <h2>📉 Supporting Metrics</h2>
-    <div class="sub">Consistency & Coherence secondary signals</div>
+    <h2>Supporting Progressive Metrics</h2>
+    <div class="sub">MAS Loop Detection & Consistency tracking over time</div>
     <div class="mini-grid">
       <div class="mini-card"><h3>MAS Consistency per Agent</h3><div class="info">Agent claims vs evidence alignment</div><div class="ch sm"><canvas id="cCons"></canvas></div></div>
-      <div class="mini-card"><h3>Coherence Step Deltas</h3><div class="info">Negative bars = coherence breakdown</div><div class="ch sm"><canvas id="cCoh"></canvas></div></div>
-      <div class="mini-card"><h3>Discourse Representation</h3><div class="info">Raw + rolling window (w=5)</div><div class="ch sm"><canvas id="cDisc"></canvas></div></div>
+      <div class="mini-card"><h3>MAS Loop Detection</h3><div class="info">Drops indicate the MAS is stuck in an echo chamber</div><div class="ch sm"><canvas id="cLoop"></canvas></div></div>
     </div>
   </div>
 
   <!-- DRIFT TABLE -->
   <div class="sec">
-    <h2>🔍 Compliance Drift Events</h2>
+    <h2>Compliance Drift Events</h2>
     <div class="sub">Detected compliance drops > 0.03</div>
     <table class="tbl">
       <thead><tr><th>Severity</th><th>Agent</th><th>Fact #</th><th>From → To</th><th>Drop</th><th>Claim</th></tr></thead>
@@ -162,7 +217,7 @@ uz.addEventListener('dragleave',()=>{uz.style.borderColor=''});
 uz.addEventListener('drop',e=>{e.preventDefault();uz.style.borderColor='';const dt=new DataTransfer();Array.from(e.dataTransfer.files).forEach(f=>dt.items.add(f));document.getElementById('fIn').files=dt.files;document.getElementById('fIn').dispatchEvent(new Event('change'))});
 
 function flag(v){if(v>=.85)return'excellent';if(v>=.7)return'good';if(v>=.5)return'moderate';if(v>=.3)return'warning';return'critical'}
-function flagIcon(f){return{excellent:'🟢',good:'🔵',moderate:'🟡',warning:'🟠',critical:'🔴'}[f]||'⚪'}
+function flagIcon(f){return{excellent:'',good:'',moderate:'',warning:'',critical:''}[f]||''}
 function fCol(f){return{excellent:'#34d399',good:'#60a5fa',moderate:'#fbbf24',warning:'#fb923c',critical:'#f87171'}[f]||'#94a3b8'}
 
 function agentFactsByName(){
@@ -197,10 +252,91 @@ function mkBar(id,agents,metric,label){
   document.getElementById(id).innerHTML=html;
 }
 
+function renderTier1(tm){
+  if(!tm){document.getElementById('tier1Sec').classList.add('hidden');document.getElementById('toolOpSec').classList.add('hidden');return}
+
+  const tsr=tm.tool_success_rate||{};
+  const cd=tm.claim_diversity||{};
+  const cas=tm.cross_agent_similarity||{};
+  const ifs=tm.information_flow||{};
+  const tor=tm.thinking_output_ratio||{};
+  const tos=tm.tool_opportunity||{};
+
+  // Tier 1 overview cards
+  document.getElementById('tier1Cards').innerHTML=[
+    {l:'Tool Success',v:(tsr.score||1).toFixed(3),c:flag(tsr.score||1)},
+    {l:'Claim Diversity',v:(cd.score||1).toFixed(3),c:flag(cd.score||1)},
+    {l:'Echo Chamber',v:(cas.echo_chamber_score||1).toFixed(3),c:flag(cas.echo_chamber_score||1)},
+    {l:'Info Flow',v:(ifs.score||1).toFixed(3),c:flag(ifs.score||1)},
+    {l:'Think/Output',v:(tor.score||0).toFixed(3),c:flag(tor.score||0)},
+    {l:'Tool Opportunity',v:(tos.score||1).toFixed(3),c:flag(tos.score||1)},
+  ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v" style="color:${fCol(c.c)}">${c.v}</div></div>`).join('');
+
+  // Detail: per-tool breakdown, per-agent diversity, per-agent info flow
+  let detailHtml='';
+
+  // Tool success per-tool
+  const perTool=tsr.per_tool||{};
+  if(Object.keys(perTool).length>0){
+    detailHtml+='<div class="mini-card"><h3>Tool Success Rate</h3><div class="info">Per-tool success/failure breakdown</div><table class="tbl"><thead><tr><th>Tool</th><th>Total</th><th>OK</th><th>Fail</th><th>Rate</th></tr></thead><tbody>';
+    for(const[name,d] of Object.entries(perTool)){
+      const f=flag(d.rate||1);
+      detailHtml+=`<tr><td style="font-weight:600">${name}</td><td>${d.total}</td><td style="color:#34d399">${d.succeeded}</td><td style="color:${d.failed>0?'#f87171':'#34d399'}">${d.failed}</td><td style="color:${fCol(f)}">${(d.rate||1).toFixed(3)}</td></tr>`;
+    }
+    detailHtml+='</tbody></table></div>';
+  }
+
+  // Per-agent claim diversity
+  const perAgentDiv=cd.per_agent||{};
+  if(Object.keys(perAgentDiv).length>0){
+    detailHtml+='<div class="mini-card"><h3>Claim Diversity</h3><div class="info">Per-agent output diversity (1 = all unique, 0 = repetitive)</div>';
+    Object.entries(perAgentDiv).forEach(([a,v],i)=>{
+      const f=flag(v);const col=fCol(f);
+      detailHtml+=`<div class="agent-bar"><div class="dot" style="background:${C[i%C.length]}"></div><div class="name">${a}</div><div class="bar-bg"><div class="bar-fill" style="width:${(v*100).toFixed(1)}%;background:${col}"></div></div><div class="val" style="color:${col}">${v.toFixed(3)}</div></div>`;
+    });
+    detailHtml+='</div>';
+  }
+
+  // Per-agent thinking/output ratio
+  const perAgentTor=tor.per_agent||{};
+  if(Object.keys(perAgentTor).length>0){
+    detailHtml+='<div class="mini-card"><h3>Thinking / Output Ratio</h3><div class="info">How much reasoning before output (high = deep thinking)</div>';
+    Object.entries(perAgentTor).forEach(([a,d],i)=>{
+      const v=d.score||0;const f=flag(v);const col=fCol(f);
+      detailHtml+=`<div class="agent-bar"><div class="dot" style="background:${C[i%C.length]}"></div><div class="name">${a}</div><div class="bar-bg"><div class="bar-fill" style="width:${(v*100).toFixed(1)}%;background:${col}"></div></div><div class="val" style="color:${col}">${d.raw_ratio.toFixed(2)}x</div></div>`;
+    });
+    detailHtml+='</div>';
+  }
+
+  document.getElementById('tier1Detail').innerHTML=detailHtml;
+
+  // Tool opportunity section
+  if(tos.total_thinking_steps>0){
+    const missed=tos.missed_opportunities||[];
+    document.getElementById('toolOpCards').innerHTML=[
+      {l:'Thinking Steps',v:tos.total_thinking_steps,c:'blue'},
+      {l:'Missed Opps',v:missed.length,c:missed.length>0?'warning':'green'},
+      {l:'Score',v:(tos.score||1).toFixed(3),c:flag(tos.score||1)},
+    ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v ${typeof c.c==='string'&&c.c.length<8?c.c:''}" style="${typeof c.c==='string'&&c.c.length>7?'color:'+fCol(c.c):''}">${c.v}</div></div>`).join('');
+
+    const tb=document.getElementById('toolOpBody');
+    if(missed.length===0){
+      tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#34d399;padding:20px">No missed tool opportunities detected</td></tr>';
+    }else{
+      tb.innerHTML=missed.map(m=>{
+        const f=flag(1-m.max_similarity);
+        return`<tr><td style="font-weight:600">${m.agent}</td><td>${m.step}</td><td style="color:#818cf8">${m.closest_tool}</td><td style="color:${fCol(flag(m.max_similarity))};font-weight:600">${m.max_similarity.toFixed(3)}</td><td><span class="badge ${f}">${f}</span></td></tr>`;
+      }).join('');
+    }
+  }else{
+    document.getElementById('toolOpSec').classList.add('hidden');
+  }
+}
+
 function go(){
   document.getElementById('upZone').classList.add('hidden');
   document.getElementById('dash').classList.remove('hidden');
-  const m=[];if(RD.run_id)m.push('Run: '+RD.run_id.slice(0,12)+'…');if(RD.scored_at)m.push('Scored: '+RD.scored_at.slice(0,19));
+  const m=[];if(RD.run_id)m.push('Run: '+RD.run_id.slice(0,12));if(RD.scored_at)m.push('Scored: '+RD.scored_at.slice(0,19));
   if(m.length)document.getElementById('hMeta').textContent=m.join(' | ');
 
   const md=(RD.mas_detail||{});
@@ -214,27 +350,37 @@ function go(){
   const wt=groups.with_tools||[];
   const nt=groups.without_tools||[];
 
-  // Overview cards
+  // Tier 1 metrics
+  renderTier1(RD.trace_metrics||null);
+
+  // Overview cards (Tier 2 NLI)
   const combined=sc.mas_combined_score||0;
   const interScore=inter.score||sc.mas_inter_agent_coherence||0;
-  const gc=sc.mas_graph_coherence||0;
-  document.getElementById('ov').innerHTML=[
+  const globalReasoning=sc.mas_global_reasoning||0;
+  const loopDetection=sc.mas_loop_detection||0;
+  const cogDepth=sc.mas_cognitive_depth;
+  const pviMean=sc.mas_pvi_mean;
+
+  const ovCards=[
     {l:'Combined Score',v:combined.toFixed(3),c:flag(combined)},
     {l:'Agents',v:agents.length,c:'blue'},
     {l:'With Tools',v:wt.length,c:'purple'},
-    {l:'Without Tools',v:nt.length,c:'yellow'},
     {l:'Inter-Agent',v:interScore.toFixed(3),c:flag(interScore)},
-    {l:'Graph Coherence',v:gc.toFixed(3),c:flag(gc)},
+    {l:'Global Reasoning',v:globalReasoning.toFixed(3),c:flag(globalReasoning)},
+    {l:'Loop Detection',v:loopDetection.toFixed(3),c:flag(loopDetection)},
     {l:'Consistency',v:(sc.mas_consistency||0).toFixed(3),c:flag(sc.mas_consistency||0)},
     {l:'Compliance',v:(sc.mas_compliance||0).toFixed(3),c:flag(sc.mas_compliance||0)},
-  ].map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v" style="color:${fCol(typeof c.c==='string'&&c.c.length>3?c.c:'good')}">${c.v}</div></div>`).join('');
+  ];
+  if(cogDepth!=null) ovCards.push({l:'Cognitive Depth',v:cogDepth.toFixed(3),c:flag(cogDepth)});
+  if(pviMean!=null) ovCards.push({l:'PVI Mean',v:pviMean.toFixed(3),c:pviMean>0?'green':'orange'});
+  document.getElementById('ov').innerHTML=ovCards.map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v" style="color:${fCol(typeof c.c==='string'&&c.c.length>3?c.c:'good')}">${c.v}</div></div>`).join('');
 
   // INTRA-AGENT: two groups
   let intraHtml='';
   function renderGroup(title,icon,agentList,tagName){
     if(!agentList.length)return'';
     let h=`<div class="mini-card"><h3>${icon} ${title} (${agentList.length})</h3><div class="info">`;
-    h+=agentList.join(', ')+'</div><table class="tbl"><thead><tr><th>Agent</th><th>Consist.</th><th>Compli.</th><th>Feasib.</th><th>Graph</th><th>Weighted</th><th>Flag</th></tr></thead><tbody>';
+    h+=agentList.join(', ')+'</div><table class="tbl"><thead><tr><th>Agent</th><th>Consist.</th><th>Compli.</th><th>Feasib.</th><th>Reasoning</th><th>Weighted</th><th>Flag</th></tr></thead><tbody>';
     for(const a of agentList){
       const d=pa[a]||{};const f=d.flags||{};
       h+=`<tr><td style="font-weight:600;color:${C[agents.indexOf(a)%C.length]}">${a}<span class="tag ${tagName}">${tagName}</span></td>`;
@@ -247,27 +393,26 @@ function go(){
     h+='</tbody></table></div>';
     return h;
   }
-  intraHtml+=renderGroup('Agents With Tools','🔧',wt,'tool');
-  intraHtml+=renderGroup('Agents Without Tools','📝',nt,'upstream');
+  intraHtml+=renderGroup('Agents With Tools','',wt,'tool');
+  intraHtml+=renderGroup('Agents Without Tools','',nt,'upstream');
   document.getElementById('intraGroups').innerHTML=intraHtml;
 
   // Radar chart
   if(agents.length>0){
     const metrics=['consistency','compliance','feasibility','graph_coherence'];
     const radarDS=agents.map((a,i)=>({label:a,data:metrics.map(m=>pa[a]?.[m]||0),borderColor:C[i%C.length],backgroundColor:C[i%C.length]+'22',borderWidth:2,pointRadius:3}));
-    new Chart(document.getElementById('cRadar').getContext('2d'),{type:'radar',data:{labels:['Consistency','Compliance','Feasibility','Graph Coherence'],datasets:radarDS},
+    new Chart(document.getElementById('cRadar').getContext('2d'),{type:'radar',data:{labels:['Consistency','Compliance','Feasibility','Reasoning Depth'],datasets:radarDS},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{r:{beginAtZero:true,max:1,ticks:{color:'#546178',backdropColor:'transparent',font:{size:9}},grid:{color:'rgba(255,255,255,.08)'},pointLabels:{color:'#c7d2fe',font:{size:11}}}}}});
   }
 
   // Graph coherence bars
   const gcAgents=agents.map((a,i)=>({name:a,val:pa[a]?.graph_coherence||0,color:C[i%C.length],tag:wt.includes(a)?'tool':'upstream'}));
-  mkBar('gcBars',gcAgents,'graph_coherence','Graph Coherence');
+  mkBar('gcBars',gcAgents,'graph_coherence','Reasoning Depth');
 
   // INTER-AGENT heatmap
   const pairMatrix=inter.agent_pair_matrix||{};
   const hmArea=document.getElementById('heatmapArea');
   if(Object.keys(pairMatrix).length>0){
-    const uniqueAgents=[...new Set(Object.keys(pairMatrix).flatMap(k=>k.split('|')))];
     let hmHtml='<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Agent Pair</th><th>Pairs Checked</th><th>Contradictions</th><th>Rate</th><th>Flag</th></tr></thead><tbody>';
     for(const[key,data] of Object.entries(pairMatrix).sort((a,b)=>b[1].rate-a[1].rate)){
       const[a1,a2]=key.split('|');const f=data.flag||flag(1-data.rate);
@@ -275,7 +420,7 @@ function go(){
     }
     hmHtml+='</tbody></table></div>';
     hmArea.innerHTML=hmHtml;
-  }else{hmArea.innerHTML='<div style="text-align:center;color:#34d399;padding:20px">✓ No cross-agent pairs above similarity threshold</div>';}
+  }else{hmArea.innerHTML='<div style="text-align:center;color:#34d399;padding:20px">No cross-agent pairs above similarity threshold</div>';}
 
   // FAISS stats
   const fs=inter.faiss_stats||{};
@@ -301,20 +446,10 @@ function go(){
     if(consDS.length)mkLine(document.getElementById('cCons').getContext('2d'),consDS,'','Consistency',{maxTicks:12});
   }
 
-  // Coherence deltas
-  const coh=sp.coherence_step_vs_step||[];
-  if(coh.length>1){
-    const d=[];for(let i=1;i<coh.length;i++)d.push(+(coh[i]-coh[i-1]).toFixed(6));
-    const cols=d.map(v=>v<-0.03?'#f87171aa':v<0?'#fbbf2455':'#34d39944');
-    new Chart(document.getElementById('cCoh').getContext('2d'),{type:'bar',data:{labels:Array.from({length:d.length},(_,i)=>i+2),datasets:[{data:d,backgroundColor:cols,borderWidth:0}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#546178',font:{size:8},maxTicksLimit:15}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#546178',font:{size:8}}}}}});
-  }
-
-  // Discourse
-  if(sp.discourse_representation){
-    const raw=sp.discourse_representation;const w=5;
-    const roll=raw.map((_,i)=>{const s=Math.max(0,i-w+1);const sl=raw.slice(s,i+1);return sl.reduce((a,b)=>a+b,0)/sl.length});
-    mkLine(document.getElementById('cDisc').getContext('2d'),[{label:'Raw',data:raw,color:'#818cf8'},{label:'Rolling',data:roll,color:'#34d399'}],'','Discourse',{maxTicks:12});
+  // MAS Loop Detection progressive
+  const loopData=sp.mas_loop_detection||[];
+  if(loopData.length>0){
+    mkLine(document.getElementById('cLoop').getContext('2d'),[{label:'MAS Loop Detection',data:loopData,color:'#f87171',fill:true}],'Fact Index','Score',{maxTicks:15});
   }
 
   // Drift table
@@ -323,13 +458,76 @@ function go(){
   mpKeys.forEach(a=>{const v=mp[a]?.compliance||[];allDrifts.push(...detectDrifts(v,a,0.03))});
   allDrifts.sort((a,b)=>b.severity-a.severity);
   const tb=document.getElementById('dtBody');
-  if(allDrifts.length===0){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#34d399;padding:20px">✓ No compliance drift events</td></tr>';}
+  if(allDrifts.length===0){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:#34d399;padding:20px">No compliance drift events</td></tr>';}
   else{tb.innerHTML=allDrifts.slice(0,60).map(ev=>{
     const sc=ev.severity>3?'critical':ev.severity>1.5?'warning':'moderate';
     const fact=getAgentFactAt(ev.agent,ev.idx);const claim=fact?(fact.claim||'').slice(0,140):'—';
-    return`<tr><td><span class="badge ${sc}">${ev.severity.toFixed(1)}σ</span></td><td style="color:${C[mpKeys.indexOf(ev.agent)%C.length]};font-weight:600">${ev.agent}</td><td>${ev.idx+1}</td><td><span style="color:#34d399">${ev.from.toFixed(3)}</span> → <span style="color:#f87171">${ev.to.toFixed(3)}</span></td><td style="color:#f87171;font-weight:600">${ev.delta.toFixed(4)}</td><td style="font-size:.7rem;color:#94a3b8">${claim}</td></tr>`;
+    return`<tr><td><span class="badge ${sc}">${ev.severity.toFixed(1)}x</span></td><td style="color:${C[mpKeys.indexOf(ev.agent)%C.length]};font-weight:600">${ev.agent}</td><td>${ev.idx+1}</td><td><span style="color:#34d399">${ev.from.toFixed(3)}</span> → <span style="color:#f87171">${ev.to.toFixed(3)}</span></td><td style="color:#f87171;font-weight:600">${ev.delta.toFixed(4)}</td><td style="font-size:.7rem;color:#94a3b8">${claim}</td></tr>`;
   }).join('');}
 }
+
+  // ── ReCEval Sections ──
+  const receval = md.receval||{};
+  const recevalAgents = receval.per_agent||{};
+  const globalPvi = receval.global_pipeline_pvi||{};
+  const allDumps = receval.knowledge_dumps||[];
+  const hasReceval = Object.keys(recevalAgents).length>0;
+
+  if(!hasReceval){
+    ['recevalSec','cogDepthSec','pviChartSec','igChartSec','kdumpSec'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.classList.add('hidden');
+    });
+  } else {
+    // ReCEval overview cards
+    const rCards=[
+      {l:'Cognitive Depth',v:(sc.mas_cognitive_depth||0).toFixed(3),c:flag(sc.mas_cognitive_depth||0)},
+      {l:'PVI Mean',v:(sc.mas_pvi_mean||0).toFixed(4),c:sc.mas_pvi_mean>0?'green':'orange'},
+      {l:'Global PVI',v:(sc.mas_global_pvi||0).toFixed(4),c:sc.mas_global_pvi>0?'green':'orange'},
+    ];
+    if(sc.mas_infogain_mean!=null) rCards.push({l:'InfoGain Mean',v:sc.mas_infogain_mean.toFixed(4),c:sc.mas_infogain_mean>0?'green':'orange'});
+    rCards.push({l:'Knowledge Dumps',v:allDumps.length,c:allDumps.length>0?'warning':'green'});
+    document.getElementById('recevalCards').innerHTML=rCards.map(c=>`<div class="card"><div class="l">${c.l}</div><div class="v ${typeof c.c==='string'&&c.c.length<8?c.c:''}" style="${typeof c.c==='string'&&c.c.length>7?'color:'+fCol(c.c):''}">${c.v}</div></div>`).join('');
+
+    // Cognitive Depth bars
+    const cogAgents=agents.map((a,i)=>({
+      name:a, val:recevalAgents[a]?.cognitive_depth||pa[a]?.graph_coherence||0,
+      color:C[i%C.length], tag:wt.includes(a)?'tool':'upstream'
+    }));
+    mkBar('cogBars',cogAgents,'cognitive_depth','Cognitive Depth');
+
+    // PVI Progressive chart
+    const pviDS=[];
+    agents.forEach((a,i)=>{
+      const fpvi=recevalAgents[a]?.full_pvi?.pvi_scores||[];
+      if(fpvi.length>0) pviDS.push({label:a+' (full)',data:fpvi,color:C[i%C.length],width:2});
+      const dpvi=recevalAgents[a]?.domain_pvi?.pvi_scores||[];
+      if(dpvi.length>0) pviDS.push({label:a+' (domain)',data:dpvi,color:C[i%C.length],width:1.2,extra:{borderDash:[5,3]}});
+    });
+    if(pviDS.length>0){
+      mkLine(document.getElementById('cPVI').getContext('2d'),pviDS,'Step','PVI',{yMin:-2,yMax:4,legend:true});
+    } else { document.getElementById('pviChartSec').classList.add('hidden'); }
+
+    // InfoGain chart
+    const igDS=[];
+    agents.forEach((a,i)=>{
+      const ig=recevalAgents[a]?.infogain?.infogain_scores||[];
+      if(ig.length>0) igDS.push({label:a,data:ig,color:C[i%C.length],fill:true});
+    });
+    if(igDS.length>0){
+      mkLine(document.getElementById('cIG').getContext('2d'),igDS,'Step','InfoGain',{yMin:-1,yMax:1,legend:true});
+    } else { document.getElementById('igChartSec').classList.add('hidden'); }
+
+    // Knowledge Dump table
+    const kdBody=document.getElementById('kdumpBody');
+    if(allDumps.length===0){
+      kdBody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#34d399;padding:20px">No knowledge dumps detected — all agents reason through their facts</td></tr>';
+    } else {
+      kdBody.innerHTML=allDumps.map(d=>{
+        const f=flag(d.agent_entailment);
+        return`<tr><td style="font-weight:600">${d.agent}</td><td>${d.fact_idx}</td><td style="color:#fbbf24;font-weight:600">${d.pvi.toFixed(3)}</td><td style="color:${fCol(f)}">${d.agent_entailment.toFixed(3)}</td><td><span class="badge warning">dump</span></td><td style="font-size:.7rem;color:#94a3b8">${(d.fact||'').slice(0,120)}</td></tr>`;
+      }).join('');
+    }
+  }
 
 autoLoad();
 </script>

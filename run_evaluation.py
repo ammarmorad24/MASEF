@@ -58,13 +58,30 @@ def main() -> None:
         help="Enable MAS ROSCOE multi-agent collective thought scoring.",
     )
     parser.add_argument(
+        "--receval",
+        action="store_true",
+        default=False,
+        help="Enable ReCEval cognitive reasoning metrics (PVI & InfoGain). Warning: Requires heavy GPU VRAM.",
+    )
+    parser.add_argument(
+        "--receval-no-infogain",
+        action="store_true",
+        default=False,
+        help="Disable the GPT-2-XL InfoGain calculation to save VRAM when running ReCEval.",
+    )
+    parser.add_argument(
         "--agent-metrics",
         nargs="+",
         default=list(DEFAULT_METRICS),
         choices=list(AVAILABLE_METRICS),
         help="Agent metrics to compute when running the agent layer.",
     )
-    parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
+    parser.add_argument("-m", "--model", default=None, help="LLM model for fact polish.")
+    parser.add_argument(
+        "--tool-opp-model",
+        default=None,
+        help="LLM model for tool opportunity analysis (default: z-ai/glm4.7).",
+    )
     parser.add_argument(
         "--fasttext-model",
         default=None,
@@ -90,6 +107,12 @@ def main() -> None:
         help="Include benchmark metrics (complexity, security) in code eval.",
     )
     parser.add_argument(
+        "--no-llm-polish",
+        action="store_true",
+        default=False,
+        help="Disable light LLM polish in trace-direct ROSCOE (fully deterministic).",
+    )
+    parser.add_argument(
         "--performance-metrics",
         nargs="+",
         default=list(PERF_DEFAULT_METRICS),
@@ -107,8 +130,10 @@ def main() -> None:
     if args.layer == "artifact":
         if args.artifact_step in {"facts", "all"} and not args.trace_file:
             parser.error("Artifact facts/all requires --trace-file.")
-        if args.artifact_step in {"groundedness", "roscoe"} and not args.fact_table:
-            parser.error("Artifact groundedness/roscoe requires --fact-table.")
+        if args.artifact_step in {"roscoe"} and not args.fact_table:
+            parser.error("Artifact roscoe requires --fact-table (run --artifact-step facts first).")
+        if args.artifact_step in {"polish", "tool_opp"} and not args.fact_table:
+            parser.error(f"Artifact {args.artifact_step} requires --fact-table.")
         if args.artifact_step == "code_eval" and not args.trace_file and not args.code_blocks_file:
             parser.error("Artifact code_eval requires --trace-file or --code-blocks.")
         if args.trace_file and not os.path.exists(args.trace_file):
@@ -147,11 +172,15 @@ def main() -> None:
             output_dir=args.output_dir,
             run_id=args.run_id,
             model=args.model,
+            tool_opp_model=args.tool_opp_model,
             roscoe_groups=args.roscoe_groups,
             mas_roscoe_groups=mas_groups,
+            receval_enabled=args.receval,
+            receval_no_infogain=args.receval_no_infogain,
             code_eval_mode=args.code_eval_mode,
             code_blocks_file=args.code_blocks_file,
             code_eval_benchmarks=args.code_eval_benchmarks,
+            no_llm_polish=args.no_llm_polish,
         )
     elif args.layer == "all":
         results["artifact"] = run_artifact_layer(
@@ -160,8 +189,12 @@ def main() -> None:
             output_dir=args.output_dir,
             run_id=args.run_id,
             model=args.model,
+            tool_opp_model=args.tool_opp_model,
             roscoe_groups=args.roscoe_groups,
             mas_roscoe_groups=mas_groups,
+            receval_enabled=args.receval,
+            receval_no_infogain=args.receval_no_infogain,
+            no_llm_polish=args.no_llm_polish,
         )
 
     if args.layer in {"performance", "all"}:

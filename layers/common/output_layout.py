@@ -21,7 +21,6 @@ class RunLayout:
     tools_output_path: Path
     artifact_output_path: Path
     fact_table_path: Path
-    hallucination_path: Path
     roscoe_path: Path
     # Layer traces outputs (rich I/O with span linkage)
     artifact_layer_traces_path: Path
@@ -83,7 +82,6 @@ def _create_layout(output_root: Path, example_name: str) -> RunLayout:
         tools_output_path=example_dir / "tools_layer_output.json",
         artifact_output_path=example_dir / "artifact_layer_output.json",
         fact_table_path=example_dir / "fact_table.json",
-        hallucination_path=example_dir / "hallucination.json",
         roscoe_path=example_dir / "roscoe.json",
         # Layer traces outputs
         artifact_layer_traces_path=example_dir / "artifact_layer_traces.json",
@@ -148,7 +146,6 @@ def update_run_manifest(
                 "tools": str(layout.tools_output_path),
                 "artifact": str(layout.artifact_output_path),
                 "fact_table": str(layout.fact_table_path),
-                "hallucination": str(layout.hallucination_path),
                 "roscoe": str(layout.roscoe_path),
                 "artifact_layer_traces": str(layout.artifact_layer_traces_path),
                 "agents_layer_traces": str(layout.agents_layer_traces_path),

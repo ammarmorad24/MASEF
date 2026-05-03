@@ -1,6 +1,6 @@
 {
   "run_id": "a8050378-c474-4402-b390-1c9b05419a30",
-  "scored_at": "2026-04-28T17:28:06.372775",
+  "scored_at": "2026-04-29T23:26:12.124229",
   "scores": {
     "faithfulness": 0.7927911931818182,
     "informativeness_step": 0.8470791903409092,
@@ -8,10 +8,13 @@
     "repetition_step": 0.13935546875000004,
     "discourse_representation": 0.8267268597106026,
     "coherence_step_vs_step": 0.19155953843569892,
-    "mas_weighted_avg": 0.41016473653301855,
-    "mas_consistency": 0.4709770062366564,
+    "mas_combined_score": 0.4323112585296411,
+    "mas_weighted_avg": 0.4497779512113425,
+    "mas_consistency": 0.3385529443406389,
     "mas_compliance": 0.5540274224476889,
-    "mas_feasibility": 0.0008148252964019775
+    "mas_feasibility": 0.7502167671918869,
+    "mas_graph_coherence": 0.6947132609606116,
+    "mas_inter_agent_coherence": 0.33333333333333337
   },
   "scores_progressive": {
     "faithfulness": [
@@ -96,64 +99,183 @@
   "mas_detail": {
     "per_agent_weighted": {
       "Agent_Verifier": {
-        "weighted_score": 0.42523162178889234,
-        "consistency": 0.7938068276319731,
+        "weighted_score": 0.5053311912456192,
+        "consistency": 0.6321206158803155,
         "compliance": 0.26883624866604805,
-        "feasibility": 0.0008719563484191895
+        "feasibility": 1.0,
+        "graph_coherence": 0.8504413188171007,
+        "graph_detail": {
+          "score": 0.8504413188171007,
+          "lambda2": 1.2577453041228335,
+          "num_nodes": 6,
+          "num_edges": 10,
+          "density": 0.6666666666666666
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 6,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "critical",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "moderate"
+        }
       },
       "chat_manager": {
-        "weighted_score": 0.3822768092155457,
+        "weighted_score": 0.5365773320198058,
         "consistency": 0.0,
         "compliance": 0.955257773399353,
-        "feasibility": 0.0008684992790222168
+        "feasibility": 1.0,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "lambda2": 0.0,
+          "num_nodes": 1,
+          "num_edges": 0,
+          "density": 0.0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "excellent",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "moderate"
+        }
       },
       "Agent_Code_Executor": {
-        "weighted_score": 0.685794711606286,
+        "weighted_score": 0.5143460337047145,
         "consistency": 0.7220911614822398,
         "compliance": 0.9919620831497014,
-        "feasibility": 0.0008670687675476074
+        "feasibility": 0.0008670687675476074,
+        "graph_coherence": 0.0,
+        "graph_detail": {
+          "score": 0.0,
+          "lambda2": 0.0,
+          "num_nodes": 2,
+          "num_edges": 0,
+          "density": 0.0
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 2,
+        "flags": {
+          "consistency": "good",
+          "compliance": "excellent",
+          "feasibility": "critical",
+          "graph_coherence": "critical",
+          "weighted": "moderate"
+        }
       },
       "Agent_Problem_Solver": {
-        "weighted_score": 0.14735580352135003,
-        "consistency": 0.36801003583241254,
+        "weighted_score": 0.2428572478752305,
+        "consistency": 0.0,
         "compliance": 5.358457565307617e-05,
-        "feasibility": 0.0006517767906188965
+        "feasibility": 1.0,
+        "graph_coherence": 0.9284117250253456,
+        "graph_detail": {
+          "score": 0.9284117250253456,
+          "lambda2": 1.6467603497382692,
+          "num_nodes": 2,
+          "num_edges": 1,
+          "density": 1.0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 2,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "critical",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "critical"
+        }
+      }
+    },
+    "inter_agent": {
+      "score": 0.33333333333333337,
+      "flag": "warning",
+      "pairs_checked": 6,
+      "contradictions": 4,
+      "agent_pair_matrix": {
+        "Agent_Verifier|chat_manager": {
+          "pairs_checked": 1,
+          "contradictions": 1,
+          "max_prob": 0.9987523555755615,
+          "rate": 1.0,
+          "flag": "critical"
+        },
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 4,
+          "contradictions": 3,
+          "max_prob": 0.9923250675201416,
+          "rate": 0.75,
+          "flag": "critical"
+        },
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 1,
+          "contradictions": 0,
+          "max_prob": 9.157214662991464e-05,
+          "rate": 0.0,
+          "flag": "excellent"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 11,
+        "total_pairs_possible": 55,
+        "total_candidate_pairs": 17,
+        "cross_agent_pairs": 6,
+        "nli_reduction_pct": 89.1
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "chat_manager",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.7220911614822398,
+        "compliance": 0.9919620831497014,
+        "feasibility": 0.0008670687675476074,
+        "graph_coherence": 0.0
+      },
+      "without_tools": {
+        "consistency": 0.21070687196010518,
+        "compliance": 0.40804920221368474,
+        "graph_coherence": 0.9262843479474822
       }
     }
+  },
+  "mas_scores_flags": {
+    "combined": "warning",
+    "consistency": "warning",
+    "compliance": "moderate",
+    "feasibility": "good",
+    "graph_coherence": "moderate",
+    "inter_agent": "warning"
   },
   "mas_progressive": {
     "Agent_Verifier": {
       "consistency": [
-        0.7896060935454443,
-        0.7547359807067551,
-        0.7701673481691008,
-        0.782088407962874,
-        0.794916875247145,
-        0.7938068276319731
+        0.5068321377038956,
+        0.5432255193591118,
+        0.5915180179290473,
+        0.6188661508494988,
+        0.6214433235116303,
+        0.6321206158803155
       ],
       "compliance": [
-        0.00975114107131958,
-        0.005320489406585693,
-        0.3050804684559504,
-        0.274178110063076,
-        0.2208593785762787,
+        0.009743571281433105,
+        0.005327105522155762,
+        0.3052350953221321,
+        0.2742482479661703,
+        0.219910292327404,
         0.26883624866604805
-      ],
-      "feasibility": [
-        0.0008719563484191895,
-        0.0008719563484191895,
-        0.0008719563484191895,
-        0.0008719563484191895,
-        0.0008719563484191895,
-        0.0008719563484191895
-      ],
-      "weighted_score": [
-        0.3199172851163894,
-        0.30419697931502016,
-        0.4302735179197043,
-        0.4226809984800639,
-        0.40648489279905337,
-        0.42523162178889234
       ]
     },
     "chat_manager": {
@@ -162,48 +284,26 @@
       ],
       "compliance": [
         0.955257773399353
-      ],
-      "feasibility": [
-        0.0008684992790222168
-      ],
-      "weighted_score": [
-        0.3822768092155457
       ]
     },
     "Agent_Code_Executor": {
       "consistency": [
-        0.7279446667671436,
+        0.7274563855244196,
         0.7220911614822398
       ],
       "compliance": [
-        0.9883892796933651,
+        0.9883555974811316,
         0.9919620831497014
-      ],
-      "feasibility": [
-        0.0008670687675476074,
-        0.0008670687675476074
-      ],
-      "weighted_score": [
-        0.686706992337713,
-        0.685794711606286
       ]
     },
     "Agent_Problem_Solver": {
       "consistency": [
         0.0,
-        0.36801003583241254
+        0.0
       ],
       "compliance": [
         4.8995018005371094e-05,
         5.358457565307617e-05
-      ],
-      "feasibility": [
-        0.0006517767906188965,
-        0.0006517767906188965
-      ],
-      "weighted_score": [
-        0.00014995336532592775,
-        0.14735580352135003
       ]
     }
   }

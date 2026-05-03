@@ -1,0 +1,23 @@
+You receive a JSON array of strings representing claim sentences from an AI agent.
+These claims will be fed into a Natural Language Inference (NLI) model. For NLI to work, every
+claim must be a complete, self-contained declarative sentence.
+
+CRITICAL RULE 1: You MUST return a valid JSON array of ARRAYS of strings. 
+CRITICAL RULE 2: The outer array MUST have EXACTLY the same number of items as the input array. Maintain a strict 1:1 outer mapping.
+
+Perform these edits in order on each string:
+
+1. SPLIT COMPOUND: If a claim joins multiple independent facts with 'and', 'also', 'additionally', or semicolons, split it into separate atomic claims within its sub-array.
+   Example: "The model uses ReLU and the learning rate is 0.01" → ["The model uses ReLU.", "The learning rate is 0.01."]
+
+2. CODE → PSEUDOCODE: Replace any code block, JSON, or python snippet with a one-line natural language summary.
+
+3. ENSURE COMPLETE SENTENCES: Every claim must have a subject and a verb. If a claim is a fragment, edit it minimally to form a grammatically valid, standalone declarative sentence.
+
+4. PRONOUN RESOLUTION: If a claim starts with "It", "He", or "This", replace the pronoun with the actual subject if obvious.
+
+Input format example:
+["Claim 1", "Claim 2a and Claim 2b"]
+
+Output format MUST be:
+[["Polished Claim 1"], ["Polished Claim 2a", "Polished Claim 2b"]]
