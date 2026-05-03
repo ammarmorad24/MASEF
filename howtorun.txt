@@ -1,0 +1,192 @@
+
+# ============================================================
+#  MASEF – How to Run
+# ============================================================
+
+# 0. Install dependencies
+pip install -r requirements.txt
+
+# 1. Set API key (I'm keeping the API exposed as I know the Repo is private btw)
+Note: on windows use "set" not "export"
+export GOOGLE_API_KEY=AIzaSyBbOWwFI62c6ZEDJ-dqvhpvkg-eJv3ScjQ
+export OPENROUTER_API_KEY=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
+export OPENROUTER_API_KEY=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
+export OPENROUTER_API_KEY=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
+export GROQ_API_KEY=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
+export CEREBRAS_API_KEY=csk-5wwjv8mk4td6wpeecfk6heym64h32mmx95wdnk5556822j58
+export NVIDIA_API_KEY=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
+
+# 2. Run an example MAS to generate a trace
+python run_example.py --example call_center --query "My transaction #881 failed"
+python run_example.py --example research_team --query "Search about rApps and its usecases"
+
+
+# ============================================================
+#  3. Evaluation – Layered Architecture
+# ============================================================
+
+# Run all layers in one command (agents + tools + artifact + performance)
+python run_evaluation.py --layer all -t traces/research_team_trace_20260318_231524.json
+
+# Run only the agent layer + its metrics
+python run_evaluation.py --layer agents -t traces/research_team_trace_20260417_003354.json
+
+# Run only the tool layer
+python run_evaluation.py --layer tools -t traces/research_team_trace_20260417_003354.json
+
+
+# ============================================================
+#  4. Artifact Layer – Full Pipeline
+# ============================================================
+#
+# The artifact layer evaluates what agents produce (their reasoning, facts, code).
+# Two Artifact LLMs run as separate steps — each has its own prompt and rate limit:
+#
+#   LLM 1 (polish)   : fact cleaning — code→pseudocode, compound→atomic, drop noise
+#                      Prompt: layers/artifact/roscoe/polish_prompt.txt
+#                      Rate: 15 RPM → chunk_size=20 claims/request, 4s between chunks
+#
+#   LLM 2 (tool_opp) : tool opportunity analysis — confirms embedding-flagged misses
+#                      Prompt: layers/artifact/roscoe/tool_opp_prompt.txt
+#                      Rate: 15 RPM → chunk_size=20 candidates/request, 4s between chunks
+#
+# Pipeline:
+#   parse → facts [→ polish] → roscoe → code_eval
+#                                  ↕
+#                             tool_opp (optional, separate LLM)
+#
+# Each step can be run independently or all at once.
+
+
+# ── STEP 1: Parse raw trace into structured artifact traces ──
+python run_evaluation.py --layer artifact --artifact-step parse -t traces/research_team_trace_20260417_003354.json
+
+# ── STEP 2: Extract facts (Trace-Direct + optional LLM 1 polish) ──
+#
+# Pipeline: sentence-split(thinking+output) → boilerplate filter → dedup → LLM polish
+# LLM 1 (gemma-4-31b-it) edits only: code→pseudocode, compound→atomic, drop noise.
+# Facts carry real trace step numbers for temporal ordering.
+python run_evaluation.py --layer artifact --artifact-step facts -t evaluation_output/research_team/artifact_layer_traces.json
+
+# Fully deterministic mode (no LLM calls — skips polish entirely)
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/research_team_trace_20260417_003354.json --no-llm-polish
+
+# ── STEP 2b: Re-run ONLY LLM 1 polish on an existing fact_table ──
+#   Use when extraction worked but polish was interrupted or rate-limited.
+#   Override model with -m if needed.
+python run_evaluation.py --layer artifact --artifact-step polish -f evaluation_output/research_team/fact_table.json
+python run_evaluation.py --layer artifact --artifact-step polish -f evaluation_output/research_team/fact_table.json -m google/gemma-3-4b-it:free
+
+# ── STEP 2c: Run LLM 2 tool opportunity analysis (separate from polish) ──
+#   Embedding similarity flags candidates; LLM 2 confirms genuine missed tool calls.
+#   Requires artifact_layer_traces.json to exist in the run directory.
+#   Output: evaluation_output/<run>/tool_opportunity.json
+#   Override model with --tool-opp-model if needed.
+python run_evaluation.py --layer artifact --artifact-step tool_opp -f evaluation_output/research_team/fact_table.json
+python run_evaluation.py --layer artifact --artifact-step tool_opp -f evaluation_output/research_team/fact_table.json --tool-opp-model google/gemma-3-4b-it:free
+
+# ── STEP 3: Compute ROSCOE Reasoning Scores ──
+#
+# Two tiers of metrics:
+#   Tier 1 (Trace-Direct): tool_success_rate, claim_diversity, cross_agent_similarity,
+#           information_flow, thinking_output_ratio, tool_opportunity (embedding-based)
+#           → computed from artifact_layer_traces.json, no NLI needed
+#   Tier 2 (NLI-based):    consistency, compliance, feasibility, graph_coherence,
+#           inter-agent coherence, loop detection
+#           → uses sentence embeddings + NLI models on fact_table.json
+#
+# Tier 1 metrics are auto-discovered if artifact_layer_traces.json exists in the run dir.
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json
+
+# Enable MAS ROSCOE – Multi-Agent Collective Thought scoring
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json --mas-roscoe
+
+# Run only specific ROSCOE score groups
+python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json --roscoe-groups semantic
+
+# ── STEP 4: Code Evaluation (Extract blocks + Judge/Test) ──
+python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
+
+# Code Evaluation Modes: judge (default), tests, or full
+python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-mode full -t traces/latest_trace.json
+
+
+# ============================================================
+#  5. Artifact Layer – All Steps at Once
+# ============================================================
+
+# Run the FULL artifact pipeline sequentially:
+# parse → facts (with LLM 1 polish) → code_eval → format_compliance → roscoe
+# Note: tool_opp (LLM 2) is NOT included in 'all' — run it separately after facts.
+python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
+
+# Fully deterministic (no LLM calls at all)
+python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json --no-llm-polish
+
+
+# ============================================================
+#  6. Advanced Flags & Configuration
+# ============================================================
+
+# Change output root directory
+python run_evaluation.py --layer all -t traces/latest_trace.json -o results/
+
+# Override LLM for fact extraction (polish pass uses Artifact LLM by default)
+python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json -m google/gemma-3-4b-it:free
+
+
+# ============================================================
+#  7. Dashboard
+# ============================================================
+
+# Visualize all results in the interactive dashboard
+streamlit run dashboard.py
+
+# ROSCOE-specific dashboard (open in browser from the run directory)
+# Copy roscoe.json + fact_table.json next to roscoe_dashboard.html, then open it
+# Or drag-and-drop the JSON files into the upload zone
+
+
+# ============================================================
+#  8. Performance Layer Evaluation
+# ============================================================
+
+# Run the performance layer (latency, throughput, resources, cost, scalability)
+python run_evaluation.py --layer performance -t traces/research_team_trace_20260417_003354.json
+
+# Run with runtime resource monitoring (requires psutil)
+pip install psutil
+python run_example.py --example research_team --query "AI Ethics" --enable-runtime-monitoring
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+
+# Run only latency and cost metrics
+python run_evaluation.py --layer performance --performance-metrics latency cost -t traces/latest_trace.json
+
+# Scalability: compare across runs (uses all evaluation_output/ runs)
+python run_evaluation.py --layer performance -t traces/latest_trace.json
+
+# Run all layers including performance (runs last: agents -> tools -> artifact -> performance)
+python run_evaluation.py --layer all -t traces/latest_trace.json
+
+
+# ============================================================
+#  Artifact Output Structure (evaluation_output/<run_id>/)
+# ============================================================
+#
+# ├── artifact_layer_traces.json  # Structured trace data (from parse step)
+# ├── fact_table.json             # Extracted atomic facts (trace-direct + Artifact LLM polish)
+# ├── roscoe.json                 # Tier 1 trace metrics + Tier 2 NLI reasoning scores
+# ├── format_compliance.json      # Format compliance analysis
+# ├── code_blocks.json            # Extracted code snippets
+# └── code_eval/                  # Detailed code assessment
+#     ├── judge_scores.json
+#     ├── test_results.json
+#     └── benchmark_scores.json
+#
+# Performance layer output (after running --layer performance):
+# ├── performance_layer_traces.json   # Performance traces
+# ├── performance_latency.json        # Latency analysis
+# ├── performance_throughput.json     # Throughput analysis
+# ├── performance_resource_utilization.json  # Resource utilization
+# ├── performance_cost_analysis.json  # Cost analysis
+# └── performance_scalability.json    # Scalability analysis
