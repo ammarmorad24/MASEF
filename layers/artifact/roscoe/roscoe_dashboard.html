@@ -464,7 +464,6 @@ function go(){
     const fact=getAgentFactAt(ev.agent,ev.idx);const claim=fact?(fact.claim||'').slice(0,140):'—';
     return`<tr><td><span class="badge ${sc}">${ev.severity.toFixed(1)}x</span></td><td style="color:${C[mpKeys.indexOf(ev.agent)%C.length]};font-weight:600">${ev.agent}</td><td>${ev.idx+1}</td><td><span style="color:#34d399">${ev.from.toFixed(3)}</span> → <span style="color:#f87171">${ev.to.toFixed(3)}</span></td><td style="color:#f87171;font-weight:600">${ev.delta.toFixed(4)}</td><td style="font-size:.7rem;color:#94a3b8">${claim}</td></tr>`;
   }).join('');}
-}
 
   // ── ReCEval Sections ──
   const receval = md.receval||{};
@@ -478,6 +477,9 @@ function go(){
       const el=document.getElementById(id); if(el) el.classList.add('hidden');
     });
   } else {
+    ['recevalSec','cogDepthSec','pviChartSec','igChartSec','kdumpSec'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.classList.remove('hidden');
+    });
     // ReCEval overview cards
     const rCards=[
       {l:'Cognitive Depth',v:(sc.mas_cognitive_depth||0).toFixed(3),c:flag(sc.mas_cognitive_depth||0)},
@@ -528,6 +530,7 @@ function go(){
       }).join('');
     }
   }
+}
 
 autoLoad();
 </script>
