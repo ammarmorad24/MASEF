@@ -37,7 +37,7 @@ DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 4000)
 class LLMConfig:
     """
     Configuration for LLM initialization.
-    
+
     Supports:
     - Google AI Studio (Gemini): provider="google"
     - OpenRouter: provider="openai", base_url="https://openrouter.ai/api/v1"
@@ -48,18 +48,19 @@ class LLMConfig:
     temperature: float = 0.0
     max_tokens: Optional[int] = None
     provider: str = "google"  # "google" or "openai"
-    
+
     # Provider settings
     api_key_env_var: str = "GOOGLE_API_KEY"
     base_url: Optional[str] = None
-    
+
     # Optional headers
     extra_headers: Optional[Dict[str, str]] = None
-    
+    extra_body: Optional[Dict[str, Any]] = None
+
     # Retry settings
     max_retries: int = 3
     request_timeout: float = 120.0
-    
+
     @classmethod
     def google(
         cls,
@@ -123,6 +124,62 @@ class LLMConfig:
             **kwargs
         )
 
+    @classmethod
+    def nvidia(
+        cls,
+        model: str = "z-ai/glm4.7",
+        **kwargs
+    ) -> "LLMConfig":
+        """Create config for Nvidia NIM."""
+        if "extra_body" not in kwargs and model == "z-ai/glm4.7":
+            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": True, "clear_thinking": False}}
+        return cls(
+            model=model,
+            provider="openai",
+            api_key_env_var="NVIDIA_API_KEY",
+            base_url="https://integrate.api.nvidia.com/v1",
+            **kwargs
+        )
+
+    @classmethod
+    def artifact(
+        cls,
+        model: str = "z-ai/glm4.7",
+        **kwargs
+    ) -> "LLMConfig":
+        """Artifact layer LLM — fact polish (code→pseudocode, compound→atomic, review)."""
+        if "extra_body" not in kwargs and model == "z-ai/glm4.7":
+            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": True, "clear_thinking": False}}
+        return cls(
+            model=model,
+            provider="openai",
+            api_key_env_var="NVIDIA_API_KEY",
+            base_url="https://integrate.api.nvidia.com/v1",
+            max_tokens=8192,
+            **kwargs
+        )
+
+    # Alias kept for backward compat
+    artifact_polish = artifact
+
+    @classmethod
+    def artifact_tool_opp(
+        cls,
+        model: str = "z-ai/glm4.7",
+        **kwargs
+    ) -> "LLMConfig":
+        """Artifact layer LLM — tool opportunity analysis (separate from polish)."""
+        if "extra_body" not in kwargs and model == "z-ai/glm4.7":
+            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": True, "clear_thinking": False}}
+        return cls(
+            model=model,
+            provider="openai",
+            api_key_env_var="NVIDIA_API_KEY",
+            base_url="https://integrate.api.nvidia.com/v1",
+            max_tokens=8192,
+            **kwargs
+        )
+
 def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
     """
     Create and return a configured LLM instance.
@@ -176,5 +233,8 @@ def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
         
         if config.extra_headers:
             kwargs["default_headers"] = config.extra_headers
+            
+        if config.extra_body:
+            kwargs["model_kwargs"] = {"extra_body": config.extra_body}
             
         return ChatOpenAI(**kwargs)
