@@ -28,6 +28,7 @@ from layers.artifact.roscoe.faiss_filter import (
     filter_cross_agent_pairs,
     DEFAULT_TAU,
 )
+from layers.artifact.roscoe.models import _force_free
 from layers.artifact.roscoe.reasoning_graph import reasoning_graph_score
 
 # ---------------------------------------------------------------------------
@@ -497,7 +498,12 @@ def compute_mas_roscoe(
         else:
             agents_without_tools.append(chain.agent_name)
 
+        # Free intermediate VRAM between agents to prevent accumulation
+        _force_free()
+
     # ── INTER-AGENT SCORING ──────────────────────────────────────────────
+    # Unload sentence model before inter-agent NLI to maximise free VRAM
+    scorer.models.unload_sentence_model()
     inter_agent = _compute_inter_agent_coherence(scorer, agent_chains, tau=tau)
     
     # Global MAS Reasoning Graph (Level 2)
