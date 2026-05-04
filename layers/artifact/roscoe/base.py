@@ -16,7 +16,7 @@ import torch
 import torch.amp
 from tqdm import tqdm
 
-from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL
+from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL, compute_safe_nli_batch, _force_free
 
 # ---------------------------------------------------------------------------
 #  Utility functions
@@ -91,7 +91,7 @@ class RoscoeFactScorer:
         sentence_model: str = DEFAULT_SENTENCE_MODEL,
         nli_model: str = DEFAULT_NLI_MODEL,
         device: Optional[str] = None,
-        nli_batch: int = 256,
+        nli_batch: int = 32,
     ):
         score_groups = score_groups or ["semantic"]
         self.requested_scores: List[str] = []
@@ -102,7 +102,18 @@ class RoscoeFactScorer:
                 self.requested_scores.extend(INFERENCE_SCORES)
         
         self.models = ModelManager(sentence_model, nli_model, device)
-        self.nli_batch = nli_batch
+        self._nli_batch_override = nli_batch
+        self._nli_batch_computed = False
+
+    @property
+    def nli_batch(self) -> int:
+        """Lazily compute a VRAM-safe NLI batch size on first access."""
+        if not self._nli_batch_computed:
+            self._nli_batch_computed = True
+            self._nli_batch_override = compute_safe_nli_batch(
+                self.models.device, default=self._nli_batch_override,
+            )
+        return self._nli_batch_override
 
     def _embed_sentences(self, texts: List[str]) -> np.ndarray:
         if not texts:
@@ -127,13 +138,18 @@ class RoscoeFactScorer:
         all_probs: List[float] = []
         idx = self.models.contradiction_idx
         use_amp = self.models.device.type == "cuda"
+        batch_sz = self.nli_batch
 
-        for start in tqdm(range(0, n, self.nli_batch), desc="    NLI", leave=False):
-            end = min(start + self.nli_batch, n)
+        for start in tqdm(range(0, n, batch_sz), desc="    NLI", leave=False):
+            end = min(start + batch_sz, n)
             batch_p = premises[start:end]
             batch_h = hypotheses[start:end]
 
-            enc = tokenizer(batch_p, batch_h, truncation=True, padding=True, return_tensors="pt").to(self.models.device)
+            enc = tokenizer(
+                batch_p, batch_h,
+                truncation=True, max_length=256,
+                padding=True, return_tensors="pt",
+            ).to(self.models.device)
             
             with torch.no_grad():
                 if use_amp:
@@ -144,6 +160,11 @@ class RoscoeFactScorer:
             
             probs = torch.softmax(logits, -1)
             all_probs.extend(probs[:, idx].tolist())
+
+            # Aggressively free batch tensors to prevent VRAM fragmentation
+            del enc, logits, probs
+            if use_amp:
+                torch.cuda.empty_cache()
 
         return all_probs
 
@@ -156,13 +177,18 @@ class RoscoeFactScorer:
         all_probs: List[float] = []
         idx = self.models.entailment_idx
         use_amp = self.models.device.type == "cuda"
+        batch_sz = self.nli_batch
 
-        for start in tqdm(range(0, n, self.nli_batch), desc="    NLI (Entail)", leave=False):
-            end = min(start + self.nli_batch, n)
+        for start in tqdm(range(0, n, batch_sz), desc="    NLI (Entail)", leave=False):
+            end = min(start + batch_sz, n)
             batch_p = premises[start:end]
             batch_h = hypotheses[start:end]
 
-            enc = tokenizer(batch_p, batch_h, truncation=True, padding=True, return_tensors="pt").to(self.models.device)
+            enc = tokenizer(
+                batch_p, batch_h,
+                truncation=True, max_length=256,
+                padding=True, return_tensors="pt",
+            ).to(self.models.device)
             
             with torch.no_grad():
                 if use_amp:
@@ -173,6 +199,11 @@ class RoscoeFactScorer:
             
             probs = torch.softmax(logits, -1)
             all_probs.extend(probs[:, idx].tolist())
+
+            # Aggressively free batch tensors to prevent VRAM fragmentation
+            del enc, logits, probs
+            if use_amp:
+                torch.cuda.empty_cache()
 
         return all_probs
 
@@ -357,8 +388,14 @@ class RoscoeFactScorer:
             all_scores.update(self._compute_semantic(hypo_chain, context_chain))
             progressive_scores.update(self._compute_semantic_progressive(hypo_chain, context_chain))
         if any(s in INFERENCE_SCORES for s in self.requested_scores):
+            # Free sentence model VRAM before NLI-heavy inference phase
+            self.models.unload_sentence_model()
             all_scores.update(self._compute_inference(hypo_chain, context_chain))
             progressive_scores.update(self._compute_inference_progressive(hypo_chain, context_chain))
+
+        # Free NLI VRAM before MAS scoring (MAS will reload models as needed)
+        if kwargs.get("mas_score_groups"):
+            _force_free()
 
         result = {
             "run_id": data.get("run_id", ""),
