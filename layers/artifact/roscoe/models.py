@@ -21,6 +21,10 @@ VRAM lifecycle on T4:
 import gc
 import os
 import sys
+
+# Reduce CUDA memory fragmentation — must be set before torch initializes CUDA
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 import torch
 from pathlib import Path
 from typing import Optional, Any, Tuple
@@ -183,7 +187,30 @@ def _force_free():
     """Force garbage collection and CUDA cache clearing."""
     gc.collect()
     if torch.cuda.is_available():
+        torch.cuda.synchronize()
         torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+
+
+def compute_safe_nli_batch(device: torch.device, default: int = 32) -> int:
+    """Return the largest safe NLI batch size for the current GPU.
+
+    DeBERTa-v3-large NLI uses ~0.05 GB per sample at max_length=256.
+    We target using at most 40% of *free* VRAM for a single batch.
+    """
+    if device.type != "cuda":
+        return default
+    try:
+        free, total = torch.cuda.mem_get_info(device)
+        free_gb = free / (1024 ** 3)
+        # Each NLI sample ≈ 50 MB (tokenized + attention + logits)
+        per_sample_gb = 0.05
+        safe = int((free_gb * 0.40) / per_sample_gb)
+        safe = max(4, min(safe, 256))  # clamp between 4 and 256
+        print(f"      [VRAM] Free: {free_gb:.2f} GB → NLI batch size: {safe}")
+        return safe
+    except Exception:
+        return default
 
 
 class ModelManager:

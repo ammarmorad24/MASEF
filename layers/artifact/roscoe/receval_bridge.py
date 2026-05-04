@@ -209,15 +209,14 @@ def _compute_single_infogain(
         ref_text = " Therefore," + target_text
 
     labels = tokenizer(target_text).input_ids
-    inp_ids = tokenizer(inp_text, return_tensors="pt").input_ids.to(device)
-    ref_ids = tokenizer(ref_text, return_tensors="pt").input_ids.to(device)
 
-    # Truncate if too long for GPT-2 (1024 tokens)
-    max_len = 1024
-    if inp_ids.shape[1] > max_len:
-        inp_ids = inp_ids[:, -max_len:]
-    if ref_ids.shape[1] > max_len:
-        ref_ids = ref_ids[:, -max_len:]
+    # GPT-2 has a hard 1024-token positional limit.  Truncate from the LEFT
+    # so the hypothesis (at the tail) is always preserved intact.
+    orig_side = getattr(tokenizer, "truncation_side", "right")
+    tokenizer.truncation_side = "left"
+    inp_ids = tokenizer(inp_text, return_tensors="pt", truncation=True, max_length=1024).input_ids.to(device)
+    ref_ids = tokenizer(ref_text, return_tensors="pt", truncation=True, max_length=1024).input_ids.to(device)
+    tokenizer.truncation_side = orig_side
 
     with torch.no_grad():
         inp_logits = model(input_ids=inp_ids).logits.detach().cpu().float()
