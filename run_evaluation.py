@@ -201,6 +201,7 @@ def main() -> None:
         results["artifact"] = run_artifact_layer(
             step="all",
             trace_file=args.trace_file,
+            fact_table_path=args.fact_table,
             output_dir=args.output_dir,
             run_id=args.run_id,
             model=args.model,
@@ -209,6 +210,9 @@ def main() -> None:
             mas_roscoe_groups=mas_groups,
             receval_enabled=args.receval,
             receval_no_infogain=args.receval_no_infogain,
+            code_eval_mode=args.code_eval_mode,
+            code_blocks_file=args.code_blocks_file,
+            code_eval_benchmarks=args.code_eval_benchmarks,
             no_llm_polish=args.no_llm_polish,
         )
 
