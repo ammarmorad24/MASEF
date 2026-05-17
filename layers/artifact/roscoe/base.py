@@ -23,14 +23,22 @@ from core.registry import get_registry
 #  Utility functions
 # ---------------------------------------------------------------------------
 
+def _calibrated_similarity(cos_sim: np.ndarray | float, baseline: float = 0.5) -> np.ndarray | float:
+    """Calibrate cosine similarity to spread the [baseline, 1.0] range across [0.0, 1.0]."""
+    if isinstance(cos_sim, np.ndarray):
+        calibrated = (cos_sim - baseline) / (1.0 - baseline)
+        return np.clip(calibrated, 0.0, 1.0)
+    else:
+        return max(0.0, (cos_sim - baseline) / (1.0 - baseline))
+
 def _cosine_similarity_scaled(vec1: np.ndarray, vec2: np.ndarray) -> float:
-    """Normalised cosine similarity ∈ [0, 1]."""
+    """Calibrated cosine similarity ∈ [0, 1]."""
     cos = np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2) + 1e-10)
-    return (1.0 + float(cos)) / 2.0
+    return float(_calibrated_similarity(cos))
 
 
 def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[float]:
-    """For each hypo embedding, return max cosine-sim against all ref embeddings."""
+    """For each hypo embedding, return max calibrated cosine-sim against all ref embeddings."""
     if not isinstance(ref_emb, np.ndarray) or not isinstance(hypo_emb, np.ndarray):
         return []
     if ref_emb.ndim != 2 or hypo_emb.ndim != 2:
@@ -42,8 +50,9 @@ def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[floa
     ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
     hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
     
-    # Cosine similarity matrix → shape (H, R), scaled to [0, 1]
-    sim = (1.0 + hypo_n @ ref_n.T) / 2.0
+    # Cosine similarity matrix → shape (H, R), calibrated to [0, 1]
+    cos_sim = hypo_n @ ref_n.T
+    sim = _calibrated_similarity(cos_sim)
     return sim.max(axis=1).tolist()
 
 
@@ -57,12 +66,13 @@ def _al_mean(alignment_scores: List[float]) -> float:
 FAITHFUL_SENT = "faithfulness"
 REPETITION_SENT = "repetition_step"
 INFORM_STEP = "informativeness_step"
+INFORM_COVERAGE = "informativeness_coverage"
 INFORM_CHAIN = "informativeness_chain"
 
 DISCOURSE_REPRESENTATION = "discourse_representation"
 COHERENCE_STEP_VS_STEP = "coherence_step_vs_step"
 
-SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_CHAIN]
+SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_COVERAGE, INFORM_CHAIN]
 INFERENCE_SCORES = [DISCOURSE_REPRESENTATION, COHERENCE_STEP_VS_STEP]
 
 # ---------------------------------------------------------------------------
@@ -240,7 +250,8 @@ class RoscoeFactScorer:
         if len(embeddings) < 2:
             return 0.0
         n = len(embeddings)
-        sim = (1.0 + embeddings @ embeddings.T) / 2.0
+        cos_sim = embeddings @ embeddings.T
+        sim = _calibrated_similarity(cos_sim)
         per_step_max = [float(sim[i, :i].max()) for i in range(1, n)]
         return sum(per_step_max) / len(per_step_max)
 
@@ -315,7 +326,9 @@ class RoscoeFactScorer:
             if FAITHFUL_SENT in progressive:
                 progressive[FAITHFUL_SENT].append(_al_mean(y_x))
             if INFORM_STEP in progressive:
-                progressive[INFORM_STEP].append((_al_mean(y_x) + _al_mean(x_y)) / 2.0)
+                progressive[INFORM_STEP].append(_al_mean(y_x))
+            if INFORM_COVERAGE in progressive:
+                progressive[INFORM_COVERAGE].append(_al_mean(x_y))
             if INFORM_CHAIN in progressive:
                 progressive[INFORM_CHAIN].append(
                     _cosine_similarity_scaled(prefix_whole_embs[i - 1], context.whole_chain_embedding)
@@ -448,4 +461,5 @@ class RoscoeFactScorer:
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(result, f, indent=2, ensure_ascii=False)
+        return result f, indent=2, ensure_ascii=False)
         return result
