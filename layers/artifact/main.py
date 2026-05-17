@@ -161,10 +161,19 @@ def generate_fact_table(
     llm = None
     if not no_llm_polish:
         try:
-            from core.llm import get_llm, LLMConfig
-            kwargs = {"model": model} if model else {}
-            llm = get_llm(LLMConfig.artifact(**kwargs))
-            print(f"  LLM polish : enabled (artifact LLM — {model or 'z-ai/glm4.7'})")
+            from core.registry import get_registry
+            registry = get_registry()
+            if model:
+                # Caller passed --model: nudge the role override before
+                # materialising the LangChain client so the registry caches
+                # the user-requested model.
+                registry.config.judge.overrides.setdefault(
+                    "fact_polish", type(registry.config.judge.overrides["fact_polish"])()
+                ).model = model
+                registry.clear_judge("fact_polish")
+            llm = registry.judge(role="fact_polish")
+            resolved = registry.judge_config(role="fact_polish")
+            print(f"  LLM polish : enabled (judge[fact_polish] — {resolved.model})")
         except Exception as e:
             print(f"  LLM polish : disabled ({e})")
     else:
@@ -227,10 +236,16 @@ def run_polish_step(
     print(f"  Agents : {len(agent_claims)}")
     print(f"  Claims : {total_before}")
 
-    from core.llm import get_llm, LLMConfig
-    kwargs = {"model": model} if model else {}
-    llm = get_llm(LLMConfig.artifact(**kwargs))
-    print(f"  LLM    : artifact LLM ({model or 'z-ai/glm4.7'})")
+    from core.registry import get_registry
+    registry = get_registry()
+    if model:
+        registry.config.judge.overrides.setdefault(
+            "fact_polish", type(registry.config.judge.overrides["fact_polish"])()
+        ).model = model
+        registry.clear_judge("fact_polish")
+    llm = registry.judge(role="fact_polish")
+    resolved = registry.judge_config(role="fact_polish")
+    print(f"  LLM    : judge[fact_polish] ({resolved.model})")
 
     from layers.artifact.roscoe.trace_claims import _polish_claims_with_llm
     polished = _polish_claims_with_llm(agent_claims, llm)
@@ -594,10 +609,17 @@ def run_tool_opp_step(
     with open(layout.artifact_layer_traces_path, "r", encoding="utf-8") as f:
         traces_data = json.load(f)
 
-    from core.llm import get_llm, LLMConfig
-    kwargs = {"model": model} if model else {}
-    llm = get_llm(LLMConfig.artifact_tool_opp(**kwargs))
-    print(f"  LLM : artifact_tool_opp ({model or 'z-ai/glm4.7'})")
+    from core.registry import get_registry
+    registry = get_registry()
+    if model:
+        registry.config.judge.overrides.setdefault(
+            "tool_opportunity",
+            type(registry.config.judge.overrides["tool_opportunity"])(),
+        ).model = model
+        registry.clear_judge("tool_opportunity")
+    llm = registry.judge(role="tool_opportunity")
+    resolved = registry.judge_config(role="tool_opportunity")
+    print(f"  LLM : judge[tool_opportunity] ({resolved.model})")
 
     from layers.artifact.roscoe.trace_metrics import (
         compute_trace_metrics, tool_opportunity_llm_analysis,

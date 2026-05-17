@@ -86,8 +86,45 @@ class JudgeConfig(_Strict):
 
     overrides: Dict[str, JudgeOverride] = Field(
         default_factory=lambda: {
-            "code_judge": JudgeOverride(temperature=0.0),
-            "code_test": JudgeOverride(temperature=0.2),
+            # ── Artifact layer ────────────────────────────────────────────
+            # ``fact_polish`` and ``tool_opportunity`` previously came from
+            # ``LLMConfig.artifact()`` / ``LLMConfig.artifact_tool_opp()`` —
+            # both Nvidia + z-ai/glm4.7 + max_tokens=8192 + thinking on.
+            # Inheriting from the base ``JudgeConfig`` already gives us that,
+            # but we still register the roles so callers can swap them out
+            # from the YAML without editing code.
+            "fact_polish": JudgeOverride(),
+            "tool_opportunity": JudgeOverride(),
+
+            # ── Tools layer ───────────────────────────────────────────────
+            # TFT used to spawn its own OpenRouter client with
+            # ``nvidia/nemotron-3-super-120b-a12b:free``. We now route it
+            # through the shared judge by default; users override via YAML.
+            "tft": JudgeOverride(),
+
+            # ── Code-eval layer ───────────────────────────────────────────
+            # Both ``CodeJudgeEvaluator`` and ``CodeTestEvaluator`` used to
+            # call ``LLMConfig.openrouter(model=CODE_EVAL_MODEL)`` directly
+            # (default model ``openai/gpt-oss-120b``, temperatures 0.0/0.2,
+            # ``max_tokens=None`` → 4000 from LLMConfig).
+            "code_judge": JudgeOverride(
+                provider="openrouter",
+                model="openai/gpt-oss-120b",
+                temperature=0.0,
+                max_tokens=4000,
+                api_key_env="OPENROUTER_API_KEY",
+                base_url="https://openrouter.ai/api/v1",
+                extra_body=None,
+            ),
+            "code_test": JudgeOverride(
+                provider="openrouter",
+                model="openai/gpt-oss-120b",
+                temperature=0.2,
+                max_tokens=4000,
+                api_key_env="OPENROUTER_API_KEY",
+                base_url="https://openrouter.ai/api/v1",
+                extra_body=None,
+            ),
         }
     )
 

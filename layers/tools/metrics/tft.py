@@ -26,8 +26,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from openai import OpenAI
-
 if __package__ in (None, ""):
     ROOT = Path(__file__).resolve().parent.parent.parent.parent
     sys.path.insert(0, str(ROOT))
@@ -166,16 +164,6 @@ def _rule_based_detection(
 
 # ── Embedding-based pre-detection (T2.1) ─────────────────────────────────────
 
-def _load_sentence_model(model_name: str):
-    try:
-        from sentence_transformers import SentenceTransformer
-        return SentenceTransformer(model_name)
-    except ImportError as exc:
-        raise ImportError(
-            "sentence-transformers is required for T2.1 (semantic failure) detection. "
-            "Install it with: pip install sentence-transformers"
-        ) from exc
-
 
 def _cosine_similarity(vec_a, vec_b) -> float:
     import numpy as np
@@ -191,7 +179,6 @@ def _cosine_similarity(vec_a, vec_b) -> float:
 def _embedding_detection(
     invocations: list[dict],
     task_query: str,
-    model_name: str,
     threshold: float,
 ) -> dict[str, dict[str, Any]]:
     """Runs cosine similarity between each result and the task query.
@@ -199,6 +186,9 @@ def _embedding_detection(
     Low similarity → candidate T2.1 (semantic failure).
     Computes scores for all successful invocations with non-empty content.
     Falls back to raw_output if result is empty.
+
+    Embeddings are produced by the shared :class:`MASEFRegistry` embedder so
+    TFT reuses the same sentence-transformer instance as every other layer.
     """
     candidates = []
     for inv in invocations:
@@ -215,10 +205,10 @@ def _embedding_detection(
     if not candidates:
         return {}
 
-    model = _load_sentence_model(model_name)
+    from core.registry import get_registry
 
     texts = [task_query] + [content for _, content in candidates]
-    embeddings = model.encode(texts, convert_to_numpy=True)
+    embeddings = get_registry().embed(texts, show_progress_bar=False)
 
     query_vec = embeddings[0]
     results: dict[str, dict[str, Any]] = {}
@@ -483,14 +473,36 @@ def _call_judge(
     embedding_flags: dict,
     config: TFTConfig,
 ) -> dict[str, Any]:
-    client = OpenAI(api_key=config.api_key, base_url=config.base_url)
+    """Run the TFT judge prompt through the shared MASEF judge LLM.
+
+    When ``config`` carries any legacy CLI override
+    (:attr:`TFTConfig.judge_model` / ``judge_api_key`` / ``judge_base_url``)
+    we build a one-off OpenAI client so the standalone CLI keeps working.
+    Otherwise the call is routed through
+    :meth:`core.registry.MASEFRegistry.judge` with ``role="tft"``.
+    """
     prompt = _build_judge_prompt(narrative, rule_flags, embedding_flags)
-    response = client.chat.completions.create(
-        model=config.model,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.0,
-    )
-    raw_text = response.choices[0].message.content if response.choices else ""
+
+    if config.has_legacy_judge_override:
+        from openai import OpenAI
+
+        client = OpenAI(
+            api_key=config.judge_api_key,
+            base_url=config.judge_base_url,
+        )
+        response = client.chat.completions.create(
+            model=config.judge_model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+        )
+        raw_text = response.choices[0].message.content if response.choices else ""
+    else:
+        from core.registry import get_registry
+
+        llm = get_registry().judge(role="tft")
+        message = llm.invoke(prompt)
+        raw_text = getattr(message, "content", None) or str(message)
+
     return _parse_judge_response(raw_text, rule_flags, embedding_flags)
 
 
@@ -563,7 +575,6 @@ def compute_session_tft(
             embedding_flags = _embedding_detection(
                 all_invocations,
                 task_query,
-                config.embedding_model,
                 config.semantic_threshold,
             )
         except ImportError as exc:
@@ -725,18 +736,19 @@ def run_tft_from_trace(
         "skip_embedding": skip_embedding,
         "skip_llm": skip_llm,
     }
+    # CLI overrides on the standalone entry point. When any of these is set
+    # we bypass the registry's shared judge and build a one-off OpenAI
+    # client — see :meth:`TFTConfig.has_legacy_judge_override`.
     if api_key is not None:
-        config_kwargs["api_key"] = api_key
+        config_kwargs["judge_api_key"] = api_key
     if model is not None:
-        config_kwargs["model"] = model
+        config_kwargs["judge_model"] = model
     if base_url is not None:
-        config_kwargs["base_url"] = base_url
+        config_kwargs["judge_base_url"] = base_url
     if embedding_model is not None:
         config_kwargs["embedding_model"] = embedding_model
     if semantic_threshold is not None:
         config_kwargs["semantic_threshold"] = semantic_threshold
-    if skip_llm:
-        config_kwargs.setdefault("api_key", "dummy")
 
     config = TFTConfig(**config_kwargs)
 
