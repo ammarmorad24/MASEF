@@ -1,5 +1,30 @@
 #!/bin/bash
 
+echo "================================================================="
+echo "  Setting up Colab Environment"
+echo "================================================================="
+
+# Install MASEF dependencies
+echo "Installing requirements..."
+pip install -r requirements.txt
+pip install fasttext-wheel psutil tiktoken
+
+# Download FastText model for UPR metric if it doesn't exist
+if [ ! -f "cc.en.300.bin" ]; then
+    echo "Downloading FastText model (cc.en.300.bin)..."
+    wget https://dl.fbaipublicfiles.com/fasttext/vectors-crawl/cc.en.300.bin.gz
+    gzip -d cc.en.300.bin.gz
+else
+    echo "FastText model already exists."
+fi
+
+echo "================================================================="
+echo "  Environment Ready"
+echo "================================================================="
+
+# Set NVIDIA API Key for Judge and Polish LLM
+export NVIDIA_API_KEY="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"
+
 # Directory containing the MMLU traces
 TRACE_DIR="traces/annotated_mmlu_traces"
 
@@ -37,10 +62,8 @@ for trace_file in "$TRACE_DIR"/*.json; do
             --receval \
             --receval-no-infogain \
             --code-eval-mode full \
-            --code-eval-benchmarks
-            
-            # Uncomment and add this line to the command above if you have the FastText model:
-            # --fasttext-model "$FASTTEXT_MODEL"
+            --code-eval-benchmarks \
+            --fasttext-model "$FASTTEXT_MODEL"
 
         # Check if the command succeeded
         if [ $? -eq 0 ]; then
