@@ -19,7 +19,7 @@ import numpy as np
 #  Constants
 # ---------------------------------------------------------------------------
 
-DEFAULT_TAU: float = 0.70  # cosine-sim threshold for candidate pairs
+DEFAULT_TAU: float = 0.55  # cosine-sim threshold for candidate pairs
 
 
 # ---------------------------------------------------------------------------
