@@ -10,6 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from core.config import add_config_args, config_from_args
+from core.logging import add_logging_args, configure_from_args, get_logger
+from core.registry import init_registry
 from layers import config
 from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
 from layers.artifact.main import ARTIFACT_STEPS, CODE_EVAL_MODES, run_artifact_layer
@@ -18,11 +21,17 @@ from layers.performance.metrics import AVAILABLE_METRICS as PERF_AVAILABLE_METRI
 from layers.performance.metrics import DEFAULT_METRICS as PERF_DEFAULT_METRICS
 from layers.tools.main import run_tool_layer
 
+log = get_logger(__name__)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run one MASEF layer or the full evaluation stack."
     )
+    # Shared logging + config flags (--quiet, --log-level, --config,
+    # --judge-provider, --judge-model, --embedder-model, …)
+    add_logging_args(parser)
+    add_config_args(parser)
     parser.add_argument(
         "--layer",
         choices=["agents", "tools", "artifact", "performance", "all"],
@@ -120,6 +129,12 @@ def main() -> None:
         help="Performance metrics to compute when running the performance layer.",
     )
     args = parser.parse_args()
+
+    # Apply logging + initialise the shared MASEF registry. Doing this once
+    # at the top of the entry point means every layer downstream sees the
+    # same judge LLM, NLI and embedder.
+    configure_from_args(args)
+    init_registry(config_from_args(args), force=True)
 
     if args.layer in {"agents", "tools", "performance", "all"}:
         if not args.trace_file:

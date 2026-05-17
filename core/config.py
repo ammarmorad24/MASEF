@@ -401,7 +401,10 @@ _CLI_FLAGS: Tuple[Tuple[str, Tuple[str, ...], Any], ...] = (
     ("groundedness-threshold", ("thresholds", "groundedness"),   float),
     ("tft-semantic-threshold", ("thresholds", "tft_semantic"),   float),
 
-    ("output-dir",           ("output", "dir"),             str),
+    # NOTE: ``--output-dir`` intentionally not exposed here — each entry
+    # point already takes ``-o/--output-dir`` and feeds it forward
+    # (entry points may forward ``args.output_dir`` into the registry config
+    # by passing ``output={"dir": args.output_dir}`` to ``load_config``).
 )
 
 
