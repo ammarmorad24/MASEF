@@ -482,16 +482,11 @@ def extract_claims_from_traces(
         _parse_interactions(traces_data)
     )
 
-    _cached_mm = None
-
     def embed_fn(texts):
-        nonlocal _cached_mm
         if scorer is not None:
             return scorer._embed_sentences(texts)
-        if _cached_mm is None:
-            from layers.artifact.roscoe.models import ModelManager
-            _cached_mm = ModelManager()
-        return _cached_mm.get_sentence_model().encode(texts, convert_to_numpy=True, show_progress_bar=False)
+        from core.registry import get_registry
+        return get_registry().embed(texts, show_progress_bar=False)
 
     total_pre_filter = sum(len(s) for s in agent_sentences.values())
 

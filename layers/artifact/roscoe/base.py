@@ -17,6 +17,7 @@ import torch.amp
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL, compute_safe_nli_batch, _force_free
+from core.registry import get_registry
 
 # ---------------------------------------------------------------------------
 #  Utility functions
@@ -88,10 +89,11 @@ class RoscoeFactScorer:
     def __init__(
         self,
         score_groups: Optional[List[str]] = None,
-        sentence_model: str = DEFAULT_SENTENCE_MODEL,
-        nli_model: str = DEFAULT_NLI_MODEL,
+        sentence_model: Optional[str] = None,
+        nli_model: Optional[str] = None,
         device: Optional[str] = None,
         nli_batch: int = 32,
+        models: Optional[ModelManager] = None,
     ):
         score_groups = score_groups or ["semantic"]
         self.requested_scores: List[str] = []
@@ -100,8 +102,23 @@ class RoscoeFactScorer:
                 self.requested_scores.extend(SEMANTIC_SCORES)
             elif g == "inference":
                 self.requested_scores.extend(INFERENCE_SCORES)
-        
-        self.models = ModelManager(sentence_model, nli_model, device)
+
+        # Prefer the shared MASEFRegistry ModelManager so every layer reuses
+        # the same embedder + NLI instance. Callers may still pass explicit
+        # ``sentence_model`` / ``nli_model`` / ``device`` for tests; in that
+        # case (or when they pass ``models`` directly) we honour the override.
+        explicit = any(arg is not None for arg in (sentence_model, nli_model, device))
+        if models is not None:
+            self.models = models
+        elif explicit:
+            self.models = ModelManager(
+                sentence_model or DEFAULT_SENTENCE_MODEL,
+                nli_model or DEFAULT_NLI_MODEL,
+                device,
+            )
+        else:
+            self.models = get_registry().model_manager
+
         self._nli_batch_override = nli_batch
         self._nli_batch_computed = False
 

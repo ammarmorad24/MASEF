@@ -608,14 +608,10 @@ def run_tool_opp_step(
     all_interactions = [ix for s in sessions for ix in s.get("interactions", [])]
 
     from layers.artifact.roscoe.trace_metrics import tool_opportunity_score
-    _cached_mm = None
+    from core.registry import get_registry
 
     def embed_fn(texts):
-        nonlocal _cached_mm
-        if _cached_mm is None:
-            from layers.artifact.roscoe.models import ModelManager
-            _cached_mm = ModelManager()
-        return _cached_mm.get_sentence_model().encode(texts, convert_to_numpy=True, show_progress_bar=False)
+        return get_registry().embed(texts, show_progress_bar=False)
 
     emb_result = tool_opportunity_score(all_interactions, embed_fn)
     print(f"  Embedding candidates : {len(emb_result.get('missed_opportunities', []))}")

@@ -51,20 +51,30 @@ from layers import config
 
 
 # -----------------------------------------------------------------
-# Sentence-transformer embedding (lazy-loaded, shared instance)
+# Sentence-transformer embedding (shared via MASEFRegistry)
 # -----------------------------------------------------------------
+# Embeddings are routed through ``core.registry`` so every layer shares a
+# single embedder instance. The legacy ``_get_model`` helper is kept as a
+# thin shim for any external callers that pulled it from this module.
 
-_sentence_transformer = None
+
+def _get_model(model_name: str | None = None):  # noqa: ARG001 - kept for compat
+    """Return the shared sentence-transformer model from :mod:`core.registry`.
+
+    ``model_name`` is accepted for backwards compatibility but ignored — the
+    active model is determined by the MASEF config. To swap models, edit
+    ``configs/default.yaml`` (``embedder.model``) or pass ``--embedder-model``.
+    """
+    from core.registry import get_registry
+
+    return get_registry().embedder.model()
 
 
-def _get_model(model_name: str | None = None):
-    """Lazy load the sentence transformer model (reuses MASEF's config)."""
-    global _sentence_transformer
-    if _sentence_transformer is None:
-        from sentence_transformers import SentenceTransformer
-        model_name = model_name or config.EMBEDDING_MODEL
-        _sentence_transformer = SentenceTransformer(model_name)
-    return _sentence_transformer
+def _encode(texts: list[str]) -> np.ndarray:
+    """Encode ``texts`` via the shared registry embedder."""
+    from core.registry import get_registry
+
+    return get_registry().embed(texts)
 
 
 # -----------------------------------------------------------------
@@ -125,9 +135,8 @@ def _chunked_similarity(source: str, target: str) -> float:
     if not src_chunks or not tgt_chunks:
         return _raw_cosine(source, target)
 
-    model = _get_model()
     all_texts = src_chunks + tgt_chunks
-    embeddings = model.encode(all_texts, convert_to_numpy=True)
+    embeddings = _encode(all_texts)
     norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
     normed = embeddings / (norms + 1e-10)
 
@@ -145,8 +154,7 @@ def _chunked_similarity(source: str, target: str) -> float:
 
 def _raw_cosine(a: str, b: str) -> float:
     """Simple full-text cosine similarity (fallback for short texts)."""
-    model = _get_model()
-    emb = model.encode([a, b], convert_to_numpy=True)
+    emb = _encode([a, b])
     norms = np.linalg.norm(emb, axis=1, keepdims=True)
     normed = emb / (norms + 1e-10)
     return max(0.0, round(float(np.dot(normed[0], normed[1])), 4))
