@@ -59,7 +59,7 @@ for trace_file in "$TRACE_DIR"/*.json; do
             --output-dir "$BASE_OUTPUT_DIR" \
             --run-id "$run_id" \
             --judge-provider nvidia \
-            --judge-model "z-ai/glm4.7" \
+            --judge-model "stepfun-ai/step-3.5-flash" \
             --judge-api-key-env NVIDIA_API_KEY \
             --mas-roscoe \
             --receval \
