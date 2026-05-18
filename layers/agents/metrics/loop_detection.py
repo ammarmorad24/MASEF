@@ -63,29 +63,52 @@ def _detect_fan_in(session: dict) -> dict[str, list[str]]:
     return {target: srcs for target, srcs in incoming.items() if len(srcs) >= 2}
 
 # invocations: [writer, writer, critic, writer]  →  [writer, critic, writer]
-def _extract_handoff_sequence(session: dict) -> list[str]:
+def _extract_handoff_sequence(session: dict) -> tuple[list[str], list[str], list[dict[str, Any]]]:
     sequence: list[str] = []
+    raw_sequence: list[str] = []
+    react_loops: list[dict[str, Any]] = []
 
     invocations = session.get("agent_invocations") or session.get("invocations", [])
     if invocations:
-        for inv in invocations:
+        current_streak = 0
+        for i, inv in enumerate(invocations):
             agent = inv["agent_name"]
+            raw_sequence.append(agent)
             if not sequence or sequence[-1] != agent:
+                if current_streak > 3:
+                    react_loops.append({
+                        "agent": raw_sequence[-1 - current_streak],
+                        "start_index": i - current_streak,
+                        "length": current_streak
+                    })
                 sequence.append(agent)
-        return sequence
+                current_streak = 1
+            else:
+                current_streak += 1
+        if current_streak > 3:
+            react_loops.append({
+                "agent": raw_sequence[-1],
+                "start_index": len(raw_sequence) - current_streak,
+                "length": current_streak
+            })
+        return sequence, raw_sequence, react_loops
 
     handoffs = session.get("handoffs", [])
     if handoffs:
         for hf in handoffs:
             src = hf["source_agent"]
             target = hf["target_agent"]
+            if not raw_sequence or raw_sequence[-1] != src:
+                raw_sequence.append(src)
+            raw_sequence.append(target)
             if not sequence or sequence[-1] != src:
                 sequence.append(src)
             if not sequence or sequence[-1] != target:
                 sequence.append(target)
-        return sequence
+        return sequence, raw_sequence, react_loops
 
-    return session.get("active_agents", [])
+    agents = session.get("active_agents", [])
+    return agents, agents, []
 
 
 def _trace_branch(
@@ -336,9 +359,10 @@ def compute_session_loop_detection(agent_layer_result: dict, session_index: int 
         return {"error": f"session_index {session_index} out of range"}
 
     session = sessions[session_index]
-    sequence = _extract_handoff_sequence(session)
+    sequence, raw_sequence, react_loops = _extract_handoff_sequence(session)
     cycles = _find_cycles(sequence)
     total_handoffs = max(len(sequence) - 1, 0)
+    max_react_loop = max((loop["length"] for loop in react_loops), default=0)
 
     execution_flow = _build_execution_flow(session)
     execution_flow_str = _format_execution_flow(execution_flow)
@@ -360,6 +384,7 @@ def compute_session_loop_detection(agent_layer_result: dict, session_index: int 
     return {
         "session_id": session.get("session_id"),
         "handoff_sequence": sequence,
+        "raw_handoff_sequence": raw_sequence,
         "total_handoffs": total_handoffs,
         "has_runtime_cycles":    len(cycles) > 0,
         "has_structural_cycles": len(structural_cycles) > 0,
@@ -368,6 +393,9 @@ def compute_session_loop_detection(agent_layer_result: dict, session_index: int 
         "cycles": cycles,
         "structural_cycle_count": len(structural_cycles),
         "structural_cycles": structural_cycles,
+        "internal_react_loops": react_loops,
+        "has_internal_react_loops": len(react_loops) > 0,
+        "max_consecutive_invocations": max_react_loop,
         "execution_flow": execution_flow,
         "execution_flow_str": execution_flow_str,
         "parallel_groups": parallel_groups,

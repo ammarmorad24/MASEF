@@ -83,7 +83,7 @@ class ToolLayerParser:
 
         invoked_count = 0
         for tool_raw in registry.get("tools", []):
-            name = tool_raw["tool_name"]
+            name = tool_raw.get("tool_name") or tool_raw.get("name", "unknown_tool")
             profile = ToolProfile(
                 tool_name=name,
                 description=tool_raw.get("description", ""),

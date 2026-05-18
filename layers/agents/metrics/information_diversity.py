@@ -54,29 +54,17 @@ except ImportError:
     TfidfVectorizer = None  # type: ignore
     sklearn_cosine = None   # type: ignore
 
-try:
-    from sentence_transformers import SentenceTransformer
-except ImportError:
-    SentenceTransformer = None  # type: ignore
+# Embeddings come from the shared MASEFRegistry so the agent layer reuses the
+# same sentence-transformer instance as the artifact / tools layers.
+# ``registry.embed`` is preferred but ``_get_embedding_model`` is kept as a
+# thin backwards-compatibility helper.
 
 
-# ── Module-level model cache (loaded once, reused across calls) ──────────
+def _get_embedding_model():
+    """Return the shared sentence-transformer model from the MASEF registry."""
+    from core.registry import get_registry
 
-_EMBEDDING_MODEL: SentenceTransformer | None = None
-_EMBEDDING_MODEL_NAME = "all-MiniLM-L6-v2"
-
-
-def _get_embedding_model() -> "SentenceTransformer":
-    """Lazily load and cache the sentence-transformer model."""
-    global _EMBEDDING_MODEL
-    if _EMBEDDING_MODEL is None:
-        if SentenceTransformer is None:
-            raise ImportError(
-                "sentence-transformers is required for IDS. "
-                "pip install sentence-transformers"
-            )
-        _EMBEDDING_MODEL = SentenceTransformer(_EMBEDDING_MODEL_NAME)
-    return _EMBEDDING_MODEL
+    return get_registry().embedder.model()
 
 
 # ── Matrix construction ──────────────────────────────────────────────────
@@ -222,8 +210,9 @@ def _compute_semantic_similarity(texts: list[str]) -> np.ndarray:
     np.ndarray
         n×n similarity matrix with values in [0, 1].
     """
-    model = _get_embedding_model()
-    embeddings = model.encode(texts, show_progress_bar=False, convert_to_numpy=True)
+    from core.registry import get_registry
+
+    embeddings = get_registry().embed(texts, show_progress_bar=False)
     # Normalise and compute cosine
     norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
     norms = np.where(norms == 0, 1.0, norms)  # avoid division by zero

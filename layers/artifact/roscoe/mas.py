@@ -296,9 +296,13 @@ def _compute_inter_agent_coherence(
             "contradictions": 0,
             "agent_pair_matrix": {},
             "faiss_stats": {
+                "faiss_tau": tau,
                 "total_facts": len(all_claims),
+                "total_pairs_possible": len(all_claims) * (len(all_claims) - 1) // 2,
                 "total_candidate_pairs": len(all_pairs),
                 "cross_agent_pairs": 0,
+                "nli_reduction_pct": 100.0,
+                "faiss_recall_warning": len(all_claims) * (len(all_claims) - 1) // 2 > 10,
             },
         }
 
@@ -450,8 +454,8 @@ def compute_mas_roscoe(
         if not chain.has_tools or not chain.tool_facts or not chain.system_facts:
             feasibility = 1.0
         else:
-            per_hypo_contra = _faiss_filtered_contradiction(
-                scorer, chain.system_facts, chain.tool_facts, tau=tau
+            per_hypo_contra = scorer._max_contradiction(
+                chain.system_facts, chain.tool_facts
             )
             feasibility = 1.0 - float(np.mean(per_hypo_contra))
 
@@ -559,8 +563,21 @@ def compute_mas_roscoe(
         },
     }
 
+    # Generate explanations
+    from layers.artifact.roscoe.base import generate_score_explanation
+    per_agent_explanations = {}
+    for agent_name, scores_dict in per_agent.items():
+        per_agent_explanations[agent_name] = {
+            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score", 0.0)),
+            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency", 0.0)),
+            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance", 0.0)),
+            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility", 0.0)),
+            "graph_coherence": generate_score_explanation("coherence_step_vs_step", scores_dict.get("graph_coherence", 0.0)),
+        }
+
     result["detail"] = {
         "per_agent_weighted": per_agent,
+        "per_agent_explanations": per_agent_explanations,
         "inter_agent": inter_agent,
         "agent_groups": {
             "with_tools": agents_with_tools,

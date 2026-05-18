@@ -162,26 +162,32 @@ class CodeJudgeEvaluator:
     """
 
     def __init__(self, model: str = None):
-        self._model = model or config.CODE_EVAL_MODEL
+        # ``model`` is kept for backwards compatibility — it overrides the
+        # ``code_judge`` role on the shared MASEF judge config.
+        self._model = model
         self._llm = None
 
     def _get_llm(self):
         if self._llm is None:
-            from core.llm import LLMConfig, get_llm
-            llm_config = LLMConfig.openrouter(
-                model=self._model,
-                temperature=config.CODE_EVAL_JUDGE_TEMPERATURE,
-                max_tokens=None,
-            )
-            self._llm = get_llm(llm_config)
+            from core.registry import get_registry
+            registry = get_registry()
+            if self._model:
+                registry.config.judge.overrides.setdefault(
+                    "code_judge",
+                    type(registry.config.judge.overrides["code_judge"])(),
+                ).model = self._model
+                registry.clear_judge("code_judge")
+            self._llm = registry.judge(role="code_judge")
         return self._llm
 
     def evaluate(self, code_blocks: list[CodeBlock]) -> list[CodeJudgeScore]:
         """Evaluate all code blocks using LLM-as-judge."""
         scores = []
         llm = self._get_llm()
+        from core.registry import get_registry
+        resolved = get_registry().judge_config(role="code_judge")
 
-        print(f"  Judge evaluation: {len(code_blocks)} code block(s) using {self._model}")
+        print(f"  Judge evaluation: {len(code_blocks)} code block(s) using {resolved.model}")
 
         for cb in code_blocks:
             if len(cb.code) > config.CODE_EVAL_MAX_CODE_LENGTH:
@@ -330,27 +336,31 @@ class CodeTestEvaluator:
     """
 
     def __init__(self, model: str = None, timeout: int = None):
-        self._model = model or config.CODE_EVAL_MODEL
+        self._model = model
         self._timeout = timeout or config.CODE_EVAL_TEST_TIMEOUT
         self._llm = None
 
     def _get_llm(self):
         if self._llm is None:
-            from core.llm import LLMConfig, get_llm
-            llm_config = LLMConfig.openrouter(
-                model=self._model,
-                temperature=config.CODE_EVAL_TEST_TEMPERATURE,
-                max_tokens=None,
-            )
-            self._llm = get_llm(llm_config)
+            from core.registry import get_registry
+            registry = get_registry()
+            if self._model:
+                registry.config.judge.overrides.setdefault(
+                    "code_test",
+                    type(registry.config.judge.overrides["code_test"])(),
+                ).model = self._model
+                registry.clear_judge("code_test")
+            self._llm = registry.judge(role="code_test")
         return self._llm
 
     def evaluate(self, code_blocks: list[CodeBlock], tmp_dir: str = None) -> list[CodeTestResult]:
         """Generate and run tests for all code blocks."""
         results = []
         llm = self._get_llm()
+        from core.registry import get_registry
+        resolved = get_registry().judge_config(role="code_test")
 
-        print(f"  Test evaluation: {len(code_blocks)} code block(s) using {self._model}")
+        print(f"  Test evaluation: {len(code_blocks)} code block(s) using {resolved.model}")
 
         for cb in code_blocks:
             if cb.language not in ('python', 'py', 'unknown'):

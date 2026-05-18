@@ -495,17 +495,14 @@ def compute_trace_metrics(
     # Thinking/output ratio (no embeddings needed)
     tor = thinking_output_ratio(all_interactions)
 
-    # Build embed function for embedding-based metrics
-    _cached_mm = None
-
+    # Build embed function for embedding-based metrics.
+    # Routes through the shared MASEFRegistry so we reuse a single embedder
+    # instance across the whole pipeline.
     def embed_fn(texts):
-        nonlocal _cached_mm
         if scorer is not None:
             return scorer._embed_sentences(texts)
-        if _cached_mm is None:
-            from layers.artifact.roscoe.models import ModelManager
-            _cached_mm = ModelManager()
-        return _cached_mm.get_sentence_model().encode(texts, convert_to_numpy=True, show_progress_bar=False)
+        from core.registry import get_registry
+        return get_registry().embed(texts, show_progress_bar=False)
 
     # Embedding-based metrics require agent claims
     agent_emb: Dict[str, np.ndarray] = {}

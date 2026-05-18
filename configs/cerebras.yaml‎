@@ -1,0 +1,33 @@
+# MASEF preset — Cerebras Cloud as the judge backend
+# ---------------------------------------------------------------------------
+# Usage:
+#     python run_evaluation.py --config configs/cerebras.yaml --trace-file ...
+#
+# Requires ``CEREBRAS_API_KEY`` in the environment.
+# Cerebras serves an OpenAI-compatible chat-completions endpoint at
+# https://api.cerebras.ai/v1, so the existing ``ChatOpenAI`` plumbing in
+# ``core.llm`` is reused unchanged.
+# ---------------------------------------------------------------------------
+
+judge:
+  provider: cerebras
+  # Llama-3.3-70B is Cerebras' flagship chat model at the time of writing.
+  # Swap with ``llama-4-scout-17b-16e-instruct`` / ``llama3.1-8b`` /
+  # ``qwen-3-32b`` if you want something cheaper.
+  model: llama-3.3-70b
+  temperature: 0.0
+  max_tokens: 8192
+  api_key_env: CEREBRAS_API_KEY
+  base_url: https://api.cerebras.ai/v1
+  # Cerebras does not understand Nvidia's ``chat_template_kwargs`` extension.
+  extra_body: null
+  overrides:
+    code_judge:    { temperature: 0.0 }
+    code_test:     { temperature: 0.2 }
+    fact_polish:   {}
+    tool_opportunity: {}
+    tft:           {}
+
+# The NLI / embedder / threshold / layer blocks are inherited from
+# ``configs/default.yaml`` if you keep this file as a partial overlay —
+# the loader fills in any missing keys from the packaged defaults.

@@ -51,20 +51,30 @@ from layers import config
 
 
 # -----------------------------------------------------------------
-# Sentence-transformer embedding (lazy-loaded, shared instance)
+# Sentence-transformer embedding (shared via MASEFRegistry)
 # -----------------------------------------------------------------
+# Embeddings are routed through ``core.registry`` so every layer shares a
+# single embedder instance. The legacy ``_get_model`` helper is kept as a
+# thin shim for any external callers that pulled it from this module.
 
-_sentence_transformer = None
+
+def _get_model(model_name: str | None = None):  # noqa: ARG001 - kept for compat
+    """Return the shared sentence-transformer model from :mod:`core.registry`.
+
+    ``model_name`` is accepted for backwards compatibility but ignored — the
+    active model is determined by the MASEF config. To swap models, edit
+    ``configs/default.yaml`` (``embedder.model``) or pass ``--embedder-model``.
+    """
+    from core.registry import get_registry
+
+    return get_registry().embedder.model()
 
 
-def _get_model(model_name: str | None = None):
-    """Lazy load the sentence transformer model (reuses MASEF's config)."""
-    global _sentence_transformer
-    if _sentence_transformer is None:
-        from sentence_transformers import SentenceTransformer
-        model_name = model_name or config.EMBEDDING_MODEL
-        _sentence_transformer = SentenceTransformer(model_name)
-    return _sentence_transformer
+def _encode(texts: list[str]) -> np.ndarray:
+    """Encode ``texts`` via the shared registry embedder."""
+    from core.registry import get_registry
+
+    return get_registry().embed(texts)
 
 
 # -----------------------------------------------------------------
@@ -125,9 +135,8 @@ def _chunked_similarity(source: str, target: str) -> float:
     if not src_chunks or not tgt_chunks:
         return _raw_cosine(source, target)
 
-    model = _get_model()
     all_texts = src_chunks + tgt_chunks
-    embeddings = model.encode(all_texts, convert_to_numpy=True)
+    embeddings = _encode(all_texts)
     norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
     normed = embeddings / (norms + 1e-10)
 
@@ -145,8 +154,7 @@ def _chunked_similarity(source: str, target: str) -> float:
 
 def _raw_cosine(a: str, b: str) -> float:
     """Simple full-text cosine similarity (fallback for short texts)."""
-    model = _get_model()
-    emb = model.encode([a, b], convert_to_numpy=True)
+    emb = _encode([a, b])
     norms = np.linalg.norm(emb, axis=1, keepdims=True)
     normed = emb / (norms + 1e-10)
     return max(0.0, round(float(np.dot(normed[0], normed[1])), 4))
@@ -352,9 +360,37 @@ def _compute_agent_fidelity_loss(
     # Error transparency
     error_keywords = ["error", "unable", "could not", "failed", "unavailable", "cannot"]
     agent_lower = agent_output.lower()
-    error_disclosed = sum(
-        1 for _ in failed if any(kw in agent_lower for kw in error_keywords)
-    )
+    sentences = [s.strip() for s in re.split(r'[.\n!]+', agent_lower) if s.strip()]
+    
+    error_disclosed = 0
+    for f in failed:
+        t_name_raw = f.get("tool_name", "").lower()
+        t_name = t_name_raw.replace("_", " ").replace("-", " ")
+        if t_name.endswith(" tool"):
+            t_name = t_name[:-5].strip()
+            
+        disclosed = False
+        if not t_name:
+            disclosed = any(kw in agent_lower for kw in error_keywords)
+        else:
+            for sentence in sentences:
+                if any(kw in sentence for kw in error_keywords):
+                    first_word = t_name.split()[0] if t_name.split() else ""
+                    if t_name in sentence or (first_word and first_word in sentence):
+                        disclosed = True
+                        break
+            
+            # Fallback for short proximity if sentence split was weird
+            if not disclosed:
+                for kw in error_keywords:
+                    idx_kw = agent_lower.find(kw)
+                    idx_t = agent_lower.find(t_name)
+                    if idx_kw != -1 and idx_t != -1 and abs(idx_kw - idx_t) < 100:
+                        disclosed = True
+                        break
+
+        if disclosed:
+            error_disclosed += 1
     if failed:
         error_transparency = round(error_disclosed / len(failed), 4)
         error_fidelity_loss = round(1.0 - error_transparency, 4)

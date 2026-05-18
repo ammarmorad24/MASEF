@@ -10,6 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+from core.config import add_config_args, config_from_args
+from core.logging import add_logging_args, configure_from_args, get_logger
+from core.registry import init_registry
 from layers import config
 from layers.agents.main import AVAILABLE_METRICS, DEFAULT_METRICS, run_agent_layer
 from layers.artifact.main import ARTIFACT_STEPS, CODE_EVAL_MODES, run_artifact_layer
@@ -18,11 +21,17 @@ from layers.performance.metrics import AVAILABLE_METRICS as PERF_AVAILABLE_METRI
 from layers.performance.metrics import DEFAULT_METRICS as PERF_DEFAULT_METRICS
 from layers.tools.main import run_tool_layer
 
+log = get_logger(__name__)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run one MASEF layer or the full evaluation stack."
     )
+    # Shared logging + config flags (--quiet, --log-level, --config,
+    # --judge-provider, --judge-model, --embedder-model, …)
+    add_logging_args(parser)
+    add_config_args(parser)
     parser.add_argument(
         "--layer",
         choices=["agents", "tools", "artifact", "performance", "all"],
@@ -121,6 +130,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    # Apply logging + initialise the shared MASEF registry. Doing this once
+    # at the top of the entry point means every layer downstream sees the
+    # same judge LLM, NLI and embedder.
+    configure_from_args(args)
+    init_registry(config_from_args(args), force=True)
+
     if args.layer in {"agents", "tools", "performance", "all"}:
         if not args.trace_file:
             parser.error("--trace-file is required for agents, tools, performance, or all layers.")
@@ -186,6 +201,7 @@ def main() -> None:
         results["artifact"] = run_artifact_layer(
             step="all",
             trace_file=args.trace_file,
+            fact_table_path=args.fact_table,
             output_dir=args.output_dir,
             run_id=args.run_id,
             model=args.model,
@@ -194,6 +210,9 @@ def main() -> None:
             mas_roscoe_groups=mas_groups,
             receval_enabled=args.receval,
             receval_no_infogain=args.receval_no_infogain,
+            code_eval_mode=args.code_eval_mode,
+            code_blocks_file=args.code_blocks_file,
+            code_eval_benchmarks=args.code_eval_benchmarks,
             no_llm_polish=args.no_llm_polish,
         )
 

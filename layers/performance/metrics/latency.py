@@ -26,77 +26,165 @@ def _safe_percentile(sorted_vals: list[float], p: float) -> float | None:
 
 def _compute_hotspots(
     per_agent: dict[str, dict[str, float]],
-    sigma: float = LATENCY_HOTSPOT_SIGMA,
+    critical_path_ms: float,
 ) -> list[dict[str, Any]]:
-    """Flag agents whose total latency exceeds mean + sigma * stddev."""
-    totals = [v["total_ms"] for v in per_agent.values() if v["total_ms"] > 0]
-    if len(totals) < 2:
-        return []
-
-    mean = sum(totals) / len(totals)
-    variance = sum((t - mean) ** 2 for t in totals) / len(totals)
-    stddev = math.sqrt(variance)
-    threshold = mean + sigma * stddev
-
+    """Flag agents whose total latency exceeds 40% of the critical path."""
     hotspots = []
+    if critical_path_ms <= 0:
+        return hotspots
+
+    threshold = 0.40 * critical_path_ms
+
     for agent_name, vals in per_agent.items():
         if vals["total_ms"] > threshold:
             hotspots.append({
                 "agent": agent_name,
                 "duration_ms": vals["total_ms"],
-                "avg_duration_ms": vals.get("avg_ms"),
-                "recommendation": "Consider prompt optimization or model downgrade",
+                "critical_path_share": round(vals["total_ms"] / critical_path_ms, 3),
+                "hotspot_type": "critical_path_share",
+                "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade",
             })
     return hotspots
 
 
-def _compute_critical_path(session_perf: dict[str, Any]) -> list[str]:
+def _compute_critical_path(session_perf: dict[str, Any]) -> dict[str, Any]:
     """Identify the critical path through the agent execution DAG.
 
-    The critical path is the longest sequential chain of agents
-    determined from span parent-child relationships.
+    Builds a DAG from span_id and parent_span_id.
+    Uses span timing to identify dependency chains.
+    For fan-out/fan-in, chooses the longest dependent branch.
+    Avoids summing unrelated parallel siblings.
     """
     span_timings = session_perf.get("span_timings", [])
     if not span_timings:
-        return []
+        return {"critical_path": [], "critical_path_span_ids": [], "critical_path_ms": 0.0, "critical_path_method": "span_dag"}
 
-    # Build span lookup
-    span_by_id: dict[str, dict] = {}
-    for st in span_timings:
-        sid = st.get("span_id", "")
-        if sid:
-            span_by_id[sid] = st
-
-    # Find agent spans (CHAIN kind)
     agent_spans = [
         st for st in span_timings
         if st.get("span_kind") == "CHAIN" and st.get("agent_name")
     ]
-
     if not agent_spans:
-        # Fallback: use all spans with agents
         agent_spans = [
             st for st in span_timings
             if st.get("agent_name") and st.get("agent_name") != "unattributed"
         ]
-
     if not agent_spans:
-        return []
+        return {"critical_path": [], "critical_path_span_ids": [], "critical_path_ms": 0.0, "critical_path_method": "span_dag"}
 
-    # Order by start_time
-    def _sort_key(st: dict) -> str:
-        return st.get("start_time") or ""
+    def _parse_time(ts: Any) -> float:
+        if not isinstance(ts, str):
+            return float(ts or 0.0)
+        from datetime import datetime
+        try:
+            return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000.0
+        except Exception:
+            return 0.0
 
-    agent_spans.sort(key=_sort_key)
-
-    # Return the sequence of unique agent names in time order
-    path: list[str] = []
     for st in agent_spans:
-        name = st.get("agent_name", "")
-        if name and (not path or path[-1] != name):
-            path.append(name)
+        if "start_time_ms" not in st:
+            st["start_time_ms"] = _parse_time(st.get("start_time"))
+        if "end_time_ms" not in st:
+            if st.get("end_time"):
+                st["end_time_ms"] = _parse_time(st.get("end_time"))
+            else:
+                st["end_time_ms"] = st["start_time_ms"] + float(st.get("duration_ms") or 0.0)
 
-    return path
+    children: dict[str, list[dict[str, Any]]] = {}
+    for st in agent_spans:
+        sid = st.get("span_id")
+        if sid:
+            children[sid] = []
+
+    roots = []
+    for st in agent_spans:
+        pid = st.get("parent_span_id")
+        if pid in children:
+            children[pid].append(st)
+        else:
+            roots.append(st)
+
+    def get_cp(span: dict[str, Any]) -> tuple[float, list[str], list[str]]:
+        sid = span.get("span_id", "")
+        span_children = children.get(sid, [])
+        agent_name = span.get("agent_name", "")
+        span_dur = float(span.get("duration_ms") or 0.0)
+
+        if not span_children:
+            return span_dur, [agent_name], [sid]
+
+        span_children.sort(key=lambda x: x["start_time_ms"])
+        n = len(span_children)
+        child_cps = [get_cp(c) for c in span_children]
+        
+        dp_dur = [c[0] for c in child_cps]
+        parent_idx = [-1] * n
+
+        for i in range(n):
+            for j in range(i + 1, n):
+                # Sequential dependency (with 10ms tolerance for tracing jitter)
+                if span_children[i]["end_time_ms"] <= span_children[j]["start_time_ms"] + 10.0:
+                    if dp_dur[i] + child_cps[j][0] > dp_dur[j]:
+                        dp_dur[j] = dp_dur[i] + child_cps[j][0]
+                        parent_idx[j] = i
+
+        if not dp_dur:
+            return span_dur, [agent_name], [sid]
+
+        max_idx = dp_dur.index(max(dp_dur))
+        
+        cp_agents = []
+        cp_span_ids = []
+        curr = max_idx
+        while curr != -1:
+            cp_agents = child_cps[curr][1] + cp_agents
+            cp_span_ids = child_cps[curr][2] + cp_span_ids
+            curr = parent_idx[curr]
+
+        res_dur = max(span_dur, dp_dur[max_idx])
+        res_agents = [agent_name]
+        for a in cp_agents:
+            if not res_agents or res_agents[-1] != a:
+                res_agents.append(a)
+        
+        res_span_ids = [sid] + cp_span_ids
+        return res_dur, res_agents, res_span_ids
+
+    roots.sort(key=lambda x: x["start_time_ms"])
+    n = len(roots)
+    root_cps = [get_cp(r) for r in roots]
+    dp_dur = [r[0] for r in root_cps]
+    parent_idx = [-1] * n
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            if roots[i]["end_time_ms"] <= roots[j]["start_time_ms"] + 10.0:
+                if dp_dur[i] + root_cps[j][0] > dp_dur[j]:
+                    dp_dur[j] = dp_dur[i] + root_cps[j][0]
+                    parent_idx[j] = i
+
+    if not dp_dur:
+        return {"critical_path": [], "critical_path_span_ids": [], "critical_path_ms": 0.0, "critical_path_method": "span_dag"}
+
+    max_idx = dp_dur.index(max(dp_dur))
+    cp_agents = []
+    cp_span_ids = []
+    curr = max_idx
+    while curr != -1:
+        cp_agents = root_cps[curr][1] + cp_agents
+        cp_span_ids = root_cps[curr][2] + cp_span_ids
+        curr = parent_idx[curr]
+
+    final_agents = []
+    for a in cp_agents:
+        if not final_agents or final_agents[-1] != a:
+            final_agents.append(a)
+
+    return {
+        "critical_path": final_agents,
+        "critical_path_span_ids": cp_span_ids,
+        "critical_path_ms": round(max(dp_dur), 3),
+        "critical_path_method": "span_dag"
+    }
 
 
 def compute_latency_analysis(
@@ -180,22 +268,25 @@ def compute_latency_analysis(
         }
 
     # Critical path
-    critical_path = _compute_critical_path(session)
-
-    # Compute critical path duration
-    critical_path_ms = 0.0
-    if critical_path:
-        for agent_name in critical_path:
-            if agent_name in per_agent:
-                critical_path_ms += per_agent[agent_name]["total_ms"]
+    cp_info = _compute_critical_path(session)
+    critical_path = cp_info.get("critical_path", [])
+    critical_path_span_ids = cp_info.get("critical_path_span_ids", [])
+    critical_path_ms = cp_info.get("critical_path_ms", 0.0)
+    critical_path_method = cp_info.get("critical_path_method", "span_dag")
 
     # Parallelism ratio: sum of agent durations / wall-clock time
-    # > 1.0 means parallelism was exploited; ~1.0 means fully sequential
     total_agent_time = sum(v["total_ms"] for v in per_agent.values())
     parallelism_ratio = round(total_agent_time / session_duration, 3) if session_duration > 0 else 1.0
+    
+    agent_time_to_wall_time_ratio = parallelism_ratio
+    parallelism_interpretation = (
+        "Value represents total agent duration relative to wall-clock time. "
+        "A value > 1.0 indicates concurrency (either CPU parallelism or asynchronous I/O waiting), "
+        "not necessarily parallel compute."
+    )
 
     # Hotspot detection
-    hotspots = _compute_hotspots(per_agent)
+    hotspots = _compute_hotspots(per_agent, critical_path_ms)
 
     return {
         "e2e_latency_ms": round(session_duration, 3),
@@ -203,8 +294,12 @@ def compute_latency_analysis(
         "per_tool_latency": per_tool,
         "per_model_latency": per_model,
         "critical_path": critical_path,
-        "critical_path_ms": round(critical_path_ms, 3),
+        "critical_path_span_ids": critical_path_span_ids,
+        "critical_path_ms": critical_path_ms,
+        "critical_path_method": critical_path_method,
         "parallelism_ratio": parallelism_ratio,
+        "agent_time_to_wall_time_ratio": agent_time_to_wall_time_ratio,
+        "parallelism_interpretation": parallelism_interpretation,
         "hotspots": hotspots,
         "session_id": session.get("session_id"),
     }

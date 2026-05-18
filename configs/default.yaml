@@ -1,0 +1,84 @@
+# MASEF default configuration
+# ---------------------------------------------------------------------------
+# The framework loads this file automatically when present at the repo root.
+# Override via `--config path/to/other.yaml` or `MASEF_CONFIG=...`.
+# Individual fields can also be overridden via flat CLI flags:
+#     --judge-provider groq  --judge-model openai/gpt-oss-120b
+#     --embedder-model all-MiniLM-L6-v2
+#     --nli-enabled false  --similarity-threshold 0.9
+# ---------------------------------------------------------------------------
+
+# One LLM-as-a-Judge for every layer.
+judge:
+  provider: nvidia # nvidia | openrouter | google | groq | cerebras | openai | vllm | ollama
+  model: z-ai/glm4.7
+  temperature: 0.0
+  max_tokens: 8192
+  api_key_env: NVIDIA_API_KEY
+  base_url: https://integrate.api.nvidia.com/v1
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: true
+      clear_thinking: false
+  max_retries: 3
+  request_timeout: 120
+  # Per-role overrides. Any field left out inherits from the block above.
+  overrides:
+    code_judge: { temperature: 0.0 }
+    code_test: { temperature: 0.2 }
+    fact_polish: {}
+    tool_opportunity: {}
+    tft: {}
+
+# One NLI model.
+nli:
+  model: cross-encoder/nli-deberta-v3-large
+  device: auto # auto | cpu | cuda | cuda:0
+  fp16: true
+  batch: auto # auto = compute_safe_nli_batch
+  enabled: true
+
+# One sentence embedder.
+embedder:
+  model: BAAI/bge-large-en-v1.5
+  device: auto
+  fp16: true
+
+# ReCEval (PVI + InfoGain). Disabled by default since it requires extra
+# weights downloaded from Google Drive.
+receval:
+  enabled: false
+  infogain: true
+  pvi_inp_dir: null # null => use packaged location
+  pvi_noinp_dir: null
+  ig_model: gpt2-xl
+
+# Layer-level thresholds.
+thresholds:
+  similarity: 0.85
+  groundedness: 0.7
+  kg_confidence: 0.5
+  tft_semantic: 0.30
+  tool_opportunity: 0.35
+
+# Layer-specific knobs.
+artifact:
+  extraction_mode: llm
+  format_compliance_strict: true
+  kg_enabled: true
+  kg_contradiction_mode: semantic # strict | relaxed | semantic
+
+code_eval:
+  max_code_length: 5000
+  test_timeout_s: 30
+  supported_languages: [python, py, javascript, js, typescript, ts]
+
+performance:
+  metrics:
+    [latency, throughput, resource_utilization, cost_analysis, scalability]
+  latency_hotspot_sigma: 2.0
+  resource_monitor_interval_ms: 500
+  enable_runtime_monitoring: false
+
+output:
+  dir: evaluation_output

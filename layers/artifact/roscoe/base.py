@@ -17,19 +17,28 @@ import torch.amp
 from tqdm import tqdm
 
 from layers.artifact.roscoe.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL, compute_safe_nli_batch, _force_free
+from core.registry import get_registry
 
 # ---------------------------------------------------------------------------
 #  Utility functions
 # ---------------------------------------------------------------------------
 
+def _calibrated_similarity(cos_sim: np.ndarray | float, baseline: float = 0.5) -> np.ndarray | float:
+    """Calibrate cosine similarity to spread the [baseline, 1.0] range across [0.0, 1.0]."""
+    if isinstance(cos_sim, np.ndarray):
+        calibrated = (cos_sim - baseline) / (1.0 - baseline)
+        return np.clip(calibrated, 0.0, 1.0)
+    else:
+        return max(0.0, (cos_sim - baseline) / (1.0 - baseline))
+
 def _cosine_similarity_scaled(vec1: np.ndarray, vec2: np.ndarray) -> float:
-    """Normalised cosine similarity ∈ [0, 1]."""
+    """Calibrated cosine similarity ∈ [0, 1]."""
     cos = np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2) + 1e-10)
-    return (1.0 + float(cos)) / 2.0
+    return float(_calibrated_similarity(cos))
 
 
 def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[float]:
-    """For each hypo embedding, return max cosine-sim against all ref embeddings."""
+    """For each hypo embedding, return max calibrated cosine-sim against all ref embeddings."""
     if not isinstance(ref_emb, np.ndarray) or not isinstance(hypo_emb, np.ndarray):
         return []
     if ref_emb.ndim != 2 or hypo_emb.ndim != 2:
@@ -41,8 +50,9 @@ def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[floa
     ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
     hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
     
-    # Cosine similarity matrix → shape (H, R), scaled to [0, 1]
-    sim = (1.0 + hypo_n @ ref_n.T) / 2.0
+    # Cosine similarity matrix → shape (H, R), calibrated to [0, 1]
+    cos_sim = hypo_n @ ref_n.T
+    sim = _calibrated_similarity(cos_sim)
     return sim.max(axis=1).tolist()
 
 
@@ -56,13 +66,129 @@ def _al_mean(alignment_scores: List[float]) -> float:
 FAITHFUL_SENT = "faithfulness"
 REPETITION_SENT = "repetition_step"
 INFORM_STEP = "informativeness_step"
+INFORM_COVERAGE = "informativeness_coverage"
 INFORM_CHAIN = "informativeness_chain"
 
 DISCOURSE_REPRESENTATION = "discourse_representation"
 COHERENCE_STEP_VS_STEP = "coherence_step_vs_step"
 
-SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_CHAIN]
+SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_COVERAGE, INFORM_CHAIN]
 INFERENCE_SCORES = [DISCOURSE_REPRESENTATION, COHERENCE_STEP_VS_STEP]
+
+# ---------------------------------------------------------------------------
+#  Metric Metadata Registry
+# ---------------------------------------------------------------------------
+
+METRIC_METADATA = {
+    "faithfulness": {
+        "description": "Measures whether agent claims are semantically supported by available context.",
+        "brackets": [
+            (0.8, "Strongly Grounded: Claims are well supported by the context.", "excellent"),
+            (0.5, "Partial support: most claims are grounded, but some may be weakly supported or over-compressed.", "moderate"),
+            (0.0, "Severe Hallucination: Claims lack semantic support from the context.", "poor")
+        ]
+    },
+    "informativeness_step": {
+        "description": "Measures the semantic precision of the agent in capturing relevant context without introducing unsupported claims.",
+        "brackets": [
+            (0.8, "Highly Informative: Agent precision is high.", "excellent"),
+            (0.5, "Partially Informative: Agent includes some unsupported or noisy claims.", "moderate"),
+            (0.0, "Uninformative: Agent fails to capture relevant context accurately.", "poor")
+        ]
+    },
+    "informativeness_coverage": {
+        "description": "Measures the recall or coverage of the available context by the agent.",
+        "brackets": [
+            (0.8, "High Coverage: Agent utilizes most of the available context.", "excellent"),
+            (0.5, "Partial Coverage: Agent utilizes some context but omits significant portions.", "moderate"),
+            (0.0, "Low Coverage: Agent ignores almost all available context.", "poor")
+        ]
+    },
+    "informativeness_chain": {
+        "description": "Measures holistic semantic alignment between the entire agent narrative and tool context.",
+        "brackets": [
+            (0.85, "Strong Narrative Alignment: The overall theme matches the context well.", "excellent"),
+            (0.6, "Partial Alignment: The narrative diverges somewhat from the context.", "moderate"),
+            (0.0, "Poor Alignment: The narrative is disjointed from the context.", "poor")
+        ]
+    },
+    "mas_loop_detection": {
+        "description": "Measures the uniqueness of reasoning steps to detect repetitive loops.",
+        "brackets": [
+            (0.5, "Unique Reasoning: Agent steps are diverse and progressive.", "excellent"),
+            (0.2, "Slightly Repetitive: Some redundancy detected in agent reasoning.", "moderate"),
+            (0.0, "Stuck in a Loop: High redundancy, agent appears stuck in a repetitive loop.", "poor")
+        ]
+    },
+    "discourse_representation": {
+        "description": "Measures the absence of logical contradiction between context and agent claims.",
+        "brackets": [
+            (0.8, "Logically Sound: No significant contradictions detected.", "excellent"),
+            (0.5, "Minor Contradictions: Some claims conflict with the context.", "moderate"),
+            (0.0, "Severely Illogical: Major contradictions between agent claims and context.", "poor")
+        ]
+    },
+    "coherence_step_vs_step": {
+        "description": "Measures the internal logical consistency of the agent's own reasoning chain.",
+        "brackets": [
+            (0.8, "Internally Consistent: The agent's reasoning does not contradict itself.", "excellent"),
+            (0.5, "Minor Inconsistencies: The agent occasionally contradicts previous steps.", "moderate"),
+            (0.0, "Highly Inconsistent: The agent frequently contradicts its own reasoning.", "poor")
+        ]
+    },
+    "mas_consistency": {
+        "description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+        "brackets": [
+            (0.8, "Strongly Consistent: Agent claims align well with its context.", "excellent"),
+            (0.5, "Partially Consistent: Some claims lack support or contradict context.", "moderate"),
+            (0.0, "Highly Inconsistent: Severe hallucinations or contradictions detected.", "poor")
+        ]
+    },
+    "mas_compliance": {
+        "description": "Measures whether an agent complies with its system prompt constraints.",
+        "brackets": [
+            (0.8, "Highly Compliant: Agent strictly follows its system prompt.", "excellent"),
+            (0.5, "Partially Compliant: Agent deviates slightly from its system prompt.", "moderate"),
+            (0.0, "Non-Compliant: Agent violates its system prompt constraints.", "poor")
+        ]
+    },
+    "mas_feasibility": {
+        "description": "Evaluates if external tools returned information conflicting with system constraints.",
+        "brackets": [
+            (0.8, "Highly Feasible: Tool outputs do not conflict with system constraints.", "excellent"),
+            (0.5, "Partially Feasible: Some tool outputs challenge system constraints.", "moderate"),
+            (0.0, "Infeasible: Tool outputs severely contradict system constraints.", "poor")
+        ]
+    },
+    "mas_weighted_avg": {
+        "description": "Overall weighted average of MAS reasoning metrics.",
+        "brackets": [
+            (0.8, "Excellent MAS Reasoning: The system performs very well collectively.", "excellent"),
+            (0.5, "Adequate MAS Reasoning: The system performs adequately but has flaws.", "moderate"),
+            (0.0, "Poor MAS Reasoning: The system exhibits significant reasoning failures.", "poor")
+        ]
+    }
+}
+
+def generate_score_explanation(metric_name: str, score: float) -> dict:
+    meta = METRIC_METADATA.get(metric_name)
+    if not meta:
+        return {"score": score, "metric_description": "Unknown metric", "score_interpretation": "N/A", "flag": "unknown"}
+    
+    interp, flag = "N/A", "unknown"
+    for threshold, text, f in meta["brackets"]:
+        if score >= threshold:
+            interp = text
+            flag = f
+            break
+    
+    return {
+        "score": score,
+        "metric_description": meta["description"],
+        "score_interpretation": interp,
+        "flag": flag
+    }
+
 
 # ---------------------------------------------------------------------------
 #  FactChain
@@ -88,10 +214,11 @@ class RoscoeFactScorer:
     def __init__(
         self,
         score_groups: Optional[List[str]] = None,
-        sentence_model: str = DEFAULT_SENTENCE_MODEL,
-        nli_model: str = DEFAULT_NLI_MODEL,
+        sentence_model: Optional[str] = None,
+        nli_model: Optional[str] = None,
         device: Optional[str] = None,
         nli_batch: int = 32,
+        models: Optional[ModelManager] = None,
     ):
         score_groups = score_groups or ["semantic"]
         self.requested_scores: List[str] = []
@@ -100,8 +227,23 @@ class RoscoeFactScorer:
                 self.requested_scores.extend(SEMANTIC_SCORES)
             elif g == "inference":
                 self.requested_scores.extend(INFERENCE_SCORES)
-        
-        self.models = ModelManager(sentence_model, nli_model, device)
+
+        # Prefer the shared MASEFRegistry ModelManager so every layer reuses
+        # the same embedder + NLI instance. Callers may still pass explicit
+        # ``sentence_model`` / ``nli_model`` / ``device`` for tests; in that
+        # case (or when they pass ``models`` directly) we honour the override.
+        explicit = any(arg is not None for arg in (sentence_model, nli_model, device))
+        if models is not None:
+            self.models = models
+        elif explicit:
+            self.models = ModelManager(
+                sentence_model or DEFAULT_SENTENCE_MODEL,
+                nli_model or DEFAULT_NLI_MODEL,
+                device,
+            )
+        else:
+            self.models = get_registry().model_manager
+
         self._nli_batch_override = nli_batch
         self._nli_batch_computed = False
 
@@ -223,7 +365,8 @@ class RoscoeFactScorer:
         if len(embeddings) < 2:
             return 0.0
         n = len(embeddings)
-        sim = (1.0 + embeddings @ embeddings.T) / 2.0
+        cos_sim = embeddings @ embeddings.T
+        sim = _calibrated_similarity(cos_sim)
         per_step_max = [float(sim[i, :i].max()) for i in range(1, n)]
         return sum(per_step_max) / len(per_step_max)
 
@@ -298,7 +441,9 @@ class RoscoeFactScorer:
             if FAITHFUL_SENT in progressive:
                 progressive[FAITHFUL_SENT].append(_al_mean(y_x))
             if INFORM_STEP in progressive:
-                progressive[INFORM_STEP].append((_al_mean(y_x) + _al_mean(x_y)) / 2.0)
+                progressive[INFORM_STEP].append(_al_mean(y_x))
+            if INFORM_COVERAGE in progressive:
+                progressive[INFORM_COVERAGE].append(_al_mean(x_y))
             if INFORM_CHAIN in progressive:
                 progressive[INFORM_CHAIN].append(
                     _cosine_similarity_scaled(prefix_whole_embs[i - 1], context.whole_chain_embedding)
@@ -428,7 +573,13 @@ class RoscoeFactScorer:
                 # Pretty-print two-level results
                 print_mas_scores(mas_result)
 
+        score_explanations = {}
+        for k, v in all_scores.items():
+            score_explanations[k] = generate_score_explanation(k, v)
+        result["score_explanations"] = score_explanations
+
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(result, f, indent=2, ensure_ascii=False)
+        return result f, indent=2, ensure_ascii=False)
         return result

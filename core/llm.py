@@ -161,24 +161,11 @@ class LLMConfig:
 
     # Alias kept for backward compat
     artifact_polish = artifact
+    # ``artifact_tool_opp`` was an identical alias of ``artifact`` from the
+    # pre-registry era; the registry now distinguishes the two via the
+    # ``tool_opportunity`` role override in :class:`core.config.JudgeConfig`.
+    artifact_tool_opp = artifact
 
-    @classmethod
-    def artifact_tool_opp(
-        cls,
-        model: str = "z-ai/glm4.7",
-        **kwargs
-    ) -> "LLMConfig":
-        """Artifact layer LLM — tool opportunity analysis (separate from polish)."""
-        if "extra_body" not in kwargs and model == "z-ai/glm4.7":
-            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": True, "clear_thinking": False}}
-        return cls(
-            model=model,
-            provider="openai",
-            api_key_env_var="NVIDIA_API_KEY",
-            base_url="https://integrate.api.nvidia.com/v1",
-            max_tokens=8192,
-            **kwargs
-        )
 
 def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
     """
