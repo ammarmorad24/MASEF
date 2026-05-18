@@ -161,7 +161,7 @@ def _build_digraph(adjacency_list: dict[str, list[str]]) -> "nx.DiGraph":
 # Per-agent metrics
 # -----------------------------------------------------------------
 
-def _broadcast_influence(G: "nx.DiGraph", node: str, betweenness: dict[str, float]) -> float:
+def _broadcast_influence(G: "nx.DiGraph", node: str, betweenness: dict[str, float]) -> dict[str, float]:
     """Measure how reliably an agent can broadcast to others.
 
     Reachability is weighted by path quality: paths through high-betweenness
@@ -169,19 +169,39 @@ def _broadcast_influence(G: "nx.DiGraph", node: str, betweenness: dict[str, floa
     """
     n = G.number_of_nodes()
     if n <= 1:
-        return 0.0
+        return {"broadcast_influence": 0.0, "avg_path_length": 0.0, "avg_bottleneck_load": 0.0}
 
     path_weights = []
-    for target in nx.descendants(G, node):
+    path_lengths = []
+    bottleneck_loads = []
+    
+    descendants = nx.descendants(G, node)
+    if not descendants:
+        return {"broadcast_influence": 0.0, "avg_path_length": 0.0, "avg_bottleneck_load": 0.0}
+
+    for target in descendants:
         try:
             path = nx.shortest_path(G, node, target)
-            bottleneck_load = sum(betweenness[v] for v in path[1:-1])
+            path_lengths.append(len(path) - 1)
+            intermediates = path[1:-1]
+            if intermediates:
+                bottleneck_load = sum(betweenness[v] for v in intermediates) / len(intermediates)
+            else:
+                bottleneck_load = 0.0
+            bottleneck_loads.append(bottleneck_load)
             path_weights.append(1.0 / (1.0 + bottleneck_load))
         except nx.NetworkXNoPath:
             pass
 
+    if not path_weights:
+        return {"broadcast_influence": 0.0, "avg_path_length": 0.0, "avg_bottleneck_load": 0.0}
+
     raw = sum(path_weights) / (n - 1)
-    return round(raw, 4)
+    return {
+        "broadcast_influence": round(raw, 4),
+        "avg_path_length": round(sum(path_lengths) / len(path_lengths), 4),
+        "avg_bottleneck_load": round(sum(bottleneck_loads) / len(bottleneck_loads), 4)
+    }
 
 
 def _compute_agent_metrics(G: "nx.DiGraph") -> dict[str, dict[str, Any]]:
@@ -220,13 +240,16 @@ def _compute_agent_metrics(G: "nx.DiGraph") -> dict[str, dict[str, Any]]:
 
     agents: dict[str, dict[str, Any]] = {}
     for node in nodes:
+        bi = broadcast_influence[node]
         agents[node] = {
             "in_degree":              in_deg[node],
             "out_degree":             out_deg[node],
             "degree_centrality":      round(degree_cent[node], 4),
             "betweenness_centrality": round(betweenness[node], 4),
             "closeness_centrality":   round(closeness[node], 4),
-            "broadcast_influence":    broadcast_influence[node],
+            "broadcast_influence":    bi["broadcast_influence"],
+            "avg_path_length":        bi["avg_path_length"],
+            "avg_bottleneck_load":    bi["avg_bottleneck_load"],
             "clustering_coefficient": round(clustering[node], 4),
             "reachable_agents":       reachable[node],
         }
