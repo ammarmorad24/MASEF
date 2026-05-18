@@ -563,8 +563,21 @@ def compute_mas_roscoe(
         },
     }
 
+    # Generate explanations
+    from layers.artifact.roscoe.base import generate_score_explanation
+    per_agent_explanations = {}
+    for agent_name, scores_dict in per_agent.items():
+        per_agent_explanations[agent_name] = {
+            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score", 0.0)),
+            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency", 0.0)),
+            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance", 0.0)),
+            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility", 0.0)),
+            "graph_coherence": generate_score_explanation("coherence_step_vs_step", scores_dict.get("graph_coherence", 0.0)),
+        }
+
     result["detail"] = {
         "per_agent_weighted": per_agent,
+        "per_agent_explanations": per_agent_explanations,
         "inter_agent": inter_agent,
         "agent_groups": {
             "with_tools": agents_with_tools,
