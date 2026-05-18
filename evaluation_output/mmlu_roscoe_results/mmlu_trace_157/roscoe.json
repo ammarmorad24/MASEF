@@ -1,0 +1,730 @@
+{
+  "run_id": "d390c572-e9b8-454b-8b1c-22d0564f7b82",
+  "scored_at": "2026-05-18T18:37:34.777735",
+  "scores": {
+    "mas_combined_score": 0.4576828097200604,
+    "mas_weighted_avg": 0.42388010992977754,
+    "mas_consistency": 0.18678151244239416,
+    "mas_compliance": 0.615977063831906,
+    "mas_feasibility": 1.0,
+    "mas_graph_coherence": 0.75,
+    "mas_inter_agent_coherence": 0.75,
+    "mas_global_reasoning": 0.2727272727272727,
+    "mas_cognitive_depth": 0.5666419733745877,
+    "mas_pvi_mean": 0.297258,
+    "mas_global_pvi": 1.076134,
+    "mas_knowledge_dumps": 6,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.8701,
+    "mas_information_flow": 0.6938,
+    "mas_loop_detection": 0.70654296875
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.953125,
+      0.9765625,
+      0.9593098958333334,
+      0.8173828125,
+      0.773046875,
+      0.7366536458333333,
+      0.7212611607142857,
+      0.689208984375,
+      0.7055121527777778,
+      0.70654296875
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.3976785077580991,
+        "consistency": 0.0,
+        "compliance": 0.47182464529214485,
+        "feasibility": 1.0,
+        "graph_coherence": 0.0,
+        "graph_detail": {
+          "score": 0.0,
+          "lambda2": 0.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "num_nodes": 8,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 8,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "warning",
+          "feasibility": "excellent",
+          "graph_coherence": "critical",
+          "weighted": "warning",
+          "cognitive_depth": "good"
+        },
+        "cognitive_depth": 0.7665678934983505
+      },
+      "chat_manager": {
+        "weighted_score": 0.4803694586153142,
+        "consistency": 0.15184729307657108,
+        "compliance": 1.0,
+        "feasibility": 1.0,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "excellent",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "warning",
+          "cognitive_depth": "moderate"
+        },
+        "cognitive_depth": 0.5
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.5674207245931029,
+        "consistency": 0.5952787566930056,
+        "compliance": 0.9918248662725091,
+        "feasibility": 1.0,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "excellent",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "moderate",
+          "cognitive_depth": "moderate"
+        },
+        "cognitive_depth": 0.5
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.250051748752594,
+        "consistency": 0.0,
+        "compliance": 0.0002587437629699707,
+        "feasibility": 1.0,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "critical",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "critical",
+          "cognitive_depth": "moderate"
+        },
+        "cognitive_depth": 0.5
+      }
+    },
+    "per_agent_explanations": {
+      "Agent_Verifier": {
+        "weighted_score": {
+          "score": 0.26795616132303623,
+          "metric_description": "Overall weighted average of MAS reasoning metrics.",
+          "score_interpretation": "Poor MAS Reasoning: The system exhibits significant reasoning failures.",
+          "flag": "poor"
+        },
+        "consistency": {
+          "score": 0.0,
+          "metric_description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+          "score_interpretation": "Highly Inconsistent: Severe hallucinations or contradictions detected.",
+          "flag": "poor"
+        },
+        "compliance": {
+          "score": 0.47182464529214485,
+          "metric_description": "Measures whether an agent complies with its system prompt constraints.",
+          "score_interpretation": "Non-Compliant: Agent violates its system prompt constraints.",
+          "flag": "poor"
+        },
+        "feasibility": {
+          "score": 1.0,
+          "metric_description": "Evaluates if external tools returned information conflicting with system constraints.",
+          "score_interpretation": "Highly Feasible: Tool outputs do not conflict with system constraints.",
+          "flag": "excellent"
+        },
+        "graph_coherence": {
+          "score": 0.0,
+          "metric_description": "Measures the internal logical consistency of the agent's own reasoning chain.",
+          "score_interpretation": "Highly Inconsistent: The agent frequently contradicts its own reasoning.",
+          "flag": "poor"
+        }
+      },
+      "chat_manager": {
+        "weighted_score": {
+          "score": 0.5379618232691428,
+          "metric_description": "Overall weighted average of MAS reasoning metrics.",
+          "score_interpretation": "Adequate MAS Reasoning: The system performs adequately but has flaws.",
+          "flag": "moderate"
+        },
+        "consistency": {
+          "score": 0.15184729307657108,
+          "metric_description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+          "score_interpretation": "Highly Inconsistent: Severe hallucinations or contradictions detected.",
+          "flag": "poor"
+        },
+        "compliance": {
+          "score": 1.0,
+          "metric_description": "Measures whether an agent complies with its system prompt constraints.",
+          "score_interpretation": "Highly Compliant: Agent strictly follows its system prompt.",
+          "flag": "excellent"
+        },
+        "feasibility": {
+          "score": 1.0,
+          "metric_description": "Evaluates if external tools returned information conflicting with system constraints.",
+          "score_interpretation": "Highly Feasible: Tool outputs do not conflict with system constraints.",
+          "flag": "excellent"
+        },
+        "graph_coherence": {
+          "score": 1.0,
+          "metric_description": "Measures the internal logical consistency of the agent's own reasoning chain.",
+          "score_interpretation": "Internally Consistent: The agent's reasoning does not contradict itself.",
+          "flag": "excellent"
+        }
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": {
+          "score": 0.6467759057413787,
+          "metric_description": "Overall weighted average of MAS reasoning metrics.",
+          "score_interpretation": "Adequate MAS Reasoning: The system performs adequately but has flaws.",
+          "flag": "moderate"
+        },
+        "consistency": {
+          "score": 0.5952787566930056,
+          "metric_description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+          "score_interpretation": "Partially Consistent: Some claims lack support or contradict context.",
+          "flag": "moderate"
+        },
+        "compliance": {
+          "score": 0.9918248662725091,
+          "metric_description": "Measures whether an agent complies with its system prompt constraints.",
+          "score_interpretation": "Highly Compliant: Agent strictly follows its system prompt.",
+          "flag": "excellent"
+        },
+        "feasibility": {
+          "score": 1.0,
+          "metric_description": "Evaluates if external tools returned information conflicting with system constraints.",
+          "score_interpretation": "Highly Feasible: Tool outputs do not conflict with system constraints.",
+          "flag": "excellent"
+        },
+        "graph_coherence": {
+          "score": 1.0,
+          "metric_description": "Measures the internal logical consistency of the agent's own reasoning chain.",
+          "score_interpretation": "Internally Consistent: The agent's reasoning does not contradict itself.",
+          "flag": "excellent"
+        }
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": {
+          "score": 0.2500646859407425,
+          "metric_description": "Overall weighted average of MAS reasoning metrics.",
+          "score_interpretation": "Poor MAS Reasoning: The system exhibits significant reasoning failures.",
+          "flag": "poor"
+        },
+        "consistency": {
+          "score": 0.0,
+          "metric_description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+          "score_interpretation": "Highly Inconsistent: Severe hallucinations or contradictions detected.",
+          "flag": "poor"
+        },
+        "compliance": {
+          "score": 0.0002587437629699707,
+          "metric_description": "Measures whether an agent complies with its system prompt constraints.",
+          "score_interpretation": "Non-Compliant: Agent violates its system prompt constraints.",
+          "flag": "poor"
+        },
+        "feasibility": {
+          "score": 1.0,
+          "metric_description": "Evaluates if external tools returned information conflicting with system constraints.",
+          "score_interpretation": "Highly Feasible: Tool outputs do not conflict with system constraints.",
+          "flag": "excellent"
+        },
+        "graph_coherence": {
+          "score": 1.0,
+          "metric_description": "Measures the internal logical consistency of the agent's own reasoning chain.",
+          "score_interpretation": "Internally Consistent: The agent's reasoning does not contradict itself.",
+          "flag": "excellent"
+        }
+      }
+    },
+    "inter_agent": {
+      "score": 0.75,
+      "flag": "good",
+      "pairs_checked": 8,
+      "contradictions": 2,
+      "agent_pair_matrix": {
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 5,
+          "contradictions": 0,
+          "max_prob": 0.009834900498390198,
+          "rate": 0.0,
+          "flag": "excellent"
+        },
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 1,
+          "contradictions": 1,
+          "max_prob": 0.9976156949996948,
+          "rate": 1.0,
+          "flag": "critical"
+        },
+        "Agent_Verifier|chat_manager": {
+          "pairs_checked": 1,
+          "contradictions": 0,
+          "max_prob": 6.814601510995999e-05,
+          "rate": 0.0,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 1,
+          "contradictions": 1,
+          "max_prob": 0.9846965074539185,
+          "rate": 1.0,
+          "flag": "critical"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 11,
+        "total_pairs_possible": 55,
+        "total_candidate_pairs": 18,
+        "cross_agent_pairs": 8,
+        "nli_reduction_pct": 85.5
+      }
+    },
+    "agent_groups": {
+      "with_tools": [],
+      "without_tools": [
+        "Agent_Verifier",
+        "chat_manager",
+        "Agent_Code_Executor",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": null,
+        "compliance": null,
+        "feasibility": null,
+        "graph_coherence": null
+      },
+      "without_tools": {
+        "consistency": 0.18678151244239416,
+        "compliance": 0.615977063831906,
+        "graph_coherence": 0.75
+      }
+    },
+    "receval": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.63567,
+              -0.083323,
+              2.425595,
+              1.592665,
+              1.714311,
+              1.137242,
+              0.901065
+            ],
+            "pvi_mean": 1.189032,
+            "pvi_min": -0.083323,
+            "num_steps": 7
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.63567,
+              -0.083323,
+              2.425595,
+              1.592665,
+              1.714311,
+              1.137242,
+              0.901065
+            ],
+            "pvi_mean": 1.189032,
+            "pvi_min": -0.083323,
+            "num_steps": 7
+          },
+          "cognitive_depth": 0.7665678934983505,
+          "knowledge_dumps": [
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 1,
+              "fact": "Options: (A) Khalsa (B) Rahit (C) Panj Kakke (D) Shabad.",
+              "pvi": 0.6357,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.636) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 3,
+              "fact": "Both agents have provided a solution, stating that the term used to describe the \"pure\" as an order of loyal Sikhs is \"Khalsa,\" corresponding to option (A).",
+              "pvi": 2.4256,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=2.426) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 4,
+              "fact": "Now I will evaluate the solutions given by each agent: Agent Code Executor explicitly defines the options and identifies 'Khalsa' as the correct answer through predetermined knowledge.",
+              "pvi": 1.5927,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.593) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 5,
+              "fact": "Agent Problem Solver confirms the output of the code executed by the Code Executor, aligning with the proposed answer.",
+              "pvi": 1.7143,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.714) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 6,
+              "fact": "There are no assumptions made, and both agents arrived at the same conclusion without any conflicting answers.",
+              "pvi": 1.1372,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.137) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Verifier",
+              "fact_idx": 7,
+              "fact": "Therefore, the final solution is: SOLUTION_FOUND \\boxed{A}.",
+              "pvi": 0.9011,
+              "agent_entailment": 0.0,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.901) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            }
+          ]
+        },
+        "chat_manager": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          0.63567,
+          -0.083323,
+          2.425595,
+          1.592665,
+          1.714311,
+          1.137242,
+          0.901065,
+          -0.107094,
+          1.590674,
+          0.954539
+        ],
+        "pvi_mean": 1.076134,
+        "pvi_min": -0.107094,
+        "num_steps": 10
+      },
+      "knowledge_dumps": [
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 1,
+          "fact": "Options: (A) Khalsa (B) Rahit (C) Panj Kakke (D) Shabad.",
+          "pvi": 0.6357,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.636) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 3,
+          "fact": "Both agents have provided a solution, stating that the term used to describe the \"pure\" as an order of loyal Sikhs is \"Khalsa,\" corresponding to option (A).",
+          "pvi": 2.4256,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=2.426) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 4,
+          "fact": "Now I will evaluate the solutions given by each agent: Agent Code Executor explicitly defines the options and identifies 'Khalsa' as the correct answer through predetermined knowledge.",
+          "pvi": 1.5927,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.593) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 5,
+          "fact": "Agent Problem Solver confirms the output of the code executed by the Code Executor, aligning with the proposed answer.",
+          "pvi": 1.7143,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.714) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 6,
+          "fact": "There are no assumptions made, and both agents arrived at the same conclusion without any conflicting answers.",
+          "pvi": 1.1372,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.137) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Verifier",
+          "fact_idx": 7,
+          "fact": "Therefore, the final solution is: SOLUTION_FOUND \\boxed{A}.",
+          "pvi": 0.9011,
+          "agent_entailment": 0.0,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.901) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+        }
+      ]
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "warning",
+    "consistency": "critical",
+    "compliance": "moderate",
+    "feasibility": "excellent",
+    "graph_coherence": "good",
+    "inter_agent": "good",
+    "global_reasoning": "critical",
+    "cognitive_depth": "moderate",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "compliance": [
+        0.005806148052215576,
+        0.39493803679943085,
+        0.2647094428539276,
+        0.4443583358079195,
+        0.3560359731316567,
+        0.462435418429474,
+        0.396380095875689,
+        0.47182464529214485
+      ]
+    },
+    "chat_manager": {
+      "consistency": [
+        0.15184729307657108
+      ],
+      "compliance": [
+        1.0
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.5952787566930056
+      ],
+      "compliance": [
+        0.9918248662725091
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.0
+      ],
+      "compliance": [
+        0.0002587437629699707
+      ]
+    }
+  },
+  "score_explanations": {
+    "mas_combined_score": {
+      "score": 0.4576828097200604,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_weighted_avg": {
+      "score": 0.42388010992977754,
+      "metric_description": "Overall weighted average of MAS reasoning metrics.",
+      "score_interpretation": "Poor MAS Reasoning: The system exhibits significant reasoning failures.",
+      "flag": "poor"
+    },
+    "mas_consistency": {
+      "score": 0.18678151244239416,
+      "metric_description": "Measures whether an agent's claims are logically supported by its own tool outputs or upstream facts.",
+      "score_interpretation": "Highly Inconsistent: Severe hallucinations or contradictions detected.",
+      "flag": "poor"
+    },
+    "mas_compliance": {
+      "score": 0.615977063831906,
+      "metric_description": "Measures whether an agent complies with its system prompt constraints.",
+      "score_interpretation": "Partially Compliant: Agent deviates slightly from its system prompt.",
+      "flag": "moderate"
+    },
+    "mas_feasibility": {
+      "score": 1.0,
+      "metric_description": "Evaluates if external tools returned information conflicting with system constraints.",
+      "score_interpretation": "Highly Feasible: Tool outputs do not conflict with system constraints.",
+      "flag": "excellent"
+    },
+    "mas_graph_coherence": {
+      "score": 0.75,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_inter_agent_coherence": {
+      "score": 0.75,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_global_reasoning": {
+      "score": 0.2727272727272727,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_cognitive_depth": {
+      "score": 0.5666419733745877,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_pvi_mean": {
+      "score": 0.297258,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_global_pvi": {
+      "score": 1.076134,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_knowledge_dumps": {
+      "score": 6,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_tool_success_rate": {
+      "score": 1.0,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_claim_diversity": {
+      "score": 0.8701,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_information_flow": {
+      "score": 0.6938,
+      "metric_description": "Unknown metric",
+      "score_interpretation": "N/A",
+      "flag": "unknown"
+    },
+    "mas_loop_detection": {
+      "score": 0.70654296875,
+      "metric_description": "Measures the uniqueness of reasoning steps to detect repetitive loops.",
+      "score_interpretation": "Unique Reasoning: Agent steps are diverse and progressive.",
+      "flag": "excellent"
+    }
+  }
+}
