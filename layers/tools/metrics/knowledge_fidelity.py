@@ -360,9 +360,37 @@ def _compute_agent_fidelity_loss(
     # Error transparency
     error_keywords = ["error", "unable", "could not", "failed", "unavailable", "cannot"]
     agent_lower = agent_output.lower()
-    error_disclosed = sum(
-        1 for _ in failed if any(kw in agent_lower for kw in error_keywords)
-    )
+    sentences = [s.strip() for s in re.split(r'[.\n!]+', agent_lower) if s.strip()]
+    
+    error_disclosed = 0
+    for f in failed:
+        t_name_raw = f.get("tool_name", "").lower()
+        t_name = t_name_raw.replace("_", " ").replace("-", " ")
+        if t_name.endswith(" tool"):
+            t_name = t_name[:-5].strip()
+            
+        disclosed = False
+        if not t_name:
+            disclosed = any(kw in agent_lower for kw in error_keywords)
+        else:
+            for sentence in sentences:
+                if any(kw in sentence for kw in error_keywords):
+                    first_word = t_name.split()[0] if t_name.split() else ""
+                    if t_name in sentence or (first_word and first_word in sentence):
+                        disclosed = True
+                        break
+            
+            # Fallback for short proximity if sentence split was weird
+            if not disclosed:
+                for kw in error_keywords:
+                    idx_kw = agent_lower.find(kw)
+                    idx_t = agent_lower.find(t_name)
+                    if idx_kw != -1 and idx_t != -1 and abs(idx_kw - idx_t) < 100:
+                        disclosed = True
+                        break
+
+        if disclosed:
+            error_disclosed += 1
     if failed:
         error_transparency = round(error_disclosed / len(failed), 4)
         error_fidelity_loss = round(1.0 - error_transparency, 4)

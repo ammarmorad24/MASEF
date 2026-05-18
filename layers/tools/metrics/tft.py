@@ -80,7 +80,26 @@ def _is_empty_result(result: Any) -> bool:
 def _is_partial_result(result: Any, threshold: int) -> bool:
     if result is None:
         return False
+        
+    # Exemption for native types that are valid short answers
+    if isinstance(result, (int, float, bool)):
+        return False
+        
     text = str(result).strip()
+    
+    # Exemption for strings that parse as numbers or booleans
+    if text.lower() in ("true", "false", "yes", "no", "ok", "success", "none", "null"):
+        return False
+    try:
+        float(text.replace(",", ""))
+        return False
+    except ValueError:
+        pass
+        
+    # Date/time exemptions
+    if re.match(r"^\d{4}-\d{2}-\d{2}", text) or re.match(r"^\d{2}/\d{2}/\d{4}", text):
+        return False
+
     if len(text) < threshold:
         return True
     # Check for truncation signals at the end of the text.
