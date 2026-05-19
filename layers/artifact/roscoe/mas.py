@@ -726,9 +726,12 @@ def compute_mas_roscoe(
         # Recompute combined score
         all_weighted = [v["weighted_score"] for v in per_agent.values()]
         w5 = weights.get("w5", 0.15)
-        w6 = weights.get("w6", 0.10)
-        intra_weight = 1.0 - (w5 + w6)
-        combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
+        intra_weight = 1.0 - w5
+        
+        avg_w = _avg(all_weighted)
+        if avg_w is None: avg_w = 0.0
+        combined_avg = (avg_w * intra_weight) + (inter_score * w5)
+        
         result["scores"]["mas_combined_score"] = combined_avg
         result["scores"]["mas_weighted_avg"] = _avg(all_weighted)
         result["scores"]["flags"]["combined"] = _flag(combined_avg)
