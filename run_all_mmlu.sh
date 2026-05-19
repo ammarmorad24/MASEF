@@ -23,7 +23,7 @@ echo "  Environment Ready"
 echo "================================================================="
 
 # Set NVIDIA API Key for Judge and Polish LLM
-export NVIDIA_API_KEY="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"
+export NVIDIA_API_KEY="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"
 
 # Directory containing the MMLU traces
 TRACE_DIR="traces/annotated_mmlu_traces"
@@ -31,16 +31,38 @@ TRACE_DIR="traces/annotated_mmlu_traces"
 # Base output directory for all results
 BASE_OUTPUT_DIR="evaluation_output/mmlu_batch_results"
 
-# Path to FastText model (update this if you have it downloaded on Colab, or remove the flag below)
+# Path to FastText model
 FASTTEXT_MODEL="cc.en.300.bin"
 
-# Create the base output directory if it doesn't exist
 mkdir -p "$BASE_OUTPUT_DIR"
 
-echo "Starting batch evaluation for MMLU traces in $TRACE_DIR..."
+# Check if arguments are provided for a range
+START_NUM=$1
+END_NUM=$2
 
-# Iterate over all JSON files in the trace directory
-for trace_file in "$TRACE_DIR"/*.json; do
+if [ -n "$START_NUM" ] && [ -n "$END_NUM" ]; then
+    echo "Starting batch evaluation for traces $START_NUM through $END_NUM in $TRACE_DIR..."
+    
+    # Generate the file list based on the range provided
+    FILE_LIST=""
+    for i in $(seq $START_NUM $END_NUM); do
+        # Support both 'mmlu_trace_X.json' and 'X.json' naming conventions
+        if [ -f "$TRACE_DIR/mmlu_trace_$i.json" ]; then
+            FILE_LIST="$FILE_LIST $TRACE_DIR/mmlu_trace_$i.json"
+        elif [ -f "$TRACE_DIR/$i.json" ]; then
+            FILE_LIST="$FILE_LIST $TRACE_DIR/$i.json"
+        else
+            echo "Warning: Trace $i not found in $TRACE_DIR (checked mmlu_trace_$i.json and $i.json)"
+        fi
+    done
+else
+    echo "No range provided. Starting batch evaluation for ALL MMLU traces in $TRACE_DIR..."
+    FILE_LIST="$TRACE_DIR/*.json"
+fi
+
+
+# Iterate over the defined list of files
+for trace_file in $FILE_LIST; do
     # Check if files exist to avoid loop running literally on "*.json" if empty
     if [ -e "$trace_file" ]; then
         # Extract the filename without the path and extension
