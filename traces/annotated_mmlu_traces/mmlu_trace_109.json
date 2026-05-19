@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T16:57:03.686744Z",
+  "export_time": "2026-04-28T16:57:03.824077Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -11,7 +11,6 @@
         "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
-          "Agent_Code_Executor",
           "Agent_Verifier"
         ],
         "participated": true
@@ -32,7 +31,7 @@
         "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "can_communicate_with": [
-          "Agent_Verifier"
+          "Agent_Code_Executor"
         ],
         "participated": true
       },
@@ -75,12 +74,6 @@
       },
       {
         "source": "Agent_Problem_Solver",
-        "target": "Agent_Verifier",
-        "edge_type": "sequential",
-        "traversed": true
-      },
-      {
-        "source": "Agent_Verifier",
         "target": "Agent_Code_Executor",
         "edge_type": "sequential",
         "traversed": true
@@ -100,15 +93,15 @@
     ]
   },
   "session_count": 1,
-  "span_count": 17,
+  "span_count": 15,
   "spans": [
     {
       "name": "Step_1",
-      "trace_id": "109",
-      "span_id": "97cfb85a-4863-4a7c-8cf5-014101976596",
+      "trace_id": "132",
+      "span_id": "25489710-aebe-4655-88dd-4748f75c0eb6",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:03.686744Z",
-      "end_time": "2026-04-28T16:57:08.686744Z",
+      "start_time": "2026-04-28T16:57:03.824077Z",
+      "end_time": "2026-04-28T16:57:08.824077Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -123,25 +116,25 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "109",
-      "span_id": "a7dd5f82-16a4-4f7a-9bc0-d593158e61f4",
-      "parent_span_id": "97cfb85a-4863-4a7c-8cf5-014101976596",
-      "start_time": "2026-04-28T16:57:03.686744Z",
-      "end_time": "2026-04-28T16:57:08.686744Z",
+      "trace_id": "132",
+      "span_id": "1e4922ee-30b6-4c71-b9e1-2a842372dbb3",
+      "parent_span_id": "25489710-aebe-4655-88dd-4748f75c0eb6",
+      "start_time": "2026-04-28T16:57:03.824077Z",
+      "end_time": "2026-04-28T16:57:08.824077Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "Factors that impact ethical decision making can be broadly broken down into ________ factors, related to the unique characteristics of a person, and _________ factors, which are features of the person's environment or the particular issue. Options: (A) Tailored, Individual (B) Situational, Individual (C) Situational, Tailored (D) Individual, Situational",
+        "mas.message.content": "Predict the number of lines in the EPR spectrum of a solution of dimethylnitroxide (CH3)2NO\u2022 assuming the lines do not overlap. Options: (A) 21 (B) 3 (C) 7 (D) 24",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_2",
-      "trace_id": "109",
-      "span_id": "df4fc018-755e-417c-ad17-df31c6720c4f",
+      "trace_id": "132",
+      "span_id": "e19fce1d-2da0-4f6c-ab88-00a53fec8121",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:08.686744Z",
-      "end_time": "2026-04-28T16:57:13.686744Z",
+      "start_time": "2026-04-28T16:57:08.824077Z",
+      "end_time": "2026-04-28T16:57:13.824077Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -156,11 +149,11 @@
     },
     {
       "name": "chat_manager_Message",
-      "trace_id": "109",
-      "span_id": "922b980f-7bcb-476a-a8a7-446e308c7a15",
-      "parent_span_id": "df4fc018-755e-417c-ad17-df31c6720c4f",
-      "start_time": "2026-04-28T16:57:08.686744Z",
-      "end_time": "2026-04-28T16:57:13.686744Z",
+      "trace_id": "132",
+      "span_id": "e851d025-b550-4aae-87e7-b7c0748e33e5",
+      "parent_span_id": "e19fce1d-2da0-4f6c-ab88-00a53fec8121",
+      "start_time": "2026-04-28T16:57:08.824077Z",
+      "end_time": "2026-04-28T16:57:13.824077Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -170,11 +163,11 @@
     },
     {
       "name": "Step_3",
-      "trace_id": "109",
-      "span_id": "623de8aa-8b08-4ab9-bdd0-7d16f14bb77f",
+      "trace_id": "132",
+      "span_id": "f2b86892-5371-4875-8c4f-a9ea1963e220",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:13.686744Z",
-      "end_time": "2026-04-28T16:57:18.686744Z",
+      "start_time": "2026-04-28T16:57:13.824077Z",
+      "end_time": "2026-04-28T16:57:18.824077Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -189,25 +182,25 @@
     },
     {
       "name": "Agent_Problem_Solver_Message",
-      "trace_id": "109",
-      "span_id": "c3c4d745-d1b3-4f9c-be29-2d4b7d7246f1",
-      "parent_span_id": "623de8aa-8b08-4ab9-bdd0-7d16f14bb77f",
-      "start_time": "2026-04-28T16:57:13.686744Z",
-      "end_time": "2026-04-28T16:57:18.686744Z",
+      "trace_id": "132",
+      "span_id": "844303ab-0bb3-453d-8e8b-9221fd93e0c6",
+      "parent_span_id": "f2b86892-5371-4875-8c4f-a9ea1963e220",
+      "start_time": "2026-04-28T16:57:13.824077Z",
+      "end_time": "2026-04-28T16:57:18.824077Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Problem_Solver",
-        "mas.message.content": "1. **Document Your Solution**:\n   - To fill in the blanks, we identify factors that influence ethical decision-making.\n   - Ethical decision-making involves both personal characteristics of an individual and the environment they are in.\n   - The term \u201cIndividual factors\u201d refers to personal traits such as values, beliefs, and experiences that influence how a person makes decisions.\n   - The term \u201cSituational factors\u201d refers to external influences, such as the environment and specific context of a decision, that can affect one\u2019s ethical choices.\n   - Based on this understanding, the correct phrasing would be \u201cIndividual factors\u201d and \u201cSituational factors.\"\n\nTherefore, the correct answer is (D) Individual, Situational.\n\n2. **Engage in Discussion**:\n   - I've identified that the correct answer is (D) Individual, Situational.\n   - This reflects the duality of ethical decision-making processes, where personal and environmental influences intersect.\n   - I'd like to hear your thoughts on this classification of ethical decision-making factors and whether the definitions align with your understanding. What do you think, Agent Code Executor and Agent Verifier?",
+        "mas.message.content": "### Step 1: Understand the Problem\nTo predict the number of lines in the EPR (Electron Paramagnetic Resonance) spectrum of dimethylnitroxide ((CH3)2NO\u2022), we will look at the spin states of the unpaired electron in the radical.\n\n### Step 2: Identify the Relevant Parameters\n1. Dimethylnitroxide is a stable free radical containing a single unpaired electron.\n2. The unpaired electron can interact with the surrounding nuclei, which gives rise to splitting in the EPR spectrum.\n3. There are three methyl groups (CH3) attached to the nitrogen atom in dimethylnitroxide, each contributing distinct interactions with the unpaired electron.\n\n### Step 3: Calculate the Number of Lines\n1. Each methyl group contributes to the splitting. A simple rule is that each nitrogen's spin interaction can split the signal.\n2. For a system with n equivalent protons (from methyl groups), the number of lines is given by the formula: \n   \n   \\[\n   N = n + 1\n   \\]\n   where n is the number of equivalent nuclei interacting with the unpaired electron.\n\n3. The dimethylnitroxide has:\n   - 6 equivalent protons (3 from each methyl group, since they are equivalent) around a nitrogen atom.\n\nThus, we have:\n\n\\[\nN = 6 + 1 = 7\n\\]\n\n### Step 4: Conclusion\nThe predicted number of lines in the EPR spectrum of dimethylnitroxide is **7**.\n\n### Step 5: Engage in Discussion\nNow that I have outlined my approach to solving the problem, I would like to discuss this with Agent_Code_Executor and Agent_Verifier. \n\nAgent_Code_Executor, do you have any insights on how this theoretical prediction can be supported or validated with code or simulations for EPR spectra? \n\nAgent_Verifier, would you be ready to provide verification once we have consolidated our solutions?",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_4",
-      "trace_id": "109",
-      "span_id": "d7b95542-0589-4259-ae0b-99e9c9c567a1",
+      "trace_id": "132",
+      "span_id": "7d5304d5-d39b-420d-8d67-04277a633d9a",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:18.686744Z",
-      "end_time": "2026-04-28T16:57:23.686744Z",
+      "start_time": "2026-04-28T16:57:18.824077Z",
+      "end_time": "2026-04-28T16:57:23.824077Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -215,39 +208,6 @@
       "span_kind": "CHAIN",
       "attributes": {
         "step_number": 4,
-        "agent": "Agent_Verifier",
-        "role": "assistant",
-        "openinference.span.kind": "CHAIN"
-      }
-    },
-    {
-      "name": "Agent_Verifier_Message",
-      "trace_id": "109",
-      "span_id": "b015e89c-c48f-4ba9-8feb-81147fe1d1fc",
-      "parent_span_id": "d7b95542-0589-4259-ae0b-99e9c9c567a1",
-      "start_time": "2026-04-28T16:57:18.686744Z",
-      "end_time": "2026-04-28T16:57:23.686744Z",
-      "span_kind": "message",
-      "attributes": {
-        "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "SUGGESTED NEXT SPEAKER: Agent_Code_Executor.",
-        "openinference.span.kind": "message"
-      }
-    },
-    {
-      "name": "Step_5",
-      "trace_id": "109",
-      "span_id": "9d1cbad3-da4d-44fe-853a-c092d5cd174f",
-      "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:23.686744Z",
-      "end_time": "2026-04-28T16:57:28.686744Z",
-      "duration_ms": 5000.0,
-      "status": "OK",
-      "kind": "INTERNAL",
-      "service_name": "MMLU_Framework",
-      "span_kind": "CHAIN",
-      "attributes": {
-        "step_number": 5,
         "agent": "Agent_Code_Executor",
         "role": "user",
         "openinference.span.kind": "CHAIN"
@@ -255,39 +215,87 @@
     },
     {
       "name": "Agent_Code_Executor_Message",
-      "trace_id": "109",
-      "span_id": "2a677a5b-4a7b-457f-9b43-b1589315add0",
-      "parent_span_id": "9d1cbad3-da4d-44fe-853a-c092d5cd174f",
-      "start_time": "2026-04-28T16:57:23.686744Z",
-      "end_time": "2026-04-28T16:57:28.686744Z",
+      "trace_id": "132",
+      "span_id": "1d6c42f1-c91b-4416-b494-58865d206511",
+      "parent_span_id": "7d5304d5-d39b-420d-8d67-04277a633d9a",
+      "start_time": "2026-04-28T16:57:18.824077Z",
+      "end_time": "2026-04-28T16:57:23.824077Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
-        "mas.message.content": "```python\n# To analyze the factors that impact ethical decision-making, we can define two broad categories.\n# They can be classified as 'Individual factors' and 'Situational factors'.\n\n# Individual factors refer to unique characteristics of a person, such as their values, beliefs, and experiences.\n# Situational factors refer to the environmental influences or contextual features surrounding the decision-making issue.\n\n# Based on the above definitions, we can confirm that the correct answer consists of \"Individual factors\" and \"Situational factors\".\n\n# Now, let's assign the correct letters for the answer choices for clarity.\ncorrect_answer = \"D\"  # Individual, Situational\n\n# Let's print the result.\nprint(correct_answer)\n```",
+        "mas.message.content": "```python\n# Step 1: Define the number of equivalent protons in dimethylnitroxide (CH3)2NO\u2022.\n# The molecule has 3 methyl groups (CH3), each contributing 2 equivalent protons.\n\n# Number of equivalent protons\nequivalent_protons = 6  # 3 methyl groups * 2 protons each\n\n# Step 2: Calculate the number of lines in the EPR spectrum using the formula N = n + 1\nnumber_of_lines = equivalent_protons + 1\n\n# Step 3: Display the result\n_result_ = number_of_lines\nprint(_result_)\n```\n",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "python_execution",
-      "trace_id": "109",
-      "span_id": "1b1a6871-ea76-41ee-89ca-76da75f1ba2e",
-      "parent_span_id": "9d1cbad3-da4d-44fe-853a-c092d5cd174f",
-      "start_time": "2026-04-28T16:57:23.686744Z",
-      "end_time": "2026-04-28T16:57:28.686744Z",
+      "trace_id": "132",
+      "span_id": "0da88816-1a11-4ffc-9366-80956f6fb23f",
+      "parent_span_id": "7d5304d5-d39b-420d-8d67-04277a633d9a",
+      "start_time": "2026-04-28T16:57:18.824077Z",
+      "end_time": "2026-04-28T16:57:23.824077Z",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
-        "tool.input": "# To analyze the factors that impact ethical decision-making, we can define two broad categories.\n# They can be classified as 'Individual factors' and 'Situational factors'.\n\n# Individual factors refer to unique characteristics of a person, such as their values, beliefs, and experiences.\n# Situational factors refer to the environmental influences or contextual features surrounding the decision-making issue.\n\n# Based on the above definitions, we can confirm that the correct answer consists of \"Individual factors\" and \"Situational factors\".\n\n# Now, let's assign the correct letters for the answer choices for clarity.\ncorrect_answer = \"D\"  # Individual, Situational\n\n# Let's print the result.\nprint(correct_answer)",
+        "tool.input": "# Step 1: Define the number of equivalent protons in dimethylnitroxide (CH3)2NO\u2022.\n# The molecule has 3 methyl groups (CH3), each contributing 2 equivalent protons.\n\n# Number of equivalent protons\nequivalent_protons = 6  # 3 methyl groups * 2 protons each\n\n# Step 2: Calculate the number of lines in the EPR spectrum using the formula N = n + 1\nnumber_of_lines = equivalent_protons + 1\n\n# Step 3: Display the result\n_result_ = number_of_lines\nprint(_result_)",
+        "openinference.span.kind": "TOOL"
+      }
+    },
+    {
+      "name": "Step_5",
+      "trace_id": "132",
+      "span_id": "6ac07b14-a80b-4c88-aa2c-740a64676ced",
+      "parent_span_id": null,
+      "start_time": "2026-04-28T16:57:23.824077Z",
+      "end_time": "2026-04-28T16:57:28.824077Z",
+      "duration_ms": 5000.0,
+      "status": "OK",
+      "kind": "INTERNAL",
+      "service_name": "MMLU_Framework",
+      "span_kind": "CHAIN",
+      "attributes": {
+        "step_number": 5,
+        "agent": "Agent_Verifier",
+        "role": "assistant",
+        "openinference.span.kind": "CHAIN"
+      }
+    },
+    {
+      "name": "Agent_Verifier_Message",
+      "trace_id": "132",
+      "span_id": "a22a1a40-3fe4-486c-9ec4-9fa770b96bc4",
+      "parent_span_id": "6ac07b14-a80b-4c88-aa2c-740a64676ced",
+      "start_time": "2026-04-28T16:57:23.824077Z",
+      "end_time": "2026-04-28T16:57:28.824077Z",
+      "span_kind": "message",
+      "attributes": {
+        "mas.message.sender": "Agent_Verifier",
+        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: 7\n",
+        "openinference.span.kind": "message"
+      }
+    },
+    {
+      "name": "python_output",
+      "trace_id": "132",
+      "span_id": "892db296-de1f-4df3-90a2-1baa482f0675",
+      "parent_span_id": "6ac07b14-a80b-4c88-aa2c-740a64676ced",
+      "start_time": "2026-04-28T16:57:23.824077Z",
+      "end_time": "2026-04-28T16:57:28.824077Z",
+      "span_kind": "TOOL",
+      "attributes": {
+        "tool.name": "python",
+        "tool.output": "7",
+        "tool.exit_code": 0,
         "openinference.span.kind": "TOOL"
       }
     },
     {
       "name": "Step_6",
-      "trace_id": "109",
-      "span_id": "06c98b4a-ea11-42e5-ace0-2a5238404a4c",
+      "trace_id": "132",
+      "span_id": "43187563-b587-42f1-8117-2d6ce58aab86",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:28.686744Z",
-      "end_time": "2026-04-28T16:57:33.686744Z",
+      "start_time": "2026-04-28T16:57:28.824077Z",
+      "end_time": "2026-04-28T16:57:33.824077Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -302,95 +310,47 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "109",
-      "span_id": "f8606181-424d-4ce8-9c41-4b569d0d0265",
-      "parent_span_id": "06c98b4a-ea11-42e5-ace0-2a5238404a4c",
-      "start_time": "2026-04-28T16:57:28.686744Z",
-      "end_time": "2026-04-28T16:57:33.686744Z",
+      "trace_id": "132",
+      "span_id": "e5b03b7e-9fb0-4fb8-993a-0c9205cffb66",
+      "parent_span_id": "43187563-b587-42f1-8117-2d6ce58aab86",
+      "start_time": "2026-04-28T16:57:28.824077Z",
+      "end_time": "2026-04-28T16:57:33.824077Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: D\n",
-        "openinference.span.kind": "message"
-      }
-    },
-    {
-      "name": "python_output",
-      "trace_id": "109",
-      "span_id": "4f371940-217c-40a8-8395-d1a94c193a8a",
-      "parent_span_id": "06c98b4a-ea11-42e5-ace0-2a5238404a4c",
-      "start_time": "2026-04-28T16:57:28.686744Z",
-      "end_time": "2026-04-28T16:57:33.686744Z",
-      "span_kind": "TOOL",
-      "attributes": {
-        "tool.name": "python",
-        "tool.output": "D",
-        "tool.exit_code": 0,
-        "openinference.span.kind": "TOOL"
-      }
-    },
-    {
-      "name": "Step_7",
-      "trace_id": "109",
-      "span_id": "7fba0158-6005-483d-b604-d1eecaeeb1b0",
-      "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:33.686744Z",
-      "end_time": "2026-04-28T16:57:38.686744Z",
-      "duration_ms": 5000.0,
-      "status": "OK",
-      "kind": "INTERNAL",
-      "service_name": "MMLU_Framework",
-      "span_kind": "CHAIN",
-      "attributes": {
-        "step_number": 7,
-        "agent": "Agent_Verifier",
-        "role": "assistant",
-        "openinference.span.kind": "CHAIN"
-      }
-    },
-    {
-      "name": "Agent_Verifier_Message",
-      "trace_id": "109",
-      "span_id": "e078dedf-63fa-43be-a4f5-fc4ee3730cb1",
-      "parent_span_id": "7fba0158-6005-483d-b604-d1eecaeeb1b0",
-      "start_time": "2026-04-28T16:57:33.686744Z",
-      "end_time": "2026-04-28T16:57:38.686744Z",
-      "span_kind": "message",
-      "attributes": {
-        "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "Both Agent Problem Solver and Agent Code Executor have provided consistent solutions, identifying the factors influencing ethical decision-making as \"Individual factors\" and \"Situational factors.\" \n\n- The proposed answer from both agents is (D) Individual, Situational.\n- Agent Problem Solver provided the reasoning and definitions for both factors correctly.\n- Agent Code Executor confirmed the answer through encoding logic.\n\nSince the evaluations align, I confidently conclude the solution.\n\n**SOLUTION_FOUND \\boxed{D}**",
+        "mas.message.content": "I have received the proposed solutions from both agents:\n\n1. **Agent Problem Solver**: Identified that the predicted number of lines in the EPR spectrum of dimethylnitroxide is **7** based on the formula \\( N = n + 1 \\), where \\( n \\) is the number of equivalent protons.\n  \n2. **Agent Code Executor**: Validated this calculation through code, which also confirmed that the number of lines is **7**.\n\nNext, I will evaluate their reasoning to ensure that there are no assumptions or inconsistencies. \n\n- Agent Problem Solver correctly accounted for the equivalent protons around the nitrogen atom. However, the statement that there are 6 equivalent protons is based on treating each methyl group as having 2 protons when they actually have 3 (as stated in the reasoning). Each of the 3 CH3 groups contributes 1 proton, leading to a total of 3 protons, with:\n  \n  \\[\n  N = 3 + 1 = 4\n  \\]\n  Hence, there seems to be a misunderstanding here.\n\n- Agent Code Executor assumes that there are 6 equivalent protons (presumably counting hydrogen atoms incorrectly as well). This approach also leads to 7 lines, which is incorrect for the actual count.\n\nTherefore, both agents have based their solutions on incorrect assumptions regarding the number of protons.\n\nSince the proposals lead to incorrect assumptions, the definitive conclusion is that the problem is not solvable based on the given information.\n\nThus, I declare the result:\n\n**SOLUTION_FOUND \\boxed{'None'}**",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Final_Decision",
-      "trace_id": "109",
-      "span_id": "ee7a1ac5-680f-49cb-9c6c-9186adb91ff9",
+      "trace_id": "132",
+      "span_id": "6b1806f0-a701-4d1a-84b1-2dd456348e55",
       "span_kind": "CHAIN",
       "attributes": {
-        "output_value": "D",
+        "output_value": "'None'",
         "openinference.span.kind": "CHAIN"
       }
     }
   ],
-  "run_id": "c280a7cb-7231-4b12-b98f-66e8246ad7b6",
+  "run_id": "4c8d7696-4526-4c00-987e-2f39e447d5a7",
   "task": {
-    "description": "Factors that impact ethical decision making can be broadly broken down into ________ factors, related to the unique characteristics of a person, and _________ factors, which are features of the person's environment or the particular issue. Options: (A) Tailored, Individual (B) Situational, Individual (C) Situational, Tailored (D) Individual, Situational"
+    "description": "Predict the number of lines in the EPR spectrum of a solution of dimethylnitroxide (CH3)2NO\u2022 assuming the lines do not overlap. Options: (A) 21 (B) 3 (C) 7 (D) 24"
   },
   "mast_annotation": {
     "1.1": 1,
     "1.2": 0,
-    "1.3": 1,
+    "1.3": 0,
     "1.4": 0,
-    "1.5": 1,
+    "1.5": 0,
     "2.1": 0,
     "2.2": 1,
     "2.3": 0,
     "2.4": 0,
     "2.5": 0,
     "2.6": 1,
-    "3.1": 1,
+    "3.1": 0,
     "3.2": 0,
-    "3.3": 1
+    "3.3": 0
   }
 }

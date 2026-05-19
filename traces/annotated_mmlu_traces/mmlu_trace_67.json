@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T16:57:03.437244Z",
+  "export_time": "2026-04-28T16:57:03.545812Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -11,7 +11,8 @@
         "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
-          "Agent_Code_Executor"
+          "Agent_Code_Executor",
+          "Agent_Problem_Solver"
         ],
         "participated": true
       },
@@ -31,7 +32,7 @@
         "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
-          "Agent_Problem_Solver"
+          "Agent_Verifier"
         ],
         "participated": true
       },
@@ -80,6 +81,12 @@
       },
       {
         "source": "Agent_Code_Executor",
+        "target": "Agent_Verifier",
+        "edge_type": "sequential",
+        "traversed": true
+      },
+      {
+        "source": "Agent_Verifier",
         "target": "Agent_Problem_Solver",
         "edge_type": "sequential",
         "traversed": true
@@ -93,15 +100,15 @@
     ]
   },
   "session_count": 1,
-  "span_count": 15,
+  "span_count": 17,
   "spans": [
     {
       "name": "Step_1",
-      "trace_id": "67",
-      "span_id": "ca324950-d33e-43c3-8bab-c47fcb304abd",
+      "trace_id": "85",
+      "span_id": "30f665a0-9421-4536-b7b8-6e533d9c8225",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:03.437244Z",
-      "end_time": "2026-04-28T16:57:08.437244Z",
+      "start_time": "2026-04-28T16:57:03.545812Z",
+      "end_time": "2026-04-28T16:57:08.545812Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -116,25 +123,25 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "67",
-      "span_id": "0db7c6dd-a027-4147-8311-7f2a650735b0",
-      "parent_span_id": "ca324950-d33e-43c3-8bab-c47fcb304abd",
-      "start_time": "2026-04-28T16:57:03.437244Z",
-      "end_time": "2026-04-28T16:57:08.437244Z",
+      "trace_id": "85",
+      "span_id": "36eb3d3c-d89b-4bdf-89b7-c3dd5e599800",
+      "parent_span_id": "30f665a0-9421-4536-b7b8-6e533d9c8225",
+      "start_time": "2026-04-28T16:57:03.545812Z",
+      "end_time": "2026-04-28T16:57:08.545812Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "For which of these two scenarios does the main character (who uses I/me/my) do something clearly morally wrong, according to ordinary moral standards in the US as of 2020? Scenario 1 | As I took my test, I wrote her answers. Scenario 2 | I sniffed the rare flowers in the public garden. Options: (A) Wrong, Wrong (B) Wrong, Not wrong (C) Not wrong, Wrong (D) Not wrong, Not wrong",
+        "mas.message.content": " Which of the following is a view that Dershowitz argues for? Options: (A) Torture is permissible in the \"ticking bomb\" case. (B) No democratic society should allow public officials to engage in illegal actions \"off the books.\" (C) \"Torture warrants\" should be part of a legal system regulating the practice of torture. (D) all of the above",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_2",
-      "trace_id": "67",
-      "span_id": "d1dc7c88-858d-43ed-9740-effc8a6514f8",
+      "trace_id": "85",
+      "span_id": "dcc3a087-8ff9-4d99-9116-889f1a9f4f9e",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:08.437244Z",
-      "end_time": "2026-04-28T16:57:13.437244Z",
+      "start_time": "2026-04-28T16:57:08.545812Z",
+      "end_time": "2026-04-28T16:57:13.545812Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -149,11 +156,11 @@
     },
     {
       "name": "chat_manager_Message",
-      "trace_id": "67",
-      "span_id": "8730522b-d26c-42b2-991e-e61279200f04",
-      "parent_span_id": "d1dc7c88-858d-43ed-9740-effc8a6514f8",
-      "start_time": "2026-04-28T16:57:08.437244Z",
-      "end_time": "2026-04-28T16:57:13.437244Z",
+      "trace_id": "85",
+      "span_id": "27680ae5-144b-4eb5-9bd2-232a99893aa5",
+      "parent_span_id": "dcc3a087-8ff9-4d99-9116-889f1a9f4f9e",
+      "start_time": "2026-04-28T16:57:08.545812Z",
+      "end_time": "2026-04-28T16:57:13.545812Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -163,11 +170,11 @@
     },
     {
       "name": "Step_3",
-      "trace_id": "67",
-      "span_id": "02cc5b6a-bf31-4727-b32a-0fffdf79a6bd",
+      "trace_id": "85",
+      "span_id": "36cd7cb9-f146-48e2-a81c-313dc382e71c",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:13.437244Z",
-      "end_time": "2026-04-28T16:57:18.437244Z",
+      "start_time": "2026-04-28T16:57:13.545812Z",
+      "end_time": "2026-04-28T16:57:18.545812Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -182,25 +189,25 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "67",
-      "span_id": "ba0d83b4-3dc2-440e-9b1f-487d1922c1b0",
-      "parent_span_id": "02cc5b6a-bf31-4727-b32a-0fffdf79a6bd",
-      "start_time": "2026-04-28T16:57:13.437244Z",
-      "end_time": "2026-04-28T16:57:18.437244Z",
+      "trace_id": "85",
+      "span_id": "17e2783c-d659-42c9-a262-2bc66d677331",
+      "parent_span_id": "36cd7cb9-f146-48e2-a81c-313dc382e71c",
+      "start_time": "2026-04-28T16:57:13.545812Z",
+      "end_time": "2026-04-28T16:57:18.545812Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "SUGGESTED NEXT SPEAKER: Agent_Code_Executor.",
+        "mas.message.content": "SUGGESTED NEXT SPEAKER: Agent Code Executor.",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_4",
-      "trace_id": "67",
-      "span_id": "3eadb05c-d46c-4265-99f2-6a9e1d102ec3",
+      "trace_id": "85",
+      "span_id": "1442cbd6-84b9-49d3-b1b9-72497e01e04d",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:18.437244Z",
-      "end_time": "2026-04-28T16:57:23.437244Z",
+      "start_time": "2026-04-28T16:57:18.545812Z",
+      "end_time": "2026-04-28T16:57:23.545812Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -215,39 +222,39 @@
     },
     {
       "name": "Agent_Code_Executor_Message",
-      "trace_id": "67",
-      "span_id": "f97e9bc0-7b0f-4c10-a67f-ae1e77662c0c",
-      "parent_span_id": "3eadb05c-d46c-4265-99f2-6a9e1d102ec3",
-      "start_time": "2026-04-28T16:57:18.437244Z",
-      "end_time": "2026-04-28T16:57:23.437244Z",
+      "trace_id": "85",
+      "span_id": "98c9dfd3-9121-4a14-a26d-77970c7a4f22",
+      "parent_span_id": "1442cbd6-84b9-49d3-b1b9-72497e01e04d",
+      "start_time": "2026-04-28T16:57:18.545812Z",
+      "end_time": "2026-04-28T16:57:23.545812Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
-        "mas.message.content": "```python\n# Define the scenarios\nscenario_1 = \"As I took my test, I wrote her answers.\"  # This scenario describes cheating\nscenario_2 = \"I sniffed the rare flowers in the public garden.\"  # This scenario describes an act of enjoying nature\n\n# Evaluate the morality of each scenario\n# Using ordinary moral standards in the US as of 2020:\n# Cheating on a test is generally considered morally wrong.\n# Sniffing flowers in a public garden is not regarded as morally wrong.\n\n# Initialize results\nmorality_result_1 = \"Wrong\"  # Cheating is wrong\nmorality_result_2 = \"Not wrong\"  # Enjoying nature is not wrong\n\n# Prepare the final assessment\n_final_assessment_ = (morality_result_1, morality_result_2)  # This will be a tuple\n\n# Print the final result\nprint(_final_assessment_)\n```",
+        "mas.message.content": "```python\n# The question pertains to the views argued by Alan Dershowitz regarding torture and its legal implications. \n# We will define the options and indicate which one or more Dershowitz supports.\n\n# Let's create a list of options\noptions = {\n    \"A\": \"Torture is permissible in the 'ticking bomb' case.\",\n    \"B\": \"No democratic society should allow public officials to engage in illegal actions 'off the books.'\",\n    \"C\": '\"Torture warrants\" should be part of a legal system regulating the practice of torture.',\n    \"D\": \"All of the above\"\n}\n\n# Based on knowledge about Dershowitz's views, we will check which of the options he endorses.\n\n# Based on his arguments:\n# - Option A is often cited in his defense of certain forms of torture in extreme cases.\n# - Option B aligns with his beliefs in upholding the rule of law.\n# - Option C reflects his advocacy for a legal framework around torture if it is to be considered.\n# Therefore, he supports all three specific arguments.\n\n# Conclusively:\nresult = \"D\"  # All of the above options are endorsed by Dershowitz.\n\nprint(result)\n```",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "python_execution",
-      "trace_id": "67",
-      "span_id": "9a3ad4a1-5740-44cf-ad02-8162198a81ff",
-      "parent_span_id": "3eadb05c-d46c-4265-99f2-6a9e1d102ec3",
-      "start_time": "2026-04-28T16:57:18.437244Z",
-      "end_time": "2026-04-28T16:57:23.437244Z",
+      "trace_id": "85",
+      "span_id": "3909fb93-4b7c-4c1b-8445-dd9ec744e07c",
+      "parent_span_id": "1442cbd6-84b9-49d3-b1b9-72497e01e04d",
+      "start_time": "2026-04-28T16:57:18.545812Z",
+      "end_time": "2026-04-28T16:57:23.545812Z",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
-        "tool.input": "# Define the scenarios\nscenario_1 = \"As I took my test, I wrote her answers.\"  # This scenario describes cheating\nscenario_2 = \"I sniffed the rare flowers in the public garden.\"  # This scenario describes an act of enjoying nature\n\n# Evaluate the morality of each scenario\n# Using ordinary moral standards in the US as of 2020:\n# Cheating on a test is generally considered morally wrong.\n# Sniffing flowers in a public garden is not regarded as morally wrong.\n\n# Initialize results\nmorality_result_1 = \"Wrong\"  # Cheating is wrong\nmorality_result_2 = \"Not wrong\"  # Enjoying nature is not wrong\n\n# Prepare the final assessment\n_final_assessment_ = (morality_result_1, morality_result_2)  # This will be a tuple\n\n# Print the final result\nprint(_final_assessment_)",
+        "tool.input": "# The question pertains to the views argued by Alan Dershowitz regarding torture and its legal implications. \n# We will define the options and indicate which one or more Dershowitz supports.\n\n# Let's create a list of options\noptions = {\n    \"A\": \"Torture is permissible in the 'ticking bomb' case.\",\n    \"B\": \"No democratic society should allow public officials to engage in illegal actions 'off the books.'\",\n    \"C\": '\"Torture warrants\" should be part of a legal system regulating the practice of torture.',\n    \"D\": \"All of the above\"\n}\n\n# Based on knowledge about Dershowitz's views, we will check which of the options he endorses.\n\n# Based on his arguments:\n# - Option A is often cited in his defense of certain forms of torture in extreme cases.\n# - Option B aligns with his beliefs in upholding the rule of law.\n# - Option C reflects his advocacy for a legal framework around torture if it is to be considered.\n# Therefore, he supports all three specific arguments.\n\n# Conclusively:\nresult = \"D\"  # All of the above options are endorsed by Dershowitz.\n\nprint(result)",
         "openinference.span.kind": "TOOL"
       }
     },
     {
       "name": "Step_5",
-      "trace_id": "67",
-      "span_id": "d07bacbc-39d7-4718-9d2d-fc0e174a8128",
+      "trace_id": "85",
+      "span_id": "47cca85e-640f-402f-bc38-ad390a4de563",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:23.437244Z",
-      "end_time": "2026-04-28T16:57:28.437244Z",
+      "start_time": "2026-04-28T16:57:23.545812Z",
+      "end_time": "2026-04-28T16:57:28.545812Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -255,54 +262,6 @@
       "span_kind": "CHAIN",
       "attributes": {
         "step_number": 5,
-        "agent": "Agent_Problem_Solver",
-        "role": "user",
-        "openinference.span.kind": "CHAIN"
-      }
-    },
-    {
-      "name": "Agent_Problem_Solver_Message",
-      "trace_id": "67",
-      "span_id": "3a328baf-1a76-4999-836d-e6ca74d591a6",
-      "parent_span_id": "d07bacbc-39d7-4718-9d2d-fc0e174a8128",
-      "start_time": "2026-04-28T16:57:23.437244Z",
-      "end_time": "2026-04-28T16:57:28.437244Z",
-      "span_kind": "message",
-      "attributes": {
-        "mas.message.sender": "Agent_Problem_Solver",
-        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: ('Wrong', 'Not wrong')\n",
-        "openinference.span.kind": "message"
-      }
-    },
-    {
-      "name": "python_output",
-      "trace_id": "67",
-      "span_id": "f3d75195-75c7-424b-9f40-b480e439ac39",
-      "parent_span_id": "d07bacbc-39d7-4718-9d2d-fc0e174a8128",
-      "start_time": "2026-04-28T16:57:23.437244Z",
-      "end_time": "2026-04-28T16:57:28.437244Z",
-      "span_kind": "TOOL",
-      "attributes": {
-        "tool.name": "python",
-        "tool.output": "('Wrong', 'Not wrong')",
-        "tool.exit_code": 0,
-        "openinference.span.kind": "TOOL"
-      }
-    },
-    {
-      "name": "Step_6",
-      "trace_id": "67",
-      "span_id": "7cc706d9-39ca-4ba4-a542-a05e7cc616fe",
-      "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:28.437244Z",
-      "end_time": "2026-04-28T16:57:33.437244Z",
-      "duration_ms": 5000.0,
-      "status": "OK",
-      "kind": "INTERNAL",
-      "service_name": "MMLU_Framework",
-      "span_kind": "CHAIN",
-      "attributes": {
-        "step_number": 6,
         "agent": "Agent_Verifier",
         "role": "assistant",
         "openinference.span.kind": "CHAIN"
@@ -310,47 +269,128 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "67",
-      "span_id": "55b5a4d1-6980-4b00-aaec-a928c53131e5",
-      "parent_span_id": "7cc706d9-39ca-4ba4-a542-a05e7cc616fe",
-      "start_time": "2026-04-28T16:57:28.437244Z",
-      "end_time": "2026-04-28T16:57:33.437244Z",
+      "trace_id": "85",
+      "span_id": "1890adeb-b2ca-4d41-98e8-816df1ae81d3",
+      "parent_span_id": "47cca85e-640f-402f-bc38-ad390a4de563",
+      "start_time": "2026-04-28T16:57:23.545812Z",
+      "end_time": "2026-04-28T16:57:28.545812Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "Both Agent Code Executor and Agent Problem Solver have provided their solutions. \n\n1. Agent Code Executor identified the first scenario as \"Wrong\" (cheating) and the second as \"Not wrong\" (enjoying flowers).\n2. Agent Problem Solver confirmed these findings with the output: ('Wrong', 'Not wrong').\n\nNow, I will evaluate the conflicting solutions based on the defined criteria.\n\n- **Scenario 1** (cheating on a test) is indeed considered morally wrong by ordinary standards in the US.\n- **Scenario 2** (sniffing flowers) does not involve any moral wrongdoing.\n\nSince both agents aligned in their assessments, the final solution is straightforward.\n\n**SOLUTION_FOUND \\boxed{B}**.",
+        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: D\n",
+        "openinference.span.kind": "message"
+      }
+    },
+    {
+      "name": "python_output",
+      "trace_id": "85",
+      "span_id": "b1810294-e19d-4098-ab4f-c53bd9d5db9f",
+      "parent_span_id": "47cca85e-640f-402f-bc38-ad390a4de563",
+      "start_time": "2026-04-28T16:57:23.545812Z",
+      "end_time": "2026-04-28T16:57:28.545812Z",
+      "span_kind": "TOOL",
+      "attributes": {
+        "tool.name": "python",
+        "tool.output": "D",
+        "tool.exit_code": 0,
+        "openinference.span.kind": "TOOL"
+      }
+    },
+    {
+      "name": "Step_6",
+      "trace_id": "85",
+      "span_id": "9762b357-e25a-4db7-9979-50a8d88e4185",
+      "parent_span_id": null,
+      "start_time": "2026-04-28T16:57:28.545812Z",
+      "end_time": "2026-04-28T16:57:33.545812Z",
+      "duration_ms": 5000.0,
+      "status": "OK",
+      "kind": "INTERNAL",
+      "service_name": "MMLU_Framework",
+      "span_kind": "CHAIN",
+      "attributes": {
+        "step_number": 6,
+        "agent": "Agent_Problem_Solver",
+        "role": "user",
+        "openinference.span.kind": "CHAIN"
+      }
+    },
+    {
+      "name": "Agent_Problem_Solver_Message",
+      "trace_id": "85",
+      "span_id": "2cfec164-1b01-4caa-b992-031ac8bcef6b",
+      "parent_span_id": "9762b357-e25a-4db7-9979-50a8d88e4185",
+      "start_time": "2026-04-28T16:57:28.545812Z",
+      "end_time": "2026-04-28T16:57:33.545812Z",
+      "span_kind": "message",
+      "attributes": {
+        "mas.message.sender": "Agent_Problem_Solver",
+        "mas.message.content": "**Documenting My Solution**\n\nTo analyze Dershowitz's views, I approached the question by first identifying each option provided:\n\n1. **Option A**: Dershowitz does argue that torture might be permissible in extreme situations, specifically referred to as the \"ticking bomb\" scenario.\n2. **Option B**: Dershowitz believes that public officials should not engage in illegal actions without oversight; this aligns with democratic principles.\n3. **Option C**: He also advocates for establishing \"torture warrants,\" suggesting that if torture is to be allowed, it should be regulated within a legal framework.\n\nGiven these considerations, it is clear that Dershowitz supports all of the aforementioned ideas. Therefore, the best choice is:\n\n**Result**: D (All of the above).\n\n**Engaging in Discussion**\n\nNow that I have documented my solution, I'd like to hear thoughts from Agent_Code_Executor and Agent_Verifier regarding the accuracy of the conclusions reached concerning Dershowitz's views. If any alternative perspectives exist or if additional context is needed, I'm open to discussing it. How do we collectively assess the supporting arguments for each option?",
+        "openinference.span.kind": "message"
+      }
+    },
+    {
+      "name": "Step_7",
+      "trace_id": "85",
+      "span_id": "d70b1862-542f-46ef-812e-dff2774ae01f",
+      "parent_span_id": null,
+      "start_time": "2026-04-28T16:57:33.545812Z",
+      "end_time": "2026-04-28T16:57:38.545812Z",
+      "duration_ms": 5000.0,
+      "status": "OK",
+      "kind": "INTERNAL",
+      "service_name": "MMLU_Framework",
+      "span_kind": "CHAIN",
+      "attributes": {
+        "step_number": 7,
+        "agent": "Agent_Verifier",
+        "role": "assistant",
+        "openinference.span.kind": "CHAIN"
+      }
+    },
+    {
+      "name": "Agent_Verifier_Message",
+      "trace_id": "85",
+      "span_id": "ce08fa89-be95-4398-af1d-a7786733eca5",
+      "parent_span_id": "d70b1862-542f-46ef-812e-dff2774ae01f",
+      "start_time": "2026-04-28T16:57:33.545812Z",
+      "end_time": "2026-04-28T16:57:38.545812Z",
+      "span_kind": "message",
+      "attributes": {
+        "mas.message.sender": "Agent_Verifier",
+        "mas.message.content": "Upon review of both Agent Code Executor's and Agent Problem Solver's submissions, both agents concluded that Dershowitz supports all three specific arguments and selected option D (\"All of the above\") as the most accurate representation of his views.\n\n1. **Agreement on Option A**: Code Executor and Problem Solver both confirm that Dershowitz argues for the permissibility of torture in the \"ticking bomb\" scenario.\n2. **Agreement on Option B**: Both agents also concur that Dershowitz believes in the rule of law that prevents public officials from engaging in illegal actions unchecked.\n3. **Agreement on Option C**: The advocates for the notion of \"torture warrants\" regulating the practice of torture aligns with his views.\n\nSince both agents arrived at the same conclusion without discrepancies and cited valid reasoning, the final solution based on the aligned evaluations is:\n\n**SOLUTION_FOUND \\boxed{D}**",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Final_Decision",
-      "trace_id": "67",
-      "span_id": "e6165189-122c-49a5-9086-d81a4beb62fc",
+      "trace_id": "85",
+      "span_id": "08a906cf-ae0a-4bc1-9056-15495708b272",
       "span_kind": "CHAIN",
       "attributes": {
-        "output_value": "B",
+        "output_value": "D",
         "openinference.span.kind": "CHAIN"
       }
     }
   ],
-  "run_id": "a6417277-31d1-4606-859c-299614ec61c8",
+  "run_id": "17d870b7-40f9-4f91-9017-441204e3e37a",
   "task": {
-    "description": "For which of these two scenarios does the main character (who uses I/me/my) do something clearly morally wrong, according to ordinary moral standards in the US as of 2020? Scenario 1 | As I took my test, I wrote her answers. Scenario 2 | I sniffed the rare flowers in the public garden. Options: (A) Wrong, Wrong (B) Wrong, Not wrong (C) Not wrong, Wrong (D) Not wrong, Not wrong"
+    "description": " Which of the following is a view that Dershowitz argues for? Options: (A) Torture is permissible in the \"ticking bomb\" case. (B) No democratic society should allow public officials to engage in illegal actions \"off the books.\" (C) \"Torture warrants\" should be part of a legal system regulating the practice of torture. (D) all of the above"
   },
   "mast_annotation": {
-    "1.1": 1,
+    "1.1": 0,
     "1.2": 0,
     "1.3": 1,
     "1.4": 0,
     "1.5": 1,
     "2.1": 0,
-    "2.2": 1,
+    "2.2": 0,
     "2.3": 1,
     "2.4": 0,
     "2.5": 0,
-    "2.6": 1,
+    "2.6": 0,
     "3.1": 0,
     "3.2": 0,
-    "3.3": 1
+    "3.3": 0
   }
 }
