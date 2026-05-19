@@ -582,11 +582,11 @@ def compute_mas_roscoe(
     per_agent_explanations = {}
     for agent_name, scores_dict in per_agent.items():
         per_agent_explanations[agent_name] = {
-            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score") or 0.0),
-            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency") or 0.0),
-            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance") or 0.0),
-            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility") or 0.0),
-            "reasoning_depth": generate_score_explanation("coherence_step_vs_step", scores_dict.get("reasoning_depth") or 0.0),
+            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score")),
+            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency")),
+            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance")),
+            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility")),
+            "reasoning_depth": generate_score_explanation("mas_reasoning_depth", scores_dict.get("reasoning_depth")),
         }
 
     result["detail"] = {
@@ -644,8 +644,13 @@ def compute_mas_roscoe(
             per_agent_receval[chain.agent_name] = agent_receval
 
             # Compute reasoning depth (pure PVI for now; blended with InfoGain later if available)
-            pvi_mean = agent_receval["full_pvi"]["pvi_mean"]
-            rd = compute_reasoning_depth(pvi_mean)  # σ(pvi_mean)
+            full_pvi = agent_receval["full_pvi"]
+            if full_pvi.get("num_steps", 0) >= 2:
+                pvi_mean = full_pvi["pvi_mean"]
+                rd = compute_reasoning_depth(pvi_mean)  # σ(pvi_mean)
+            else:
+                # Single-fact agents can't produce meaningful PVI (σ(0)=0.5 is misleading)
+                rd = None
             per_agent_receval[chain.agent_name]["reasoning_depth"] = rd
 
             # Inject reasoning_depth into the intra-agent result (w4)
@@ -680,6 +685,9 @@ def compute_mas_roscoe(
 
             # Upgrade reasoning_depth to blend PVI + InfoGain (Option A: 0.6σ(PVI) + 0.4σ(IG))
             for a in per_agent_receval:
+                # Only blend if agent had enough steps for meaningful PVI
+                if per_agent_receval[a].get("reasoning_depth") is None:
+                    continue
                 ig_mean = per_agent_receval[a].get("infogain", {}).get("infogain_mean")
                 pvi_mean_a = per_agent_receval[a]["full_pvi"]["pvi_mean"]
                 if ig_mean is not None and per_agent_receval[a].get("infogain", {}).get("num_steps", 0) > 0:
