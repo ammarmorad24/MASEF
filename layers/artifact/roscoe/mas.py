@@ -418,8 +418,8 @@ def compute_mas_roscoe(
 
         # 1. Consistency (Agent vs Context)
         if not n_facts or not chain.tool_facts:
-            consistency = 0.0
-            prog_consistency = [0.0] * n_facts
+            consistency = None
+            prog_consistency = [None] * n_facts
         else:
             if chain.context_chain.sentence_embeddings is None:
                 scorer._embed_chain_sentences(chain.context_chain)
@@ -528,18 +528,19 @@ def compute_mas_roscoe(
     nt_scores = {k: per_agent[k] for k in agents_without_tools}
 
     def _avg(lst):
-        return float(np.mean(lst)) if lst else 0.0
+        valid = [x for x in lst if x is not None]
+        return float(np.mean(valid)) if valid else None
 
     # Final combined score includes inter-agent coherence and global reasoning
     inter_score = inter_agent["score"]
-    global_reasoning_score = global_reasoning_detail.get("score", 0.0)
     
     w5 = weights.get("w5", 0.15)
-    w6 = weights.get("w6", 0.10)
-    # Re-normalize intra-agent weight to account for the new w6
-    intra_weight = 1.0 - (w5 + w6)
+    # Re-normalize intra-agent weight to account for the removed w6
+    intra_weight = 1.0 - w5
     
-    combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
+    avg_w = _avg(all_weighted)
+    if avg_w is None: avg_w = 0.0
+    combined_avg = (avg_w * intra_weight) + (inter_score * w5)
 
     result["scores"] = {
         # Top-level aggregates
@@ -550,16 +551,14 @@ def compute_mas_roscoe(
         "mas_feasibility": _avg(all_feasibility),
         "mas_graph_coherence": _avg(all_gc),
         "mas_inter_agent_coherence": inter_score,
-        "mas_global_reasoning": global_reasoning_detail.get("score", 0.0),
         # Flags
         "flags": {
             "combined": _flag(combined_avg),
-            "consistency": _flag(_avg(all_consistency)),
-            "compliance": _flag(_avg(all_compliance)),
-            "feasibility": _flag(_avg(all_feasibility)),
-            "graph_coherence": _flag(_avg(all_gc)),
+            "consistency": _flag(_avg(all_consistency)) if _avg(all_consistency) is not None else "unknown",
+            "compliance": _flag(_avg(all_compliance)) if _avg(all_compliance) is not None else "unknown",
+            "feasibility": _flag(_avg(all_feasibility)) if _avg(all_feasibility) is not None else "unknown",
+            "graph_coherence": _flag(_avg(all_gc)) if _avg(all_gc) is not None else "unknown",
             "inter_agent": _flag(inter_score),
-            "global_reasoning": _flag(global_reasoning_detail.get("score", 0.0)),
         },
     }
 

@@ -581,4 +581,12 @@ class RoscoeFactScorer:
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(result, f, indent=2, ensure_ascii=False)
+            
+            # Export artifact-anchored trace
+            from layers.artifact.roscoe.anchored_trace import export_anchored_trace
+            anchored_path = output_path.replace("roscoe.json", "anchored_trace.json")
+            if anchored_path == output_path:
+                anchored_path = output_path + ".anchored.json"
+            export_anchored_trace(data, result, anchored_path)
+            
         return result

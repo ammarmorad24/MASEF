@@ -52,9 +52,10 @@ for trace_file in "$TRACE_DIR"/*.json; do
         echo "Output Run ID: $run_id"
         echo "================================================================="
 
-        # Run the full evaluation pipeline
+        # Run the artifact evaluation pipeline (parsing -> polishing -> roscoe-receval)
         python run_evaluation.py \
-            --layer all \
+            --layer artifact \
+            --artifact-step all \
             --trace-file "$trace_file" \
             --output-dir "$BASE_OUTPUT_DIR" \
             --run-id "$run_id" \
@@ -64,8 +65,6 @@ for trace_file in "$TRACE_DIR"/*.json; do
             --mas-roscoe \
             --receval \
             --receval-no-infogain \
-            --code-eval-mode full \
-            --code-eval-benchmarks \
             --fasttext-model "$FASTTEXT_MODEL"
 
         # Check if the command succeeded

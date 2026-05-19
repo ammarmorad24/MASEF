@@ -242,15 +242,38 @@ def _filter_boilerplate(
     threshold: float = 0.85,
     agent_steps: Optional[Dict[str, List[int]]] = None,
 ) -> Tuple[Dict[str, List[str]], Optional[Dict[str, List[int]]]]:
-    """Remove agent sentences that are too similar to system prompt sentences."""
-    all_sys_sents = []
+    """Remove agent sentences that are too similar to system prompt sentences or conversational filler."""
+    # Build list of sentences to filter against
+    all_filter_sents = []
+    
+    # 1. System prompt sentences
     for sents in system_sentences.values():
-        all_sys_sents.extend(sents)
+        all_filter_sents.extend(sents)
 
-    if not all_sys_sents:
+    # 2. Conversational anchors (meta-talk, turn-routing, introductions)
+    conversational_anchors = [
+        "I'd love to hear your thoughts on this.",
+        "What do you think about this analysis?",
+        "Please let me know if you agree.",
+        "I am ready to proceed with the next step.",
+        "Let's analyze this step by step.",
+        "Here is my detailed solution.",
+        "I have evaluated the options.",
+        "Do you have any additional insights?",
+        "We have assembled a great team today to answer questions and solve tasks.",
+        "I will now verify the proposals and provide a final synthesis.",
+        "I agree with the previous assessment.",
+        "As an AI agent, my goal is to...",
+        "Let me pass this to the next agent.",
+        "Waiting for the next speaker.",
+        "Here is the code I will execute.",
+    ]
+    all_filter_sents.extend(conversational_anchors)
+
+    if not all_filter_sents:
         return agent_sentences, agent_steps
 
-    sys_emb = embed_fn(all_sys_sents)
+    filter_emb = embed_fn(all_filter_sents)
 
     filtered = {}
     filtered_steps = {} if agent_steps is not None else None
@@ -264,9 +287,9 @@ def _filter_boilerplate(
         agent_emb = embed_fn(sents)
         steps_list = agent_steps.get(agent, []) if agent_steps else []
 
-        sys_norm = sys_emb / (np.linalg.norm(sys_emb, axis=1, keepdims=True) + 1e-10)
+        filter_norm = filter_emb / (np.linalg.norm(filter_emb, axis=1, keepdims=True) + 1e-10)
         agent_norm = agent_emb / (np.linalg.norm(agent_emb, axis=1, keepdims=True) + 1e-10)
-        sim_matrix = agent_norm @ sys_norm.T
+        sim_matrix = agent_norm @ filter_norm.T
         max_sim = sim_matrix.max(axis=1)
 
         kept_sents = []
