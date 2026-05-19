@@ -459,8 +459,10 @@ def compute_mas_roscoe(
             compliance = prog_compliance[-1] if prog_compliance else 1.0
 
         # 3. Feasibility (Tool vs System) — only for agents with tools
-        if not chain.has_tools or not chain.tool_facts or not chain.system_facts:
-            feasibility = 1.0
+        if not chain.has_tools or not chain.tool_facts or chain.tool_facts == [""]:
+            feasibility = None
+        elif not chain.system_facts:
+            feasibility = 1.0  # Tool agent with no system prompt → no conflict possible
         else:
             per_hypo_contra = scorer._max_contradiction(
                 chain.system_facts, chain.tool_facts
@@ -502,7 +504,7 @@ def compute_mas_roscoe(
             "flags": {
                 "consistency": _flag(consistency) if consistency is not None else "unknown",
                 "compliance": _flag(compliance),
-                "feasibility": _flag(feasibility),
+                "feasibility": _flag(feasibility) if feasibility is not None else "unknown",
                 "reasoning_depth": _flag(reasoning_depth) if reasoning_depth is not None else "unknown",
                 "weighted": _flag(weighted / 0.85), # Flag against a 1.0 scale
             },
