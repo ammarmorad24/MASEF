@@ -42,6 +42,8 @@ from layers.artifact.roscoe.models import _force_free
 
 def _flag(score: float) -> str:
     """Return a quality label for a score in [0, 1]."""
+    if score is None:
+        return "unknown"
     if score >= 0.85:
         return "excellent"
     if score >= 0.70:
@@ -802,6 +804,8 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         return FLAG_ICONS.get(flag, "⚪")
 
     def _fs(val, flag=None):
+        if val is None:
+            return "⚪ N/A [unknown]"
         f = flag or _flag(val)
         return f"{_fi(f)} {val:.4f} [{f}]"
 
