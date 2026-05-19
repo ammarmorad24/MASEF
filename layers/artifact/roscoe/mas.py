@@ -417,7 +417,7 @@ def compute_mas_roscoe(
         prog_consistency = []
 
         # 1. Consistency (Agent vs Context)
-        if not n_facts or not chain.tool_facts:
+        if not n_facts or not chain.tool_facts or chain.tool_facts == [""]:
             consistency = None
             prog_consistency = [None] * n_facts
         else:
@@ -426,7 +426,30 @@ def compute_mas_roscoe(
             if chain.fact_chain.sentence_embeddings is None:
                 scorer._embed_chain_sentences(chain.fact_chain)
                 
-            y_x = _embedding_alignment(chain.context_chain.sentence_embeddings, chain.fact_chain.sentence_embeddings)
+            if not chain.has_tools:
+                # Recency-weighted alignment for upstream grounded agents
+                ref_emb = chain.context_chain.sentence_embeddings
+                hypo_emb = chain.fact_chain.sentence_embeddings
+                
+                ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
+                hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
+                cos_sim = hypo_n @ ref_n.T
+                
+                n_refs = ref_emb.shape[0]
+                # Recency weights: last few facts have highest weight, decaying for older ones
+                weights = np.exp(-np.arange(n_refs)[::-1] / 3.0)
+                weighted_sim = cos_sim * weights
+                
+                from layers.artifact.roscoe.base import _calibrated_similarity
+                # Apply calibration manually to support array input correctly
+                if isinstance(weighted_sim, np.ndarray):
+                    calibrated = np.clip((weighted_sim - 0.5) / (1.0 - 0.5), 0.0, 1.0)
+                else:
+                    calibrated = max(0.0, (weighted_sim - 0.5) / 0.5)
+                y_x = calibrated.max(axis=1).tolist()
+            else:
+                y_x = _embedding_alignment(chain.context_chain.sentence_embeddings, chain.fact_chain.sentence_embeddings)
+                
             per_hypo_contra = _faiss_filtered_contradiction(
                 scorer, chain.tool_facts, chain.agent_facts, tau=tau
             )
@@ -434,7 +457,8 @@ def compute_mas_roscoe(
             for i in range(1, n_facts + 1):
                 faithfulness_i = float(np.mean(y_x[:i]))
                 contradiction_i = float(np.mean(per_hypo_contra[:i]))
-                prog_consistency.append(max(0.0, faithfulness_i - contradiction_i))
+                val = faithfulness_i - contradiction_i
+                prog_consistency.append(max(1e-4, val) if val <= 0 else val)
             
             consistency = prog_consistency[-1] if prog_consistency else 0.0
 

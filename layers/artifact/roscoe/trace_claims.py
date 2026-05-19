@@ -115,9 +115,9 @@ def _sentence_split(text: str) -> List[str]:
                     code_content = lang_line[1]
                 prefix = re.sub(r'\[CODE_BLOCK_\d+\].*', '', s).strip()
                 if prefix:
-                    sentences.append(f"{prefix} [CODE: {code_content[:200]}]")
+                    sentences.append(f"{prefix} [CODE: {code_content}]")
                 else:
-                    sentences.append(f"[CODE: {code_content[:200]}]")
+                    sentences.append(f"[CODE: {code_content}]")
             continue
 
         if len(s) < _MIN_CLAIM_CHARS:
@@ -243,7 +243,37 @@ def _filter_boilerplate(
     agent_steps: Optional[Dict[str, List[int]]] = None,
 ) -> Tuple[Dict[str, List[str]], Optional[Dict[str, List[int]]]]:
     """Remove agent sentences that are too similar to system prompt sentences or conversational filler."""
-    # Build list of sentences to filter against
+    # First, run fast regex to drop conversational routing (e.g. asking another agent)
+    turn_routing_patterns = [
+        re.compile(r"^(?:@?[A-Za-z0-9_]+)[,\s]+(?:do you have|would you like|what are your|can you)\b", re.IGNORECASE),
+        re.compile(r"what do you think[,\s]+(?:@?[A-Za-z0-9_]+)\??$", re.IGNORECASE),
+        re.compile(r"^(?:i am|this is) (?:agent|the) [a-z0-9_]+[,\s]+(?:specializing|and i|ready to)", re.IGNORECASE),
+        re.compile(r"^(?:hello|hi|greetings|welcome).{0,50}team", re.IGNORECASE)
+    ]
+
+    regex_filtered_sentences = {}
+    regex_filtered_steps = {} if agent_steps is not None else None
+    
+    for agent, sents in agent_sentences.items():
+        kept_sents = []
+        kept_steps = []
+        steps_list = agent_steps.get(agent, []) if agent_steps else []
+        for i, sent in enumerate(sents):
+            is_routing = any(p.search(sent) for p in turn_routing_patterns)
+            if not is_routing:
+                kept_sents.append(sent)
+                if steps_list:
+                    kept_steps.append(steps_list[i])
+        
+        regex_filtered_sentences[agent] = kept_sents
+        if regex_filtered_steps is not None:
+            regex_filtered_steps[agent] = kept_steps
+
+    agent_sentences = regex_filtered_sentences
+    if agent_steps is not None:
+        agent_steps = regex_filtered_steps
+
+    # Build list of sentences to filter against using embeddings
     all_filter_sents = []
     
     # 1. System prompt sentences
@@ -267,6 +297,9 @@ def _filter_boilerplate(
         "Let me pass this to the next agent.",
         "Waiting for the next speaker.",
         "Here is the code I will execute.",
+        "Would you like to confirm if you have any additional frameworks?",
+        "Do you have any insights on this?",
+        "I will pass this to the next agent."
     ]
     all_filter_sents.extend(conversational_anchors)
 
