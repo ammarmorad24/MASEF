@@ -582,11 +582,11 @@ def compute_mas_roscoe(
     per_agent_explanations = {}
     for agent_name, scores_dict in per_agent.items():
         per_agent_explanations[agent_name] = {
-            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score", 0.0)),
-            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency", 0.0)),
-            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance", 0.0)),
-            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility", 0.0)),
-            "reasoning_depth": generate_score_explanation("coherence_step_vs_step", scores_dict.get("reasoning_depth", 0.0)),
+            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score") or 0.0),
+            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency") or 0.0),
+            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance") or 0.0),
+            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility") or 0.0),
+            "reasoning_depth": generate_score_explanation("coherence_step_vs_step", scores_dict.get("reasoning_depth") or 0.0),
         }
 
     result["detail"] = {

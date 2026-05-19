@@ -430,7 +430,7 @@ def run_artifact_metrics(
             for agent, data in mas_prog.items():
                 print(f"  Agent: {agent}")
                 for name, vals in data.items():
-                    print(f"    {name} {[round(v, 4) for v in vals]}")
+                    print(f"    {name} {[round(v, 4) if v is not None else None for v in vals]}")
     except ImportError as error:
         print("\n[WARN] Missing dependency: pip install sentence-transformers transformers torch")
         print(f"  ({error})")
