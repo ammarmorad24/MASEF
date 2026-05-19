@@ -1,5 +1,4 @@
-"""
-ReCEval Bridge — Native PVI & InfoGain computation for ROSCOE
+"""ReCEval Bridge — Native PVI & InfoGain computation for ROSCOE
 ==============================================================
 Computes ReCEval's information-theoretic metrics directly on ROSCOE's
 native AgentFactChain structures, without the JSONL tree intermediary.
@@ -9,7 +8,10 @@ Metrics:
     a conclusion beyond a no-input baseline.  Positive = useful info.
   - InfoGain: measures how much a reasoning step increases the
     language model's confidence in the hypothesis.
-  - Cognitive Depth: blended score of graph coherence + PVI.
+  - Reasoning Depth: information-theoretic reasoning quality score
+    derived from PVI (cognitive work) and optionally InfoGain
+    (goal progression).  Replaces the old entailment-based
+    graph coherence metric.
   - Knowledge Dump Detection: flags facts with high PVI but low
     entailment (information present but not logically connected).
 
@@ -311,7 +313,7 @@ def compute_infogain_chain(
 
 
 # ---------------------------------------------------------------------------
-#  Cognitive Depth — pure information-theoretic reasoning score
+#  Reasoning Depth — pure information-theoretic reasoning score
 # ---------------------------------------------------------------------------
 
 def _sigmoid_01(x: float, k: float = 1.0) -> float:
@@ -319,30 +321,44 @@ def _sigmoid_01(x: float, k: float = 1.0) -> float:
     return float(1.0 / (1.0 + np.exp(-k * x)))
 
 
-def compute_cognitive_depth(
+def compute_reasoning_depth(
     pvi_mean: float,
+    infogain_mean: Optional[float] = None,
 ) -> float:
-    """Compute cognitive depth from PVI alone.
+    """Compute reasoning depth from PVI and optionally InfoGain.
 
-    When ReCEval is enabled, we intentionally exclude graph coherence
-    from this metric. Graph coherence is built on NLI entailment, and
-    the entire motivation for ReCEval is that entailment alone cannot
-    distinguish genuine reasoning from knowledge dumps. PVI (Pointwise
-    V-Information) is a strictly information-theoretic measure that
-    captures whether premises genuinely inform conclusions — exactly
-    the gap that entailment-based metrics leave.
+    This is the primary reasoning quality metric (w4) in the MAS
+    scoring pipeline.  It is purely information-theoretic:
 
-    Graph coherence remains available as a standalone diagnostic metric
-    in the output, but does not influence the combined score when
-    ReCEval is active.
+    - PVI (T5) measures cognitive work: how much the premises
+      reduce uncertainty about the next reasoning step.
+    - InfoGain (GPT-2) measures goal progression: how much each
+      step increases confidence in the final hypothesis.
+
+    When InfoGain is available:
+        reasoning_depth = 0.6 * σ(pvi_mean) + 0.4 * σ(infogain_mean)
+
+    When InfoGain is not available (T4 mode, or --receval without
+    --receval-infogain):
+        reasoning_depth = σ(pvi_mean)
 
     Args:
         pvi_mean: Mean PVI across the chain (can be negative).
+        infogain_mean: Mean InfoGain across the chain (can be negative).
+                       None if InfoGain was not computed.
 
     Returns:
-        Score ∈ [0, 1]. Mapped via sigmoid since PVI is unbounded.
+        Score ∈ [0, 1]. Mapped via sigmoid since PVI/InfoGain are unbounded.
     """
-    return _sigmoid_01(pvi_mean, k=1.0)
+    pvi_score = _sigmoid_01(pvi_mean, k=1.0)
+    if infogain_mean is not None:
+        ig_score = _sigmoid_01(infogain_mean, k=1.0)
+        return 0.6 * pvi_score + 0.4 * ig_score
+    return pvi_score
+
+
+# Keep legacy alias for backward compatibility
+compute_cognitive_depth = compute_reasoning_depth
 
 
 # ---------------------------------------------------------------------------
