@@ -698,7 +698,7 @@ def compute_mas_roscoe(
             ar = per_agent_receval.get(chain.agent_name, {})
             pvi_data = ar.get("full_pvi", {})
             pvi_scores = pvi_data.get("pvi_scores", [])
-            consistency = per_agent.get(chain.agent_name, {}).get("consistency", 1.0)
+            consistency = per_agent.get(chain.agent_name, {}).get("consistency") or 1.0
 
             dumps = detect_knowledge_dumps(
                 chain.agent_name, chain.agent_facts,
