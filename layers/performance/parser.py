@@ -222,6 +222,29 @@ class PerformanceLayerParser:
         node_agent_map = _build_node_to_agent_map(trace_data)
 
         sessions_raw = trace_data.get("sessions", [])
+        if not sessions_raw and trace_data.get("spans"):
+            # Synthesize a session from top-level spans
+            spans = trace_data.get("spans", [])
+            # Calculate duration if possible
+            def _parse_ts(ts):
+                if not isinstance(ts, str): return 0.0
+                from datetime import datetime
+                try: return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000.0
+                except Exception: return 0.0
+            
+            start_times = [s for s in (_parse_ts(sp.get("start_time")) for sp in spans) if s > 0.0]
+            end_times = [s for s in (_parse_ts(sp.get("end_time")) for sp in spans) if s > 0.0]
+            
+            s_start = min(start_times) if start_times else 0.0
+            s_end = max(end_times) if end_times else 0.0
+            s_dur = s_end - s_start if s_end > s_start else 0.0
+            
+            sessions_raw = [{
+                "session_id": "session_0", 
+                "spans": spans,
+                "duration_ms": s_dur,
+            }]
+
         sessions: list[SessionPerformance] = []
 
         for session_data in sessions_raw:

@@ -167,10 +167,29 @@ METRIC_METADATA = {
             (0.5, "Adequate MAS Reasoning: The system performs adequately but has flaws.", "moderate"),
             (0.0, "Poor MAS Reasoning: The system exhibits significant reasoning failures.", "poor")
         ]
+    },
+    "mas_reasoning_depth": {
+        "description": "Information-theoretic reasoning quality via ReCEval. Measures cognitive work (PVI) and goal progression (InfoGain) across the reasoning chain.",
+        "brackets": [
+            (0.7, "Strong Reasoning: Each step builds meaningfully on prior context toward the conclusion.", "excellent"),
+            (0.55, "Moderate Reasoning: Some steps contribute to the argument but progression is uneven.", "moderate"),
+            (0.45, "Weak Reasoning: Low cognitive depth — the agent may be restating rather than reasoning.", "warning"),
+            (0.0, "Minimal Reasoning: The agent shows little evidence of step-by-step logical progression.", "poor")
+        ]
     }
 }
 
 def generate_score_explanation(metric_name: str, score: float) -> dict:
+    # Handle None scores (e.g., consistency=None for agents without tools,
+    # reasoning_depth=None when --receval is off)
+    if score is None:
+        return {
+            "score": None,
+            "metric_description": METRIC_METADATA.get(metric_name, {}).get("description", "Unknown metric"),
+            "score_interpretation": "Not applicable — insufficient data for this agent.",
+            "flag": "not_applicable"
+        }
+
     meta = METRIC_METADATA.get(metric_name)
     if not meta:
         return {"score": score, "metric_description": "Unknown metric", "score_interpretation": "N/A", "flag": "unknown"}
@@ -581,5 +600,12 @@ class RoscoeFactScorer:
         if output_path:
             with open(output_path, "w", encoding="utf-8") as f:
                 json.dump(result, f, indent=2, ensure_ascii=False)
-        return result f, indent=2, ensure_ascii=False)
+            
+            # Export artifact-anchored trace
+            from layers.artifact.roscoe.anchored_trace import export_anchored_trace
+            anchored_path = output_path.replace("roscoe.json", "anchored_trace.json")
+            if anchored_path == output_path:
+                anchored_path = output_path + ".anchored.json"
+            export_anchored_trace(data, result, anchored_path)
+            
         return result

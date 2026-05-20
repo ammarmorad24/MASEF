@@ -291,10 +291,11 @@ def tool_opportunity_score(
     tool_descriptions: Dict[str, str] = {}
     for ix in interactions:
         for tool in ix.get("context_tools", []):
-            name = tool.get("name", "")
-            desc = tool.get("description", "")
-            if name and desc:
-                tool_descriptions[name] = desc
+            if isinstance(tool, dict):
+                name = tool.get("name", "")
+                desc = tool.get("description", "")
+                if name and desc:
+                    tool_descriptions[name] = desc
 
     if not tool_descriptions:
         return {"score": 1.0, "total_thinking_steps": 0, "missed_opportunities": [], "per_agent": {}}

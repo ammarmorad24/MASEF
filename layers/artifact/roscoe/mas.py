@@ -4,11 +4,16 @@ MAS ROSCOE — Multi-Agent System extensions for ROSCOE scoring.
 Two-level evaluation architecture:
 
   INTRA-AGENT (per agent):
-    ├─ Agents WITH tools  → Consistency (agent↔tool), Compliance, Feasibility, GraphCoherence
-    └─ Agents WITHOUT tools → Consistency (agent↔upstream), Compliance, GraphCoherence
+    ├─ Agents WITH tools  → Consistency (agent↔tool), Compliance, Feasibility, ReasoningDepth
+    └─ Agents WITHOUT tools → Consistency (agent↔upstream), Compliance, ReasoningDepth
 
   INTER-AGENT (across MAS):
     └─ InterAgentCoherence — cross-agent contradiction rate via FAISS+NLI
+
+ReasoningDepth (w4) is an information-theoretic metric powered by ReCEval:
+  - PVI (T5): measures cognitive work per reasoning step
+  - InfoGain (GPT-2): measures goal progression per step
+  When --receval is OFF, w4 is None and its weight is redistributed.
 
 FAISS pre-filtering replaces O(N²) Cartesian NLI with O(N log N) ANN search.
 """
@@ -29,7 +34,7 @@ from layers.artifact.roscoe.faiss_filter import (
     DEFAULT_TAU,
 )
 from layers.artifact.roscoe.models import _force_free
-from layers.artifact.roscoe.reasoning_graph import reasoning_graph_score
+
 
 # ---------------------------------------------------------------------------
 #  Score quality flags
@@ -37,6 +42,8 @@ from layers.artifact.roscoe.reasoning_graph import reasoning_graph_score
 
 def _flag(score: float) -> str:
     """Return a quality label for a score in [0, 1]."""
+    if score is None:
+        return "unknown"
     if score >= 0.85:
         return "excellent"
     if score >= 0.70:
@@ -391,12 +398,11 @@ def compute_mas_roscoe(
         Phase 3: Unload PVI, load GPT-2-XL for InfoGain
     """
     weights = weights or {
-        "w1": 0.25,   # consistency
-        "w2": 0.25,   # compliance
-        "w3": 0.15,   # feasibility
-        "w4": 0.10,   # graph_coherence / cognitive_depth
+        "w1": 0.25,   # consistency (tool grounding)
+        "w2": 0.25,   # compliance (system prompt adherence)
+        "w3": 0.15,   # feasibility (tool vs system conflict)
+        "w4": 0.20,   # reasoning_depth (PVI + InfoGain via ReCEval)
         "w5": 0.15,   # inter_agent_coherence
-        "w6": 0.10,   # global_reasoning
     }
     agent_chains = build_agent_fact_chains(fact_table)
 
@@ -417,9 +423,9 @@ def compute_mas_roscoe(
         prog_consistency = []
 
         # 1. Consistency (Agent vs Context)
-        if not n_facts or not chain.tool_facts:
-            consistency = 0.0
-            prog_consistency = [0.0] * n_facts
+        if not n_facts or not chain.has_tools or not chain.tool_facts or chain.tool_facts == [""]:
+            consistency = None
+            prog_consistency = [None] * n_facts
         else:
             if chain.context_chain.sentence_embeddings is None:
                 scorer._embed_chain_sentences(chain.context_chain)
@@ -427,6 +433,7 @@ def compute_mas_roscoe(
                 scorer._embed_chain_sentences(chain.fact_chain)
                 
             y_x = _embedding_alignment(chain.context_chain.sentence_embeddings, chain.fact_chain.sentence_embeddings)
+            
             per_hypo_contra = _faiss_filtered_contradiction(
                 scorer, chain.tool_facts, chain.agent_facts, tau=tau
             )
@@ -434,7 +441,8 @@ def compute_mas_roscoe(
             for i in range(1, n_facts + 1):
                 faithfulness_i = float(np.mean(y_x[:i]))
                 contradiction_i = float(np.mean(per_hypo_contra[:i]))
-                prog_consistency.append(max(0.0, faithfulness_i - contradiction_i))
+                val = faithfulness_i - contradiction_i
+                prog_consistency.append(max(1e-4, val) if val <= 0 else val)
             
             consistency = prog_consistency[-1] if prog_consistency else 0.0
 
@@ -451,25 +459,37 @@ def compute_mas_roscoe(
             compliance = prog_compliance[-1] if prog_compliance else 1.0
 
         # 3. Feasibility (Tool vs System) — only for agents with tools
-        if not chain.has_tools or not chain.tool_facts or not chain.system_facts:
-            feasibility = 1.0
+        if not chain.has_tools or not chain.tool_facts or chain.tool_facts == [""]:
+            feasibility = None
+        elif not chain.system_facts:
+            feasibility = 1.0  # Tool agent with no system prompt → no conflict possible
         else:
             per_hypo_contra = scorer._max_contradiction(
                 chain.system_facts, chain.tool_facts
             )
             feasibility = 1.0 - float(np.mean(per_hypo_contra))
 
-        # 4. Reasoning Graph Coherence (per agent)
-        gc_detail = reasoning_graph_score(chain.agent_facts, scorer)
-        g_coherence = gc_detail["score"]
+        # 4. Reasoning Depth (populated by ReCEval Phase 2; None if --receval off)
+        reasoning_depth = None
 
-        # Weighted intra-agent score
-        weighted = (
-            weights["w1"] * consistency
-            + weights["w2"] * compliance
-            + weights["w3"] * feasibility
-            + weights["w4"] * g_coherence
-        )
+        # Weighted intra-agent score (safely handles None values)
+        def _safe_weighted(metrics, w_dict):
+            valid_w = 0.0
+            score = 0.0
+            for k, val in metrics.items():
+                if val is not None:
+                    valid_w += w_dict[k]
+                    score += w_dict[k] * val
+            # Normalize to the total valid weight, scaled by intra-agent portion (0.85)
+            return (score / valid_w) * 0.85 if valid_w > 0 else 0.0
+
+        metrics_map = {
+            "w1": consistency,
+            "w2": compliance,
+            "w3": feasibility,
+            "w4": reasoning_depth
+        }
+        weighted = _safe_weighted(metrics_map, weights)
 
         context_type = "tool_grounded" if chain.has_tools else "upstream_grounded"
 
@@ -478,16 +498,15 @@ def compute_mas_roscoe(
             "consistency": consistency,
             "compliance": compliance,
             "feasibility": feasibility,
-            "graph_coherence": g_coherence,
-            "graph_detail": gc_detail,
+            "reasoning_depth": reasoning_depth,
             "context_type": context_type,
             "num_facts": len(chain.agent_facts),
             "flags": {
-                "consistency": _flag(consistency),
+                "consistency": _flag(consistency) if consistency is not None else "unknown",
                 "compliance": _flag(compliance),
-                "feasibility": _flag(feasibility),
-                "graph_coherence": _flag(g_coherence),
-                "weighted": _flag(weighted),
+                "feasibility": _flag(feasibility) if feasibility is not None else "unknown",
+                "reasoning_depth": _flag(reasoning_depth) if reasoning_depth is not None else "unknown",
+                "weighted": _flag(weighted / 0.85), # Flag against a 1.0 scale
             },
         }
         per_agent[chain.agent_name] = agent_result
@@ -509,37 +528,36 @@ def compute_mas_roscoe(
     # Unload sentence model before inter-agent NLI to maximise free VRAM
     scorer.models.unload_sentence_model()
     inter_agent = _compute_inter_agent_coherence(scorer, agent_chains, tau=tau)
-    
-    # Global MAS Reasoning Graph (Level 2)
+
+    # Collect all agent facts for global PVI (used in ReCEval phase)
     all_agent_facts = []
     for chain in agent_chains:
         all_agent_facts.extend(chain.agent_facts)
-    global_reasoning_detail = reasoning_graph_score(all_agent_facts, scorer)
 
     # ── AGGREGATE SCORES ─────────────────────────────────────────────────
     all_weighted = [v["weighted_score"] for v in per_agent.values()]
     all_consistency = [v["consistency"] for v in per_agent.values()]
     all_compliance = [v["compliance"] for v in per_agent.values()]
     all_feasibility = [v["feasibility"] for v in per_agent.values()]
-    all_gc = [v["graph_coherence"] for v in per_agent.values()]
+    all_rd = [v["reasoning_depth"] for v in per_agent.values()]
 
     # With/without tools averages
     wt_scores = {k: per_agent[k] for k in agents_with_tools}
     nt_scores = {k: per_agent[k] for k in agents_without_tools}
 
     def _avg(lst):
-        return float(np.mean(lst)) if lst else 0.0
+        valid = [x for x in lst if x is not None]
+        return float(np.mean(valid)) if valid else None
 
-    # Final combined score includes inter-agent coherence and global reasoning
+    # Final combined score includes inter-agent coherence
     inter_score = inter_agent["score"]
-    global_reasoning_score = global_reasoning_detail.get("score", 0.0)
     
     w5 = weights.get("w5", 0.15)
-    w6 = weights.get("w6", 0.10)
-    # Re-normalize intra-agent weight to account for the new w6
-    intra_weight = 1.0 - (w5 + w6)
+    intra_weight = 1.0 - w5
     
-    combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
+    avg_w = _avg(all_weighted)
+    if avg_w is None: avg_w = 0.0
+    combined_avg = (avg_w * intra_weight) + (inter_score * w5)
 
     result["scores"] = {
         # Top-level aggregates
@@ -548,18 +566,16 @@ def compute_mas_roscoe(
         "mas_consistency": _avg(all_consistency),
         "mas_compliance": _avg(all_compliance),
         "mas_feasibility": _avg(all_feasibility),
-        "mas_graph_coherence": _avg(all_gc),
+        "mas_reasoning_depth": _avg(all_rd),
         "mas_inter_agent_coherence": inter_score,
-        "mas_global_reasoning": global_reasoning_detail.get("score", 0.0),
         # Flags
         "flags": {
             "combined": _flag(combined_avg),
-            "consistency": _flag(_avg(all_consistency)),
-            "compliance": _flag(_avg(all_compliance)),
-            "feasibility": _flag(_avg(all_feasibility)),
-            "graph_coherence": _flag(_avg(all_gc)),
+            "consistency": _flag(_avg(all_consistency)) if _avg(all_consistency) is not None else "unknown",
+            "compliance": _flag(_avg(all_compliance)) if _avg(all_compliance) is not None else "unknown",
+            "feasibility": _flag(_avg(all_feasibility)) if _avg(all_feasibility) is not None else "unknown",
+            "reasoning_depth": _flag(_avg(all_rd)) if _avg(all_rd) is not None else "unknown",
             "inter_agent": _flag(inter_score),
-            "global_reasoning": _flag(global_reasoning_detail.get("score", 0.0)),
         },
     }
 
@@ -568,11 +584,11 @@ def compute_mas_roscoe(
     per_agent_explanations = {}
     for agent_name, scores_dict in per_agent.items():
         per_agent_explanations[agent_name] = {
-            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score", 0.0)),
-            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency", 0.0)),
-            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance", 0.0)),
-            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility", 0.0)),
-            "graph_coherence": generate_score_explanation("coherence_step_vs_step", scores_dict.get("graph_coherence", 0.0)),
+            "weighted_score": generate_score_explanation("mas_weighted_avg", scores_dict.get("weighted_score")),
+            "consistency": generate_score_explanation("mas_consistency", scores_dict.get("consistency")),
+            "compliance": generate_score_explanation("mas_compliance", scores_dict.get("compliance")),
+            "feasibility": generate_score_explanation("mas_feasibility", scores_dict.get("feasibility")),
+            "reasoning_depth": generate_score_explanation("mas_reasoning_depth", scores_dict.get("reasoning_depth")),
         }
 
     result["detail"] = {
@@ -588,12 +604,12 @@ def compute_mas_roscoe(
                 "consistency": _avg([wt_scores[a]["consistency"] for a in agents_with_tools]) if agents_with_tools else None,
                 "compliance": _avg([wt_scores[a]["compliance"] for a in agents_with_tools]) if agents_with_tools else None,
                 "feasibility": _avg([wt_scores[a]["feasibility"] for a in agents_with_tools]) if agents_with_tools else None,
-                "graph_coherence": _avg([wt_scores[a]["graph_coherence"] for a in agents_with_tools]) if agents_with_tools else None,
+                "reasoning_depth": _avg([wt_scores[a]["reasoning_depth"] for a in agents_with_tools]) if agents_with_tools else None,
             },
             "without_tools": {
                 "consistency": _avg([nt_scores[a]["consistency"] for a in agents_without_tools]) if agents_without_tools else None,
                 "compliance": _avg([nt_scores[a]["compliance"] for a in agents_without_tools]) if agents_without_tools else None,
-                "graph_coherence": _avg([nt_scores[a]["graph_coherence"] for a in agents_without_tools]) if agents_without_tools else None,
+                "reasoning_depth": _avg([nt_scores[a]["reasoning_depth"] for a in agents_without_tools]) if agents_without_tools else None,
             },
         },
     }
@@ -607,12 +623,12 @@ def compute_mas_roscoe(
             compute_receval_for_agent,
             compute_global_pipeline_pvi,
             compute_infogain_chain,
-            compute_cognitive_depth,
+            compute_reasoning_depth,
             detect_knowledge_dumps,
         )
 
         print("\n" + "─" * 70)
-        print("  RECEVAL — Cognitive Reasoning Metrics")
+        print("  RECEVAL — Information-Theoretic Reasoning Metrics")
         print("─" * 70)
 
         # ── Phase 2: Unload NLI, load PVI ────────────────────────────────
@@ -629,14 +645,19 @@ def compute_mas_roscoe(
             )
             per_agent_receval[chain.agent_name] = agent_receval
 
-            # Compute cognitive depth (pure PVI — no entailment blending)
-            pvi_mean = agent_receval["full_pvi"]["pvi_mean"]
-            cog_depth = compute_cognitive_depth(pvi_mean)
-            per_agent_receval[chain.agent_name]["cognitive_depth"] = cog_depth
+            # Compute reasoning depth (pure PVI for now; blended with InfoGain later if available)
+            full_pvi = agent_receval["full_pvi"]
+            if full_pvi.get("num_steps", 0) >= 2:
+                pvi_mean = full_pvi["pvi_mean"]
+                rd = compute_reasoning_depth(pvi_mean)  # σ(pvi_mean)
+            else:
+                # Single-fact agents can't produce meaningful PVI (σ(0)=0.5 is misleading)
+                rd = None
+            per_agent_receval[chain.agent_name]["reasoning_depth"] = rd
 
-            # Update the per-agent result with cognitive depth
-            per_agent[chain.agent_name]["cognitive_depth"] = cog_depth
-            per_agent[chain.agent_name]["flags"]["cognitive_depth"] = _flag(cog_depth)
+            # Inject reasoning_depth into the intra-agent result (w4)
+            per_agent[chain.agent_name]["reasoning_depth"] = rd
+            per_agent[chain.agent_name]["flags"]["reasoning_depth"] = _flag(rd)
 
         # Global pipeline PVI
         print("    Computing global pipeline PVI...")
@@ -664,6 +685,19 @@ def compute_mas_roscoe(
                         "negative_steps": 0, "num_steps": 0,
                     }
 
+            # Upgrade reasoning_depth to blend PVI + InfoGain (Option A: 0.6σ(PVI) + 0.4σ(IG))
+            for a in per_agent_receval:
+                # Only blend if agent had enough steps for meaningful PVI
+                if per_agent_receval[a].get("reasoning_depth") is None:
+                    continue
+                ig_mean = per_agent_receval[a].get("infogain", {}).get("infogain_mean")
+                pvi_mean_a = per_agent_receval[a]["full_pvi"]["pvi_mean"]
+                if ig_mean is not None and per_agent_receval[a].get("infogain", {}).get("num_steps", 0) > 0:
+                    rd_blended = compute_reasoning_depth(pvi_mean_a, infogain_mean=ig_mean)
+                    per_agent_receval[a]["reasoning_depth"] = rd_blended
+                    per_agent[a]["reasoning_depth"] = rd_blended
+                    per_agent[a]["flags"]["reasoning_depth"] = _flag(rd_blended)
+
             scorer.models.unload_infogain()
         else:
             scorer.models.unload_pvi()
@@ -674,7 +708,7 @@ def compute_mas_roscoe(
             ar = per_agent_receval.get(chain.agent_name, {})
             pvi_data = ar.get("full_pvi", {})
             pvi_scores = pvi_data.get("pvi_scores", [])
-            consistency = per_agent.get(chain.agent_name, {}).get("consistency", 1.0)
+            consistency = per_agent.get(chain.agent_name, {}).get("consistency") or 1.0
 
             dumps = detect_knowledge_dumps(
                 chain.agent_name, chain.agent_facts,
@@ -685,13 +719,13 @@ def compute_mas_roscoe(
                 all_knowledge_dumps.extend(dumps)
 
         # ── Merge ReCEval into scores ───────────────────────────────────
-        all_cog_depth = [per_agent_receval[a].get("cognitive_depth", 0.0) for a in per_agent_receval]
+        all_rd_receval = [per_agent_receval[a].get("reasoning_depth", 0.0) for a in per_agent_receval]
         all_pvi_mean = [per_agent_receval[a]["full_pvi"]["pvi_mean"] for a in per_agent_receval]
 
-        result["scores"]["mas_cognitive_depth"] = _avg(all_cog_depth)
+        result["scores"]["mas_reasoning_depth"] = _avg(all_rd_receval)
         result["scores"]["mas_pvi_mean"] = _avg(all_pvi_mean)
         result["scores"]["mas_global_pvi"] = global_pvi.get("pvi_mean", 0.0)
-        result["scores"]["flags"]["cognitive_depth"] = _flag(_avg(all_cog_depth))
+        result["scores"]["flags"]["reasoning_depth"] = _flag(_avg(all_rd_receval)) if _avg(all_rd_receval) is not None else "unknown"
 
         if any(per_agent_receval[a].get("infogain") for a in per_agent_receval):
             all_ig = [per_agent_receval[a].get("infogain", {}).get("infogain_mean", 0.0) for a in per_agent_receval]
@@ -699,37 +733,38 @@ def compute_mas_roscoe(
 
         result["scores"]["mas_knowledge_dumps"] = len(all_knowledge_dumps)
 
-        # ── Rebalance weights for ReCEval mode ──────────────────────────
-        # When the user explicitly enables --receval, they're saying
-        # "I care about reasoning depth." We promote cognitive_depth (w4)
-        # from 0.10 to 0.20 and slightly reduce consistency/compliance
-        # (0.25 → 0.20 each). Graph coherence (entailment-based) is
-        # demoted to diagnostic-only since ReCEval exists precisely
-        # because entailment alone is insufficient.
-        receval_weights = {
-            "w1": 0.20,   # consistency (was 0.25)
-            "w2": 0.20,   # compliance  (was 0.25)
-            "w3": 0.15,   # feasibility (unchanged)
-            "w4": 0.20,   # cognitive_depth — pure PVI (was 0.10 graph_coherence)
-        }
-
-        # Recompute per-agent weighted scores with new weights + pure PVI
+        # ── Recompute weighted scores with reasoning_depth now populated ─
+        # Since reasoning_depth was None during the initial _safe_weighted
+        # call, we need to recompute per-agent weighted scores now that w4
+        # has a real value.
         for a in per_agent:
-            cd = per_agent[a].get("cognitive_depth", per_agent[a]["graph_coherence"])
-            per_agent[a]["weighted_score"] = (
-                receval_weights["w1"] * per_agent[a]["consistency"]
-                + receval_weights["w2"] * per_agent[a]["compliance"]
-                + receval_weights["w3"] * per_agent[a]["feasibility"]
-                + receval_weights["w4"] * cd
-            )
-            per_agent[a]["flags"]["weighted"] = _flag(per_agent[a]["weighted_score"])
+            rd_val = per_agent[a].get("reasoning_depth")
+            if rd_val is not None:
+                metrics_recompute = {
+                    "w1": per_agent[a]["consistency"],
+                    "w2": per_agent[a]["compliance"],
+                    "w3": per_agent[a]["feasibility"],
+                    "w4": rd_val,
+                }
+                valid_w = 0.0
+                score = 0.0
+                for k, val in metrics_recompute.items():
+                    if val is not None:
+                        valid_w += weights[k]
+                        score += weights[k] * val
+                re_weighted = (score / valid_w) * 0.85 if valid_w > 0 else 0.0
+                per_agent[a]["weighted_score"] = re_weighted
+                per_agent[a]["flags"]["weighted"] = _flag(re_weighted / 0.85)
 
         # Recompute combined score
         all_weighted = [v["weighted_score"] for v in per_agent.values()]
         w5 = weights.get("w5", 0.15)
-        w6 = weights.get("w6", 0.10)
-        intra_weight = 1.0 - (w5 + w6)
-        combined_avg = (_avg(all_weighted) * intra_weight) + (inter_score * w5) + (global_reasoning_score * w6)
+        intra_weight = 1.0 - w5
+        
+        avg_w = _avg(all_weighted)
+        if avg_w is None: avg_w = 0.0
+        combined_avg = (avg_w * intra_weight) + (inter_score * w5)
+        
         result["scores"]["mas_combined_score"] = combined_avg
         result["scores"]["mas_weighted_avg"] = _avg(all_weighted)
         result["scores"]["flags"]["combined"] = _flag(combined_avg)
@@ -740,9 +775,6 @@ def compute_mas_roscoe(
             "knowledge_dumps": all_knowledge_dumps,
         }
         result["detail"]["receval"] = receval_detail
-
-        # Reload NLI if anything downstream needs it
-        # (currently nothing does, but defensive)
 
     if trace_metrics:
         result["trace_metrics"] = trace_metrics
@@ -782,6 +814,8 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         return FLAG_ICONS.get(flag, "⚪")
 
     def _fs(val, flag=None):
+        if val is None:
+            return "⚪ N/A [unknown]"
         f = flag or _flag(val)
         return f"{_fi(f)} {val:.4f} [{f}]"
 
@@ -807,7 +841,7 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
             print(f"     Avg Consistency  : {_fs(wt_avg['consistency'])}")
             print(f"     Avg Compliance   : {_fs(wt_avg['compliance'])}")
             print(f"     Avg Feasibility  : {_fs(wt_avg['feasibility'])}")
-            print(f"     Avg Graph Coher. : {_fs(wt_avg['graph_coherence'])}")
+            print(f"     Avg Reasoning    : {_fs(wt_avg['reasoning_depth'])}" if wt_avg.get('reasoning_depth') is not None else "")
         for a in wt:
             d = per_agent.get(a, {})
             fl = d.get("flags", {})
@@ -815,7 +849,7 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
             print(f"     │  Consistency  : {_fs(d.get('consistency', 0), fl.get('consistency'))}")
             print(f"     │  Compliance   : {_fs(d.get('compliance', 0), fl.get('compliance'))}")
             print(f"     │  Feasibility  : {_fs(d.get('feasibility', 0), fl.get('feasibility'))}")
-            print(f"     │  Graph Coher. : {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
+            print(f"     │  Reasoning    : {_fs(d.get('reasoning_depth', 0), fl.get('reasoning_depth'))}" if d.get('reasoning_depth') is not None else "")
             print(f"     └─ Weighted     : {_fs(d.get('weighted_score', 0), fl.get('weighted'))}")
 
     # Agents WITHOUT tools
@@ -826,14 +860,14 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         if nt_avg.get("consistency") is not None:
             print(f"     Avg Consistency  : {_fs(nt_avg['consistency'])}")
             print(f"     Avg Compliance   : {_fs(nt_avg['compliance'])}")
-            print(f"     Avg Graph Coher. : {_fs(nt_avg['graph_coherence'])}")
+            print(f"     Avg Reasoning    : {_fs(nt_avg['reasoning_depth'])}" if nt_avg.get('reasoning_depth') is not None else "")
         for a in nt:
             d = per_agent.get(a, {})
             fl = d.get("flags", {})
             print(f"\n     ┌─ {a} ({d.get('num_facts', 0)} facts, {d.get('context_type', '')})")
             print(f"     │  Consistency  : {_fs(d.get('consistency', 0), fl.get('consistency'))}")
             print(f"     │  Compliance   : {_fs(d.get('compliance', 0), fl.get('compliance'))}")
-            print(f"     │  Graph Coher. : {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
+            print(f"     │  Reasoning    : {_fs(d.get('reasoning_depth', 0), fl.get('reasoning_depth'))}" if d.get('reasoning_depth') is not None else "")
             print(f"     └─ Weighted     : {_fs(d.get('weighted_score', 0), fl.get('weighted'))}")
 
     # ── INTER-AGENT LEVEL ──
@@ -865,9 +899,12 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     print(f"  Consistency           : {_fs(scores.get('mas_consistency', 0), flags.get('consistency'))}")
     print(f"  Compliance            : {_fs(scores.get('mas_compliance', 0), flags.get('compliance'))}")
     print(f"  Feasibility           : {_fs(scores.get('mas_feasibility', 0), flags.get('feasibility'))}")
-    print(f"  Graph Coherence       : {_fs(scores.get('mas_graph_coherence', 0), flags.get('graph_coherence'))}")
+    rd_val = scores.get('mas_reasoning_depth')
+    if rd_val is not None:
+        print(f"  Reasoning Depth       : {_fs(rd_val, flags.get('reasoning_depth'))}")
+    else:
+        print(f"  Reasoning Depth       : ⚪ N/A [--receval required]")
     print(f"  Inter-Agent Coherence : {_fs(scores.get('mas_inter_agent_coherence', 0), flags.get('inter_agent'))}")
-    print(f"  Global MAS Reasoning  : {_fs(scores.get('mas_global_reasoning', 0), flags.get('global_reasoning'))}")
     if "mas_loop_detection" in scores:
         print(f"  MAS Loop Detection    : {_fs(scores.get('mas_loop_detection', 0))}")
     if "mas_tool_success_rate" in scores:
@@ -876,8 +913,8 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         print(f"  Claim Diversity       : {_fs(scores.get('mas_claim_diversity', 0))}")
     if "mas_information_flow" in scores:
         print(f"  Information Flow      : {_fs(scores.get('mas_information_flow', 0))}")
-    if "mas_cognitive_depth" in scores:
-        print(f"  Cognitive Depth       : {_fs(scores.get('mas_cognitive_depth', 0), flags.get('cognitive_depth'))}")
+    if "mas_reasoning_depth" in scores and "mas_pvi_mean" in scores:
+        print(f"  Reasoning Depth (PVI) : {_fs(scores.get('mas_reasoning_depth', 0), flags.get('reasoning_depth'))}")
     if "mas_pvi_mean" in scores:
         print(f"  PVI Mean              : {scores.get('mas_pvi_mean', 0):.4f}")
     if "mas_global_pvi" in scores:
@@ -895,7 +932,7 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     receval = detail.get("receval", {})
     if receval:
         print("\n" + "─" * 70)
-        print("  RECEVAL — Cognitive Reasoning Metrics")
+        print("  RECEVAL — Information-Theoretic Reasoning Metrics")
         print("─" * 70)
 
         receval_agents = receval.get("per_agent", {})
@@ -904,10 +941,10 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
             meta_pvi = rd.get("meta_pvi", {})
             full_pvi = rd.get("full_pvi", {})
             ig = rd.get("infogain", {})
-            cd = rd.get("cognitive_depth", 0)
+            rd_score = rd.get("reasoning_depth", 0)
 
             print(f"\n  ┌─ {a}")
-            print(f"  │  Cognitive Depth  : {_fs(cd)}")
+            print(f"  │  Reasoning Depth : {_fs(rd_score)}")
             if full_pvi.get("num_steps", 0) > 0:
                 print(f"  │  Full PVI         : mean={full_pvi['pvi_mean']:.4f}  min={full_pvi['pvi_min']:.4f}  ({full_pvi['num_steps']} steps)")
             if domain_pvi.get("num_steps", 0) > 0:

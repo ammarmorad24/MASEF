@@ -115,9 +115,9 @@ def _sentence_split(text: str) -> List[str]:
                     code_content = lang_line[1]
                 prefix = re.sub(r'\[CODE_BLOCK_\d+\].*', '', s).strip()
                 if prefix:
-                    sentences.append(f"{prefix} [CODE: {code_content[:200]}]")
+                    sentences.append(f"{prefix} [CODE: {code_content}]")
                 else:
-                    sentences.append(f"[CODE: {code_content[:200]}]")
+                    sentences.append(f"[CODE: {code_content}]")
             continue
 
         if len(s) < _MIN_CLAIM_CHARS:
@@ -242,15 +242,71 @@ def _filter_boilerplate(
     threshold: float = 0.85,
     agent_steps: Optional[Dict[str, List[int]]] = None,
 ) -> Tuple[Dict[str, List[str]], Optional[Dict[str, List[int]]]]:
-    """Remove agent sentences that are too similar to system prompt sentences."""
-    all_sys_sents = []
-    for sents in system_sentences.values():
-        all_sys_sents.extend(sents)
+    """Remove agent sentences that are too similar to system prompt sentences or conversational filler."""
+    # First, run fast regex to drop conversational routing (e.g. asking another agent)
+    turn_routing_patterns = [
+        re.compile(r"^(?:@?[A-Za-z0-9_]+)[,\s]+(?:do you have|would you like|what are your|can you)\b", re.IGNORECASE),
+        re.compile(r"what do you think[,\s]+(?:@?[A-Za-z0-9_]+)\??$", re.IGNORECASE),
+        re.compile(r"^(?:i am|this is) (?:agent|the) [a-z0-9_]+[,\s]+(?:specializing|and i|ready to)", re.IGNORECASE),
+        re.compile(r"^(?:hello|hi|greetings|welcome).{0,50}team", re.IGNORECASE)
+    ]
 
-    if not all_sys_sents:
+    regex_filtered_sentences = {}
+    regex_filtered_steps = {} if agent_steps is not None else None
+    
+    for agent, sents in agent_sentences.items():
+        kept_sents = []
+        kept_steps = []
+        steps_list = agent_steps.get(agent, []) if agent_steps else []
+        for i, sent in enumerate(sents):
+            is_routing = any(p.search(sent) for p in turn_routing_patterns)
+            if not is_routing:
+                kept_sents.append(sent)
+                if steps_list:
+                    kept_steps.append(steps_list[i])
+        
+        regex_filtered_sentences[agent] = kept_sents
+        if regex_filtered_steps is not None:
+            regex_filtered_steps[agent] = kept_steps
+
+    agent_sentences = regex_filtered_sentences
+    if agent_steps is not None:
+        agent_steps = regex_filtered_steps
+
+    # Build list of sentences to filter against using embeddings
+    all_filter_sents = []
+    
+    # 1. System prompt sentences
+    for sents in system_sentences.values():
+        all_filter_sents.extend(sents)
+
+    # 2. Conversational anchors (meta-talk, turn-routing, introductions)
+    conversational_anchors = [
+        "I'd love to hear your thoughts on this.",
+        "What do you think about this analysis?",
+        "Please let me know if you agree.",
+        "I am ready to proceed with the next step.",
+        "Let's analyze this step by step.",
+        "Here is my detailed solution.",
+        "I have evaluated the options.",
+        "Do you have any additional insights?",
+        "We have assembled a great team today to answer questions and solve tasks.",
+        "I will now verify the proposals and provide a final synthesis.",
+        "I agree with the previous assessment.",
+        "As an AI agent, my goal is to...",
+        "Let me pass this to the next agent.",
+        "Waiting for the next speaker.",
+        "Here is the code I will execute.",
+        "Would you like to confirm if you have any additional frameworks?",
+        "Do you have any insights on this?",
+        "I will pass this to the next agent."
+    ]
+    all_filter_sents.extend(conversational_anchors)
+
+    if not all_filter_sents:
         return agent_sentences, agent_steps
 
-    sys_emb = embed_fn(all_sys_sents)
+    filter_emb = embed_fn(all_filter_sents)
 
     filtered = {}
     filtered_steps = {} if agent_steps is not None else None
@@ -264,9 +320,9 @@ def _filter_boilerplate(
         agent_emb = embed_fn(sents)
         steps_list = agent_steps.get(agent, []) if agent_steps else []
 
-        sys_norm = sys_emb / (np.linalg.norm(sys_emb, axis=1, keepdims=True) + 1e-10)
+        filter_norm = filter_emb / (np.linalg.norm(filter_emb, axis=1, keepdims=True) + 1e-10)
         agent_norm = agent_emb / (np.linalg.norm(agent_emb, axis=1, keepdims=True) + 1e-10)
-        sim_matrix = agent_norm @ sys_norm.T
+        sim_matrix = agent_norm @ filter_norm.T
         max_sim = sim_matrix.max(axis=1)
 
         kept_sents = []

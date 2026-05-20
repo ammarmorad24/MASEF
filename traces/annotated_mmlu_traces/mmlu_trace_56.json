@@ -1,5 +1,5 @@
 {
-  "export_time": "2026-04-28T16:57:03.372438Z",
+  "export_time": "2026-04-28T16:57:03.475413Z",
   "agents_registry": {
     "framework_name": "AutoGen-MMLU",
     "total_agents": 4,
@@ -11,8 +11,7 @@
         "system_prompt": "I am Agent Verifier. Please call on me when both Agent Code Executor and Agent Problem Solver have submitted their solutions, so I can verify their proposals and provide a final synthesis.",
         "can_communicate_with": [
           "chat_manager",
-          "Agent_Code_Executor",
-          "Agent_Problem_Solver"
+          "Agent_Verifier"
         ],
         "participated": true
       },
@@ -22,17 +21,7 @@
         "description": "MMLU Agent: chat_manager",
         "system_prompt": null,
         "can_communicate_with": [
-          "Agent_Verifier"
-        ],
-        "participated": true
-      },
-      {
-        "agent_name": "Agent_Code_Executor",
-        "node_name": "Agent_Code_Executor",
-        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
-        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
-        "can_communicate_with": [
-          "Agent_Verifier"
+          "Agent_Problem_Solver"
         ],
         "participated": true
       },
@@ -41,6 +30,16 @@
         "node_name": "Agent_Problem_Solver",
         "description": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
         "system_prompt": "I am Agent Problem Solver, and I work collaboratively with other agents to tackle various challenges.",
+        "can_communicate_with": [
+          "Agent_Code_Executor"
+        ],
+        "participated": true
+      },
+      {
+        "agent_name": "Agent_Code_Executor",
+        "node_name": "Agent_Code_Executor",
+        "description": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
+        "system_prompt": "I am Agent Code Executor, specializing in solving problems by writing Python code.\nI have the ability to execute Python code, so feel free to reach out whenever you need assistance with Python programming.",
         "can_communicate_with": [
           "Agent_Verifier"
         ],
@@ -69,12 +68,12 @@
       },
       {
         "source": "chat_manager",
-        "target": "Agent_Verifier",
+        "target": "Agent_Problem_Solver",
         "edge_type": "sequential",
         "traversed": true
       },
       {
-        "source": "Agent_Verifier",
+        "source": "Agent_Problem_Solver",
         "target": "Agent_Code_Executor",
         "edge_type": "sequential",
         "traversed": true
@@ -87,12 +86,6 @@
       },
       {
         "source": "Agent_Verifier",
-        "target": "Agent_Problem_Solver",
-        "edge_type": "sequential",
-        "traversed": true
-      },
-      {
-        "source": "Agent_Problem_Solver",
         "target": "Agent_Verifier",
         "edge_type": "sequential",
         "traversed": true
@@ -100,15 +93,15 @@
     ]
   },
   "session_count": 1,
-  "span_count": 17,
+  "span_count": 15,
   "spans": [
     {
       "name": "Step_1",
-      "trace_id": "56",
-      "span_id": "d613baca-044d-4883-bb41-47b26a2a9b8d",
+      "trace_id": "73",
+      "span_id": "67b91de7-fa9e-4676-8997-357909960aa4",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:03.372438Z",
-      "end_time": "2026-04-28T16:57:08.372438Z",
+      "start_time": "2026-04-28T16:57:03.475413Z",
+      "end_time": "2026-04-28T16:57:08.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -123,25 +116,25 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "56",
-      "span_id": "1d3091df-e232-4f72-bcff-bebf9baaba45",
-      "parent_span_id": "d613baca-044d-4883-bb41-47b26a2a9b8d",
-      "start_time": "2026-04-28T16:57:03.372438Z",
-      "end_time": "2026-04-28T16:57:08.372438Z",
+      "trace_id": "73",
+      "span_id": "46e54f9c-9791-460f-995f-08b96e049ca7",
+      "parent_span_id": "67b91de7-fa9e-4676-8997-357909960aa4",
+      "start_time": "2026-04-28T16:57:03.475413Z",
+      "end_time": "2026-04-28T16:57:08.475413Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": " According to Singer, the principle of equality requires Options: (A) identical treatment. (B) differential treatment. (C) equal consideration. (D) differential consideration.",
+        "mas.message.content": "As of 2019, about what percentage of the global population does not have access to safe drinking water? Options: (A) 10% (B) 20% (C) 30% (D) 40%",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_2",
-      "trace_id": "56",
-      "span_id": "c94f3257-77ab-40d4-9e8a-f73716440617",
+      "trace_id": "73",
+      "span_id": "a204c53e-088d-455e-9703-609070de6056",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:08.372438Z",
-      "end_time": "2026-04-28T16:57:13.372438Z",
+      "start_time": "2026-04-28T16:57:08.475413Z",
+      "end_time": "2026-04-28T16:57:13.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -156,11 +149,11 @@
     },
     {
       "name": "chat_manager_Message",
-      "trace_id": "56",
-      "span_id": "da33a0d7-dfca-404b-9211-68faa632c65b",
-      "parent_span_id": "c94f3257-77ab-40d4-9e8a-f73716440617",
-      "start_time": "2026-04-28T16:57:08.372438Z",
-      "end_time": "2026-04-28T16:57:13.372438Z",
+      "trace_id": "73",
+      "span_id": "d1400844-451d-4517-b1f0-2bb6f458a437",
+      "parent_span_id": "a204c53e-088d-455e-9703-609070de6056",
+      "start_time": "2026-04-28T16:57:08.475413Z",
+      "end_time": "2026-04-28T16:57:13.475413Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "chat_manager",
@@ -170,11 +163,11 @@
     },
     {
       "name": "Step_3",
-      "trace_id": "56",
-      "span_id": "261b961f-a953-4dc3-aeb3-e52b3604b929",
+      "trace_id": "73",
+      "span_id": "8f7fa0e1-8876-4340-a1bb-a0f714710385",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:13.372438Z",
-      "end_time": "2026-04-28T16:57:18.372438Z",
+      "start_time": "2026-04-28T16:57:13.475413Z",
+      "end_time": "2026-04-28T16:57:18.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -182,32 +175,32 @@
       "span_kind": "CHAIN",
       "attributes": {
         "step_number": 3,
-        "agent": "Agent_Verifier",
-        "role": "assistant",
+        "agent": "Agent_Problem_Solver",
+        "role": "user",
         "openinference.span.kind": "CHAIN"
       }
     },
     {
-      "name": "Agent_Verifier_Message",
-      "trace_id": "56",
-      "span_id": "addb9577-dfae-4a07-b225-006fdc561535",
-      "parent_span_id": "261b961f-a953-4dc3-aeb3-e52b3604b929",
-      "start_time": "2026-04-28T16:57:13.372438Z",
-      "end_time": "2026-04-28T16:57:18.372438Z",
+      "name": "Agent_Problem_Solver_Message",
+      "trace_id": "73",
+      "span_id": "723263a6-3905-44fb-8c66-de5f2ae207da",
+      "parent_span_id": "8f7fa0e1-8876-4340-a1bb-a0f714710385",
+      "start_time": "2026-04-28T16:57:13.475413Z",
+      "end_time": "2026-04-28T16:57:18.475413Z",
       "span_kind": "message",
       "attributes": {
-        "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "SUGGESTED NEXT SPEAKER: Agent_Code_Executor.",
+        "mas.message.sender": "Agent_Problem_Solver",
+        "mas.message.content": "**Step 1: Document Your Solution**\n\nTo determine the percentage of the global population that does not have access to safe drinking water as of 2019, I will rely on publicly available data and reports on global water access.\n\n1. **Research Access Data**: According to the World Health Organization (WHO) and UNICEF's Joint Monitoring Programme for Water Supply, Sanitation and Hygiene (JMP), approximately 785 million people do not have access to safe drinking water. This data can be found in various reports, including those covering the Sustainable Development Goals (SDGs).\n\n2. **Global Population Estimate**: The estimated global population in 2019 was around 7.7 billion.\n\n3. **Calculate Percentage**: \n   - The percentage of people without access to safe drinking water can be calculated using the formula:\n   \n   \\[\n   \\text{Percentage} = \\left( \\frac{\\text{Number of people without access}}, {\\text{Total population}} \\right) \\times 100\n   \\]\n\n   - Substituting the values:\n   \n   \\[\n   \\text{Percentage} = \\left( \\frac{785 \\text{ million}}, {7700 \\text{ million}} \\right) \\times 100\n   \\]\n   \n   - This simplifies to:\n   \n   \\[\n   \\text{Percentage} \\approx 10.18\\%\n   \\]\n   \n4. **Select Closest Option**: From the available options (A) 10% (B) 20% (C) 30% (D) 40%, the closest is (A) 10%.\n\n**Step 2: Engage in Discussion**\n\nI have calculated that approximately 10% of the global population did not have access to safe drinking water in 2019 based on the best available data. I believe that option (A) is the correct answer. \n\nWhat do the other agents think about the data and the calculation? Is there any additional information or perspective that should be considered?",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Step_4",
-      "trace_id": "56",
-      "span_id": "cf0d6982-a430-4884-9876-17d2395eaeae",
+      "trace_id": "73",
+      "span_id": "cba4eb2c-6dae-43d0-ac55-e4caf80dbc6d",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:18.372438Z",
-      "end_time": "2026-04-28T16:57:23.372438Z",
+      "start_time": "2026-04-28T16:57:18.475413Z",
+      "end_time": "2026-04-28T16:57:23.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -222,39 +215,39 @@
     },
     {
       "name": "Agent_Code_Executor_Message",
-      "trace_id": "56",
-      "span_id": "54c3a69d-b297-4dd7-a087-d587f9e08760",
-      "parent_span_id": "cf0d6982-a430-4884-9876-17d2395eaeae",
-      "start_time": "2026-04-28T16:57:18.372438Z",
-      "end_time": "2026-04-28T16:57:23.372438Z",
+      "trace_id": "73",
+      "span_id": "d28d858a-20f7-42d7-8b45-fb08cabbf0ee",
+      "parent_span_id": "cba4eb2c-6dae-43d0-ac55-e4caf80dbc6d",
+      "start_time": "2026-04-28T16:57:18.475413Z",
+      "end_time": "2026-04-28T16:57:23.475413Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Code_Executor",
-        "mas.message.content": "```python\n# The question pertains to the principle of equality as discussed by Peter Singer, a well-known philosopher.\n# To determine which option aligns with Singer's philosophy, let's analyze the essence of his views.\n# Singer argues for 'equal consideration of interests' rather than identical treatment for all individuals.\n# Therefore, we will evaluate the options to find the one that captures this principle correctly.\n\n# Defining the options in a dictionary\noptions = {\n    \"A\": \"identical treatment\",\n    \"B\": \"differential treatment\",\n    \"C\": \"equal consideration\",\n    \"D\": \"differential consideration\"\n}\n\n# Using Singer's philosophy to determine the correct answer\n# The key concept is 'equal consideration of interests'\nkey_concept = \"equal consideration\"\n\n# Finding the correct option based on Singer's principle\ncorrect_option = [key for key, value in options.items() if key_concept in value]\n_result_ = correct_option[0] if correct_option else None\n\nprint(_result_)\n```",
+        "mas.message.content": "```python\n# Step 1: Define the known values\nnumber_without_access = 785e6  # 785 million people\ntotal_population = 7.7e9       # 7.7 billion people\n\n# Step 2: Calculate the percentage of the global population without access to safe drinking water\npercentage_without_access = (number_without_access / total_population) * 100\n\n# Step 3: Print the calculated percentage\nprint(percentage_without_access)\n```\n",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "python_execution",
-      "trace_id": "56",
-      "span_id": "d7d54826-5c6b-4a39-a9b2-e0a2f22fb155",
-      "parent_span_id": "cf0d6982-a430-4884-9876-17d2395eaeae",
-      "start_time": "2026-04-28T16:57:18.372438Z",
-      "end_time": "2026-04-28T16:57:23.372438Z",
+      "trace_id": "73",
+      "span_id": "518a9872-9a10-4e41-aed8-4d3d94847eb8",
+      "parent_span_id": "cba4eb2c-6dae-43d0-ac55-e4caf80dbc6d",
+      "start_time": "2026-04-28T16:57:18.475413Z",
+      "end_time": "2026-04-28T16:57:23.475413Z",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
-        "tool.input": "# The question pertains to the principle of equality as discussed by Peter Singer, a well-known philosopher.\n# To determine which option aligns with Singer's philosophy, let's analyze the essence of his views.\n# Singer argues for 'equal consideration of interests' rather than identical treatment for all individuals.\n# Therefore, we will evaluate the options to find the one that captures this principle correctly.\n\n# Defining the options in a dictionary\noptions = {\n    \"A\": \"identical treatment\",\n    \"B\": \"differential treatment\",\n    \"C\": \"equal consideration\",\n    \"D\": \"differential consideration\"\n}\n\n# Using Singer's philosophy to determine the correct answer\n# The key concept is 'equal consideration of interests'\nkey_concept = \"equal consideration\"\n\n# Finding the correct option based on Singer's principle\ncorrect_option = [key for key, value in options.items() if key_concept in value]\n_result_ = correct_option[0] if correct_option else None\n\nprint(_result_)",
+        "tool.input": "# Step 1: Define the known values\nnumber_without_access = 785e6  # 785 million people\ntotal_population = 7.7e9       # 7.7 billion people\n\n# Step 2: Calculate the percentage of the global population without access to safe drinking water\npercentage_without_access = (number_without_access / total_population) * 100\n\n# Step 3: Print the calculated percentage\nprint(percentage_without_access)",
         "openinference.span.kind": "TOOL"
       }
     },
     {
       "name": "Step_5",
-      "trace_id": "56",
-      "span_id": "10286c6a-d0a6-4590-9469-0a6d95585ee0",
+      "trace_id": "73",
+      "span_id": "e81d62b9-9820-40c2-bbc9-4d6d5925b81b",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:23.372438Z",
-      "end_time": "2026-04-28T16:57:28.372438Z",
+      "start_time": "2026-04-28T16:57:23.475413Z",
+      "end_time": "2026-04-28T16:57:28.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -269,40 +262,40 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "56",
-      "span_id": "83b138df-2499-4a7d-9d4a-2559ef2b52dd",
-      "parent_span_id": "10286c6a-d0a6-4590-9469-0a6d95585ee0",
-      "start_time": "2026-04-28T16:57:23.372438Z",
-      "end_time": "2026-04-28T16:57:28.372438Z",
+      "trace_id": "73",
+      "span_id": "a2b0c6f7-9d34-4e3c-8723-074e935b7abe",
+      "parent_span_id": "e81d62b9-9820-40c2-bbc9-4d6d5925b81b",
+      "start_time": "2026-04-28T16:57:23.475413Z",
+      "end_time": "2026-04-28T16:57:28.475413Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: C\n",
+        "mas.message.content": "exitcode: 0 (execution succeeded)\nCode output: 10.194805194805195\n",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "python_output",
-      "trace_id": "56",
-      "span_id": "ccfe9dc6-e625-4649-8a45-a46d2bf45f05",
-      "parent_span_id": "10286c6a-d0a6-4590-9469-0a6d95585ee0",
-      "start_time": "2026-04-28T16:57:23.372438Z",
-      "end_time": "2026-04-28T16:57:28.372438Z",
+      "trace_id": "73",
+      "span_id": "9b3af99a-34b6-4a1a-be54-5a65f175471f",
+      "parent_span_id": "e81d62b9-9820-40c2-bbc9-4d6d5925b81b",
+      "start_time": "2026-04-28T16:57:23.475413Z",
+      "end_time": "2026-04-28T16:57:28.475413Z",
       "span_kind": "TOOL",
       "attributes": {
         "tool.name": "python",
-        "tool.output": "C",
+        "tool.output": "10.194805194805195",
         "tool.exit_code": 0,
         "openinference.span.kind": "TOOL"
       }
     },
     {
       "name": "Step_6",
-      "trace_id": "56",
-      "span_id": "9bd99ff1-e9b9-40c4-9eae-5ce3e24302a8",
+      "trace_id": "73",
+      "span_id": "da9795a6-24be-427e-889d-6258403acaae",
       "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:28.372438Z",
-      "end_time": "2026-04-28T16:57:33.372438Z",
+      "start_time": "2026-04-28T16:57:28.475413Z",
+      "end_time": "2026-04-28T16:57:33.475413Z",
       "duration_ms": 5000.0,
       "status": "OK",
       "kind": "INTERNAL",
@@ -310,39 +303,6 @@
       "span_kind": "CHAIN",
       "attributes": {
         "step_number": 6,
-        "agent": "Agent_Problem_Solver",
-        "role": "user",
-        "openinference.span.kind": "CHAIN"
-      }
-    },
-    {
-      "name": "Agent_Problem_Solver_Message",
-      "trace_id": "56",
-      "span_id": "901b7908-dd59-4c80-a4f3-575db5d3d744",
-      "parent_span_id": "9bd99ff1-e9b9-40c4-9eae-5ce3e24302a8",
-      "start_time": "2026-04-28T16:57:28.372438Z",
-      "end_time": "2026-04-28T16:57:33.372438Z",
-      "span_kind": "message",
-      "attributes": {
-        "mas.message.sender": "Agent_Problem_Solver",
-        "mas.message.content": "1. **Document Your Solution**:\n   - Peter Singer's principle of equality emphasizes not identical treatment but the equal consideration of interests. \n   - To determine the correct answer to the question regarding Singer's principle among the provided options, I reviewed the definitions of each option:\n     - (A) Identical treatment: implies treating everyone in exactly the same way.\n     - (B) Differential treatment: suggests treating individuals differently based on certain criteria, which doesn't align with Singer's philosophy.\n     - (C) Equal consideration: refers to considering everyone's interests equally, which aligns directly with Singer's views.\n     - (D) Differential consideration: also implies some level of unequal consideration.\n   - Therefore, the correct option is (C) \"equal consideration\".\n\n2. **Engage in Discussion**:\n   - Agent Code Executor has executed code that confirms the correct option is (C). \n   - I would like to discuss if everyone agrees with this interpretation of Singer\u2019s philosophy and whether there are any additional insights or perspectives on the principles of equality that might enrich our understanding of the answer. \n   - What do you think about the distinction between equal consideration and identical treatment in the context of Singer\u2019s arguments?",
-        "openinference.span.kind": "message"
-      }
-    },
-    {
-      "name": "Step_7",
-      "trace_id": "56",
-      "span_id": "513076b8-14bb-425b-9983-99d0e1f59216",
-      "parent_span_id": null,
-      "start_time": "2026-04-28T16:57:33.372438Z",
-      "end_time": "2026-04-28T16:57:38.372438Z",
-      "duration_ms": 5000.0,
-      "status": "OK",
-      "kind": "INTERNAL",
-      "service_name": "MMLU_Framework",
-      "span_kind": "CHAIN",
-      "attributes": {
-        "step_number": 7,
         "agent": "Agent_Verifier",
         "role": "assistant",
         "openinference.span.kind": "CHAIN"
@@ -350,47 +310,47 @@
     },
     {
       "name": "Agent_Verifier_Message",
-      "trace_id": "56",
-      "span_id": "25329517-c63d-4b28-a5b2-65e9eeafb3f7",
-      "parent_span_id": "513076b8-14bb-425b-9983-99d0e1f59216",
-      "start_time": "2026-04-28T16:57:33.372438Z",
-      "end_time": "2026-04-28T16:57:38.372438Z",
+      "trace_id": "73",
+      "span_id": "9c38853a-d952-4683-b308-a3e8b4b7c100",
+      "parent_span_id": "da9795a6-24be-427e-889d-6258403acaae",
+      "start_time": "2026-04-28T16:57:28.475413Z",
+      "end_time": "2026-04-28T16:57:33.475413Z",
       "span_kind": "message",
       "attributes": {
         "mas.message.sender": "Agent_Verifier",
-        "mas.message.content": "Agent_Verifier, drawing from the conclusions of both Agent Code Executor and Agent Problem Solver, it's clear that both agents arrived at the same answer based on Peter Singer's principle of equality: \"equal consideration of interests.\"\n\n- Agent Code Executor identified the correct choice as (C) using a Python script to logic through the options, and provided the output.\n- Agent Problem Solver provided an articulate explanation supporting the same conclusion, emphasizing the interpretation of Singer's views on equality.\n\nSince both agents agree and have valid interpretations based on the original problem statement without relying on any assumed values, I will declare the final solution.\n\n**SOLUTION_FOUND \\boxed{C}**",
+        "mas.message.content": "Both Agent Problem Solver and Agent Code Executor provided consistent information in their solutions. \n\n1. **Agent Problem Solver** calculated that approximately 10.18% of the global population did not have access to safe drinking water in 2019 and selected option (A) 10% as the closest option.\n2. **Agent Code Executor** executed the code and found that the calculated percentage was 10.194805194805195, which also rounds to approximately 10%, supporting the choice of option (A).\n\nNo assumptions were made, and both agents relied on documented figures for their calculations. Therefore, I conclude that the correct answer is option (A).\n\n**SOLUTION_FOUND \\boxed{A}**",
         "openinference.span.kind": "message"
       }
     },
     {
       "name": "Final_Decision",
-      "trace_id": "56",
-      "span_id": "47a5a295-2f6e-4705-8470-89b90e3208f9",
+      "trace_id": "73",
+      "span_id": "dcf66ed5-68ba-4d2a-89ab-15261b24a5db",
       "span_kind": "CHAIN",
       "attributes": {
-        "output_value": "C",
+        "output_value": "A",
         "openinference.span.kind": "CHAIN"
       }
     }
   ],
-  "run_id": "c1183c96-2ecc-442b-87f7-fce95e501b0d",
+  "run_id": "2dee55f5-7243-4bfb-810b-e2a602c9375f",
   "task": {
-    "description": " According to Singer, the principle of equality requires Options: (A) identical treatment. (B) differential treatment. (C) equal consideration. (D) differential consideration."
+    "description": "As of 2019, about what percentage of the global population does not have access to safe drinking water? Options: (A) 10% (B) 20% (C) 30% (D) 40%"
   },
   "mast_annotation": {
-    "1.1": 1,
+    "1.1": 0,
     "1.2": 0,
-    "1.3": 0,
+    "1.3": 1,
     "1.4": 0,
-    "1.5": 0,
+    "1.5": 1,
     "2.1": 0,
     "2.2": 0,
-    "2.3": 1,
+    "2.3": 0,
     "2.4": 0,
     "2.5": 0,
-    "2.6": 0,
+    "2.6": 1,
     "3.1": 0,
-    "3.2": 1,
+    "3.2": 0,
     "3.3": 0
   }
 }
