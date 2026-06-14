@@ -175,12 +175,11 @@ def _rule_based_detection(
         tool_name = inv.get("tool_name", "?")
         
         flags: dict[str, bool] = {}
-        if status == "error":
+        if status.lower() == "error":
             flags["T1.1"] = True
-        if status != "error" and _is_empty_result(result) and not _is_action_result(tool_name, result):
+        if status.lower() != "error" and _is_empty_result(result) and not _is_action_result(tool_name, result):
             flags["T1.2"] = True
-        if (status == "success"
-                and not _is_empty_result(result)
+        if (    not _is_empty_result(result)
                 and not _is_action_result(tool_name, result)
                 and _is_partial_result(result, threshold)):
             flags["T1.3"] = True
@@ -231,8 +230,8 @@ def _get_invocations_text(
         processed_args = {}
         for k, v in raw_args.items():
             val_str = str(v)
-            if len(val_str) > 1000:
-                processed_args[k] = val_str[:1000] + "... [TRUNCATED]"
+            if len(val_str) > 700:
+                processed_args[k] = val_str[:700] + "... [TRUNCATED]"
             else:
                 processed_args[k] = v
         args = json.dumps(processed_args)
@@ -280,6 +279,10 @@ def _build_narrative(
 ) -> str:
     session_id = "?"
     sessions = artifact_layer.get("sessions", [])
+    if not sessions:
+        sessions = agents_layer.get("sessions", [])
+    if not sessions:
+        sessions = tools_layer.get("sessions", [])
     if 0 <= session_index < len(sessions):
         session_id = sessions[session_index].get("session_id", "?")
 
@@ -334,7 +337,6 @@ Total calls: {tools_layer.get('total_invocations', tools_layer.get('total_tool_c
 
 def _build_judge_prompt(
     narrative: str,
-    rule_flags: dict,
 ) -> str:
     modes_block_lines = []
     for mode_id in _LLM_FAILURE_MODE_IDS:
@@ -530,7 +532,7 @@ def _call_judge(
     Otherwise the call is routed through
     :meth:`core.registry.MASEFRegistry.judge` with ``role="tft"``.
     """
-    prompt = _build_judge_prompt(narrative, rule_flags)
+    prompt = _build_judge_prompt(narrative)
 
     if config.has_legacy_judge_override:
         from openai import OpenAI
@@ -628,12 +630,19 @@ def compute_session_tft(
 
     if config.skip_llm:
         failure_modes: dict[str, bool] = {m: False for m in _FAILURE_MODE_IDS}
+        reasons: dict[str, list[str]] = {}
         for data in rule_flags.values():
             for k, v in data.get("flags", {}).items():
                 if v:
                     failure_modes[k] = True
+        for mode_id in _FAILURE_MODE_IDS:
+            if failure_modes[mode_id]:
+                reasons[mode_id] = ["Pre-detected by automated rule (skip_llm=True)"]
+            else:
+                reasons[mode_id] = [f"{mode_id} not present in this trace (skip_llm=True)"]
         raw = {
             "failure_modes": failure_modes,
+            "reasons": reasons,
             "summary": "LLM judge skipped (skip_llm=True). Rule-based results only.",
             "task_completed": None,
             "raw_response": None,
