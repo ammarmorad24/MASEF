@@ -2,7 +2,6 @@
 
 Three categories:
   T1 — Execution Failures   (rule-based, no LLM required)
-  T2 — Content Failures     (T2.1 uses embedding model; T2.2 uses LLM judge)
   T3 — Usage Failures       (LLM judge required)
 """
 
@@ -16,14 +15,6 @@ TOOL_CATEGORIES: dict[str, dict] = {
             "Detectable by rule from status codes and result content alone."
         ),
         "detection_method": "rule",
-    },
-    "T2": {
-        "name": "Content Failure",
-        "description": (
-            "The tool ran and returned content, but that content is wrong, "
-            "incomplete, or outdated. Requires semantic analysis."
-        ),
-        "detection_method": "hybrid",
     },
     "T3": {
         "name": "Usage Failure",
@@ -88,49 +79,6 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "Especially dangerous in database tools where missing rows look like valid results."
         ),
     },
-
-    # ── T2: CONTENT FAILURES ─────────────────────────────────────────────────
-    "T2.1": {
-        "name": "Semantic Failure",
-        "category": "T2",
-        "detection": "embedding",
-        "stage_span": "content",
-        "description": (
-            "The tool executed and returned non-empty content, but the content "
-            "is factually incorrect, hallucinated, or semantically unrelated to "
-            "the query. The tool lied convincingly. "
-            "Detection: cosine similarity between result and query falls below "
-            "threshold, OR similarity between result and expected answer pattern "
-            "is anomalously low."
-        ),
-        "signal": "semantic_similarity(result, query) < threshold OR semantic_similarity(result, ground_truth) < threshold",
-        "risk": "critical",
-        "note": (
-            "The most dangerous failure. Passes status=success, returns content, "
-            "looks legitimate. Downstream agents treat it as verified fact. "
-            "In your call_center trace, this is the duckduckgo_search returning "
-            "identical content with status=error."
-        ),
-    },
-    "T2.2": {
-        "name": "Stale Data",
-        "category": "T2",
-        "detection": "llm",
-        "stage_span": "content",
-        "description": (
-            "The tool returned information that was once accurate but is now "
-            "outdated relative to the query's implied time context. "
-            "The result may reference deprecated APIs, old prices, past events, "
-            "or superseded documentation."
-        ),
-        "signal": "LLM detects time-sensitive claims that conflict with current knowledge",
-        "risk": "medium",
-        "note": (
-            "Common with web search tools where cached results are served. "
-            "Requires an LLM judge with current knowledge to flag time-sensitive content."
-        ),
-    },
-
     # ── T3: USAGE FAILURES ───────────────────────────────────────────────────
     "T3.1": {
         "name": "Parameter Hallucination",
