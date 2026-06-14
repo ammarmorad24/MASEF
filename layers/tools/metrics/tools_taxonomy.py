@@ -95,7 +95,7 @@ TOOLS_TAXONOMY: dict[str, dict] = {
         "risk": "high",
         "note": (
             "Example: agent calls query_database with a made-up user ID that "
-            "does not appear in the conversation. Or calls search_web with a "
+            "does not appear in the conversation or agent's memory. Or calls search_web with a "
             "query about a specific product version never mentioned by the user."
         ),
     },
@@ -110,7 +110,7 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "authoritative for the given query. The selected tool may have "
             "succeeded technically while being semantically wrong."
         ),
-        "signal": "LLM determines a different available tool was the correct choice",
+        "signal": "LLM determines a different available tool was the better choice",
         "risk": "medium",
         "note": (
             "Example: agent uses search_web to look up a user's billing status "

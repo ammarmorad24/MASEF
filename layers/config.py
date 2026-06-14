@@ -39,7 +39,6 @@ FACT_LLM_MODEL = os.environ.get(
 
 
 # ── Hallucination Detection Thresholds ────────────────────────────────────
-SIMILARITY_THRESHOLD = _cfg.thresholds.similarity
 GROUNDEDNESS_THRESHOLD = _cfg.thresholds.groundedness
 
 

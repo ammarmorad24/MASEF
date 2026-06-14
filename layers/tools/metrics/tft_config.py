@@ -13,7 +13,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-SEMANTIC_SIMILARITY_THRESHOLD = 0.30
 PARTIAL_RESULT_LENGTH_THRESHOLD = 80
 
 
@@ -23,9 +22,8 @@ class TFTConfig:
 
     session_index: int = 0
 
-    # T1.3 / T2.1 thresholds
+    # T1.3 threshold
     partial_length_threshold: int = PARTIAL_RESULT_LENGTH_THRESHOLD
-    semantic_threshold: float = SEMANTIC_SIMILARITY_THRESHOLD
 
     # Flags for offline / rule-only runs
     skip_embedding: bool = False
@@ -46,11 +44,6 @@ class TFTConfig:
         if self.session_index < 0:
             raise ValueError(
                 f"session_index must be >= 0, got {self.session_index}."
-            )
-        if not (0.0 < self.semantic_threshold < 1.0):
-            raise ValueError(
-                f"semantic_threshold must be between 0 and 1, "
-                f"got {self.semantic_threshold}."
             )
         if self.partial_length_threshold <= 0:
             raise ValueError(
