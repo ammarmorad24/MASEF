@@ -227,7 +227,15 @@ def _get_invocations_text(
         status = (inv.get("status") or "?").upper()
         tool = inv.get("tool_name", "?")
         agent = inv.get("calling_agent", "?")
-        args = json.dumps(inv.get("arguments", {}))[:1000]
+        raw_args = inv.get("arguments", {})
+        processed_args = {}
+        for k, v in raw_args.items():
+            val_str = str(v)
+            if len(val_str) > 1000:
+                processed_args[k] = val_str[:1000] + "... [TRUNCATED]"
+            else:
+                processed_args[k] = v
+        args = json.dumps(processed_args)
         dur = inv.get("duration_ms", 0)
         result_raw = inv.get("result", "")
         result = str(result_raw)[:4000]
