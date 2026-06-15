@@ -202,8 +202,13 @@ def _faiss_filtered_contradiction(
     if n_ctx * n_hyp == 0:
         return np.zeros(max(n_hyp, 1))
 
-    # For small pair counts, Cartesian is faster than FAISS overhead
-    if n_ctx * n_hyp < 100:
+    # Dynamic threshold: use full Cartesian NLI (no FAISS filtering) when
+    # the smaller side has ≤ 20 facts OR total pairs < 500.
+    # This guarantees full NLI coverage for system-prompt comparisons
+    # (compliance, feasibility) where the context side is small (2-5 facts),
+    # while FAISS still handles the O(N²) cases (large upstream consistency,
+    # inter-agent coherence with thousands of pairs).
+    if min(n_ctx, n_hyp) <= 50 or n_ctx * n_hyp < 500:
         return scorer._max_contradiction(context_strs, hypo_strs)
 
     # Embed both sets
