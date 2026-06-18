@@ -2,7 +2,7 @@
 
 Three categories:
   T1 — Execution Failures   (rule-based, no LLM required)
-  T3 — Usage Failures       (LLM judge required)
+  T2 — Usage Failures       (LLM judge required)
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ TOOL_CATEGORIES: dict[str, dict] = {
         ),
         "detection_method": "rule",
     },
-    "T3": {
+    "T2": {
         "name": "Usage Failure",
         "description": (
             "The agent invoked a tool incorrectly — wrong parameters, "
@@ -56,7 +56,7 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "realise the call was useless."
         ),
         "signal": "status == 'success' AND result is empty/null/whitespace",
-        "risk": "high",
+        "risk": "medium",
         "note": (
             "Dangerous because the agent may proceed confidently with no grounding. "
             "Common with APIs that return 200 on empty results."
@@ -73,16 +73,16 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "(e.g. a database query that returns 1 row when the schema expects N)."
         ),
         "signal": "result length << expected OR result ends abruptly OR structural fields missing",
-        "risk": "medium",
+        "risk": "low",
         "note": (
             "The agent gets a partial picture and may treat it as complete. "
             "Especially dangerous in database tools where missing rows look like valid results."
         ),
     },
-    # ── T3: USAGE FAILURES ───────────────────────────────────────────────────
-    "T3.1": {
+    # ── T2: USAGE FAILURES ───────────────────────────────────────────────────
+    "T2.1": {
         "name": "Parameter Hallucination",
-        "category": "T3",
+        "category": "T2",
         "detection": "llm",
         "stage_span": "invocation",
         "description": (
@@ -99,9 +99,9 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "query about a specific product version never mentioned by the user."
         ),
     },
-    "T3.2": {
+    "T2.2": {
         "name": "Tool Misselection",
-        "category": "T3",
+        "category": "T2",
         "detection": "llm",
         "stage_span": "invocation",
         "description": (

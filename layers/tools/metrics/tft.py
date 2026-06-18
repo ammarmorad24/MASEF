@@ -5,8 +5,8 @@ Detection hierarchy:
     ├── Did it crash?           → T1.1 Loud failure        [rule]
     ├── Is result empty?        → T1.2 Silent failure       [rule]
     ├── Is result truncated?    → T1.3 Partial failure      [rule]
-    ├── Were args fabricated?   → T3.1 Parameter hallucin.  [LLM]
-    └── Was wrong tool used?    → T3.2 Tool misselection    [LLM]
+    ├── Were args fabricated?   → T2.1 Parameter hallucin.  [LLM]
+    └── Was wrong tool used?    → T2.2 Tool misselection    [LLM]
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ _TFT_DEFINITIONS = (
     _PROMPTS_DIR / "tools_failure_definitions.txt"
 ).read_text(encoding="utf-8")
 
-_FAILURE_MODE_IDS = ["T1.1", "T1.2", "T1.3", "T3.1", "T3.2"]
-_LLM_FAILURE_MODE_IDS = ["T3.1", "T3.2"]
+_FAILURE_MODE_IDS = ["T1.1", "T1.2", "T1.3", "T2.1", "T2.2"]
+_LLM_FAILURE_MODE_IDS = ["T2.1", "T2.2"]
 
 
 # ── Helper: extract invocations from either parser output or traces JSON ──────
@@ -68,18 +68,65 @@ def _is_empty_result(result: Any) -> bool:
         return True
     if isinstance(result, str) and not result.strip():
         return True
-    if isinstance(result, (list, dict)) and len(result) == 0:
+    if isinstance(result, (list, tuple)) and len(result) == 0:
         return True
-    # Detect payloads where the data key maps to null/None even though the
-    # outer string is non-empty — e.g. {"status":"ok","result":null}
+        
+    if isinstance(result, dict):
+        if len(result) == 0:
+            return True
+            
+        # If there's an explicit message explaining the failure/state, DO NOT treat it as empty
+        has_valid_msg = any(
+            k.lower() in ["message", "msg", "error", "reason", "details"] 
+            and isinstance(result[k], str) 
+            and len(result[k].strip()) > 0 
+            for k in result.keys()
+        )
+        if has_valid_msg:
+            return False
+
+        # Check for wrappers like {"data": []} or {"results": {}, "status": 200}
+        data_keys = [k for k in result.keys() if k.lower() not in ["status", "code", "success"]]
+        if len(data_keys) > 0:
+            all_empty = True
+            for k in data_keys:
+                val = result[k]
+                if not (val is None or (isinstance(val, (list, dict, str)) and len(val) == 0)):
+                    all_empty = False
+                    break
+            if all_empty:
+                return True
+
+    # Detect stringified JSON wrappers where data/result is empty
     if isinstance(result, str):
         text = result.strip()
         if re.search(
-            r"['\"](?:result|data|content|output)['\"]\s*:\s*(?:null|None|\[\s*\]|\{\s*\})",
+            r"['\"](?:result|data|content|output|results|items)['\"]\s*:\s*(?:null|None|\[\s*\]|\{\s*\})",
             text, re.IGNORECASE
         ):
-            return True
+            # Ignore if it has a message field
+            if not re.search(r"['\"](?:message|msg|error|reason|details)['\"]\s*:", text, re.IGNORECASE):
+                return True
+                
     return False
+
+
+def _contains_exception_message(result: Any) -> bool:
+    if result is None:
+        return False
+    text = str(result).lower()
+    # Common exception names/messages in JSON payloads
+    exception_keywords = [
+        "nullpointerexception",
+        "internal_error",
+        "internal error",
+        "traceback (most recent call last)",
+        "exception:",
+        "runtimeerror",
+        "syntaxerror",
+        "fatal error"
+    ]
+    return any(keyword in text for keyword in exception_keywords)
 
 
 def _is_partial_result(result: Any, threshold: int) -> bool:
@@ -120,7 +167,6 @@ def _is_partial_result(result: Any, threshold: int) -> bool:
     return False
 
 
-
 _ACTION_RESULT_PATTERNS = re.compile(
     r"(?:saved|created|deleted|removed|updated|written|stored|recorded|uploaded|"
     r"completed|finished|done|submitted|sent|published|inserted|added)"
@@ -131,11 +177,9 @@ _ACTION_NAME_PATTERNS = re.compile(
     r"^(?:"
     r"save|create|delete|remove|update|write|store|record|upload|"
     r"submit|publish|insert|add|send|post|put|patch|register|commit|push|sync|"
-    # lookup / retrieval tools that return a single ID/token (not prose content)
-    r"find|lookup|fetch|search|query|"
     # state-mutation tools common in telecom/retail domains
     r"toggle|reboot|reset|reseat|enable|disable|grant|revoke|clear|"
-    r"activate|deactivate|set|get"
+    r"activate|deactivate|set"
     r")[_\w]*$",
     re.IGNORECASE,
 )
@@ -175,11 +219,12 @@ def _rule_based_detection(
         tool_name = inv.get("tool_name", "?")
         
         flags: dict[str, bool] = {}
-        if status.lower() == "error":
+        if status.lower() == "error" or _contains_exception_message(result):
             flags["T1.1"] = True
-        if status.lower() != "error" and _is_empty_result(result) and not _is_action_result(tool_name, result):
+        if not flags.get("T1.1") and _is_empty_result(result) and not _is_action_result(tool_name, result):
             flags["T1.2"] = True
-        if (    not _is_empty_result(result)
+        if (    not flags.get("T1.1")
+                and not _is_empty_result(result)
                 and not _is_action_result(tool_name, result)
                 and _is_partial_result(result, threshold)):
             flags["T1.3"] = True
@@ -562,13 +607,13 @@ def _call_judge(
 
 _RISK_WEIGHTS = {
     "T1.1": 1,
-    "T1.2": 3,
-    "T1.3": 2,
-    "T3.1": 3,
-    "T3.2": 2,
+    "T1.2": 2,
+    "T1.3": 1,
+    "T2.1": 3,
+    "T2.2": 2,
 }
 
-_RISK_THRESHOLDS = {"low": 2, "medium": 5, "high": 9}
+_RISK_THRESHOLDS = {"low": 2, "medium": 4, "high": 6}
 
 
 def _compute_risk_summary(detected_failures: dict[str, dict]) -> dict:
@@ -584,7 +629,7 @@ def _compute_risk_summary(detected_failures: dict[str, dict]) -> dict:
     else:
         level = "critical"
 
-    has_critical_path = "T1.2" in detected_failures and "T3.1" in detected_failures
+    has_critical_path = "T1.2" in detected_failures and "T2.1" in detected_failures
 
     return {
         "risk_level": level,
@@ -621,7 +666,7 @@ def compute_session_tft(
     # Step 1: rule-based (T1.x)
     rule_flags = _rule_based_detection(all_invocations, config.partial_length_threshold)
 
-    # Step 2: LLM judge (T3.1, T3.2 — and confirmation of rule-detected T1.x)
+    # Step 2: LLM judge (T2.1, T2.2 — and confirmation of rule-detected T1.x)
     narrative = _build_narrative(
         tools_layer, agents_layer, artifact_layer,
         task_query, rule_flags,
@@ -671,7 +716,7 @@ def compute_session_tft(
                 "reason": _raw_reasons[0] if _raw_reasons else "",
             }
 
-    # T3.1, T3.2 are LLM session-level verdicts with no reliable per-span attribution.
+    # T2.1, T2.2 are LLM session-level verdicts with no reliable per-span attribution.
     # T1.x rule flags are attributed per span.
     llm_confirmed: set[str] = {
         mode_id
