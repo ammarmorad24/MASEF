@@ -222,6 +222,6 @@ def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
             kwargs["default_headers"] = config.extra_headers
             
         if config.extra_body:
-            kwargs["model_kwargs"] = {"extra_body": config.extra_body}
+            kwargs["extra_body"] = config.extra_body
             
         return ChatOpenAI(**kwargs)

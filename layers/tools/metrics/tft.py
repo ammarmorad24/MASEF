@@ -129,7 +129,7 @@ def _contains_exception_message(result: Any) -> bool:
     return any(keyword in text for keyword in exception_keywords)
 
 
-def _is_partial_result(result: Any, threshold: int) -> bool:
+def _is_partial_result(result: Any) -> bool:
     if result is None:
         return False
     text = str(result).strip()
@@ -207,7 +207,6 @@ def _is_action_result(tool_name: str | None, result: Any) -> bool:
 
 def _rule_based_detection(
     invocations: list[dict],
-    threshold: int,
 ) -> dict[str, dict[str, Any]]:
     """Returns per-invocation rule-based flags for T1.1, T1.2, T1.3."""
     results: dict[str, dict[str, Any]] = {}
@@ -226,7 +225,7 @@ def _rule_based_detection(
         if (    not flags.get("T1.1")
                 and not _is_empty_result(result)
                 and not _is_action_result(tool_name, result)
-                and _is_partial_result(result, threshold)):
+                and _is_partial_result(result)):
             flags["T1.3"] = True
 
         if any(flags.values()):
@@ -664,7 +663,7 @@ def compute_session_tft(
     all_invocations = _extract_invocations(tools_layer)
 
     # Step 1: rule-based (T1.x)
-    rule_flags = _rule_based_detection(all_invocations, config.partial_length_threshold)
+    rule_flags = _rule_based_detection(all_invocations)
 
     # Step 2: LLM judge (T2.1, T2.2 — and confirmation of rule-detected T1.x)
     narrative = _build_narrative(
@@ -772,9 +771,6 @@ def run_tft_from_trace(
     api_key: str | None = None,
     model: str | None = None,
     base_url: str | None = None,
-    embedding_model: str | None = None,
-    semantic_threshold: float | None = None,
-    skip_embedding: bool = False,
     skip_llm: bool = False,
 ) -> dict[str, Any]:
     trace_path = Path(trace_file)
@@ -792,7 +788,6 @@ def run_tft_from_trace(
 
     config_kwargs: dict[str, Any] = {
         "session_index": session_index,
-        "skip_embedding": skip_embedding,
         "skip_llm": skip_llm,
     }
       # CLI overrides on the standalone entry point. When any of these is set
@@ -843,7 +838,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--api-key", default=None)
     parser.add_argument("--model", default=None)
     parser.add_argument("--base-url", default=None)
-    parser.add_argument("--embedding-model", default=None)
     parser.add_argument(
         "--skip-llm", action="store_true",
         help="Skip LLM judge. Returns only rule and embedding results.",
