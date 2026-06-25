@@ -43,15 +43,15 @@ python run_evaluation.py --layer tools -t traces/research_team_trace_20260417_00
 # Two Artifact LLMs run as separate steps — each has its own prompt and rate limit:
 #
 #   LLM 1 (polish)   : fact cleaning — code→pseudocode, compound→atomic, drop noise
-#                      Prompt: layers/artifact/roscoe/polish_prompt.txt
+#                      Prompt: layers/artifact/processing/polish_prompt.txt
 #                      Rate: 15 RPM → chunk_size=20 claims/request, 4s between chunks
 #
 #   LLM 2 (tool_opp) : tool opportunity analysis — confirms embedding-flagged misses
-#                      Prompt: layers/artifact/roscoe/tool_opp_prompt.txt
+#                      Prompt: layers/artifact/metrics/tool_opp_prompt.txt
 #                      Rate: 15 RPM → chunk_size=20 candidates/request, 4s between chunks
 #
 # Pipeline:
-#   parse → facts [→ polish] → roscoe → code_eval
+#   parse → facts [→ polish] → scores → code_eval
 #                                  ↕
 #                             tool_opp (optional, separate LLM)
 #
@@ -85,7 +85,7 @@ python run_evaluation.py --layer artifact --artifact-step polish -f evaluation_o
 python run_evaluation.py --layer artifact --artifact-step tool_opp -f evaluation_output/research_team/fact_table.json
 python run_evaluation.py --layer artifact --artifact-step tool_opp -f evaluation_output/research_team/fact_table.json --tool-opp-model google/gemma-3-4b-it:free
 
-# ── STEP 3: Compute ROSCOE Reasoning Scores ──
+# ── STEP 3: Compute Reasoning Scores ──
 #
 # Two tiers of metrics:
 #   Tier 1 (Trace-Direct): tool_success_rate, claim_diversity, cross_agent_similarity,
@@ -96,13 +96,13 @@ python run_evaluation.py --layer artifact --artifact-step tool_opp -f evaluation
 #           → uses sentence embeddings + NLI models on fact_table.json
 #
 # Tier 1 metrics are auto-discovered if artifact_layer_traces.json exists in the run dir.
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json
+python run_evaluation.py --layer artifact --artifact-step scores -f evaluation_output/research_team/fact_table.json
 
-# Enable MAS ROSCOE – Multi-Agent Collective Thought scoring
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json --mas-roscoe
+# Enable MAS – Multi-Agent Collective Thought scoring
+python run_evaluation.py --layer artifact --artifact-step scores -f evaluation_output/research_team/fact_table.json --mas
 
-# Run only specific ROSCOE score groups
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/research_team/fact_table.json --roscoe-groups semantic
+# Run only specific reasoning score groups
+python run_evaluation.py --layer artifact --artifact-step scores -f evaluation_output/research_team/fact_table.json --score-groups semantic
 
 # ── STEP 4: Code Evaluation (Extract blocks + Judge/Test) ──
 python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
@@ -116,7 +116,7 @@ python run_evaluation.py --layer artifact --artifact-step code_eval --code-eval-
 # ============================================================
 
 # Run the FULL artifact pipeline sequentially:
-# parse → facts (with LLM 1 polish) → code_eval → format_compliance → roscoe
+# parse → facts (with LLM 1 polish) → code_eval → format_compliance → scores
 # Note: tool_opp (LLM 2) is NOT included in 'all' — run it separately after facts.
 python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
 
@@ -142,8 +142,8 @@ python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest
 # Visualize all results in the interactive dashboard
 streamlit run dashboard.py
 
-# ROSCOE-specific dashboard (open in browser from the run directory)
-# Copy roscoe.json + fact_table.json next to roscoe_dashboard.html, then open it
+# Artifact-scores dashboard (open in browser from the run directory)
+# Copy artifact_scores.json + fact_table.json next to artifact_dashboard.html, then open it
 # Or drag-and-drop the JSON files into the upload zone
 
 
@@ -175,7 +175,7 @@ python run_evaluation.py --layer all -t traces/latest_trace.json
 #
 # ├── artifact_layer_traces.json  # Structured trace data (from parse step)
 # ├── fact_table.json             # Extracted atomic facts (trace-direct + Artifact LLM polish)
-# ├── roscoe.json                 # Tier 1 trace metrics + Tier 2 NLI reasoning scores
+# ├── artifact_scores.json        # Tier 1 trace metrics + Tier 2 NLI reasoning scores
 # ├── format_compliance.json      # Format compliance analysis
 # ├── code_blocks.json            # Extracted code snippets
 # └── code_eval/                  # Detailed code assessment
