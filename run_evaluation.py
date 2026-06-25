@@ -54,31 +54,6 @@ def main() -> None:
     )
     parser.add_argument("--run-id", default=None, help="Reuse or force a specific run directory name.")
     parser.add_argument(
-        "--roscoe-groups",
-        nargs="+",
-        default=["semantic", "inference"],
-        choices=["semantic", "inference"],
-        help="ROSCOE score groups.",
-    )
-    parser.add_argument(
-        "--mas-roscoe",
-        action="store_true",
-        default=False,
-        help="Enable MAS ROSCOE multi-agent collective thought scoring.",
-    )
-    parser.add_argument(
-        "--receval",
-        action="store_true",
-        default=False,
-        help="Enable ReCEval cognitive reasoning metrics (PVI & InfoGain). Warning: Requires heavy GPU VRAM.",
-    )
-    parser.add_argument(
-        "--receval-no-infogain",
-        action="store_true",
-        default=False,
-        help="Disable the GPT-2-XL InfoGain calculation to save VRAM when running ReCEval.",
-    )
-    parser.add_argument(
         "--agent-metrics",
         nargs="+",
         default=list(DEFAULT_METRICS),
@@ -89,7 +64,7 @@ def main() -> None:
     parser.add_argument(
         "--tool-opp-model",
         default=None,
-        help="LLM model for tool opportunity analysis (default: z-ai/glm4.7).",
+        help="LLM model for tool opportunity analysis (default: project DEFAULT_MODEL).",
     )
     parser.add_argument(
         "--fasttext-model",
@@ -119,7 +94,13 @@ def main() -> None:
         "--no-llm-polish",
         action="store_true",
         default=False,
-        help="Disable light LLM polish in trace-direct ROSCOE (fully deterministic).",
+        help="Disable light LLM polish in trace-direct reasoning (fully deterministic).",
+    )
+    parser.add_argument(
+        "--code-eval",
+        action="store_true",
+        default=False,
+        help="Enable code evaluation (writes artifact_code_eval.json).",
     )
     parser.add_argument(
         "--performance-metrics",
@@ -143,10 +124,10 @@ def main() -> None:
             parser.error(f"Trace file not found: {args.trace_file}")
 
     if args.layer == "artifact":
-        if args.artifact_step in {"facts", "all"} and not args.trace_file:
-            parser.error("Artifact facts/all requires --trace-file.")
-        if args.artifact_step in {"roscoe"} and not args.fact_table:
-            parser.error("Artifact roscoe requires --fact-table (run --artifact-step facts first).")
+        if args.artifact_step in {"facts", "all", "reasoning"} and not args.trace_file:
+            parser.error("Artifact facts/all/reasoning requires --trace-file.")
+        if args.artifact_step in {"scores"} and not args.fact_table:
+            parser.error("Artifact scores requires --fact-table (run --artifact-step facts first).")
         if args.artifact_step in {"polish", "tool_opp"} and not args.fact_table:
             parser.error(f"Artifact {args.artifact_step} requires --fact-table.")
         if args.artifact_step == "code_eval" and not args.trace_file and not args.code_blocks_file:
@@ -176,9 +157,6 @@ def main() -> None:
         )
         args.run_id = results["tools"]["run_id"]
 
-    # MAS ROSCOE groups (all groups when flag is enabled)
-    mas_groups = ["mas_weighted"] if args.mas_roscoe else None
-
     if args.layer == "artifact":
         results["artifact"] = run_artifact_layer(
             step=args.artifact_step,
@@ -188,10 +166,7 @@ def main() -> None:
             run_id=args.run_id,
             model=args.model,
             tool_opp_model=args.tool_opp_model,
-            roscoe_groups=args.roscoe_groups,
-            mas_roscoe_groups=mas_groups,
-            receval_enabled=args.receval,
-            receval_no_infogain=args.receval_no_infogain,
+            code_eval_enabled=args.code_eval,
             code_eval_mode=args.code_eval_mode,
             code_blocks_file=args.code_blocks_file,
             code_eval_benchmarks=args.code_eval_benchmarks,
@@ -206,10 +181,7 @@ def main() -> None:
             run_id=args.run_id,
             model=args.model,
             tool_opp_model=args.tool_opp_model,
-            roscoe_groups=args.roscoe_groups,
-            mas_roscoe_groups=mas_groups,
-            receval_enabled=args.receval,
-            receval_no_infogain=args.receval_no_infogain,
+            code_eval_enabled=args.code_eval,
             code_eval_mode=args.code_eval_mode,
             code_blocks_file=args.code_blocks_file,
             code_eval_benchmarks=args.code_eval_benchmarks,

@@ -1,86 +1,128 @@
 #!/bin/bash
+#
+# MASEF — Artifact layer evaluation over MMLU traces.
+#
+# Uses run_evaluation.py --layer artifact (everything-on by default):
+#   parse → facts (LLM polish) → MAS + cognitive + trace metrics + format compliance
+#   → writes artifact_per_agent_scoring.json + artifact_mas_scoring.json
+#
+# Usage:
+#   bash mmlu_run_artifact.sh                  # all traces in TRACE_DIR
+#   bash mmlu_run_artifact.sh 1 50             # traces 1..50 (inclusive)
+#   bash mmlu_run_artifact.sh --no-llm-polish  # deterministic (no LLM polish)
 
+set -euo pipefail
+
+# ─── Environment Setup ────────────────────────────────────────────────────────
 echo "================================================================="
-echo "  Setting up Colab Environment"
+echo "  MASEF Artifact Layer — MMLU Batch Evaluation"
 echo "================================================================="
 
-# Install MASEF dependencies
-echo "Installing requirements..."
-pip install -r requirements.txt
+pip install -q -r requirements.txt 2>/dev/null || true
 
-echo "================================================================="
-echo "  Environment Ready"
-echo "================================================================="
-
-# Set NVIDIA API Key for Judge and Polish LLM
+# NVIDIA API key for the polish LLM (NVIDIA NIM).
 export NVIDIA_API_KEY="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"
 
-# Directory containing the MMLU traces
-TRACE_DIR="traces/annotated_mmlu_traces"
+# Persist HuggingFace cache to Drive when available (saves ~11GB re-download).
+if [ -d "/content/drive/MyDrive" ]; then
+    export HF_HOME="/content/drive/MyDrive/masef_cache/hf"
+    mkdir -p "$HF_HOME"
+    echo "  HF cache: $HF_HOME"
+fi
 
-# Base output directory for all results
-BASE_OUTPUT_DIR="evaluation_output/mmlu_batch_results"
+export MASEF_POLISH_SLEEP="${MASEF_POLISH_SLEEP:-1}"
 
-mkdir -p "$BASE_OUTPUT_DIR"
+# ─── Configuration ────────────────────────────────────────────────────────────
+TRACE_DIR="traces/datasets/annotated_mmlu_traces"
+OUTPUT_DIR="evaluation_output/mmlu_batch_results"
+mkdir -p "$OUTPUT_DIR"
 
-# Check if arguments are provided for a range
-START_NUM=$1
-END_NUM=$2
+# Parse arguments: positional range OR flags
+START_NUM=""
+END_NUM=""
+EXTRA_FLAGS=()
 
-if [ -n "$START_NUM" ] && [ -n "$END_NUM" ]; then
-    echo "Starting batch evaluation for traces $START_NUM through $END_NUM in $TRACE_DIR..."
-    
-    # Generate the file list based on the range provided
-    FILE_LIST=""
-    for i in $(seq $START_NUM $END_NUM); do
-        # Support both 'mmlu_trace_X.json' and 'X.json' naming conventions
-        if [ -f "$TRACE_DIR/mmlu_trace_$i.json" ]; then
-            FILE_LIST="$FILE_LIST $TRACE_DIR/mmlu_trace_$i.json"
-        elif [ -f "$TRACE_DIR/$i.json" ]; then
-            FILE_LIST="$FILE_LIST $TRACE_DIR/$i.json"
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --no-llm-polish|--code-eval|--code-eval-benchmarks)
+            EXTRA_FLAGS+=("$1"); shift ;;
+        --code-eval-mode|--model|-m)
+            EXTRA_FLAGS+=("$1" "$2"); shift 2 ;;
+        *)
+            if [[ -z "$START_NUM" ]]; then
+                START_NUM="$1"
+            elif [[ -z "$END_NUM" ]]; then
+                END_NUM="$1"
+            fi
+            shift ;;
+    esac
+done
+
+# ─── Resolve traces ──────────────────────────────────────────────────────────
+TRACES=()
+if [[ -n "$START_NUM" && -n "$END_NUM" ]]; then
+    echo "  Range: traces $START_NUM..$END_NUM"
+    for i in $(seq "$START_NUM" "$END_NUM"); do
+        f="$TRACE_DIR/mmlu_trace_${i}.json"
+        if [[ -f "$f" ]]; then
+            TRACES+=("$f")
         else
-            echo "Warning: Trace $i not found in $TRACE_DIR (checked mmlu_trace_$i.json and $i.json)"
+            echo "  [WARN] Not found: $f"
         fi
     done
 else
-    echo "No range provided. Starting batch evaluation for ALL MMLU traces in $TRACE_DIR..."
-    FILE_LIST="$TRACE_DIR/*.json"
+    echo "  Range: all traces in $TRACE_DIR"
+    for f in "$TRACE_DIR"/*.json; do
+        [[ -f "$f" ]] && TRACES+=("$f")
+    done
 fi
 
+if [[ ${#TRACES[@]} -eq 0 ]]; then
+    echo "[ERROR] No trace files found."
+    exit 1
+fi
 
-# Iterate over the defined list of files
-for trace_file in $FILE_LIST; do
-    # Check if files exist to avoid loop running literally on "*.json" if empty
-    if [ -e "$trace_file" ]; then
-        # Extract the filename without the path and extension
-        filename=$(basename -- "$trace_file")
-        run_id="${filename%.*}"
-        
-        echo "================================================================="
-        echo "Processing: $filename"
-        echo "Output Run ID: $run_id"
-        echo "================================================================="
+echo "  Traces : ${#TRACES[@]}"
+echo "  Output : $OUTPUT_DIR"
+echo "  Flags  : ${EXTRA_FLAGS[*]:-<defaults>}"
+echo "================================================================="
 
-        # Run the artifact evaluation pipeline (parsing -> polishing -> roscoe-receval)
-        python run_evaluation.py \
-            --layer artifact \
-            --artifact-step all \
-            --trace-file "$trace_file" \
-            --output-dir "$BASE_OUTPUT_DIR" \
-            --run-id "$run_id" \
-            --judge-provider nvidia \
-            --judge-model "stepfun-ai/step-3.5-flash" \
-            --judge-api-key-env NVIDIA_API_KEY \
-            --mas-roscoe \
-            --receval \
-        # Check if the command succeeded
-        if [ $? -eq 0 ]; then
-            echo "Successfully completed: $filename"
-        else
-            echo "ERROR: Failed processing $filename. Continuing to next..."
-        fi
-        echo ""
+# ─── Run ──────────────────────────────────────────────────────────────────────
+OK=0
+FAILED=0
+TOTAL=${#TRACES[@]}
+START_TIME=$SECONDS
+
+for i in "${!TRACES[@]}"; do
+    TRACE="${TRACES[$i]}"
+    RUN_ID="$(basename "$TRACE" .json)"
+    IDX=$((i + 1))
+
+    echo ""
+    echo "═══════════════════════════════════════════════════════════════════"
+    echo "  [$IDX/$TOTAL] $RUN_ID"
+    echo "═══════════════════════════════════════════════════════════════════"
+
+    if python run_evaluation.py \
+        --layer artifact \
+        -t "$TRACE" \
+        -o "$OUTPUT_DIR" \
+        --run-id "$RUN_ID" \
+        "${EXTRA_FLAGS[@]+"${EXTRA_FLAGS[@]}"}"; then
+        OK=$((OK + 1))
+        echo "  [OK] $RUN_ID"
+    else
+        FAILED=$((FAILED + 1))
+        echo "  [FAIL] $RUN_ID"
     fi
 done
 
-echo "Batch evaluation finished! All results are in $BASE_OUTPUT_DIR"
+ELAPSED=$((SECONDS - START_TIME))
+echo ""
+echo "================================================================="
+echo "  BATCH COMPLETE"
+echo "  OK: $OK | Failed: $FAILED | Total: $TOTAL | Time: ${ELAPSED}s"
+echo "  Results: $OUTPUT_DIR"
+echo "================================================================="
+
+[[ $FAILED -eq 0 ]] || exit 2

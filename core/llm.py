@@ -32,6 +32,11 @@ def _parse_int_env(var_name: str, default: int) -> int:
 
 DEFAULT_MAX_TOKENS = _parse_int_env("LLM_MAX_TOKENS", 4000)
 
+# Project-wide default LLM. Anything that needs an LLM and does not pass an
+# explicit model falls back to this. Served via the NVIDIA NIM endpoint (the
+# default provider below), so only NVIDIA_API_KEY is required.
+DEFAULT_MODEL = "google/diffusiongemma-26b-a4b-it"
+
 
 @dataclass
 class LLMConfig:
@@ -44,14 +49,14 @@ class LLMConfig:
     - OpenAI Direct: provider="openai", base_url=None
     """
     # Model settings
-    model: str = "gemma-4-26b-a4b-it"
+    model: str = DEFAULT_MODEL
     temperature: float = 0.0
     max_tokens: Optional[int] = None
-    provider: str = "google"  # "google" or "openai"
+    provider: str = "openai"  # "google" or "openai" (NVIDIA NIM uses the openai path)
 
     # Provider settings
-    api_key_env_var: str = "GOOGLE_API_KEY"
-    base_url: Optional[str] = None
+    api_key_env_var: str = "NVIDIA_API_KEY"
+    base_url: Optional[str] = "https://integrate.api.nvidia.com/v1"
 
     # Optional headers
     extra_headers: Optional[Dict[str, str]] = None
@@ -64,7 +69,7 @@ class LLMConfig:
     @classmethod
     def google(
         cls,
-        model: str = "gemma-4-26b-a4b-it",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Create config for Google AI Studio."""
@@ -79,7 +84,7 @@ class LLMConfig:
     @classmethod
     def openrouter(
         cls,
-        model: str = "openai/gpt-oss-120b",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Create config for OpenRouter."""
@@ -94,7 +99,7 @@ class LLMConfig:
     @classmethod
     def groq(
         cls,
-        model: str = "openai/gpt-oss-120b",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Create config for Groq."""
@@ -109,7 +114,7 @@ class LLMConfig:
     @classmethod
     def cerebras(
         cls,
-        model: str = "qwen-3-235b-a22b-instruct-2507",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Create config for Cerebras.
@@ -127,7 +132,7 @@ class LLMConfig:
     @classmethod
     def nvidia(
         cls,
-        model: str = "z-ai/glm4.7",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Create config for Nvidia NIM."""
@@ -144,7 +149,7 @@ class LLMConfig:
     @classmethod
     def artifact(
         cls,
-        model: str = "z-ai/glm4.7",
+        model: str = DEFAULT_MODEL,
         **kwargs
     ) -> "LLMConfig":
         """Artifact layer LLM — fact polish (code→pseudocode, compound→atomic, review)."""
@@ -166,13 +171,30 @@ class LLMConfig:
     # ``tool_opportunity`` role override in :class:`core.config.JudgeConfig`.
     artifact_tool_opp = artifact
 
+    @classmethod
+    def artifact_tool_opp(
+        cls,
+        model: str = DEFAULT_MODEL,
+        **kwargs
+    ) -> "LLMConfig":
+        """Artifact layer LLM — tool opportunity analysis (separate from polish)."""
+        if "extra_body" not in kwargs and model == "z-ai/glm4.7":
+            kwargs["extra_body"] = {"chat_template_kwargs": {"enable_thinking": True, "clear_thinking": False}}
+        return cls(
+            model=model,
+            provider="openai",
+            api_key_env_var="NVIDIA_API_KEY",
+            base_url="https://integrate.api.nvidia.com/v1",
+            max_tokens=8192,
+            **kwargs
+        )
 
 def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
     """
     Create and return a configured LLM instance.
     """
     if config is None:
-        config = LLMConfig.google()
+        config = LLMConfig.nvidia()
     
     # Get API key from environment
     api_key = os.getenv(config.api_key_env_var)

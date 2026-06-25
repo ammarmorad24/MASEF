@@ -13,6 +13,8 @@ from typing import Any
 # Default pricing per 1K tokens (USD) — prompt / completion
 # Sources: official provider pricing pages as of 2026-03.
 DEFAULT_PRICING: dict[str, dict[str, float]] = {
+    # Project default (NVIDIA NIM)
+    "google/diffusiongemma-26b-a4b-it": {"prompt": 0.0, "completion": 0.0},
     # Google Gemini
     "gemma-4-26b-a4b-it": {"prompt": 0.0, "completion": 0.0},
     "gemini-2.0-flash": {"prompt": 0.0, "completion": 0.0},

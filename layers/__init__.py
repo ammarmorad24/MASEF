@@ -2,6 +2,6 @@
 # ====================
 # Layer-first evaluation framework for Multi-Agent Systems.
 
-from layers.artifact import RoscoeFactScorer
+from layers.artifact import FactScorer
 
-__all__ = ["RoscoeFactScorer"]
+__all__ = ["FactScorer"]

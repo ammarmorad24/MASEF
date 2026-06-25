@@ -1,0 +1,42 @@
+{
+  "metric": "loop_detection",
+  "generated_at": "2026-06-22T02:14:57.265382",
+  "session_results": [
+    {
+      "session_id": "e097d42289108b2d",
+      "handoff_sequence": [
+        "orchestrator_agent",
+        "researcher_1_agent",
+        "researcher_2_agent",
+        "writer_agent",
+        "critic_agent",
+        "db_saver_agent"
+      ],
+      "total_handoffs": 5,
+      "has_runtime_cycles": false,
+      "has_structural_cycles": true,
+      "has_cycles": true,
+      "cycle_count": 0,
+      "cycles": [],
+      "structural_cycle_count": 1,
+      "structural_cycles": [
+        {
+          "cycle": [
+            "writer_agent",
+            "critic_agent",
+            "writer_agent"
+          ],
+          "length": 2,
+          "traversed": false
+        }
+      ],
+      "execution_flow": [
+        "critic_agent",
+        "db_saver_agent"
+      ],
+      "execution_flow_str": "critic_agent → db_saver_agent",
+      "parallel_groups": {},
+      "fan_in_points": {}
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Artifact Layer
 # ==============
-# Trace-direct claim extraction, ROSCOE reasoning metrics,
+# Trace-direct claim extraction, reasoning metrics,
 # code evaluation, and format compliance from MAS traces.
 
 from layers.artifact.models import (
@@ -9,15 +9,18 @@ from layers.artifact.models import (
     ArtifactLayerResult,
 )
 from layers.artifact.processing import ArtifactLayerParser
-from layers.artifact.metrics import RoscoeFactScorer
-from layers.artifact.roscoe import extract_claims_from_traces, compute_trace_metrics
+from layers.artifact.reasoning_eval import (
+    FactScorer,
+    extract_claims_from_traces,
+    compute_trace_metrics,
+)
 
 __all__ = [
     "ArtifactInteraction",
     "SessionArtifactView",
     "ArtifactLayerResult",
     "ArtifactLayerParser",
-    "RoscoeFactScorer",
+    "FactScorer",
     "extract_claims_from_traces",
     "compute_trace_metrics",
 ]
