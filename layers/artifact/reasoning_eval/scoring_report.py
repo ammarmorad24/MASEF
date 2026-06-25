@@ -178,7 +178,7 @@ def build_per_agent_report(
     trace_metrics: dict[str, Any] | None = None,
     format_compliance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    detail = mas_result.get("detail", {})
+    detail = mas_result.get("mas_detail") or mas_result.get("detail", {})
     per_agent = detail.get("per_agent_weighted", {})
     agent_groups = detail.get("agent_groups", {})
     tool_agents = set(agent_groups.get("with_tools", []))
@@ -276,7 +276,7 @@ def build_mas_report(
     format_compliance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     scores = mas_result.get("scores", {})
-    detail = mas_result.get("detail", {})
+    detail = mas_result.get("mas_detail") or mas_result.get("detail", {})
     per_agent = detail.get("per_agent_weighted", {})
     agent_groups = detail.get("agent_groups", {})
     tool_agents = agent_groups.get("with_tools", [])
