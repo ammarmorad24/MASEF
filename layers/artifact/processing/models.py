@@ -4,9 +4,9 @@ Model Manager
 Handles lazy loading of all evaluation models with explicit VRAM lifecycle
 management for running on constrained GPUs (e.g., Colab T4 with 16 GB).
 
-Core models (always available):
-  - Embeddings: BAAI/bge-large-en-v1.5 (1024d)
-  - NLI: cross-encoder/nli-deberta-v3-large
+The implementation lives at :mod:`core.models.model_manager` so every layer can
+share the same lazy-loading / VRAM-aware manager via :mod:`core.registry`.
+This module is kept as a thin re-export so existing imports such as::
 
 cognitive models (loaded on demand, unloaded after use):
   - PVI: Two fine-tuned T5-large models (inp + noinp)

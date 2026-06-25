@@ -1,0 +1,28 @@
+# MASEF preset — OpenRouter as the judge backend
+# ---------------------------------------------------------------------------
+# Usage:
+#     python run_evaluation.py --config configs/openrouter.yaml --trace-file ...
+#
+# Requires ``OPENROUTER_API_KEY`` in the environment.
+# OpenRouter exposes hundreds of models behind a single OpenAI-compatible
+# API; pick whichever you like under ``judge.model`` (full slug, e.g.
+# ``anthropic/claude-3.5-sonnet``, ``deepseek/deepseek-r1``,
+# ``meta-llama/llama-3.3-70b-instruct``). The default below matches the
+# legacy ``code_judge`` / ``code_test`` model so you get parity with the
+# pre-refactor code-eval flow.
+# ---------------------------------------------------------------------------
+
+judge:
+  provider: openrouter
+  model: openai/gpt-oss-120b
+  temperature: 0.0
+  max_tokens: 8192
+  api_key_env: OPENROUTER_API_KEY
+  base_url: https://openrouter.ai/api/v1
+  extra_body: null
+  overrides:
+    code_judge: { temperature: 0.0 }
+    code_test: { temperature: 0.2 }
+    fact_polish: {}
+    tool_opportunity: {}
+    tft: {}

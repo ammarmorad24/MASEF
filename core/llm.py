@@ -166,6 +166,10 @@ class LLMConfig:
 
     # Alias kept for backward compat
     artifact_polish = artifact
+    # ``artifact_tool_opp`` was an identical alias of ``artifact`` from the
+    # pre-registry era; the registry now distinguishes the two via the
+    # ``tool_opportunity`` role override in :class:`core.config.JudgeConfig`.
+    artifact_tool_opp = artifact
 
     @classmethod
     def artifact_tool_opp(

@@ -291,10 +291,11 @@ def tool_opportunity_score(
     tool_descriptions: Dict[str, str] = {}
     for ix in interactions:
         for tool in ix.get("context_tools", []):
-            name = tool.get("name", "")
-            desc = tool.get("description", "")
-            if name and desc:
-                tool_descriptions[name] = desc
+            if isinstance(tool, dict):
+                name = tool.get("name", "")
+                desc = tool.get("description", "")
+                if name and desc:
+                    tool_descriptions[name] = desc
 
     if not tool_descriptions:
         return {"score": 1.0, "total_thinking_steps": 0, "missed_opportunities": [], "per_agent": {}}
@@ -495,11 +496,10 @@ def compute_trace_metrics(
     # Thinking/output ratio (no embeddings needed)
     tor = thinking_output_ratio(all_interactions)
 
-    # Build embed function for embedding-based metrics
-    _cached_mm = None
-
+    # Build embed function for embedding-based metrics.
+    # Routes through the shared MASEFRegistry so we reuse a single embedder
+    # instance across the whole pipeline.
     def embed_fn(texts):
-        nonlocal _cached_mm
         if scorer is not None:
             return scorer._embed_sentences(texts)
         if _cached_mm is None:

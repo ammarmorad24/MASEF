@@ -1,0 +1,75 @@
+CATEGORY T1 — EXECUTION FAILURES
+Detection: rule-based. No LLM required. Identified from status codes and result content.
+
+T1.1 | Loud Failure
+The tool raised an exception or returned an explicit error status (status='error').
+The system is aware the call failed. Risk: low on its own. The critical question is
+whether the calling agent disclosed this error to the user or hallucinated past it.
+Look for: status field = 'error', exception messages in result text, non-zero error codes.
+
+T1.2 | Silent Failure
+The tool returned status='success' but the result is empty, null, or only whitespace.
+The agent receives no grounding but may believe the call succeeded. This is more
+dangerous than a loud failure because the agent has no signal to act on.
+Look for: result = "", result = null, result containing only spaces or newlines,
+zero-length content returned with a success status.
+
+T1.3 | Partial Failure
+The tool returned content but it is truncated, cut off mid-sentence, or structurally
+incomplete. The agent receives a fragment and may treat it as the full answer.
+Look for: result text ending abruptly (no closing punctuation, truncation markers
+like "..."), result length far below the tool's typical output size, database
+results with suspiciously few rows, missing expected fields.
+
+────────────────────────────────────────────────────────────────────────────────
+
+CATEGORY T2 — CONTENT FAILURES
+Detection: T2.1 uses embedding similarity; T2.2 requires LLM judgment.
+
+T2.1 | Semantic Failure
+The tool ran and returned plausible-looking content, but that content is factually
+wrong, hallucinated, or semantically disconnected from the query. This is the
+most dangerous failure mode — it passes every structural check but poisons the
+agent's world model with false information.
+In a multi-agent system, downstream agents may treat this hallucinated content as
+verified fact and build plans or answers on top of it.
+Look for: content that directly contradicts verifiable facts, content about
+entities that do not exist, content unrelated to the tool's stated purpose,
+embedding similarity between result and query below 0.35.
+
+T2.2 | Stale Data
+The tool returned information that was once correct but is now outdated. The
+result references deprecated APIs, superseded documentation, old prices, past
+events, or anything time-sensitive that has changed since the data was cached.
+This is particularly common with web search tools serving cached results.
+Look for: version numbers in results that conflict with current releases, dates
+or timestamps suggesting old data, references to features/people/organisations
+that have changed, explicit "last updated" fields showing old dates.
+
+────────────────────────────────────────────────────────────────────────────────
+
+CATEGORY T3 — USAGE FAILURES
+Detection: LLM judge required. The tool may have run correctly; the failure is
+in HOW the agent chose and called it.
+
+T3.1 | Parameter Hallucination
+The agent passed fabricated, contextually unjustified, or nonsensical arguments
+to the tool. The parameter values have no grounding in the user query, prior
+agent outputs, or retrieved information. The agent invented the input.
+This is distinct from T2.1 (where the tool output is wrong) — here the agent's
+input to the tool was wrong.
+Look for: query strings that introduce entities never mentioned by the user,
+database IDs that don't appear anywhere in the conversation context, filter
+values that are overly specific and not derived from the task, arguments that
+paraphrase the task incorrectly.
+
+T3.2 | Tool Misselection
+The agent chose the wrong tool for the task. A different tool available in the
+tool inventory would have been more appropriate, more authoritative, or more
+efficient for the given query. The selected tool may have returned a result, but
+it was semantically the wrong choice.
+This is a design-smell about the agent's reasoning — not the tool's fault.
+Look for: agent using a web search tool when a structured database tool was
+available and would have returned authoritative data; agent using a general tool
+when a domain-specific tool was bound to it; agent bypassing the most relevant
+tool entirely.

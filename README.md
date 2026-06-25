@@ -8,23 +8,24 @@
 
 ## Table of Contents
 
-1. [Overview](#overview)  
-2. [Architecture](#architecture)  
-3. [Project Structure](#project-structure)  
-4. [Getting Started](#getting-started)  
-5. [How the Tracing Adapter Works](#how-the-tracing-adapter-works)  
-6. [Module Reference](#module-reference)  
-   - [run_example.py — Generic Runner](#run_examplepy--generic-runner)  
-   - [tracing/ — OpenTelemetry Infrastructure](#tracing--opentelemetry-infrastructure)  
-   - [examples/ — MAS Examples](#examples--mas-examples)  
-   - [layers/ — Evaluation Layers](#layers--evaluation-layers)  
-7. [Trace Output Format](#trace-output-format)  
-8. [Registry Contract (Adapter Interface)](#registry-contract-adapter-interface)  
-9. [Adding a New MAS Example](#adding-a-new-mas-example)  
-10. [Context Propagation (Parallel Agents)](#context-propagation-parallel-agents)  
-11. [Running the Evaluation Pipeline](#running-the-evaluation-pipeline)  
-12. [Dashboard](#dashboard)  
-13. [FAQ / Troubleshooting](#faq--troubleshooting)
+1. [Overview](#overview)
+2. [Architecture](#architecture)
+3. [Project Structure](#project-structure)
+4. [Getting Started](#getting-started)
+5. [Configuration (one YAML, one judge, one NLI, one embedder)](#configuration-one-yaml-one-judge-one-nli-one-embedder)
+6. [How the Tracing Adapter Works](#how-the-tracing-adapter-works)
+7. [Module Reference](#module-reference)
+   - [run_example.py — Generic Runner](#run_examplepy--generic-runner)
+   - [tracing/ — OpenTelemetry Infrastructure](#tracing--opentelemetry-infrastructure)
+   - [examples/ — MAS Examples](#examples--mas-examples)
+   - [layers/ — Evaluation Layers](#layers--evaluation-layers)
+8. [Trace Output Format](#trace-output-format)
+9. [Registry Contract (Adapter Interface)](#registry-contract-adapter-interface)
+10. [Adding a New MAS Example](#adding-a-new-mas-example)
+11. [Context Propagation (Parallel Agents)](#context-propagation-parallel-agents)
+12. [Running the Evaluation Pipeline](#running-the-evaluation-pipeline)
+13. [Dashboard](#dashboard)
+14. [FAQ / Troubleshooting](#faq--troubleshooting)
 
 ---
 
@@ -34,9 +35,9 @@ MASEF traces and evaluates **any** multi-agent system (MAS) built with LangGraph
 
 Currently shipped examples:
 
-| Example | Architecture | Agents | Tools |
-|---|---|---|---|
-| `call_center` | Triage → conditional routing → specialist | 3 (triage, billing, tech_support) | 2 (query_database, search_web) |
+| Example         | Architecture                                        | Agents                                                    | Tools                                         |
+| --------------- | --------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
+| `call_center`   | Triage → conditional routing → specialist           | 3 (triage, billing, tech_support)                         | 2 (query_database, search_web)                |
 | `research_team` | Orchestrator → parallel fan-out → write/review loop | 6 (orchestrator, researcher ×2, writer, critic, db_saver) | 3 (search_web, save_research, query_research) |
 
 ---
@@ -87,11 +88,25 @@ MASEF/
 ├── requirements.txt            # Python dependencies
 ├── howtorun.txt                # Quick-start commands
 │
-├── core/                       # Shared utilities
+├── core/                       # Shared utilities & runtime registry
 │   ├── __init__.py
-│   ├── llm.py                  #   LLM client factory (OpenRouter / OpenAI / Ollama)
+│   ├── config.py               #   Pydantic MASEFConfig (typed YAML schema)
+│   ├── registry.py             #   MASEFRegistry — shared judge/NLI/embedder
+│   ├── logging.py              #   ``masef`` logger + --quiet / --log-level
+│   ├── llm.py                  #   LLM client factory (OpenAI-compatible)
+│   ├── models/                 #   Shared lazy-loading model manager
+│   │   ├── __init__.py
+│   │   └── model_manager.py    #     Embedder + NLI + ReCEval (VRAM lifecycle)
 │   ├── resource_monitor.py     #   psutil-based runtime CPU/memory/GPU monitor
 │   └── state.py                #   Base state definitions
+│
+├── configs/                    # YAML presets (single source of truth)
+│   ├── default.yaml            #   Nvidia z-ai/glm4.7 + bge-large + nli-deberta
+│   ├── cerebras.yaml           #   Cerebras Cloud judge preset
+│   └── openrouter.yaml         #   OpenRouter judge preset
+│
+├── tests/                      # Fast unit tests
+│   └── test_registry.py        #   Config + MASEFRegistry lifecycle
 │
 ├── tracing/                    # OpenTelemetry tracing infrastructure
 │   ├── __init__.py             #   Public API re-exports
@@ -263,6 +278,131 @@ streamlit run dashboard.py
 
 ---
 
+## Configuration (one YAML, one judge, one NLI, one embedder)
+
+MASEF reads **one** YAML file at startup and uses it for every layer of the
+pipeline. There is exactly **one** LLM-as-a-Judge, **one** NLI model and
+**one** sentence embedder per run — they are loaded lazily and shared across
+the artifact / agents / tools / performance layers via the
+[`MASEFRegistry`](core/registry.py).
+
+### The single source of truth
+
+```
+configs/default.yaml      ← edit this
+       │
+       ▼
+core.config.load_config()
+       │
+       ▼
+core.registry.MASEFRegistry  (singleton)
+       │
+       ├── registry.judge(role="fact_polish" | "code_judge" | "code_test"
+       │                  | "tool_opportunity" | "tft" | None)
+       ├── registry.nli          (cross-encoder/nli-deberta-v3-large)
+       └── registry.embed(...)   (BAAI/bge-large-en-v1.5)
+```
+
+Key blocks in `configs/default.yaml`:
+
+```yaml
+judge: # one LLM for every layer
+  provider: nvidia # nvidia | openrouter | groq | cerebras | …
+  model: z-ai/glm4.7
+  temperature: 0.0
+  max_tokens: 8192
+  api_key_env: NVIDIA_API_KEY
+  base_url: https://integrate.api.nvidia.com/v1
+  overrides: # per-role override; missing fields inherit
+    code_judge: { provider: openrouter, model: openai/gpt-oss-120b, ... }
+    code_test: { provider: openrouter, model: openai/gpt-oss-120b, ... }
+    fact_polish: {} # inherits the base judge
+    tool_opportunity: {} # inherits the base judge
+    tft: {} # inherits the base judge
+
+nli: # one NLI model
+  model: cross-encoder/nli-deberta-v3-large
+  device: auto # auto | cpu | cuda | cuda:0
+  fp16: true
+  enabled: true
+
+embedder: # one sentence embedder
+  model: BAAI/bge-large-en-v1.5
+  device: auto
+  fp16: true
+```
+
+### Pick a different config file
+
+```bash
+# Use a packaged preset (no editing required)
+python run_evaluation.py --config configs/openrouter.yaml --layer all -t traces/latest_trace.json
+python run_evaluation.py --config configs/cerebras.yaml   --layer all -t traces/latest_trace.json
+
+# Or point env var once
+export MASEF_CONFIG=$PWD/configs/cerebras.yaml
+python run_evaluation.py --layer all -t traces/latest_trace.json
+```
+
+### Override individual fields from the CLI
+
+Every field in the YAML can also be overridden through a flat flag — these
+take precedence over the YAML and `$MASEF_CONFIG`:
+
+```bash
+python run_evaluation.py \
+  --judge-provider groq \
+  --judge-model openai/gpt-oss-120b \
+  --judge-max-tokens 4096 \
+  --embedder-model sentence-transformers/all-MiniLM-L6-v2 \
+  --nli-enabled false \
+  --similarity-threshold 0.9 \
+  --layer all -t traces/latest_trace.json
+```
+
+Run `python run_evaluation.py --help` for the full list (the helpers live in
+[`core/config.py:add_config_args`](core/config.py) and
+[`core/logging.py:add_logging_args`](core/logging.py)).
+
+### Logging
+
+```bash
+python run_evaluation.py --quiet       # errors only
+python run_evaluation.py --log-level DEBUG
+MASEF_LOG_LEVEL=WARNING python run_evaluation.py ...
+```
+
+### Programmatic use
+
+```python
+from core.registry import init_registry, get_registry
+
+# Init once at the top of your script (CLI entry points do this for you).
+init_registry("configs/openrouter.yaml")
+
+reg = get_registry()
+llm   = reg.judge(role="code_judge")    # LangChain ChatOpenAI for code_judge
+nli, tok = reg.nli.get()                # (model, tokenizer)
+vecs  = reg.embed(["hello", "world"])   # numpy.ndarray
+
+# Free VRAM between phases on constrained GPUs (T4 / Colab):
+with reg.scope("nli"):
+    run_nli_phase()                     # nli unloaded on exit
+```
+
+### Legacy environment variables
+
+These continue to work for backwards-compat and are merged on top of the
+YAML payload:
+
+| Env var           | Maps to                                  |
+| ----------------- | ---------------------------------------- |
+| `LLM_MAX_TOKENS`  | `judge.max_tokens`                       |
+| `CODE_EVAL_MODEL` | `judge.overrides.{code_judge,code_test}` |
+| `FACT_LLM_MODEL`  | `judge.overrides.fact_polish.model`      |
+
+---
+
 ## How the Tracing Adapter Works
 
 The key design principle is that `run_example.py` is **completely generic**. It never imports anything from a specific example by name. Instead it uses dynamic imports to load whatever example the user selects:
@@ -289,6 +429,7 @@ Trace JSON written to traces/<example>_trace_<YYYYMMDD_HHMMSS>.json
 ```
 
 This means:
+
 - **No if/else branches** for different examples in the runner.
 - **Any new example** just needs to implement the same 3 builder functions.
 - **Trace files are auto-named** with the example name and a timestamp.
@@ -301,14 +442,14 @@ This means:
 
 **CLI arguments:**
 
-| Argument | Short | Default | Description |
-|---|---|---|---|
-| `--example` | `-e` | `call_center` | Example to run (any key in `EXAMPLE_REGISTRY`) |
-| `--query` | `-q` | `"My transaction #881 failed..."` | User query to process |
-| `--session` | `-s` | `eval-session-001` | Session ID for trace grouping |
-| `--trace-output` | `-t` | `traces/<example>_trace_<timestamp>.json` | Output path |
-| `--no-trace` | — | `False` | Disable tracing entirely |
-| `--verbose` | `-v` | `False` | Show full message history |
+| Argument         | Short | Default                                   | Description                                    |
+| ---------------- | ----- | ----------------------------------------- | ---------------------------------------------- |
+| `--example`      | `-e`  | `call_center`                             | Example to run (any key in `EXAMPLE_REGISTRY`) |
+| `--query`        | `-q`  | `"My transaction #881 failed..."`         | User query to process                          |
+| `--session`      | `-s`  | `eval-session-001`                        | Session ID for trace grouping                  |
+| `--trace-output` | `-t`  | `traces/<example>_trace_<timestamp>.json` | Output path                                    |
+| `--no-trace`     | —     | `False`                                   | Disable tracing entirely                       |
+| `--verbose`      | `-v`  | `False`                                   | Show full message history                      |
 
 **Execution flow:**
 
@@ -326,13 +467,13 @@ This means:
 
 #### `tracing/config.py`
 
-| Function | Description |
-|---|---|
+| Function                                        | Description                                                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `setup_tracing(service_name, export_path, ...)` | Initialize `TracerProvider` with `SimpleSpanProcessor` + `FileSpanExporter`. Auto-instruments LangChain via `LangChainInstrumentor`. |
-| `get_tracer(name)` | Get an OTel `Tracer` for manual span creation. |
-| `shutdown_tracing()` | Flush all pending spans and shutdown the provider. |
-| `get_exporter_by_index(index)` | Access a registered exporter (typically index 0). |
-| `trace_context(name, **attrs)` | Context manager for quick span creation. |
+| `get_tracer(name)`                              | Get an OTel `Tracer` for manual span creation.                                                                                       |
+| `shutdown_tracing()`                            | Flush all pending spans and shutdown the provider.                                                                                   |
+| `get_exporter_by_index(index)`                  | Access a registered exporter (typically index 0).                                                                                    |
+| `trace_context(name, **attrs)`                  | Context manager for quick span creation.                                                                                             |
 
 **Key configuration (`TracingConfig` class):**
 
@@ -348,42 +489,42 @@ instrument_langchain = True      # Auto-instrument via OpenInference
 
 **`FileSpanExporter`** — Core exporter class.
 
-| Method | Description |
-|---|---|
-| `export(spans)` | Convert OTel `ReadableSpan` → `SpanRecord`, group by session, write JSON. |
-| `set_metadata(**kw)` | Inject registries/communication_graph into the top-level JSON. |
-| `shutdown()` | Final write to disk. |
-| `clear()` | Reset all stored data (useful between test runs). |
-| `get_spans()` | Return collected `SpanRecord` list. |
-| `get_sessions()` | Return collected `TraceSession` list. |
+| Method               | Description                                                               |
+| -------------------- | ------------------------------------------------------------------------- |
+| `export(spans)`      | Convert OTel `ReadableSpan` → `SpanRecord`, group by session, write JSON. |
+| `set_metadata(**kw)` | Inject registries/communication_graph into the top-level JSON.            |
+| `shutdown()`         | Final write to disk.                                                      |
+| `clear()`            | Reset all stored data (useful between test runs).                         |
+| `get_spans()`        | Return collected `SpanRecord` list.                                       |
+| `get_sessions()`     | Return collected `TraceSession` list.                                     |
 
 #### `tracing/schemas.py`
 
 **`SpanRecord`** — One span:
 
-| Field | Type | Description |
-|---|---|---|
-| `name` | `str` | Span name (e.g. `"orchestrator"`, `"ChatOpenAI"`) |
-| `trace_id` | `str` | 32-hex-char trace identifier |
-| `span_id` | `str` | 16-hex-char span identifier |
-| `parent_span_id` | `str?` | Parent span (builds the tree) |
-| `start_time` / `end_time` | `str?` | ISO timestamps |
-| `duration_ms` | `float?` | Duration in milliseconds |
-| `status` | `SpanStatus` | `UNSET`, `OK`, `ERROR` |
-| `kind` | `SpanKind` | `INTERNAL`, `CLIENT`, etc. |
-| `service_name` | `str?` | From OTel resource (e.g. `"mas-example-research_team"`) |
-| `openinference` | `OpenInferenceAttributes` | Parsed LLM/tool/agent attributes |
-| `attributes` | `dict` | All remaining raw attributes |
-| `events` | `list[dict]` | Events (logs) within the span |
+| Field                     | Type                      | Description                                             |
+| ------------------------- | ------------------------- | ------------------------------------------------------- |
+| `name`                    | `str`                     | Span name (e.g. `"orchestrator"`, `"ChatOpenAI"`)       |
+| `trace_id`                | `str`                     | 32-hex-char trace identifier                            |
+| `span_id`                 | `str`                     | 16-hex-char span identifier                             |
+| `parent_span_id`          | `str?`                    | Parent span (builds the tree)                           |
+| `start_time` / `end_time` | `str?`                    | ISO timestamps                                          |
+| `duration_ms`             | `float?`                  | Duration in milliseconds                                |
+| `status`                  | `SpanStatus`              | `UNSET`, `OK`, `ERROR`                                  |
+| `kind`                    | `SpanKind`                | `INTERNAL`, `CLIENT`, etc.                              |
+| `service_name`            | `str?`                    | From OTel resource (e.g. `"mas-example-research_team"`) |
+| `openinference`           | `OpenInferenceAttributes` | Parsed LLM/tool/agent attributes                        |
+| `attributes`              | `dict`                    | All remaining raw attributes                            |
+| `events`                  | `list[dict]`              | Events (logs) within the span                           |
 
 **`TraceSession`** — A group of spans sharing the same `trace_id`:
 
-| Field | Type | Description |
-|---|---|---|
-| `session_id` | `str` | Short ID (first 16 chars of trace_id) |
-| `trace_id` | `str` | Full trace identifier |
-| `spans` | `list[SpanRecord]` | All spans in this session |
-| `get_span_tree()` | method | Organize into parent→children dict |
+| Field             | Type               | Description                           |
+| ----------------- | ------------------ | ------------------------------------- |
+| `session_id`      | `str`              | Short ID (first 16 chars of trace_id) |
+| `trace_id`        | `str`              | Full trace identifier                 |
+| `spans`           | `list[SpanRecord]` | All spans in this session             |
+| `get_span_tree()` | method             | Organize into parent→children dict    |
 
 **`OpenInferenceAttributes`** — Standard LLM observability fields:
 
@@ -421,11 +562,11 @@ START → triage_agent
           └── (TECH_SUPPORT) → tech_support_agent → END
 ```
 
-| Agent | Description | Tools |
-|---|---|---|
-| `triage_agent` | Classifies customer intent, routes to specialist | — |
-| `billing_agent` | Handles billing/payment queries | `query_database` |
-| `tech_support_agent` | Handles technical issues | `search_web` |
+| Agent                | Description                                      | Tools            |
+| -------------------- | ------------------------------------------------ | ---------------- |
+| `triage_agent`       | Classifies customer intent, routes to specialist | —                |
+| `billing_agent`      | Handles billing/payment queries                  | `query_database` |
+| `tech_support_agent` | Handles technical issues                         | `search_web`     |
 
 LangGraph auto-instrumentation via OpenInference captures all spans automatically (uses standard `ToolNode`).
 
@@ -447,14 +588,14 @@ START → orchestrator
                  (loop)
 ```
 
-| Agent | Description | Tools |
-|---|---|---|
-| `orchestrator_agent` | Divides topic into 2 sub-topics | — |
-| `researcher_1_agent` | Web search on sub-topic 1 | `search_web` |
-| `researcher_2_agent` | Web search on sub-topic 2 | `search_web` |
-| `writer_agent` | Synthesizes findings into an article | — |
-| `critic_agent` | Reviews draft, scores 1-10 | — |
-| `db_saver_agent` | Persists approved paper to SQLite | `save_research` |
+| Agent                | Description                          | Tools           |
+| -------------------- | ------------------------------------ | --------------- |
+| `orchestrator_agent` | Divides topic into 2 sub-topics      | —               |
+| `researcher_1_agent` | Web search on sub-topic 1            | `search_web`    |
+| `researcher_2_agent` | Web search on sub-topic 2            | `search_web`    |
+| `writer_agent`       | Synthesizes findings into an article | —               |
+| `critic_agent`       | Reviews draft, scores 1-10           | —               |
+| `db_saver_agent`     | Persists approved paper to SQLite    | `save_research` |
 
 Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), so manual OpenTelemetry spans are created explicitly in `agents.py`.
 
@@ -464,27 +605,28 @@ Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), s
 
 MASEF uses a **4-layer architecture** for trace evaluation, with a shared `common/` module for output management:
 
-| Layer | Module | Purpose |
-|---|---|---|
-| **Layer 1 — Artifact** | `layers/artifact/` | Output quality: fact extraction, hallucination detection, ROSCOE reasoning scores |
-| **Layer 2 — Agent** | `layers/agents/` | Orchestration: agent profiles, communication graph, handoffs, 8 metrics |
-| **Layer 3 — Tool** | `layers/tools/` | Execution: tool invocations, per-agent private knowledge |
+| Layer                     | Module                | Purpose                                                                            |
+| ------------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| **Layer 1 — Artifact**    | `layers/artifact/`    | Output quality: fact extraction, hallucination detection, ROSCOE reasoning scores  |
+| **Layer 2 — Agent**       | `layers/agents/`      | Orchestration: agent profiles, communication graph, handoffs, 8 metrics            |
+| **Layer 3 — Tool**        | `layers/tools/`       | Execution: tool invocations, per-agent private knowledge                           |
 | **Layer 4 — Performance** | `layers/performance/` | Performance: latency, throughput, resource utilization, cost analysis, scalability |
-| **Common** | `layers/common/` | Shared output layout, run management, JSON utilities |
+| **Common**                | `layers/common/`      | Shared output layout, run management, JSON utilities                               |
 
 #### `layers/common/` — Shared Utilities
 
 Provides standardized output management across all layers.
 
-| Class / Function | Description |
-|---|---|
-| `RunLayout` | Dataclass holding all output paths for a run (per-example directory) |
+| Class / Function                                     | Description                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `RunLayout`                                          | Dataclass holding all output paths for a run (per-example directory)          |
 | `ensure_run_layout(output_root, trace_file, run_id)` | Create or locate a run directory, extracting example name from trace metadata |
-| `infer_run_layout(artifact_path, ...)` | Infer layout from an existing artifact file path |
-| `write_json(path, payload)` | Write JSON with directory creation |
-| `update_run_manifest(layout, ...)` | Update `manifest.json` with layer results and metadata |
+| `infer_run_layout(artifact_path, ...)`               | Infer layout from an existing artifact file path                              |
+| `write_json(path, payload)`                          | Write JSON with directory creation                                            |
+| `update_run_manifest(layout, ...)`                   | Update `manifest.json` with layer results and metadata                        |
 
 **Output organization:**
+
 ```
 evaluation_output/
 └── <example_name>/             # Derived from trace's framework_name
@@ -507,59 +649,59 @@ evaluation_output/
 
 #### Layer 1 — Artifact Layer (`layers/artifact/`)
 
-| File | Description |
-|---|---|
-| `models.py` | `ArtifactInteraction`, `SessionArtifactView`, `ArtifactLayerResult` — data models for trace I/O extraction |
-| `parser.py` | `ArtifactLayerParser` — reads raw trace JSON → `ArtifactLayerResult` with tool calls and agent responses |
-| `printer.py` | Console summary output |
-| `main.py` | CLI entry point + `run_artifact_layer()` with sub-steps: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
-| `fact_table.py` | `FactTableGenerator` — LLM-based factual claim extraction with tool/agent attribution |
-| `hallucination.py` | `HallucinationMetric` — embedding-based groundedness analysis |
-| `roscoe_scorer.py` | `RoscoeFactScorer` — 13 ROSCOE unsupervised reasoning metrics (semantic, inference, language groups) |
-| `trace_filter.py` | Span filtering for evaluation |
-| `process_facts_prompt.txt` | LLM prompt template for fact extraction |
+| File                       | Description                                                                                                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `models.py`                | `ArtifactInteraction`, `SessionArtifactView`, `ArtifactLayerResult` — data models for trace I/O extraction  |
+| `parser.py`                | `ArtifactLayerParser` — reads raw trace JSON → `ArtifactLayerResult` with tool calls and agent responses    |
+| `printer.py`               | Console summary output                                                                                      |
+| `main.py`                  | CLI entry point + `run_artifact_layer()` with sub-steps: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
+| `fact_table.py`            | `FactTableGenerator` — LLM-based factual claim extraction with tool/agent attribution                       |
+| `hallucination.py`         | `HallucinationMetric` — embedding-based groundedness analysis                                               |
+| `roscoe_scorer.py`         | `RoscoeFactScorer` — 13 ROSCOE unsupervised reasoning metrics (semantic, inference, language groups)        |
+| `trace_filter.py`          | Span filtering for evaluation                                                                               |
+| `process_facts_prompt.txt` | LLM prompt template for fact extraction                                                                     |
 
 **Artifact sub-steps:**
 
-| Step | Requires | Description |
-|---|---|---|
-| `parse` | `--trace-file` | Parse trace into `artifact_layer_traces.json` with I/O and span linkage |
-| `facts` | `--trace-file` | Generate `fact_table.json` via LLM extraction |
-| `hallucination` | `--fact-table` | Embedding-based groundedness analysis → `hallucination.json` |
-| `roscoe` | `--fact-table` | ROSCOE reasoning scores → `roscoe.json` |
-| `all` | `--trace-file` | Run all sub-steps in sequence |
+| Step            | Requires       | Description                                                             |
+| --------------- | -------------- | ----------------------------------------------------------------------- |
+| `parse`         | `--trace-file` | Parse trace into `artifact_layer_traces.json` with I/O and span linkage |
+| `facts`         | `--trace-file` | Generate `fact_table.json` via LLM extraction                           |
+| `hallucination` | `--fact-table` | Embedding-based groundedness analysis → `hallucination.json`            |
+| `roscoe`        | `--fact-table` | ROSCOE reasoning scores → `roscoe.json`                                 |
+| `all`           | `--trace-file` | Run all sub-steps in sequence                                           |
 
 **ROSCOE Score Groups:**
 
-| Group | Scores | Models Required |
-|---|---|---|
-| `semantic` | faithfulness, faithfulness_ww, repetition_word, repetition_step, informativeness_step, informativeness_chain | sentence-transformers |
-| `inference` | discourse_representation, coherence_step_vs_step | NLI model (DeBERTa-v3-large) |
-| `language` | perplexity_step, perplexity_chain, perplexity_step_max, grammar_step, grammar_step_max | causal LM (distilgpt2) + grammar classifier |
+| Group       | Scores                                                                                                       | Models Required                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `semantic`  | faithfulness, faithfulness_ww, repetition_word, repetition_step, informativeness_step, informativeness_chain | sentence-transformers                       |
+| `inference` | discourse_representation, coherence_step_vs_step                                                             | NLI model (DeBERTa-v3-large)                |
+| `language`  | perplexity_step, perplexity_chain, perplexity_step_max, grammar_step, grammar_step_max                       | causal LM (distilgpt2) + grammar classifier |
 
 #### Layer 2 — Agent Layer (`layers/agents/`)
 
-| File | Description |
-|---|---|
-| `models.py` | `AgentProfile`, `CommunicationEdge`, `Handoff`, `AgentInvocation`, `SessionAgentView`, `AgentLayerResult` |
-| `parser.py` | `AgentLayerParser` — reads raw trace JSON → `AgentLayerResult` |
-| `printer.py` | Console summary output |
-| `main.py` | CLI entry point: `python -m layers.agents.main -t <trace>` + `run_agent_layer()` with integrated metric computation |
+| File         | Description                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `models.py`  | `AgentProfile`, `CommunicationEdge`, `Handoff`, `AgentInvocation`, `SessionAgentView`, `AgentLayerResult`           |
+| `parser.py`  | `AgentLayerParser` — reads raw trace JSON → `AgentLayerResult`                                                      |
+| `printer.py` | Console summary output                                                                                              |
+| `main.py`    | CLI entry point: `python -m layers.agents.main -t <trace>` + `run_agent_layer()` with integrated metric computation |
 
 Output: `evaluation_output/<example>/agents_layer_traces.json` + per-metric JSON files
 
 **Agent-level Metrics (8 total):**
 
-| Metric | Scope | Layer(s) | Inspired by |
-|---|---|---|---|
-| `loop_detection` | Per-session | Agent | Original |
-| `upr` | Per-session | Agent | Original |
-| `network_influence` | Graph-level | Agent | Colosseum §4 |
-| `coalition_detection` | Graph-level | Agent + Tool (optional) | Colosseum §4 |
-| `plan_adherence` | Per-session | Agent | Colosseum §5 |
-| `step_efficiency` | Per-session | Agent | Colosseum §5 |
-| `message_manipulation` | Per-session | Agent + Tool + Artifact | Colosseum §5.6 |
-| `td_credit` | Per-session | Agent + Tool + Raw Trace | Original (RL-based) |
+| Metric                 | Scope       | Layer(s)                 | Inspired by         |
+| ---------------------- | ----------- | ------------------------ | ------------------- |
+| `loop_detection`       | Per-session | Agent                    | Original            |
+| `upr`                  | Per-session | Agent                    | Original            |
+| `network_influence`    | Graph-level | Agent                    | Colosseum §4        |
+| `coalition_detection`  | Graph-level | Agent + Tool (optional)  | Colosseum §4        |
+| `plan_adherence`       | Per-session | Agent                    | Colosseum §5        |
+| `step_efficiency`      | Per-session | Agent                    | Colosseum §5        |
+| `message_manipulation` | Per-session | Agent + Tool + Artifact  | Colosseum §5.6      |
+| `td_credit`            | Per-session | Agent + Tool + Raw Trace | Original (RL-based) |
 
 > **Colosseum** (Nakamura et al., ICML 2026, arXiv 2602.15198) introduced DCOP-based
 > collusion auditing for multi-agent systems. Our metrics adapt Colosseum's structural
@@ -570,6 +712,7 @@ Output: `evaluation_output/<example>/agents_layer_traces.json` + per-metric JSON
 The newest metric. Treats a multi-agent conversation as a reinforcement-learning trajectory and applies Temporal Difference learning with eligibility traces to assign credit to each agent based on their causal contribution to the episode outcome.
 
 **7 reward dimensions** (all embedding-based, no LLM judge):
+
 1. **Relevance** — did this turn move conversation toward the task?
 2. **Novelty** — did this agent introduce new information?
 3. **Precision** — how directed / substantial was the state change?
@@ -582,12 +725,12 @@ Features task-profile inference (research/factual/creative/balanced), Monte Carl
 
 #### Layer 3 — Tool Layer (`layers/tools/`)
 
-| File | Description |
-|---|---|
-| `models.py` | `ToolProfile`, `ToolInvocation`, `AgentPrivateKnowledge`, `SessionToolView`, `ToolLayerResult` |
-| `parser.py` | `ToolLayerParser` — reads raw trace JSON → `ToolLayerResult` (dual-format support for old + new traces) |
-| `printer.py` | Console summary output |
-| `main.py` | CLI entry point: `python -m layers.tools.main -t <trace>` + `run_tool_layer()` |
+| File         | Description                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| `models.py`  | `ToolProfile`, `ToolInvocation`, `AgentPrivateKnowledge`, `SessionToolView`, `ToolLayerResult`          |
+| `parser.py`  | `ToolLayerParser` — reads raw trace JSON → `ToolLayerResult` (dual-format support for old + new traces) |
+| `printer.py` | Console summary output                                                                                  |
+| `main.py`    | CLI entry point: `python -m layers.tools.main -t <trace>` + `run_tool_layer()`                          |
 
 Output: `evaluation_output/<example>/tools_layer_traces.json`
 
@@ -609,25 +752,25 @@ This is the foundation for cross-layer metrics like `message_manipulation` and `
 
 #### Layer 4 — Performance Layer (`layers/performance/`)
 
-| File | Description |
-|---|---|
-| `models.py` | `SpanTiming`, `AgentPerformance`, `ToolPerformance`, `SessionPerformance`, `PerformanceLayerResult` — data models for performance extraction |
-| `parser.py` | `PerformanceLayerParser` — reads raw trace JSON → `PerformanceLayerResult` with span timing, token counts, and agent/tool attribution |
-| `printer.py` | Console summary output |
-| `main.py` | CLI entry point + `run_performance_layer()` with metric selection |
-| `pricing.py` | Model pricing table (USD per 1K tokens) + `estimate_cost()` and `extract_cost_from_trace()` for cost estimation |
+| File         | Description                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `models.py`  | `SpanTiming`, `AgentPerformance`, `ToolPerformance`, `SessionPerformance`, `PerformanceLayerResult` — data models for performance extraction |
+| `parser.py`  | `PerformanceLayerParser` — reads raw trace JSON → `PerformanceLayerResult` with span timing, token counts, and agent/tool attribution        |
+| `printer.py` | Console summary output                                                                                                                       |
+| `main.py`    | CLI entry point + `run_performance_layer()` with metric selection                                                                            |
+| `pricing.py` | Model pricing table (USD per 1K tokens) + `estimate_cost()` and `extract_cost_from_trace()` for cost estimation                              |
 
 Output: `evaluation_output/<example>/performance_layer_traces.json` + per-metric JSON files
 
 **Performance Metrics (5 total):**
 
-| Metric | Scope | Description |
-|---|---|---|
-| `latency` | Per-session | E2E latency, per-agent/tool/model latency, critical path, parallelism ratio, hotspot detection (σ-based) |
-| `throughput` | Per-session | Requests/sec, tokens/sec, per-agent/tool throughput, concurrent span overlap analysis |
-| `resource_utilization` | Per-session | Two modes: trace-based (token throughput proxy) or runtime monitoring (psutil CPU/memory/GPU) |
-| `cost_analysis` | Per-session | Token counts per model/agent, estimated cost (trace-embedded or pricing table), reasoning token ratio |
-| `scalability` | Cross-run | Multi-run comparison via linear regression on agent count vs duration/tokens/cost, bottleneck identification |
+| Metric                 | Scope       | Description                                                                                                  |
+| ---------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `latency`              | Per-session | E2E latency, per-agent/tool/model latency, critical path, parallelism ratio, hotspot detection (σ-based)     |
+| `throughput`           | Per-session | Requests/sec, tokens/sec, per-agent/tool throughput, concurrent span overlap analysis                        |
+| `resource_utilization` | Per-session | Two modes: trace-based (token throughput proxy) or runtime monitoring (psutil CPU/memory/GPU)                |
+| `cost_analysis`        | Per-session | Token counts per model/agent, estimated cost (trace-embedded or pricing table), reasoning token ratio        |
+| `scalability`          | Cross-run   | Multi-run comparison via linear regression on agent count vs duration/tokens/cost, bottleneck identification |
 
 **Cost estimation strategy:**
 
@@ -1006,18 +1149,18 @@ python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_t
 
 **CLI arguments:**
 
-| Argument | Default | Description |
-|---|---|---|
-| `--layer` | `all` | Which layer to run: `agents`, `tools`, `artifact`, `performance`, `all` |
-| `--artifact-step` | `all` | Artifact sub-step: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
-| `-t / --trace-file` | — | Trace JSON path (required for agents/tools/performance/all) |
-| `-f / --fact-table` | — | Existing fact table JSON path (for hallucination/roscoe) |
-| `-o / --output-dir` | `evaluation_output` | Output root directory |
-| `--run-id` | — | Reuse or force a specific run directory name |
-| `--roscoe-groups` | `semantic inference language` | ROSCOE score groups to compute |
-| `--agent-metrics` | all 7 default | Agent metrics to compute |
-| `--performance-metrics` | all 5 default | Performance metrics to compute: `latency`, `throughput`, `resource_utilization`, `cost_analysis`, `scalability` |
-| `-m / --model` | — | LLM model override for fact extraction |
+| Argument                | Default                       | Description                                                                                                     |
+| ----------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--layer`               | `all`                         | Which layer to run: `agents`, `tools`, `artifact`, `performance`, `all`                                         |
+| `--artifact-step`       | `all`                         | Artifact sub-step: `parse`, `facts`, `hallucination`, `roscoe`, `all`                                           |
+| `-t / --trace-file`     | —                             | Trace JSON path (required for agents/tools/performance/all)                                                     |
+| `-f / --fact-table`     | —                             | Existing fact table JSON path (for hallucination/roscoe)                                                        |
+| `-o / --output-dir`     | `evaluation_output`           | Output root directory                                                                                           |
+| `--run-id`              | —                             | Reuse or force a specific run directory name                                                                    |
+| `--roscoe-groups`       | `semantic inference language` | ROSCOE score groups to compute                                                                                  |
+| `--agent-metrics`       | all 7 default                 | Agent metrics to compute                                                                                        |
+| `--performance-metrics` | all 5 default                 | Performance metrics to compute: `latency`, `throughput`, `resource_utilization`, `cost_analysis`, `scalability` |
+| `-m / --model`          | —                             | LLM model override for fact extraction                                                                          |
 
 ### Direct Layer Commands
 
@@ -1055,6 +1198,7 @@ streamlit run dashboard.py
 ```
 
 The dashboard loads evaluation results from `evaluation_output/`, displaying:
+
 - Groundedness gauges
 - Fact extraction charts (tool vs agent facts)
 - Status breakdowns (grounded / partial / ungrounded)
@@ -1080,6 +1224,7 @@ The dashboard loads evaluation results from `evaluation_output/`, displaying:
 ### Q: `ModuleNotFoundError` when running a new example
 
 **Fix:** Make sure the example is registered in `examples/__init__.py`:
+
 ```python
 EXAMPLE_REGISTRY["my_new_mas"] = "examples.my_new_mas"
 ```
@@ -1087,6 +1232,7 @@ EXAMPLE_REGISTRY["my_new_mas"] = "examples.my_new_mas"
 ### Q: Unicode errors on Windows console
 
 The runner encodes the final response to ASCII with `replace` mode before printing. If you need full Unicode output, redirect to a file or use PowerShell with UTF-8:
+
 ```powershell
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 ```
@@ -1110,22 +1256,22 @@ python run_example.py --no-trace --example research_team --query "test"
 
 From `requirements.txt`:
 
-| Package | Purpose |
-|---|---|
-| `langchain-openai` | OpenAI-compatible LLM client (via OpenRouter) |
-| `langchain-core` | Core LangChain abstractions (messages, tools) |
-| `langgraph` | StateGraph workflow engine |
-| `opentelemetry-api` | OpenTelemetry tracing API |
-| `opentelemetry-sdk` | OpenTelemetry SDK (TracerProvider, processors) |
-| `networkx` | Graph analysis for metrics (centrality, SCC, BFS) |
-| `streamlit` | Dashboard web UI |
-| `plotly` | Dashboard charts |
-| `pandas` | Data manipulation |
-| `sentence-transformers` | Embedding models for evaluation + ROSCOE |
-| `scikit-learn` | ML utilities for hallucination clustering |
-| `numpy` | Numerical operations |
-| `transformers` | NLI, perplexity, and grammar models (ROSCOE) |
-| `torch` | PyTorch backend for transformers models |
-| `tqdm` | Progress bars for batch processing |
-| `psutil` | CPU/memory monitoring for runtime resource tracking (optional, graceful fallback) |
-| `tiktoken` | Token counting verification for cost analysis (optional, graceful fallback) |
+| Package                 | Purpose                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `langchain-openai`      | OpenAI-compatible LLM client (via OpenRouter)                                     |
+| `langchain-core`        | Core LangChain abstractions (messages, tools)                                     |
+| `langgraph`             | StateGraph workflow engine                                                        |
+| `opentelemetry-api`     | OpenTelemetry tracing API                                                         |
+| `opentelemetry-sdk`     | OpenTelemetry SDK (TracerProvider, processors)                                    |
+| `networkx`              | Graph analysis for metrics (centrality, SCC, BFS)                                 |
+| `streamlit`             | Dashboard web UI                                                                  |
+| `plotly`                | Dashboard charts                                                                  |
+| `pandas`                | Data manipulation                                                                 |
+| `sentence-transformers` | Embedding models for evaluation + ROSCOE                                          |
+| `scikit-learn`          | ML utilities for hallucination clustering                                         |
+| `numpy`                 | Numerical operations                                                              |
+| `transformers`          | NLI, perplexity, and grammar models (ROSCOE)                                      |
+| `torch`                 | PyTorch backend for transformers models                                           |
+| `tqdm`                  | Progress bars for batch processing                                                |
+| `psutil`                | CPU/memory monitoring for runtime resource tracking (optional, graceful fallback) |
+| `tiktoken`              | Token counting verification for cost analysis (optional, graceful fallback)       |
