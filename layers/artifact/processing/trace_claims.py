@@ -141,13 +141,50 @@ def _sentence_split(text: str) -> List[str]:
 #  Trace parsing
 # ---------------------------------------------------------------------------
 
-def _resolve_tool_agent(interaction: dict, cross_link_index: dict) -> str:
-    """Resolve which agent called a tool via parent_span_id."""
+_WRAPPER_AGENT_RE = re.compile(r"^(Step_\d+|Final_Decision)$", re.IGNORECASE)
+
+
+def _is_real_agent(name: str) -> bool:
+    """True for genuine participant agents; False for CHAIN wrapper spans
+    (Step_N, Final_Decision) that are never actual tool callers."""
+    return bool(name) and not _WRAPPER_AGENT_RE.match(name)
+
+
+def _resolve_tool_agent(
+    interaction: dict,
+    cross_link_index: dict,
+    parent_to_agent: Dict[str, str],
+    ordered_agents: List[Tuple[int, str]],
+) -> str:
+    """Resolve which agent called a tool.
+
+    A tool span and its calling agent's message span are usually *siblings*
+    under the same parent step wrapper, so a direct parent->agent lookup often
+    misses. Resolution order:
+      1. Direct  — the tool's parent span *is* the agent message span.
+      2. Sibling — the tool shares its parent step with the calling agent.
+      3. Fallback — the most recent real agent at or before the tool's step.
+    """
     parent = interaction.get("parent_span_id", "")
+
+    # 1. Direct: parent span is the agent message span.
     if parent and parent in cross_link_index:
         source = cross_link_index[parent].get("source", "")
         if source.startswith("agent:"):
-            return source.split(":", 1)[1]
+            name = source.split(":", 1)[1]
+            if _is_real_agent(name):
+                return name
+
+    # 2. Sibling: tool and calling agent share the same parent step wrapper.
+    if parent and parent in parent_to_agent:
+        return parent_to_agent[parent]
+
+    # 3. Fallback: most recent real agent up to this tool's step.
+    step = interaction.get("step", 0)
+    preceding = [a for s, a in ordered_agents if s <= step]
+    if preceding:
+        return preceding[-1]
+
     return "unknown"
 
 
@@ -184,6 +221,23 @@ def _parse_interactions(traces_data: dict) -> Tuple[
     tool_interactions: List[dict] = []
     agent_order: List[str] = []
 
+    # Pre-index agent message spans so tool calls can be attributed to the real
+    # agent that owns their parent step (a tool is a sibling of the agent
+    # message under the same step wrapper, not a child of the message itself).
+    parent_to_agent: Dict[str, str] = {}
+    ordered_agents: List[Tuple[int, str]] = []
+    for session in sessions:
+        for ix in session.get("interactions", []):
+            src = ix.get("source", "")
+            if ix.get("interaction_type") == "agent_response" and src.startswith("agent:"):
+                name = src.split(":", 1)[1]
+                if _is_real_agent(name):
+                    parent = ix.get("parent_span_id", "")
+                    if parent:
+                        parent_to_agent.setdefault(parent, name)
+                    ordered_agents.append((ix.get("step", 0), name))
+    ordered_agents.sort(key=lambda x: x[0])
+
     for session in sessions:
         for ix in session.get("interactions", []):
             step = ix.get("step", 0)
@@ -209,7 +263,7 @@ def _parse_interactions(traces_data: dict) -> Tuple[
             elif ix_type == "tool_call" and source.startswith("tool:"):
                 tool_name = source.split(":", 1)[1]
                 output = (ix.get("output_text", "") or "").strip()
-                agent = _resolve_tool_agent(ix, cross_link)
+                agent = _resolve_tool_agent(ix, cross_link, parent_to_agent, ordered_agents)
 
                 if output:
                     tool_interactions.append({

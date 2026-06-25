@@ -147,8 +147,16 @@ def _entry_count(metric: str, count: int) -> dict[str, Any]:
     }
 
 
-def _safe_avg(values: list[float]) -> float:
-    return sum(values) / len(values) if values else 0.0
+def _safe_avg(values: list[float | None]) -> float:
+    vals = [v for v in values if v is not None]
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+def _avg_or_none(values: list[float | None]) -> float | None:
+    """Mean of the non-None values, or None when there are none — so a metric
+    that is N/A for every agent reads N/A rather than a misleading 0.0."""
+    vals = [v for v in values if v is not None]
+    return sum(vals) / len(vals) if vals else None
 
 
 # ---------------------------------------------------------------------------
@@ -156,16 +164,18 @@ def _safe_avg(values: list[float]) -> float:
 # ---------------------------------------------------------------------------
 
 def _agent_reasoning_score(agent_data: dict, has_tools: bool) -> float:
-    components = [
-        agent_data.get("consistency", 0.0),
-        agent_data.get("compliance", 0.0),
-        agent_data.get("conclusion_groundedness", 0.0),
-        agent_data.get("graph_coherence", 0.0),
-        agent_data.get("cognitive_depth", 0.0),
+    keys = [
+        "consistency",
+        "compliance",
+        "conclusion_groundedness",
+        "graph_coherence",
+        "cognitive_depth",
     ]
     if has_tools:
-        components.append(agent_data.get("feasibility", 0.0))
-    return _safe_avg(components)
+        keys.append("feasibility")
+    # _safe_avg drops None, so an N/A metric (e.g. conclusion_groundedness for a
+    # single-fact agent) is excluded rather than counted as a 0.
+    return _safe_avg([agent_data.get(k) for k in keys])
 
 
 # ---------------------------------------------------------------------------
@@ -193,7 +203,10 @@ def build_per_agent_report(
     tool_opp = trace_metrics.get("tool_opportunity", {})
     tsr = trace_metrics.get("tool_success_rate", {})
     tsr_per_tool = tsr.get("per_tool", {})
-    fc_per_agent = format_compliance.get("per_agent", {})
+    fc_per_agent = format_compliance.get("per_agent_compliance", {})
+    # No constrained outputs in the trace → format compliance is N/A, not a
+    # failure. Penalising agents for a directive that does not exist is wrong.
+    fc_constrained = format_compliance.get("total_constrained_outputs", 0) or 0
 
     agents_out: dict[str, Any] = {}
     for agent_name, adata in per_agent.items():
@@ -224,22 +237,17 @@ def build_per_agent_report(
         agent_metrics["tool_opportunity"] = _entry("tool_opportunity", tool_opp.get("score"))
         agent_metrics["tool_success_rate"] = _entry("tool_success_rate", tsr.get("score"))
 
-        fc_agent = fc_per_agent.get(agent_name, {})
-        fc_score = fc_agent.get("compliance_rate") if fc_agent else (
-            format_compliance.get("overall_compliance_rate")
-        )
+        if fc_constrained <= 0:
+            fc_score = None  # nothing was constrained → N/A
+        elif agent_name in fc_per_agent:
+            fc_score = fc_per_agent[agent_name]
+        else:
+            fc_score = format_compliance.get("overall_compliance_rate")
         agent_metrics["format_compliance"] = _entry("format_compliance", fc_score)
 
-        # Composite headline
-        composite_input = {
-            "consistency": adata.get("consistency", 0.0),
-            "compliance": adata.get("compliance", 0.0),
-            "conclusion_groundedness": adata.get("conclusion_groundedness", 0.0),
-            "graph_coherence": adata.get("graph_coherence", 0.0),
-            "cognitive_depth": adata.get("cognitive_depth", 0.0),
-            "feasibility": adata.get("feasibility", 0.0),
-        }
-        headline = _agent_reasoning_score(composite_input, has_tools)
+        # Composite headline — mean of the agent's calibrated metrics
+        # (N/A components are dropped, not counted as 0).
+        headline = _agent_reasoning_score(adata, has_tools)
 
         agents_out[agent_name] = {
             "agent_reasoning_score": _entry("agent_reasoning_score", headline),
@@ -307,6 +315,7 @@ def build_mas_report(
     }
 
     # --- Cross-agent metrics ---
+    fc_constrained = format_compliance.get("total_constrained_outputs", 0) or 0
     metrics = {
         "inter_agent_coherence": _entry("inter_agent_coherence", inter_coherence),
         "global_reasoning": _entry("global_reasoning", global_reas),
@@ -314,19 +323,20 @@ def build_mas_report(
         "echo_chamber_score": _entry("echo_chamber_score", echo),
         "information_flow": _entry("information_flow", info_flow),
         "overall_compliance_rate": _entry(
-            "overall_compliance_rate", format_compliance.get("overall_compliance_rate"),
+            "overall_compliance_rate",
+            format_compliance.get("overall_compliance_rate") if fc_constrained > 0 else None,
         ),
     }
 
     # --- Aggregates (mean-of-per-agent) ---
-    all_consistency = [v.get("consistency", 0.0) for v in per_agent.values()]
-    all_compliance = [v.get("compliance", 0.0) for v in per_agent.values()]
-    all_conclusion = [v.get("conclusion_groundedness", 0.0) for v in per_agent.values()]
-    all_gc = [v.get("graph_coherence", 0.0) for v in per_agent.values()]
-    all_cd = [v.get("cognitive_depth", 0.0) for v in per_agent.values()]
+    all_consistency = [v.get("consistency") for v in per_agent.values()]
+    all_compliance = [v.get("compliance") for v in per_agent.values()]
+    all_conclusion = [v.get("conclusion_groundedness") for v in per_agent.values()]
+    all_gc = [v.get("graph_coherence") for v in per_agent.values()]
+    all_cd = [v.get("cognitive_depth") for v in per_agent.values()]
 
-    # Feasibility averaged over TOOL agents only (Plan §3.3)
-    tool_feasibility = [per_agent[a].get("feasibility", 0.0) for a in tool_agents if a in per_agent]
+    # Feasibility averaged over TOOL agents only (Plan §3.3); N/A if none.
+    tool_feasibility = [per_agent[a].get("feasibility") for a in tool_agents if a in per_agent]
 
     all_pvi = [cognitive_per_agent.get(a, {}).get("full_pvi", {}).get("pvi_mean", 0.0) for a in per_agent]
     all_ig = [cognitive_per_agent.get(a, {}).get("infogain", {}).get("infogain_mean", 0.0) for a in per_agent]
@@ -337,8 +347,8 @@ def build_mas_report(
     aggregates = {
         "consistency": _entry("consistency", _safe_avg(all_consistency)),
         "compliance": _entry("compliance", _safe_avg(all_compliance)),
-        "feasibility": _entry("feasibility", _safe_avg(tool_feasibility) if tool_feasibility else None),
-        "conclusion_groundedness": _entry("conclusion_groundedness", _safe_avg(all_conclusion)),
+        "feasibility": _entry("feasibility", _avg_or_none(tool_feasibility)),
+        "conclusion_groundedness": _entry("conclusion_groundedness", _avg_or_none(all_conclusion)),
         "graph_coherence": _entry("reasoning_graph", _safe_avg(all_gc)),
         "cognitive_depth": _entry("cognitive_depth", _safe_avg(all_cd)),
         "pvi_mean": _entry_pvi("pvi_mean", _safe_avg(all_pvi)),

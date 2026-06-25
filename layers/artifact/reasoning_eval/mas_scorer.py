@@ -524,16 +524,26 @@ def compute_mas_scores(
     global_reasoning_detail = reasoning_graph_score(all_agent_facts, scorer)
 
     # ── CONCLUSION GROUNDEDNESS (per agent) ─────────────────────────────
+    # Does the agent's final answer FOLLOW from its own prior reasoning?
+    # Reward the best-supporting premise (max entailment), then gate by overall
+    # non-contradiction (mean, robust). The previous version used
+    # max-contradiction over all premises, which forced every score to ~0: with
+    # many premises a single noisy NLI pair maxes out the contradiction.
     for chain in agent_chains:
         facts = chain.agent_facts
         if len(facts) < 2:
-            per_agent[chain.agent_name]["conclusion_groundedness"] = 0.0
+            # No prior reasoning to ground the conclusion against → N/A.
+            per_agent[chain.agent_name]["conclusion_groundedness"] = None
             continue
-        conclusion = [facts[-1]]
+        conclusion = facts[-1]
         premises = facts[:-1]
-        contra = _faiss_filtered_contradiction(scorer, premises, conclusion, tau=tau)
-        non_contra = 1.0 - float(np.mean(contra))
-        per_agent[chain.agent_name]["conclusion_groundedness"] = max(0.0, non_contra)
+        ent = scorer._bulk_entailment(premises, [conclusion] * len(premises))
+        contra = scorer._bulk_contradiction(premises, [conclusion] * len(premises))
+        support = float(np.max(ent)) if ent else 0.0
+        non_contra = 1.0 - float(np.mean(contra)) if contra else 1.0
+        per_agent[chain.agent_name]["conclusion_groundedness"] = round(
+            max(0.0, support * non_contra), 4
+        )
 
     # ── AGGREGATE SCORES ─────────────────────────────────────────────────
     all_weighted = [v["weighted_score"] for v in per_agent.values()]
