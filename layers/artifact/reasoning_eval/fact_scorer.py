@@ -1,0 +1,438 @@
+"""
+Fact Scorer
+==================
+The foundational implementation for reasoning evaluation.
+Focuses on Semantic Alignment and Logical Inference.
+"""
+
+import json
+import time
+import itertools
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import torch
+import torch.amp
+from tqdm import tqdm
+
+from layers.artifact.processing.models import ModelManager, DEFAULT_SENTENCE_MODEL, DEFAULT_NLI_MODEL, compute_safe_nli_batch, _force_free
+
+# ---------------------------------------------------------------------------
+#  Utility functions
+# ---------------------------------------------------------------------------
+
+def _cosine_similarity_scaled(vec1: np.ndarray, vec2: np.ndarray) -> float:
+    """Normalised cosine similarity ∈ [0, 1]."""
+    cos = np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2) + 1e-10)
+    return (1.0 + float(cos)) / 2.0
+
+
+def _embedding_alignment(ref_emb: np.ndarray, hypo_emb: np.ndarray) -> List[float]:
+    """For each hypo embedding, return max cosine-sim against all ref embeddings."""
+    if not isinstance(ref_emb, np.ndarray) or not isinstance(hypo_emb, np.ndarray):
+        return []
+    if ref_emb.ndim != 2 or hypo_emb.ndim != 2:
+        return []
+    if ref_emb.size == 0 or hypo_emb.size == 0:
+        return []
+    
+    # Normalise rows
+    ref_n = ref_emb / (np.linalg.norm(ref_emb, axis=1, keepdims=True) + 1e-10)
+    hypo_n = hypo_emb / (np.linalg.norm(hypo_emb, axis=1, keepdims=True) + 1e-10)
+    
+    # Cosine similarity matrix → shape (H, R), scaled to [0, 1]
+    sim = (1.0 + hypo_n @ ref_n.T) / 2.0
+    return sim.max(axis=1).tolist()
+
+
+def _al_mean(alignment_scores: List[float]) -> float:
+    return sum(alignment_scores) / len(alignment_scores) if alignment_scores else 0.0
+
+
+# ---------------------------------------------------------------------------
+#  Score names
+# ---------------------------------------------------------------------------
+FAITHFUL_SENT = "faithfulness"
+REPETITION_SENT = "repetition_step"
+INFORM_STEP = "informativeness_step"
+INFORM_CHAIN = "informativeness_chain"
+
+DISCOURSE_REPRESENTATION = "discourse_representation"
+COHERENCE_STEP_VS_STEP = "coherence_step_vs_step"
+
+SEMANTIC_SCORES = [FAITHFUL_SENT, REPETITION_SENT, INFORM_STEP, INFORM_CHAIN]
+INFERENCE_SCORES = [DISCOURSE_REPRESENTATION, COHERENCE_STEP_VS_STEP]
+
+# ---------------------------------------------------------------------------
+#  FactChain
+# ---------------------------------------------------------------------------
+
+class FactChain:
+    """A chain of fact-claim strings with cached embeddings."""
+    def __init__(self, claims: List[str]):
+        self.chain: List[str] = claims
+        self.sentence_embeddings: Optional[np.ndarray] = None
+        self.whole_chain_embedding: Optional[np.ndarray] = None
+
+
+# ---------------------------------------------------------------------------
+#  FactScorer
+# ---------------------------------------------------------------------------
+
+class FactScorer:
+    """
+    Computes reasoning metrics.
+    """
+
+    def __init__(
+        self,
+        score_groups: Optional[List[str]] = None,
+        sentence_model: str = DEFAULT_SENTENCE_MODEL,
+        nli_model: str = DEFAULT_NLI_MODEL,
+        device: Optional[str] = None,
+        nli_batch: int = 32,
+        models: Optional[ModelManager] = None,
+    ):
+        score_groups = score_groups or ["semantic"]
+        self.requested_scores: List[str] = []
+        for g in score_groups:
+            if g == "semantic":
+                self.requested_scores.extend(SEMANTIC_SCORES)
+            elif g == "inference":
+                self.requested_scores.extend(INFERENCE_SCORES)
+
+        # Reuse an injected ModelManager (shared across traces in batch mode) so
+        # the heavy embedding/NLI/cognitive models load only once. Falls back to a
+        # private manager for standalone single-trace runs.
+        self.models = models if models is not None else ModelManager(sentence_model, nli_model, device)
+        self._nli_batch_override = nli_batch
+        self._nli_batch_computed = False
+
+    @property
+    def nli_batch(self) -> int:
+        """Lazily compute a VRAM-safe NLI batch size on first access."""
+        if not self._nli_batch_computed:
+            self._nli_batch_computed = True
+            self._nli_batch_override = compute_safe_nli_batch(
+                self.models.device, default=self._nli_batch_override,
+            )
+        return self._nli_batch_override
+
+    def _embed_sentences(self, texts: List[str]) -> np.ndarray:
+        if not texts:
+            return np.array([[]])
+        model = self.models.get_sentence_model()
+        emb = model.encode(texts, convert_to_numpy=True, show_progress_bar=False)
+        norms = np.linalg.norm(emb, axis=1, keepdims=True) + 1e-10
+        return emb / norms
+
+    def _embed_chain_sentences(self, chain: FactChain):
+        chain.sentence_embeddings = self._embed_sentences(chain.chain)
+
+    def _embed_chain_whole(self, chain: FactChain):
+        chain.whole_chain_embedding = self._embed_sentences([". ".join(chain.chain)])[0]
+
+    def _bulk_contradiction(self, premises: List[str], hypotheses: List[str]) -> List[float]:
+        model, tokenizer = self.models.get_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        all_probs: List[float] = []
+        idx = self.models.contradiction_idx
+        use_amp = self.models.device.type == "cuda"
+        batch_sz = self.nli_batch
+
+        for start in tqdm(range(0, n, batch_sz), desc="    NLI", leave=False):
+            end = min(start + batch_sz, n)
+            batch_p = premises[start:end]
+            batch_h = hypotheses[start:end]
+
+            enc = tokenizer(
+                batch_p, batch_h,
+                truncation=True, max_length=256,
+                padding=True, return_tensors="pt",
+            ).to(self.models.device)
+            
+            with torch.no_grad():
+                if use_amp:
+                    with torch.amp.autocast("cuda"):
+                        logits = model(**enc).logits.float()
+                else:
+                    logits = model(**enc).logits
+            
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+            # Aggressively free batch tensors to prevent VRAM fragmentation
+            del enc, logits, probs
+            if use_amp:
+                torch.cuda.empty_cache()
+
+        return all_probs
+
+    def _bulk_entailment(self, premises: List[str], hypotheses: List[str]) -> List[float]:
+        model, tokenizer = self.models.get_nli_model()
+        n = len(premises)
+        if n == 0:
+            return []
+
+        all_probs: List[float] = []
+        idx = self.models.entailment_idx
+        use_amp = self.models.device.type == "cuda"
+        batch_sz = self.nli_batch
+
+        for start in tqdm(range(0, n, batch_sz), desc="    NLI (Entail)", leave=False):
+            end = min(start + batch_sz, n)
+            batch_p = premises[start:end]
+            batch_h = hypotheses[start:end]
+
+            enc = tokenizer(
+                batch_p, batch_h,
+                truncation=True, max_length=256,
+                padding=True, return_tensors="pt",
+            ).to(self.models.device)
+            
+            with torch.no_grad():
+                if use_amp:
+                    with torch.amp.autocast("cuda"):
+                        logits = model(**enc).logits.float()
+                else:
+                    logits = model(**enc).logits
+            
+            probs = torch.softmax(logits, -1)
+            all_probs.extend(probs[:, idx].tolist())
+
+            # Aggressively free batch tensors to prevent VRAM fragmentation
+            del enc, logits, probs
+            if use_amp:
+                torch.cuda.empty_cache()
+
+        return all_probs
+
+    def _max_contradiction(self, context_strs: List[str], hypo_strs: List[str]) -> np.ndarray:
+        n_ctx, n_hyp = len(context_strs), len(hypo_strs)
+        if n_ctx * n_hyp == 0:
+            return np.zeros(max(n_hyp, 1))
+
+        all_premises = [c for c, _ in itertools.product(context_strs, hypo_strs)]
+        all_hypotheses = [h for _, h in itertools.product(context_strs, hypo_strs)]
+        
+        flat_probs = self._bulk_contradiction(all_premises, all_hypotheses)
+        prob_matrix = np.array(flat_probs).reshape(n_ctx, n_hyp)
+        return prob_matrix.max(axis=0)
+
+    def _repetitions_mean(self, embeddings: np.ndarray) -> float:
+        if len(embeddings) < 2:
+            return 0.0
+        n = len(embeddings)
+        sim = (1.0 + embeddings @ embeddings.T) / 2.0
+        per_step_max = [float(sim[i, :i].max()) for i in range(1, n)]
+        return sum(per_step_max) / len(per_step_max)
+
+    def _compute_semantic(self, hypo: FactChain, context: FactChain) -> Dict[str, float]:
+        scores = {}
+        if hypo.sentence_embeddings is None: self._embed_chain_sentences(hypo)
+        if context.sentence_embeddings is None: self._embed_chain_sentences(context)
+        if hypo.whole_chain_embedding is None: self._embed_chain_whole(hypo)
+        if context.whole_chain_embedding is None: self._embed_chain_whole(context)
+
+        y_x = _embedding_alignment(context.sentence_embeddings, hypo.sentence_embeddings)
+        x_y = _embedding_alignment(hypo.sentence_embeddings, context.sentence_embeddings)
+
+        if FAITHFUL_SENT in self.requested_scores:
+            scores[FAITHFUL_SENT] = _al_mean(y_x)
+        if INFORM_STEP in self.requested_scores:
+            scores[INFORM_STEP] = (_al_mean(y_x) + _al_mean(x_y)) / 2.0
+        if INFORM_CHAIN in self.requested_scores:
+            scores[INFORM_CHAIN] = _cosine_similarity_scaled(hypo.whole_chain_embedding, context.whole_chain_embedding)
+        if REPETITION_SENT in self.requested_scores:
+            scores[REPETITION_SENT] = 1.0 - self._repetitions_mean(hypo.sentence_embeddings) if len(hypo.chain) > 1 else 1.0
+        
+        return scores
+
+    def _compute_inference(self, hypo: FactChain, context: FactChain) -> Dict[str, float]:
+        scores = {}
+        if DISCOURSE_REPRESENTATION in self.requested_scores:
+            per_hypo = self._max_contradiction(context.chain, hypo.chain)
+            scores[DISCOURSE_REPRESENTATION] = float(np.mean(1.0 - per_hypo))
+        if COHERENCE_STEP_VS_STEP in self.requested_scores:
+            if len(hypo.chain) > 1:
+                prob_matrix = np.array(self._bulk_contradiction(
+                    [c for c, h in itertools.product(hypo.chain, hypo.chain)],
+                    [h for c, h in itertools.product(hypo.chain, hypo.chain)]
+                )).reshape(len(hypo.chain), len(hypo.chain))
+                np.fill_diagonal(prob_matrix, -1.0)
+                per_hypo = prob_matrix.max(axis=0)
+                scores[COHERENCE_STEP_VS_STEP] = float(np.mean(1.0 - per_hypo))
+            else:
+                scores[COHERENCE_STEP_VS_STEP] = 1.0
+        return scores
+
+    def _compute_semantic_progressive(
+        self, hypo: FactChain, context: FactChain
+    ) -> Dict[str, List[float]]:
+        """Compute semantic scores cumulatively — after fact 1, facts 1-2, ..., facts 1-N."""
+        if hypo.sentence_embeddings is None:
+            self._embed_chain_sentences(hypo)
+        if context.sentence_embeddings is None:
+            self._embed_chain_sentences(context)
+        if context.whole_chain_embedding is None:
+            self._embed_chain_whole(context)
+
+        n_hypo = len(hypo.chain)
+        progressive: Dict[str, List[float]] = {s: [] for s in self.requested_scores if s in SEMANTIC_SCORES}
+        if not progressive:
+            return progressive
+
+        # Pre-compute all prefix-whole embeddings in one batch for INFORM_CHAIN
+        prefix_whole_embs = None
+        if INFORM_CHAIN in progressive:
+            prefix_texts = [". ".join(hypo.chain[:i]) for i in range(1, n_hypo + 1)]
+            prefix_whole_embs = self._embed_sentences(prefix_texts)  # single batch call
+
+        for i in range(1, n_hypo + 1):
+            prefix_emb = hypo.sentence_embeddings[:i]
+
+            # Embedding alignment for prefix
+            y_x = _embedding_alignment(context.sentence_embeddings, prefix_emb)
+            x_y = _embedding_alignment(prefix_emb, context.sentence_embeddings)
+
+            if FAITHFUL_SENT in progressive:
+                progressive[FAITHFUL_SENT].append(_al_mean(y_x))
+            if INFORM_STEP in progressive:
+                progressive[INFORM_STEP].append((_al_mean(y_x) + _al_mean(x_y)) / 2.0)
+            if INFORM_CHAIN in progressive:
+                progressive[INFORM_CHAIN].append(
+                    _cosine_similarity_scaled(prefix_whole_embs[i - 1], context.whole_chain_embedding)
+                )
+            if REPETITION_SENT in progressive:
+                if i > 1:
+                    progressive[REPETITION_SENT].append(
+                        1.0 - self._repetitions_mean(prefix_emb)
+                    )
+                else:
+                    progressive[REPETITION_SENT].append(1.0)
+
+        return progressive
+
+    def _compute_inference_progressive(
+        self, hypo: FactChain, context: FactChain
+    ) -> Dict[str, List[float]]:
+        """Compute inference scores cumulatively — optimised.
+
+        Pre-computes full NLI matrices once (n² pairs) instead of
+        re-running NLI for every prefix (which was O(n³)).
+        """
+        n_hypo = len(hypo.chain)
+        progressive: Dict[str, List[float]] = {s: [] for s in self.requested_scores if s in INFERENCE_SCORES}
+        if not progressive:
+            return progressive
+
+        # ── Pre-compute full discourse matrix: context × hypo  (once) ──
+        disc_matrix = None
+        if DISCOURSE_REPRESENTATION in progressive and context.chain and hypo.chain:
+            n_ctx = len(context.chain)
+            all_p = [c for c, _ in itertools.product(context.chain, hypo.chain)]
+            all_h = [h for _, h in itertools.product(context.chain, hypo.chain)]
+            flat = self._bulk_contradiction(all_p, all_h)
+            disc_matrix = np.array(flat).reshape(n_ctx, n_hypo)  # (ctx, hypo)
+
+        # ── Pre-compute full coherence matrix: hypo × hypo  (once) ──
+        coh_matrix = None
+        if COHERENCE_STEP_VS_STEP in progressive and n_hypo > 1:
+            all_p = [c for c, _ in itertools.product(hypo.chain, hypo.chain)]
+            all_h = [h for _, h in itertools.product(hypo.chain, hypo.chain)]
+            flat = self._bulk_contradiction(all_p, all_h)
+            coh_matrix = np.array(flat).reshape(n_hypo, n_hypo)
+
+        # ── Derive progressive scores by slicing ──
+        for i in range(1, n_hypo + 1):
+            if DISCOURSE_REPRESENTATION in progressive:
+                if disc_matrix is not None:
+                    sub = disc_matrix[:, :i]          # context × prefix
+                    per_hypo = sub.max(axis=0)
+                    progressive[DISCOURSE_REPRESENTATION].append(float(np.mean(1.0 - per_hypo)))
+                else:
+                    progressive[DISCOURSE_REPRESENTATION].append(1.0)
+
+            if COHERENCE_STEP_VS_STEP in progressive:
+                if i > 1 and coh_matrix is not None:
+                    sub = coh_matrix[:i, :i].copy()   # prefix × prefix
+                    np.fill_diagonal(sub, -1.0)
+                    per_hypo = sub.max(axis=0)
+                    progressive[COHERENCE_STEP_VS_STEP].append(float(np.mean(1.0 - per_hypo)))
+                else:
+                    progressive[COHERENCE_STEP_VS_STEP].append(1.0)
+
+        return progressive
+
+    def score_fact_table(self, fact_table_path: str, output_path: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        with open(fact_table_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return self.score_fact_table_data(data, output_path=output_path, **kwargs)
+
+    def score_fact_table_data(self, data: Dict[str, Any], output_path: Optional[str] = None, **kwargs) -> Dict[str, Any]:
+        tool_facts = data.get("tool_facts", [])
+        agent_facts = data.get("agent_facts", [])
+        if not agent_facts: return {"scores": {}, "detail": "No agent facts"}
+
+        # If MAS is enabled, drop the flawed legacy base metrics to save massive compute,
+        # but keep 'repetition_step' which is valuable for detecting MAS echo chambers.
+        if kwargs.get("mas_score_groups"):
+            self.requested_scores = [s for s in self.requested_scores if s == REPETITION_SENT]
+
+        context_chain = FactChain([f["claim"] for f in tool_facts]) if tool_facts else FactChain([""])
+        hypo_chain = FactChain([f["claim"] for f in agent_facts])
+
+        all_scores = {}
+        progressive_scores = {}
+        if any(s in SEMANTIC_SCORES for s in self.requested_scores):
+            all_scores.update(self._compute_semantic(hypo_chain, context_chain))
+            progressive_scores.update(self._compute_semantic_progressive(hypo_chain, context_chain))
+        if any(s in INFERENCE_SCORES for s in self.requested_scores):
+            # Free sentence model VRAM before NLI-heavy inference phase
+            self.models.unload_sentence_model()
+            all_scores.update(self._compute_inference(hypo_chain, context_chain))
+            progressive_scores.update(self._compute_inference_progressive(hypo_chain, context_chain))
+
+        # Free NLI VRAM before MAS scoring (MAS will reload models as needed)
+        if kwargs.get("mas_score_groups"):
+            _force_free()
+
+        result = {
+            "run_id": data.get("run_id", ""),
+            "scored_at": datetime.now().isoformat(),
+            "scores": all_scores,
+            "scores_progressive": progressive_scores,
+        }
+
+        # MAS Integration
+        if kwargs.get("mas_score_groups"):
+            from layers.artifact.reasoning_eval.mas_scorer import compute_mas_scores, print_mas_scores
+            mas_result = compute_mas_scores(data, self, **kwargs)
+            if mas_result.get("status") == "scored":
+                mas_scores = mas_result.get("scores", {})
+                # Flatten numeric scores into top-level
+                for k, v in mas_scores.items():
+                    if isinstance(v, (int, float)):
+                        all_scores[k] = v
+                
+                # Rename the only remaining base metric to signify its MAS purpose
+                if "repetition_step" in all_scores:
+                    all_scores["mas_loop_detection"] = all_scores.pop("repetition_step")
+                if "repetition_step" in progressive_scores:
+                    progressive_scores["mas_loop_detection"] = progressive_scores.pop("repetition_step")
+                    
+                result["mas_detail"] = mas_result.get("detail", {})
+                result["mas_scores_flags"] = mas_scores.get("flags", {})
+                if "mas_progressive" in mas_result:
+                    result["mas_progressive"] = mas_result["mas_progressive"]
+                # Pretty-print two-level results
+                print_mas_scores(mas_result)
+
+        if output_path:
+            with open(output_path, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=2, ensure_ascii=False)
+        return result
