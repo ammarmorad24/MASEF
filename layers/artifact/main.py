@@ -14,15 +14,16 @@ if __package__ in (None, ""):
 
 from layers import config
 from layers.artifact.processing import ArtifactLayerParser, print_summary
-from layers.artifact.roscoe.trace_claims import extract_claims_from_traces
-from layers.artifact.code_extraction import CodeBlock, extract_code_blocks, write_code_blocks_json
+from layers.artifact.processing.trace_claims import extract_claims_from_traces
+from layers.artifact.processing.extractor import CodeBlock, extract_code_blocks, write_code_blocks_json
 from layers.artifact.code_eval import CodeEvaluator
-from layers.artifact.roscoe import RoscoeFactScorer
-from layers.artifact.metrics.format_compliance import FormatComplianceMetric
+from layers.artifact.reasoning_eval import FactScorer
+from layers.artifact.reasoning_eval.format_compliance import FormatComplianceMetric
+from layers.artifact.reasoning_eval.scoring_report import build_per_agent_report, build_mas_report
 from layers.common import ensure_run_layout, infer_run_layout, update_run_manifest, write_json
 
 
-ARTIFACT_STEPS = ("parse", "facts", "polish", "tool_opp", "format_compliance", "roscoe", "code_eval", "all")
+ARTIFACT_STEPS = ("parse", "facts", "polish", "tool_opp", "format_compliance", "scores", "code_eval", "reasoning", "all")
 CODE_EVAL_MODES = ("judge", "tests", "full")
 
 
@@ -124,6 +125,7 @@ def generate_fact_table(
     run_id: str | None = None,
     model: str | None = None,
     no_llm_polish: bool = False,
+    scorer=None,
 ) -> dict:
     """Extract facts from artifact_layer_traces.json using trace-direct extraction.
 
@@ -161,17 +163,17 @@ def generate_fact_table(
     llm = None
     if not no_llm_polish:
         try:
-            from core.llm import get_llm, LLMConfig
+            from core.llm import get_llm, LLMConfig, DEFAULT_MODEL
             kwargs = {"model": model} if model else {}
             llm = get_llm(LLMConfig.artifact(**kwargs))
-            print(f"  LLM polish : enabled (artifact LLM — {model or 'z-ai/glm4.7'})")
+            print(f"  LLM polish : enabled (artifact LLM — {model or DEFAULT_MODEL})")
         except Exception as e:
             print(f"  LLM polish : disabled ({e})")
     else:
         print("  LLM polish : disabled (--no-llm-polish)")
 
     fact_table = extract_claims_from_traces(
-        traces_data, scorer=None, llm=llm,
+        traces_data, scorer=scorer, llm=llm,
     )
 
     write_json(layout.fact_table_path, fact_table)
@@ -227,12 +229,12 @@ def run_polish_step(
     print(f"  Agents : {len(agent_claims)}")
     print(f"  Claims : {total_before}")
 
-    from core.llm import get_llm, LLMConfig
+    from core.llm import get_llm, LLMConfig, DEFAULT_MODEL
     kwargs = {"model": model} if model else {}
     llm = get_llm(LLMConfig.artifact(**kwargs))
-    print(f"  LLM    : artifact LLM ({model or 'z-ai/glm4.7'})")
+    print(f"  LLM    : artifact LLM ({model or DEFAULT_MODEL})")
 
-    from layers.artifact.roscoe.trace_claims import _polish_claims_with_llm
+    from layers.artifact.processing.trace_claims import _polish_claims_with_llm
     polished = _polish_claims_with_llm(agent_claims, llm)
 
     total_after = sum(len(c) for c in polished.values())
@@ -310,30 +312,31 @@ def run_artifact_metrics(
     *,
     output_dir: str | Path | None = None,
     run_id: str | None = None,
-    roscoe_groups: list[str] | None = None,
-    mas_roscoe_groups: list[str] | None = None,
-    receval_enabled: bool = False,
-    receval_no_infogain: bool = False,
+    score_groups: list[str] | None = None,
+    mas_groups: list[str] | None = None,
+    cognitive_enabled: bool = True,
+    cognitive_no_infogain: bool = False,
+    scorer=None,
 ) -> dict:
     layout = infer_run_layout(fact_table_path, output_root=output_dir, run_id=run_id)
-    roscoe_groups = roscoe_groups or ["semantic", "inference"]
+    score_groups = score_groups or ["semantic", "inference"]
 
     print("=" * 60)
-    print("  ARTIFACT-LAYER EVALUATION — ROSCOE")
+    print("  ARTIFACT-LAYER EVALUATION")
     print("=" * 60)
     print(f"  Fact table : {fact_table_path}")
     print(f"  Output     : {layout.example_dir}")
-    print(f"  ROSCOE     : {', '.join(roscoe_groups)}")
-    if mas_roscoe_groups:
-        print(f"  MAS ROSCOE : {', '.join(mas_roscoe_groups)}")
-    if receval_enabled:
-        print(f"  ReCEval    : Enabled (InfoGain={not receval_no_infogain})")
+    print(f"  SCORES     : {', '.join(score_groups)}")
+    if mas_groups:
+        print(f"  MAS        : {', '.join(mas_groups)}")
+    if cognitive_enabled:
+        print(f"  Cognitive  : Enabled (InfoGain={not cognitive_no_infogain})")
 
     results = {
         "run_id": layout.example_name,
         "fact_table_path": str(fact_table_path),
-        "roscoe_scores": None,
-        "roscoe_path": str(layout.roscoe_path),
+        "artifact_scores": None,
+        "artifact_scores_path": str(layout.artifact_scores_path),
     }
 
     # Locate agent/tool layer results from the run directory
@@ -350,16 +353,16 @@ def run_artifact_metrics(
             print(f"  Tool layer : {tool_layer_path}")
 
     print("\n" + "-" * 50)
-    print("  ROSCOE Reasoning Scores")
+    print("  Reasoning Scores")
     print("-" * 50)
     try:
-        scorer = RoscoeFactScorer(score_groups=roscoe_groups)
+        scorer = scorer or FactScorer(score_groups=score_groups)
 
         # Auto-discover artifact_layer_traces.json for Tier 1 metrics
         trace_metrics = None
         if layout.artifact_layer_traces_path.exists():
             try:
-                from layers.artifact.roscoe.trace_metrics import compute_trace_metrics
+                from layers.artifact.reasoning_eval.trace_metrics import compute_trace_metrics
 
                 with open(layout.artifact_layer_traces_path, 'r', encoding='utf-8') as f:
                     traces_data = json.load(f)
@@ -380,47 +383,68 @@ def run_artifact_metrics(
             except Exception as e:
                 print(f"  [WARN] Tier 1 trace metrics failed: {e}")
 
-        roscoe_result = scorer.score_fact_table(
+        scores_result = scorer.score_fact_table(
             str(fact_table_path),
-            str(layout.roscoe_path),
+            str(layout.artifact_scores_path),
             agent_layer_path=agent_layer_path,
             tool_layer_path=tool_layer_path,
-            mas_score_groups=mas_roscoe_groups,
+            mas_score_groups=mas_groups,
             trace_metrics=trace_metrics,
-            receval_enabled=receval_enabled,
-            receval_infogain=not receval_no_infogain,
+            cognitive_enabled=cognitive_enabled,
+            cognitive_infogain=not cognitive_no_infogain,
         )
 
         if trace_metrics:
-            roscoe_result["trace_metrics"] = trace_metrics
+            scores_result["trace_metrics"] = trace_metrics
 
-        results["roscoe_scores"] = roscoe_result
+        results["artifact_scores"] = scores_result
 
         # ── Log scores as arrays ──
-        prog = roscoe_result.get("scores_progressive", {})
+        prog = scores_result.get("scores_progressive", {})
         if prog:
-            print("\n  ── ROSCOE Progressive Scores ──")
+            print("\n  ── Progressive Scores ──")
             for name, vals in prog.items():
                 print(f"  {name} {[round(v, 4) for v in vals]}")
 
-        scores = roscoe_result.get("scores", {})
+        scores = scores_result.get("scores", {})
         if scores:
-            print("\n  ── ROSCOE Final Scores ──")
+            print("\n  ── Final Scores ──")
             for k, v in scores.items():
                 print(f"  {k} {round(v, 4)}")
 
-        mas_prog = roscoe_result.get("mas_progressive", {})
+        mas_prog = scores_result.get("mas_progressive", {})
         if mas_prog:
-            print("\n  ── MAS ROSCOE Progressive ──")
+            print("\n  ── MAS Progressive ──")
             for agent, data in mas_prog.items():
                 print(f"  Agent: {agent}")
                 for name, vals in data.items():
                     print(f"    {name} {[round(v, 4) for v in vals]}")
+
+        # ── Build and write the two scoring reports ──
+        fc_data = {}
+        fc_path = layout.example_dir / "format_compliance.json"
+        if fc_path.exists():
+            with open(fc_path, "r", encoding="utf-8") as f:
+                fc_data = json.load(f)
+
+        per_agent_report = build_per_agent_report(
+            layout.example_name, scores_result,
+            trace_metrics=trace_metrics, format_compliance=fc_data,
+        )
+        mas_report = build_mas_report(
+            layout.example_name, scores_result,
+            trace_metrics=trace_metrics, format_compliance=fc_data,
+        )
+        write_json(layout.artifact_per_agent_path, per_agent_report)
+        write_json(layout.artifact_mas_path, mas_report)
+        print(f"\n  [OK] Per-agent scoring -> {layout.artifact_per_agent_path}")
+        print(f"  [OK] MAS scoring       -> {layout.artifact_mas_path}")
+
     except ImportError as error:
         print("\n[WARN] Missing dependency: pip install sentence-transformers transformers torch")
         print(f"  ({error})")
     except Exception as error:
-        print(f"\n[ERROR] ROSCOE scoring failed: {error}")
+        print(f"\n[ERROR] Scoring failed: {error}")
 
     update_run_manifest(layout, selected_layers=["artifact"])
     return results
@@ -491,7 +515,7 @@ def run_code_eval(
 
     # Load or extract code blocks
     if code_blocks_file:
-        from layers.artifact.code_extraction import load_code_blocks_json
+        from layers.artifact.processing.extractor import load_code_blocks_json
         code_blocks = load_code_blocks_json(code_blocks_file)
         print(f"  Loaded {len(code_blocks)} code blocks from {code_blocks_file}")
     else:
@@ -577,7 +601,7 @@ def run_tool_opp_step(
     run_id: str | None = None,
     model: str | None = None,
 ) -> dict:
-    """Run LLM-based tool opportunity analysis on an existing fact_table / roscoe output."""
+    """Run LLM-based tool opportunity analysis on an existing fact_table / scores output."""
     ft_path = Path(fact_table_path)
     layout = infer_run_layout(ft_path, output_root=output_dir, run_id=run_id)
 
@@ -594,12 +618,12 @@ def run_tool_opp_step(
     with open(layout.artifact_layer_traces_path, "r", encoding="utf-8") as f:
         traces_data = json.load(f)
 
-    from core.llm import get_llm, LLMConfig
+    from core.llm import get_llm, LLMConfig, DEFAULT_MODEL
     kwargs = {"model": model} if model else {}
     llm = get_llm(LLMConfig.artifact_tool_opp(**kwargs))
-    print(f"  LLM : artifact_tool_opp ({model or 'z-ai/glm4.7'})")
+    print(f"  LLM : artifact_tool_opp ({model or DEFAULT_MODEL})")
 
-    from layers.artifact.roscoe.trace_metrics import (
+    from layers.artifact.reasoning_eval.trace_metrics import (
         compute_trace_metrics, tool_opportunity_llm_analysis,
     )
 
@@ -607,13 +631,13 @@ def run_tool_opp_step(
     sessions = traces_data.get("sessions", [])
     all_interactions = [ix for s in sessions for ix in s.get("interactions", [])]
 
-    from layers.artifact.roscoe.trace_metrics import tool_opportunity_score
+    from layers.artifact.reasoning_eval.trace_metrics import tool_opportunity_score
     _cached_mm = None
 
     def embed_fn(texts):
         nonlocal _cached_mm
         if _cached_mm is None:
-            from layers.artifact.roscoe.models import ModelManager
+            from layers.artifact.processing.models import ModelManager
             _cached_mm = ModelManager()
         return _cached_mm.get_sentence_model().encode(texts, convert_to_numpy=True, show_progress_bar=False)
 
@@ -625,18 +649,28 @@ def run_tool_opp_step(
     print(f"  LLM confirmed missed : {len(confirmed)}")
     print(f"  Score                : {llm_result['score']}")
 
-    # Merge into roscoe.json if it exists, otherwise write standalone
-    if layout.roscoe_path.exists():
-        with open(layout.roscoe_path, 'r', encoding='utf-8') as f:
-            roscoe_data = json.load(f)
-        if "trace_metrics" not in roscoe_data:
-            roscoe_data["trace_metrics"] = {}
-        roscoe_data["trace_metrics"]["tool_opportunity"] = llm_result
-        # Update top-level mas_tool_opportunity score if it exists
-        if "scores" in roscoe_data:
-            roscoe_data["scores"]["mas_tool_opportunity"] = llm_result["score"]
-        write_json(layout.roscoe_path, roscoe_data)
-        print(f"  Merged results into {layout.roscoe_path}")
+    # Merge into per-agent scoring report if it exists, otherwise into legacy artifact_scores.json
+    if layout.artifact_per_agent_path.exists():
+        with open(layout.artifact_per_agent_path, 'r', encoding='utf-8') as f:
+            pa_data = json.load(f)
+        for agent_data in pa_data.get("agents", {}).values():
+            if "metrics" in agent_data:
+                from layers.artifact.reasoning_eval.scoring_report import _entry
+                agent_data["metrics"]["tool_opportunity"] = _entry(
+                    "tool_opportunity", llm_result["score"],
+                )
+        write_json(layout.artifact_per_agent_path, pa_data)
+        print(f"  Merged results into {layout.artifact_per_agent_path}")
+    elif layout.artifact_scores_path.exists():
+        with open(layout.artifact_scores_path, 'r', encoding='utf-8') as f:
+            scores_data = json.load(f)
+        if "trace_metrics" not in scores_data:
+            scores_data["trace_metrics"] = {}
+        scores_data["trace_metrics"]["tool_opportunity"] = llm_result
+        if "scores" in scores_data:
+            scores_data["scores"]["mas_tool_opportunity"] = llm_result["score"]
+        write_json(layout.artifact_scores_path, scores_data)
+        print(f"  Merged results into {layout.artifact_scores_path}")
 
     output_path = layout.example_dir / "tool_opportunity.json"
     write_json(output_path, llm_result)
@@ -693,18 +727,24 @@ def run_artifact_layer(
     run_id: str | None = None,
     model: str | None = None,
     tool_opp_model: str | None = None,
-    roscoe_groups: list[str] | None = None,
-    mas_roscoe_groups: list[str] | None = None,
-    receval_enabled: bool = False,
-    receval_no_infogain: bool = False,
+    score_groups: list[str] | None = None,
+    mas_groups: list[str] | None = None,
+    cognitive_enabled: bool = True,
+    cognitive_no_infogain: bool = False,
     code_eval_mode: str = "judge",
+    code_eval_enabled: bool = False,
     code_blocks_file: str | Path | None = None,
     code_eval_benchmarks: bool = False,
     no_llm_polish: bool = False,
     print_json: bool = False,
+    scorer=None,
 ) -> dict:
     if step not in ARTIFACT_STEPS:
         raise ValueError(f"Unsupported artifact step: {step}")
+
+    # MAS always on by default
+    if mas_groups is None:
+        mas_groups = ["mas_weighted"]
 
     if step == "parse":
         if not trace_file:
@@ -739,12 +779,12 @@ def run_artifact_layer(
             raise ValueError("Artifact tool_opp requires --fact-table.")
         return run_tool_opp_step(fact_table_path, output_dir=output_dir, run_id=run_id, model=tool_opp_model)
 
-    if step in {"facts", "all"}:
+    if step in {"facts", "all", "reasoning"}:
         if not trace_file:
-            raise ValueError("Artifact facts/all requires a trace file.")
+            raise ValueError("Artifact facts/all/reasoning requires a trace file.")
         fact_result = generate_fact_table(
             trace_file, output_dir=output_dir, run_id=run_id,
-            model=model, no_llm_polish=no_llm_polish,
+            model=model, no_llm_polish=no_llm_polish, scorer=scorer,
         )
         if step == "facts":
             return fact_result
@@ -752,18 +792,19 @@ def run_artifact_layer(
         run_id = fact_result["run_id"]
 
     if step == "all":
-        # Run code evaluation as part of 'all'
-        print("\n" + "=" * 60)
-        print("  ARTIFACT STEP : Code Evaluation")
-        print("=" * 60)
-        run_code_eval(
-            trace_file=trace_file,
-            output_dir=output_dir,
-            run_id=run_id,
-            mode=code_eval_mode,
-            model=model,
-            include_benchmarks=code_eval_benchmarks,
-        )
+        # Run code evaluation only when enabled
+        if code_eval_enabled:
+            print("\n" + "=" * 60)
+            print("  ARTIFACT STEP : Code Evaluation")
+            print("=" * 60)
+            run_code_eval(
+                trace_file=trace_file,
+                output_dir=output_dir,
+                run_id=run_id,
+                mode=code_eval_mode,
+                model=model,
+                include_benchmarks=code_eval_benchmarks,
+            )
 
         # Run format compliance as part of 'all'
         print("\n" + "=" * 60)
@@ -788,31 +829,32 @@ def run_artifact_layer(
             )
 
     if not fact_table_path:
-        raise ValueError("Artifact roscoe requires --fact-table (run --artifact-step facts first).")
+        raise ValueError("Artifact scores requires --fact-table (run --artifact-step facts first).")
 
-    if step == "roscoe":
+    if step == "scores":
         return run_artifact_metrics(
             fact_table_path,
             output_dir=output_dir,
             run_id=run_id,
-            roscoe_groups=roscoe_groups,
-            mas_roscoe_groups=mas_roscoe_groups,
-            receval_enabled=receval_enabled,
-            receval_no_infogain=receval_no_infogain,
+            score_groups=score_groups,
+            mas_groups=mas_groups,
+            cognitive_enabled=cognitive_enabled,
+            cognitive_no_infogain=cognitive_no_infogain,
+            scorer=scorer,
         )
 
-    # "all" step continues to metrics
+    # "all" / "reasoning" steps continue to reasoning metrics
     print("\n" + "=" * 60)
-    print("  ARTIFACT STEP : ROSCOE Metrics")
+    print("  ARTIFACT STEP : Reasoning Metrics")
     print("=" * 60)
     return run_artifact_metrics(
         fact_table_path,
         output_dir=output_dir,
         run_id=run_id,
-        roscoe_groups=roscoe_groups,
-        mas_roscoe_groups=mas_roscoe_groups,
-        receval_enabled=receval_enabled,
-        receval_no_infogain=receval_no_infogain,
+        score_groups=score_groups,
+        mas_groups=mas_groups,
+        cognitive_enabled=cognitive_enabled,
+        cognitive_no_infogain=cognitive_no_infogain,
     )
 
 
@@ -823,31 +865,6 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("-f", "--fact-table", help="Existing fact table JSON path.")
     parser.add_argument("-o", "--output-dir", default=config.DEFAULT_OUTPUT_DIR, help="Output root directory.")
     parser.add_argument("--run-id", default=None, help="Reuse or force a specific run directory name.")
-    parser.add_argument(
-        "--roscoe-groups",
-        nargs="+",
-        default=["semantic", "inference"],
-        choices=["semantic", "inference"],
-        help="ROSCOE score groups.",
-    )
-    parser.add_argument(
-        "--mas-roscoe",
-        action="store_true",
-        default=False,
-        help="Enable MAS ROSCOE multi-agent collective thought scoring.",
-    )
-    parser.add_argument(
-        "--receval",
-        action="store_true",
-        default=False,
-        help="Enable ReCEval cognitive reasoning metrics (PVI & InfoGain). Warning: Requires heavy GPU VRAM.",
-    )
-    parser.add_argument(
-        "--receval-no-infogain",
-        action="store_true",
-        default=False,
-        help="Disable the GPT-2-XL InfoGain calculation to save VRAM when running ReCEval.",
-    )
     parser.add_argument("-m", "--model", default=None, help="LLM model for fact extraction.")
     parser.add_argument(
         "--tool-opp-model",
@@ -855,6 +872,12 @@ def main(argv: list[str] | None = None) -> None:
         help="LLM model for tool opportunity analysis.",
     )
     parser.add_argument("--json", action="store_true", help="Also print the JSON to stdout.")
+    parser.add_argument(
+        "--code-eval",
+        action="store_true",
+        default=False,
+        help="Enable code evaluation (writes artifact_code_eval.json).",
+    )
     parser.add_argument(
         "--code-eval-mode",
         choices=CODE_EVAL_MODES,
@@ -881,10 +904,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    if args.step in {"parse", "facts", "all"} and not args.trace_file:
-        parser.error("parse/facts/all requires --trace")
-    if args.step in {"roscoe"} and not args.fact_table:
-        parser.error("roscoe requires --fact-table (run --artifact-step facts first)")
+    if args.step in {"parse", "facts", "all", "reasoning"} and not args.trace_file:
+        parser.error("parse/facts/all/reasoning requires --trace")
+    if args.step in {"scores"} and not args.fact_table:
+        parser.error("scores requires --fact-table (run --artifact-step facts first)")
     if args.step == "polish" and not args.fact_table:
         parser.error("polish requires --fact-table")
     if args.step == "code_eval" and not args.trace_file and not args.code_blocks_file:
@@ -896,9 +919,6 @@ def main(argv: list[str] | None = None) -> None:
     if args.code_blocks_file and not os.path.exists(args.code_blocks_file):
         parser.error(f"Code blocks file not found: {args.code_blocks_file}")
 
-    # MAS ROSCOE groups (all groups when flag is enabled)
-    mas_groups = ["mas_paf", "mas_cac"] if args.mas_roscoe else None
-
     run_artifact_layer(
         step=args.step,
         trace_file=args.trace_file,
@@ -907,10 +927,7 @@ def main(argv: list[str] | None = None) -> None:
         run_id=args.run_id,
         model=args.model,
         tool_opp_model=args.tool_opp_model,
-        roscoe_groups=args.roscoe_groups,
-        mas_roscoe_groups=mas_groups,
-        receval_enabled=args.receval,
-        receval_no_infogain=args.receval_no_infogain,
+        code_eval_enabled=args.code_eval,
         code_eval_mode=args.code_eval_mode,
         code_blocks_file=args.code_blocks_file,
         code_eval_benchmarks=args.code_eval_benchmarks,
