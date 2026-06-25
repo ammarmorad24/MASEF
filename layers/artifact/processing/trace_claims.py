@@ -541,7 +541,10 @@ def extract_claims_from_traces(
         _parse_interactions(traces_data)
     )
 
+    _cached_mm = None
+
     def embed_fn(texts):
+        nonlocal _cached_mm
         if scorer is not None:
             return scorer._embed_sentences(texts)
         if _cached_mm is None:

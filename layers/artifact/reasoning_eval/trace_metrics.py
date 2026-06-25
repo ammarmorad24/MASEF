@@ -499,7 +499,10 @@ def compute_trace_metrics(
     # Build embed function for embedding-based metrics.
     # Routes through the shared MASEFRegistry so we reuse a single embedder
     # instance across the whole pipeline.
+    _cached_mm = None
+
     def embed_fn(texts):
+        nonlocal _cached_mm
         if scorer is not None:
             return scorer._embed_sentences(texts)
         if _cached_mm is None:
