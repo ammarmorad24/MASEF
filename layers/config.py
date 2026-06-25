@@ -19,14 +19,12 @@ from __future__ import annotations
 
 import os
 
-from core.llm import DEFAULT_MODEL
+from core.config import load_config
 
-# Fact Extraction Mode: 'llm' (uses Nemotron via OpenRouter)
-EXTRACTION_MODE = "llm"
-
-# LLM model for fact extraction. Defaults to the project-wide DEFAULT_MODEL.
-# Override via environment variable FACT_LLM_MODEL if needed.
-FACT_LLM_MODEL = os.environ.get("FACT_LLM_MODEL", DEFAULT_MODEL)
+# Load once. CLI overrides are applied later by ``config_from_args`` on the
+# registry, but the module-level constants below are only used as default
+# values, so a single eager load is fine.
+_cfg = load_config()
 
 
 # ── Fact Extraction ───────────────────────────────────────────────────────
@@ -39,13 +37,6 @@ FACT_LLM_MODEL = os.environ.get(
     _cfg.resolved_judge("fact_polish").model,
 )
 
-# Code Evaluation Settings
-CODE_EVAL_MODEL = os.environ.get("CODE_EVAL_MODEL", DEFAULT_MODEL)
-CODE_EVAL_JUDGE_TEMPERATURE = 0.0
-CODE_EVAL_TEST_TEMPERATURE = 0.2
-CODE_EVAL_MAX_CODE_LENGTH = 5000
-CODE_EVAL_TEST_TIMEOUT = 30  # seconds
-CODE_EVAL_SUPPORTED_LANGUAGES = ['python', 'py', 'javascript', 'js', 'typescript', 'ts']
 
 # ── Hallucination Detection Thresholds ────────────────────────────────────
 SIMILARITY_THRESHOLD = _cfg.thresholds.similarity
