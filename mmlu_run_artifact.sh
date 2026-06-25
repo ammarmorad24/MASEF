@@ -33,7 +33,7 @@ fi
 export MASEF_POLISH_SLEEP="${MASEF_POLISH_SLEEP:-1}"
 
 # ─── Configuration ────────────────────────────────────────────────────────────
-TRACE_DIR="traces/annotated_mmlu_traces"
+TRACE_DIR="traces/datasets/annotated_mmlu_traces"
 OUTPUT_DIR="evaluation_output/mmlu_batch_results"
 mkdir -p "$OUTPUT_DIR"
 
