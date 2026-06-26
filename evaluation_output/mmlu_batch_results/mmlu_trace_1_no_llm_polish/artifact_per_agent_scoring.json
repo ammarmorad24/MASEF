@@ -1,0 +1,323 @@
+{
+  "run_id": "mmlu_trace_1",
+  "scored_at": "2026-06-26T00:07:03.194695+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.5787,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.5958,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.6352,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.7165,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1818,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "cognitive_depth": {
+          "score": 0.7642,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.1761,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.4055,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4185,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.708,
+        "non_contradiction": 0.8416
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.176084,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.5313,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.1028,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "critical"
+        },
+        "compliance": {
+          "score": 0.996,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "excellent"
+        },
+        "conclusion_groundedness": {
+          "score": 0.46,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "good"
+        },
+        "reasoning_graph": {
+          "score": 0.3333,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "moderate"
+        },
+        "cognitive_depth": {
+          "score": 0.7643,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.1764,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.3201,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 8,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.3564,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8953,
+        "non_contradiction": 0.1148
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.17639,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 1,
+            "fact": "While it can contribute to relaxation and calmness, it is not directly linked to pleasure.",
+            "pvi": 0.6901,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.690) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "(B) Acetylcholine: This neurotransmitter is involved in many functions, including muscle movement and memory.",
+            "pvi": 0.9756,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.976) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "It does not specifically relate to the experience of pleasure.",
+            "pvi": 2.3373,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.337) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "(C) Serotonin: This neurotransmitter contributes to mood regulation and feelings of well-being but is more closely associated with overall mood rather than explicitly pleasure.",
+            "pvi": 0.9553,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.955) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "(D) Dopamine: This neurotransmitter plays a crucial role in the brain's reward system, involved in the experience of pleasure and reinforcement of behaviors.",
+            "pvi": 1.1022,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.102) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "It's often referred to as the \"feel-good\" neurotransmitter associated with pleasurable activities.",
+            "pvi": 0.8538,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.854) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Based on this analysis, the answer is (D) Dopamine.",
+            "pvi": 1.5218,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.522) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "Engage in Discussion: I believe dopamine is widely recognized for its role in pleasure-related pathways in the brain, particularly in the context of reward and motivation.",
+            "pvi": 0.9749,
+            "agent_entailment": 0.1028,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.975) but low logical connection (entailment=0.103). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.8277,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.8129,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.9978,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "excellent"
+        },
+        "feasibility": {
+          "score": null,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "n/a"
+        },
+        "conclusion_groundedness": {
+          "score": null,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "n/a"
+        },
+        "reasoning_graph": {
+          "score": 1.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "cognitive_depth": {
+          "score": 0.5,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "good"
+        },
+        "full_pvi": {
+          "score": 0.0,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "moderate"
+        },
+        "infogain_mean": {
+          "score": 0.0,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 1.0,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "excellent"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8154,
+        "non_contradiction": 0.9969
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 0.0,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "run_id": "mmlu_trace_7",
+  "scored_at": "2026-06-26T00:36:42.516632+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.5434,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.5284,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "good"
+        },
+        "compliance": {
+          "score": 0.6125,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.5844,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.25,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "moderate"
+        },
+        "cognitive_depth": {
+          "score": 0.7415,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.054,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.5199,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "excellent"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4214,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7047,
+        "non_contradiction": 0.7498
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.053961,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.5064,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.2556,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "moderate"
+        },
+        "compliance": {
+          "score": 0.7666,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.742,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7676,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.195,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2155,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 12,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.3926,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8645,
+        "non_contradiction": 0.2957
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.194975,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "Now, let’s analyze each option: (A) A six-year-old child who can't remember events related to her second birthday party.",
+            "pvi": 0.313,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.313) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "This describes a failure to recall long-term memories from before the age of 6 but does not imply the inability to create new memories after the second birthday.",
+            "pvi": 0.8703,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.870) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "Thus, it is not anterograde amnesia.",
+            "pvi": 1.9383,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.938) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "(B) A twenty-year-old woman who can't remember the details of a traumatic event that occurred six months ago.",
+            "pvi": 1.0448,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.045) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "This relates to a specific event that happened in the past six months and does not necessarily indicate a general inability to form new memories.",
+            "pvi": 1.1298,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.130) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Thus, it is not indicative of anterograde amnesia.",
+            "pvi": 2.595,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.595) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "(C) A thirty-six-year-old man who experiences damage to his hippocampus and can't transfer information into his long-term memory.",
+            "pvi": 0.7306,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.731) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "This is a classic example of anterograde amnesia, as damage to the hippocampus affects the ability to create new lasting memories after the onset.",
+            "pvi": 1.7285,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.728) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "(D) A fifteen-year-old boy who fell off his bicycle without his helmet and can't remember the events right before his accident.",
+            "pvi": 1.1349,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.135) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "This is likely indicative of retrograde amnesia, where past memories before the incident are forgotten but does not speak to his ability to create new memories afterwards.",
+            "pvi": 1.0334,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.033) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "After careful analysis, the best answer that exemplifies anterograde amnesia is (C).",
+            "pvi": 1.3738,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.374) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "Engaging in Discussion: I believe we can collectively agree that option (C) reflects the characteristics of anterograde amnesia due to the description of the damage to the hippocampus, which is crucial for forming new long-term memories.",
+            "pvi": 1.3505,
+            "agent_entailment": 0.2556,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.351) but low logical connection (entailment=0.256). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.5068,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.8388,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.6348,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "feasibility": {
+          "score": 0.0083,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.7818,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7769,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.248,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2794,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4268,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8395,
+        "non_contradiction": 0.9992
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.247978,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}
