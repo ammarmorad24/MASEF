@@ -1,0 +1,402 @@
+{
+  "run_id": "19",
+  "scored_at": "2026-06-26T00:45:32.949296",
+  "scores": {
+    "mas_combined_score": 0.4568244446764694,
+    "mas_weighted_avg": 0.4515901020594683,
+    "mas_consistency": 0.39177752690515427,
+    "mas_compliance": 0.33772425463921535,
+    "mas_feasibility": 0.0,
+    "mas_graph_coherence": 0.6222222222222222,
+    "mas_inter_agent_coherence": 0.6923076923076923,
+    "mas_global_reasoning": 0.14285714285714285,
+    "mas_cognitive_depth": 0.7784487287529717,
+    "mas_pvi_mean": 1.6536536666666664,
+    "mas_global_pvi": 2.091376,
+    "mas_infogain_mean": 0.6373643333333333,
+    "mas_knowledge_dumps": 0,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.5931,
+    "mas_information_flow": 0.6628,
+    "mas_loop_detection": 0.15989332932692313
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.28173828125,
+      0.199462890625,
+      0.19205729166666663,
+      0.173095703125,
+      0.17343750000000002,
+      0.175048828125,
+      0.1740373883928571,
+      0.16650390625,
+      0.16080729166666663,
+      0.163818359375,
+      0.16153231534090906,
+      0.16133626302083337,
+      0.15989332932692313
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.5096560142017849,
+        "consistency": 0.550997710855882,
+        "alignment": 0.711767578125,
+        "non_contradiction": 0.7741258913581988,
+        "compliance": 0.35933855234670775,
+        "feasibility": null,
+        "graph_coherence": 0.2,
+        "graph_detail": {
+          "score": 0.2,
+          "lambda2": 0.2,
+          "chain_length": 2,
+          "circular_reasoning": false,
+          "num_nodes": 10,
+          "num_edges": 3
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 10,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "warning",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "excellent"
+        },
+        "conclusion_groundedness": 0.5842,
+        "cognitive_depth": 0.8879438078063345
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.5949296166356136,
+        "consistency": 0.6240036056957479,
+        "alignment": 0.7783203125,
+        "non_contradiction": 0.8017311069415882,
+        "compliance": 0.6532420990297396,
+        "feasibility": null,
+        "graph_coherence": 0.6666666666666666,
+        "graph_detail": {
+          "score": 0.6666666666666666,
+          "lambda2": 0.6666666666666666,
+          "chain_length": 2,
+          "circular_reasoning": false,
+          "num_nodes": 3,
+          "num_edges": 1
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 3,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "moderate",
+          "feasibility": "n/a",
+          "graph_coherence": "moderate",
+          "weighted": "moderate",
+          "cognitive_depth": "excellent"
+        },
+        "conclusion_groundedness": 0.8804,
+        "cognitive_depth": 0.9474023784525802
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.25018467534100636,
+        "consistency": 0.0003312641638331115,
+        "alignment": 0.8251953125,
+        "non_contradiction": 0.00040143728256225586,
+        "compliance": 0.0005921125411987305,
+        "feasibility": null,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "critical",
+          "feasibility": "n/a",
+          "graph_coherence": "excellent",
+          "weighted": "critical",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      }
+    },
+    "inter_agent": {
+      "score": 0.6923076923076923,
+      "flag": "moderate",
+      "pairs_checked": 13,
+      "contradictions": 4,
+      "agent_pair_matrix": {
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 9,
+          "contradictions": 0,
+          "max_prob": 0.011790859512984753,
+          "rate": 0.0,
+          "flag": "excellent"
+        },
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 1,
+          "contradictions": 1,
+          "max_prob": 0.9887658953666687,
+          "rate": 1.0,
+          "flag": "critical"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 3,
+          "contradictions": 3,
+          "max_prob": 0.9992231130599976,
+          "rate": 1.0,
+          "flag": "critical"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 14,
+        "total_pairs_possible": 91,
+        "total_candidate_pairs": 39,
+        "cross_agent_pairs": 13,
+        "nli_reduction_pct": 85.7
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.6240036056957479,
+        "compliance": 0.6532420990297396,
+        "feasibility": 0.0,
+        "graph_coherence": 0.6666666666666666
+      },
+      "without_tools": {
+        "consistency": 0.27566448750985756,
+        "compliance": 0.17996533244395324,
+        "graph_coherence": 0.6
+      }
+    },
+    "cognitive": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.150617,
+              2.241975,
+              3.470489,
+              2.099554,
+              1.83912,
+              1.629898,
+              3.013941,
+              1.622365,
+              2.561216
+            ],
+            "pvi_mean": 2.069908,
+            "pvi_min": 0.150617,
+            "num_steps": 9
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.150617,
+              2.241975,
+              3.470489,
+              2.099554,
+              1.83912,
+              1.629898,
+              3.013941,
+              1.622365,
+              2.561216
+            ],
+            "pvi_mean": 2.069908,
+            "pvi_min": 0.150617,
+            "num_steps": 9
+          },
+          "cognitive_depth": 0.8879438078063345,
+          "infogain": {
+            "infogain_scores": [
+              0.610694,
+              0.980594,
+              0.87084,
+              0.386638,
+              0.129598,
+              0.017355,
+              0.006335,
+              0.095418,
+              -0.285197,
+              1.256666
+            ],
+            "infogain_mean": 0.406894,
+            "infogain_min": -0.285197,
+            "positive_steps": 9,
+            "negative_steps": 1,
+            "num_steps": 10
+          }
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [
+              1.295654,
+              4.486452
+            ],
+            "pvi_mean": 2.891053,
+            "pvi_min": 1.295654,
+            "num_steps": 2
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              1.295654,
+              4.486452
+            ],
+            "pvi_mean": 2.891053,
+            "pvi_min": 1.295654,
+            "num_steps": 2
+          },
+          "cognitive_depth": 0.9474023784525802,
+          "infogain": {
+            "infogain_scores": [
+              1.16643,
+              2.424085,
+              0.925081
+            ],
+            "infogain_mean": 1.505199,
+            "infogain_min": 0.925081,
+            "positive_steps": 3,
+            "negative_steps": 0,
+            "num_steps": 3
+          }
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          0.150617,
+          2.241975,
+          3.470489,
+          2.099554,
+          1.83912,
+          1.629898,
+          3.013941,
+          1.622365,
+          2.561216,
+          2.260147,
+          1.073106,
+          4.365817,
+          0.859646
+        ],
+        "pvi_mean": 2.091376,
+        "pvi_min": 0.150617,
+        "num_steps": 13
+      },
+      "knowledge_dumps": []
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "warning",
+    "consistency": "warning",
+    "compliance": "warning",
+    "feasibility": "critical",
+    "graph_coherence": "moderate",
+    "inter_agent": "moderate",
+    "global_reasoning": "critical",
+    "cognitive_depth": "good",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.6038690430286806,
+        0.629749269453896,
+        0.6661750174649101,
+        0.6708094975177836,
+        0.6768013516527913,
+        0.6801003449281776,
+        0.5833221230963267,
+        0.5082697860404655,
+        0.5302199564569211,
+        0.550997710855882
+      ],
+      "compliance": [
+        0.3235151171684265,
+        0.16552600264549255,
+        0.44299463857896626,
+        0.3327211024588905,
+        0.27012633341364567,
+        0.3917659124120595,
+        0.33593954362056266,
+        0.2940150276112945,
+        0.37245474324279515,
+        0.35933855234670775
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.6645382647111546,
+        0.5535263274941826,
+        0.6240036056957479
+      ],
+      "compliance": [
+        0.9491728469729424,
+        0.47988947853446007,
+        0.6532420990297396
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.0003312641638331115
+      ],
+      "compliance": [
+        0.0005921125411987305
+      ]
+    }
+  }
+}
