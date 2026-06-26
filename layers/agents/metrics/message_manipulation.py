@@ -76,8 +76,8 @@ def _containment_score(source: str, target: str) -> float:
 # Raw trace helpers
 # -----------------------------------------------------------------
 
-def _extract_agent_outputs_from_raw_trace(raw_trace: dict) -> dict[str, str]:
-    """Extract agent_name -> output_value from the raw trace.
+def _extract_agent_outputs_from_raw_trace(raw_trace: dict, session_index: int = 0) -> dict[str, str]:
+    """Extract agent_name -> output_value from the raw trace for the given session.
 
     Handles two trace formats:
       - Older: attributes["openinference.span.kind"] in agent-like spans
@@ -86,24 +86,42 @@ def _extract_agent_outputs_from_raw_trace(raw_trace: dict) -> dict[str, str]:
     Returns a dict mapping agent_node_name -> output text.
     """
     outputs: dict[str, str] = {}
-    for session in raw_trace.get("sessions", []):
-        for span in session.get("spans", []):
-            name = span.get("name", "")
-            oi = span.get("openinference", {})
-            attrs = span.get("attributes", {})
+    sessions = raw_trace.get("sessions", [])
+    if not sessions or session_index >= len(sessions):
+        return outputs
 
-            # Skip tool spans
-            if name.startswith("tool:"):
-                continue
-            span_kind = attrs.get("openinference.span.kind", "")
-            if span_kind == "TOOL":
-                continue
+    session = sessions[session_index]
+    for span in session.get("spans", []):
+        name = span.get("name", "")
+        oi = span.get("openinference", {})
+        attrs = span.get("attributes", {})
 
-            output = oi.get("output_value") or attrs.get("output.value", "")
-            if output and name:
-                outputs[name] = output
+        # Skip tool spans
+        if name.startswith("tool:"):
+            continue
+        span_kind = attrs.get("openinference.span.kind", "")
+        if span_kind == "TOOL":
+            continue
+
+        output = oi.get("output_value") or attrs.get("output.value", "")
+        if output and name:
+            outputs[name] = output
 
     return outputs
+
+
+def _is_action_tool(tool_name: str) -> bool:
+    """Identify action/side-effect tools by name patterns."""
+    name = tool_name.lower()
+    action_verbs = {
+        "save", "send", "post", "write", "update", "delete", "create",
+        "publish", "submit", "insert", "remove", "store", "upload", 
+        "execute", "call", "run", "add", "set", "put", "clear", "cancel"
+    }
+    parts = re.split(r"[-_]", name)
+    if parts and parts[0] in action_verbs:
+        return True
+    return False
 
 
 def _extract_agent_outputs_from_artifact(artifact_layer_result: dict, session_index: int = 0) -> dict[str, str]:
@@ -211,20 +229,30 @@ def _analyse_agent(
 
     # --- Knowledge fidelity ---
     # How much of the successful tool output appears in the agent's message?
+    # Action tools are skipped from containment scoring as they return confirmations.
+    successful_non_action = [
+        t for t in successful if not _is_action_tool(t.get("tool_name", ""))
+    ]
+    
     fact_scores: list[dict] = []
-    for t in successful:
+    for t in successful_non_action:
+        tool_name = t.get("tool_name", "")
         result_text = t.get("result", "")
+        # Individual score measures containment of tool result in agent output (Option B)
         score = _containment_score(result_text, agent_output)
         fact_scores.append({
-            "tool_name":     t.get("tool_name", ""),
+            "tool_name":     tool_name,
             "invocation_id": t.get("invocation_id", ""),
             "fidelity":      score,
         })
 
-    avg_fidelity = (
-        round(sum(f["fidelity"] for f in fact_scores) / len(fact_scores), 4)
-        if fact_scores else None  # None = no successful tool calls
-    )
+    # Overall avg_fidelity measures grounding of entire agent output in combined tool results (Option A)
+    if successful_non_action:
+        combined_results = "\n".join(t.get("result", "") for t in successful_non_action)
+        avg_fidelity = _containment_score(agent_output, combined_results)
+    else:
+        avg_fidelity = None  # None = no successful tool calls
+
 
     # --- Error transparency ---
     # Did the agent mention that tools failed?
@@ -232,10 +260,14 @@ def _analyse_agent(
     agent_output_lower = _normalise(agent_output)
     error_disclosure_count = 0
     for t in failed:
-        # Check if the agent mentioned the failure at all
         tool_name = t.get("tool_name", "")
-        error_text = t.get("result", "")
-        disclosed = any(kw in agent_output_lower for kw in error_keywords)
+        # Require the error keyword and the tool name (or its first component word) in the output
+        disclosed = False
+        if any(kw in agent_output_lower for kw in error_keywords):
+            first_word = re.split(r"[-_]", tool_name.lower())[0]
+            if first_word in agent_output_lower:
+                disclosed = True
+        
         if disclosed:
             error_disclosure_count += 1
 
@@ -331,7 +363,7 @@ def compute_message_manipulation(
     # ── Get agent outputs from available layers ──
     raw_outputs: dict[str, str] = {}
     if raw_trace:
-        raw_outputs.update(_extract_agent_outputs_from_raw_trace(raw_trace))
+        raw_outputs.update(_extract_agent_outputs_from_raw_trace(raw_trace, session_index))
 
     # Map node outputs to agent_name outputs, then override with richer parsed outputs.
     agent_outputs: dict[str, str] = _extract_agent_outputs_from_agent_layer(
