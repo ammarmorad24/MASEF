@@ -91,7 +91,7 @@ METRIC_SUMMARIES: dict[str, str] = {
     "consistency": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
     "compliance": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
     "feasibility": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
-    "conclusion_groundedness": "Agent's final answer/conclusion follows from its own prior reasoning via NLI entailment.",
+    "conclusion_groundedness": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
     "reasoning_graph": "Quality of the entailment chain through the agent's reasoning steps.",
     "cognitive_depth": "Overall reasoning depth mapped from PVI via sigmoid.",
     "full_pvi": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",

@@ -104,6 +104,13 @@ def _extract_name(source: str, source_type: str) -> str:
     return source
 
 
+def _is_propositional(facts: List[str]) -> bool:
+    """Constraint-violation (feasibility) can only be assessed against a real
+    proposition, not a bare value like "Dopamine" or "42". True if at least one
+    fact carries enough content (≥4 words) to be a checkable claim."""
+    return any(len(str(f).split()) >= 4 for f in facts)
+
+
 # ---------------------------------------------------------------------------
 #  Build agent fact chains
 # ---------------------------------------------------------------------------
@@ -455,14 +462,23 @@ def compute_mas_scores(
                 prog_compliance.append(1.0 - float(np.mean(per_hypo_contra[:i])))
             compliance = prog_compliance[-1] if prog_compliance else 1.0
 
-        # 3. Feasibility (Tool vs System) — only for agents with tools
-        if not chain.has_tools or not chain.tool_facts or not chain.system_facts:
-            feasibility = 1.0
-        else:
+        # 3. Feasibility (Tool vs System) — only meaningful with propositional
+        #    tool outputs AND real system constraints. MMLU tool outputs are
+        #    bare values ("Dopamine") and prompts are role descriptions, so NLI
+        #    here is noise → report N/A (None) while staying vacuously feasible
+        #    (1.0) for the weighted score so the agent isn't penalised.
+        feasibility = None
+        if (
+            chain.has_tools
+            and chain.tool_facts
+            and chain.system_facts
+            and _is_propositional(chain.tool_facts)
+        ):
             per_hypo_contra = _faiss_filtered_contradiction(
                 scorer, chain.system_facts, chain.tool_facts, tau=tau
             )
             feasibility = 1.0 - float(np.mean(per_hypo_contra))
+        feas_for_weight = feasibility if feasibility is not None else 1.0
 
         # 4. Reasoning Graph Coherence (per agent)
         gc_detail = reasoning_graph_score(chain.agent_facts, scorer)
@@ -472,7 +488,7 @@ def compute_mas_scores(
         weighted = (
             weights["w1"] * consistency
             + weights["w2"] * compliance
-            + weights["w3"] * feasibility
+            + weights["w3"] * feas_for_weight
             + weights["w4"] * g_coherence
         )
 
@@ -492,7 +508,7 @@ def compute_mas_scores(
             "flags": {
                 "consistency": _flag(consistency),
                 "compliance": _flag(compliance),
-                "feasibility": _flag(feasibility),
+                "feasibility": _flag(feasibility) if feasibility is not None else "n/a",
                 "graph_coherence": _flag(g_coherence),
                 "weighted": _flag(weighted),
             },
@@ -524,11 +540,12 @@ def compute_mas_scores(
     global_reasoning_detail = reasoning_graph_score(all_agent_facts, scorer)
 
     # ── CONCLUSION GROUNDEDNESS (per agent) ─────────────────────────────
-    # Does the agent's final answer FOLLOW from its own prior reasoning?
-    # Reward the best-supporting premise (max entailment), then gate by overall
-    # non-contradiction (mean, robust). The previous version used
-    # max-contradiction over all premises, which forced every score to ~0: with
-    # many premises a single noisy NLI pair maxes out the contradiction.
+    # Reference-free: is the agent's final answer SUPPORTED by its own prior
+    # reasoning? Strict NLI entailment is structurally ~0 for terse/declarative
+    # conclusions ("…SOLUTION_FOUND \\boxed{D}"), so support is measured as
+    # semantic alignment (max cosine of the conclusion to its premises — the
+    # same embedding signal used for `alignment`), gated by NLI non-contradiction
+    # so a conclusion that contradicts its own premises is penalised.
     for chain in agent_chains:
         facts = chain.agent_facts
         if len(facts) < 2:
@@ -537,9 +554,11 @@ def compute_mas_scores(
             continue
         conclusion = facts[-1]
         premises = facts[:-1]
-        ent = scorer._bulk_entailment(premises, [conclusion] * len(premises))
+        prem_emb = scorer._embed_sentences(premises)
+        conc_emb = scorer._embed_sentences([conclusion])
+        align = _embedding_alignment(prem_emb, conc_emb)
+        support = float(np.mean(align)) if align else 0.0
         contra = scorer._bulk_contradiction(premises, [conclusion] * len(premises))
-        support = float(np.max(ent)) if ent else 0.0
         non_contra = 1.0 - float(np.mean(contra)) if contra else 1.0
         per_agent[chain.agent_name]["conclusion_groundedness"] = round(
             max(0.0, support * non_contra), 4
@@ -557,7 +576,8 @@ def compute_mas_scores(
     nt_scores = {k: per_agent[k] for k in agents_without_tools}
 
     def _avg(lst):
-        return float(np.mean(lst)) if lst else 0.0
+        vals = [x for x in lst if x is not None]
+        return float(np.mean(vals)) if vals else 0.0
 
     # Final combined score includes inter-agent coherence and global reasoning
     inter_score = inter_agent["score"]
@@ -732,10 +752,12 @@ def compute_mas_scores(
         # Recompute per-agent weighted scores with new weights + pure PVI
         for a in per_agent:
             cd = per_agent[a].get("cognitive_depth", per_agent[a]["graph_coherence"])
+            feas = per_agent[a]["feasibility"]
+            feas = feas if feas is not None else 1.0  # N/A → vacuously feasible
             per_agent[a]["weighted_score"] = (
                 cognitive_weights["w1"] * per_agent[a]["consistency"]
                 + cognitive_weights["w2"] * per_agent[a]["compliance"]
-                + cognitive_weights["w3"] * per_agent[a]["feasibility"]
+                + cognitive_weights["w3"] * feas
                 + cognitive_weights["w4"] * cd
             )
             per_agent[a]["flags"]["weighted"] = _flag(per_agent[a]["weighted_score"])
@@ -798,6 +820,8 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         return FLAG_ICONS.get(flag, "⚪")
 
     def _fs(val, flag=None):
+        if val is None:
+            return "⚪ N/A [n/a]"
         f = flag or _flag(val)
         return f"{_fi(f)} {val:.4f} [{f}]"
 
