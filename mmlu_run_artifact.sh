@@ -21,7 +21,7 @@ echo "================================================================="
 pip install -q -r requirements.txt 2>/dev/null || true
 
 # NVIDIA API key for the polish LLM (NVIDIA NIM).
-export NVIDIA_API_KEY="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"
+export NVIDIA_API_KEY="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"
 
 # Persist HuggingFace cache to Drive when available (saves ~11GB re-download).
 if [ -d "/content/drive/MyDrive" ]; then
