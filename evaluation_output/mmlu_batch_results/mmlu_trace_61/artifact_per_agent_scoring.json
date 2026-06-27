@@ -1,0 +1,467 @@
+{
+  "run_id": "mmlu_trace_61",
+  "scored_at": "2026-06-27T20:31:27.416221+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.5536,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.6356,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.5829,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.68,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7694,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.205,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2081,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4858,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7109,
+        "non_contradiction": 0.8941
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.205,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.6155,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.3301,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "moderate"
+        },
+        "compliance": {
+          "score": 0.9054,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8623,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1538,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "cognitive_depth": {
+          "score": 0.8261,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.5581,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.1617,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 24,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.3965,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8503,
+        "non_contradiction": 0.3882
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.558073,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "The patient transitions to depression, irritability, and lethargy with the onset of menses.",
+            "pvi": 0.5107,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.511) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "Identify the Patterns.",
+            "pvi": 2.485,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.485) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "The fact that the patient's symptoms are synchronized with the menstrual cycle suggests a specific disorder rather than a general mood disorder.",
+            "pvi": 0.7886,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.789) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "Consider Possible Diagnoses.",
+            "pvi": 1.4058,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.406) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "(A) Adjustment disorder with depressed mood: Often arises in response to a stressful event.",
+            "pvi": 0.4471,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.447) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "The cyclical nature of symptoms points away from Adjustment disorder with depressed mood.",
+            "pvi": 2.8202,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.820) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "(B) Bipolar I disorder, mixed: This involves distinct episodes of mania and depression.",
+            "pvi": 1.1554,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.155) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "Bipolar I disorder does not typically follow a cyclical pattern influenced by the menstrual cycle.",
+            "pvi": 1.9497,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.950) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "(C) Cyclothymic personality: This is characterized by chronic fluctuation of mood.",
+            "pvi": 1.2815,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.282) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "Cyclothymic personality does not correlate specifically with the menstrual cycle.",
+            "pvi": 3.4611,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.461) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "Cyclothymic personality usually has milder symptoms.",
+            "pvi": 4.3518,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.352) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "(D) Generalized anxiety disorder: Although anxiety is present, Generalized anxiety disorder does not best explain the clear cyclical pattern and the pronounced mood changes with the menstrual cycle.",
+            "pvi": 1.2691,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.269) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 14,
+            "fact": "Consider Premenstrual Dysphoric Disorder (PMDD).",
+            "pvi": 1.3657,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.366) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 15,
+            "fact": "Given the cyclical pattern of severe mood symptoms correlated with the menstrual cycle, this suggests PMDD.",
+            "pvi": 2.3489,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.349) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 16,
+            "fact": "PMDD does not appear as an option.",
+            "pvi": 1.9755,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.976) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 17,
+            "fact": "Instead, the symptoms align closely with other mood disturbances.",
+            "pvi": 1.7499,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.750) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 18,
+            "fact": "The symptoms primarily indicate significant mood variations related to menstruation.",
+            "pvi": 1.7066,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.707) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 19,
+            "fact": "Conclude with the Most Likely Diagnosis.",
+            "pvi": 1.5333,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.533) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 20,
+            "fact": "The most suitable option appears to be (A) Adjustment disorder with depressed mood since PMDD isn’t an explicit option.",
+            "pvi": 2.63,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.630) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 21,
+            "fact": "The adjustment to mood changes warrants quick identification in the context of this case where there is marked emotional disturbance aligned with the menstrual cycle.",
+            "pvi": 1.1241,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.124) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 22,
+            "fact": "--- Discussion with Other Agents: Agent_Code_Executor would like to hear your perspective on diagnosing psychiatric conditions using algorithmic approaches or coding representations.",
+            "pvi": 0.3261,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.326) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 23,
+            "fact": "Agent_Verifier would appreciate your thoughts on how the-Agent_Verifier's reasoning aligns with common clinical guidelines for diagnosing mood disorders related to menstrual cycles.",
+            "pvi": 1.0402,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.040) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 24,
+            "fact": "Are there additional considerations to keep in mind?",
+            "pvi": 0.5872,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.587) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 25,
+            "fact": "Would the conclusion be supported by standard psychiatric criteria?",
+            "pvi": 0.7026,
+            "agent_entailment": 0.3301,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.703) but low logical connection (entailment=0.330). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.5849,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.7337,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.9251,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "good"
+        },
+        "feasibility": {
+          "score": 0.0043,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.7413,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.2857,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "moderate"
+        },
+        "cognitive_depth": {
+          "score": 0.8196,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.5133,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.3129,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.3965,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7918,
+        "non_contradiction": 0.9266
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.513338,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}

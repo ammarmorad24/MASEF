@@ -1,0 +1,498 @@
+{
+  "run_id": "62",
+  "scored_at": "2026-06-27T19:56:13.538279",
+  "scores": {
+    "mas_combined_score": 0.4626652363220351,
+    "mas_weighted_avg": 0.44719001206574377,
+    "mas_consistency": 0.29233845309612216,
+    "mas_compliance": 0.44010157463049066,
+    "mas_feasibility": 0.0,
+    "mas_graph_coherence": 0.4666666666666666,
+    "mas_inter_agent_coherence": 0.8484848484848485,
+    "mas_global_reasoning": 0.0,
+    "mas_cognitive_depth": 0.7535100326021059,
+    "mas_pvi_mean": 1.3364083333333332,
+    "mas_global_pvi": 2.248156,
+    "mas_infogain_mean": 0.310448,
+    "mas_knowledge_dumps": 4,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.6169,
+    "mas_information_flow": 0.7231,
+    "mas_loop_detection": 0.151123046875
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.21484375,
+      0.14501953125,
+      0.13802083333333337,
+      0.14208984375,
+      0.12753906250000002,
+      0.13802083333333337,
+      0.1504603794642857,
+      0.156005859375,
+      0.166015625,
+      0.16376953125000004,
+      0.15762606534090906,
+      0.15669759114583337,
+      0.15301983173076927,
+      0.1471121651785714,
+      0.14973958333333337,
+      0.151123046875
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.5317753485574739,
+        "consistency": 0.692795138167273,
+        "alignment": 0.7185724431818182,
+        "non_contradiction": 0.9641270615661184,
+        "compliance": 0.31909295760984113,
+        "feasibility": null,
+        "graph_coherence": 0.0,
+        "graph_detail": {
+          "score": 0.0,
+          "lambda2": 0.2727272727272727,
+          "chain_length": 3,
+          "circular_reasoning": true,
+          "num_nodes": 11,
+          "num_edges": 5
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 11,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "warning",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "excellent"
+        },
+        "conclusion_groundedness": 0.4146,
+        "cognitive_depth": 0.8969886470102552
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.5584103606146047,
+        "consistency": 0.18301234684814344,
+        "alignment": 0.86650390625,
+        "non_contradiction": 0.21120775743547715,
+        "compliance": 0.9954980054288172,
+        "feasibility": null,
+        "graph_coherence": 0.4,
+        "graph_detail": {
+          "score": 0.4,
+          "lambda2": 0.4,
+          "chain_length": 2,
+          "circular_reasoning": false,
+          "num_nodes": 5,
+          "num_edges": 1
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 5,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "excellent",
+          "feasibility": "n/a",
+          "graph_coherence": "warning",
+          "weighted": "moderate",
+          "cognitive_depth": "excellent"
+        },
+        "conclusion_groundedness": 0.8095,
+        "cognitive_depth": 0.8635414507960628
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.25138432702515273,
+        "consistency": 0.0012078742729499936,
+        "alignment": 0.8037109375,
+        "non_contradiction": 0.0015028715133666992,
+        "compliance": 0.005713760852813721,
+        "feasibility": null,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "critical",
+          "feasibility": "n/a",
+          "graph_coherence": "excellent",
+          "weighted": "critical",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      }
+    },
+    "inter_agent": {
+      "score": 0.8484848484848485,
+      "flag": "good",
+      "pairs_checked": 33,
+      "contradictions": 5,
+      "agent_pair_matrix": {
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 26,
+          "contradictions": 3,
+          "max_prob": 0.9987117052078247,
+          "rate": 0.11538461538461539,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 4,
+          "contradictions": 2,
+          "max_prob": 0.9986692667007446,
+          "rate": 0.5,
+          "flag": "moderate"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 3,
+          "contradictions": 0,
+          "max_prob": 0.061990007758140564,
+          "rate": 0.0,
+          "flag": "excellent"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 17,
+        "total_pairs_possible": 136,
+        "total_candidate_pairs": 64,
+        "cross_agent_pairs": 33,
+        "nli_reduction_pct": 75.7
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.0012078742729499936,
+        "compliance": 0.005713760852813721,
+        "feasibility": 0.0,
+        "graph_coherence": 1.0
+      },
+      "without_tools": {
+        "consistency": 0.43790374250770825,
+        "compliance": 0.6572954815193292,
+        "graph_coherence": 0.2
+      }
+    },
+    "cognitive": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.154815,
+              0.803017,
+              0.300391,
+              3.865718,
+              4.329942,
+              2.106171,
+              3.297976,
+              3.759159,
+              0.657995,
+              2.36686
+            ],
+            "pvi_mean": 2.164204,
+            "pvi_min": 0.154815,
+            "num_steps": 10
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.154815,
+              0.803017,
+              0.300391,
+              3.865718,
+              4.329942,
+              2.106171,
+              3.297976,
+              3.759159,
+              0.657995,
+              2.36686
+            ],
+            "pvi_mean": 2.164204,
+            "pvi_min": 0.154815,
+            "num_steps": 10
+          },
+          "cognitive_depth": 0.8969886470102552,
+          "infogain": {
+            "infogain_scores": [
+              0.414502,
+              1.450928,
+              -0.081283,
+              0.176629,
+              0.055457,
+              0.235565,
+              0.326719,
+              -0.155387,
+              0.032295,
+              -0.209319,
+              2.184022
+            ],
+            "infogain_mean": 0.402739,
+            "infogain_min": -0.209319,
+            "positive_steps": 8,
+            "negative_steps": 3,
+            "num_steps": 11
+          }
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [
+              2.193923,
+              0.938468,
+              3.647505,
+              0.600188
+            ],
+            "pvi_mean": 1.845021,
+            "pvi_min": 0.600188,
+            "num_steps": 4
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              2.193923,
+              0.938468,
+              3.647505,
+              0.600188
+            ],
+            "pvi_mean": 1.845021,
+            "pvi_min": 0.600188,
+            "num_steps": 4
+          },
+          "cognitive_depth": 0.8635414507960628,
+          "infogain": {
+            "infogain_scores": [
+              0.452951,
+              -0.248099,
+              0.070426,
+              0.184193,
+              2.183554
+            ],
+            "infogain_mean": 0.528605,
+            "infogain_min": -0.248099,
+            "positive_steps": 4,
+            "negative_steps": 1,
+            "num_steps": 5
+          },
+          "knowledge_dumps": [
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 1,
+              "fact": "After the show's details, I identify that Officer Frank Poncherello was commonly referred to by his nickname 'Ponch.'",
+              "pvi": 2.1939,
+              "agent_entailment": 0.183,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=2.194) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 2,
+              "fact": "I will select option (B) Ponch as the correct answer.",
+              "pvi": 0.9385,
+              "agent_entailment": 0.183,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.938) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 3,
+              "fact": "Engage in Discussion: I concluded that the correct nickname for Officer Frank Poncherello in 'CHiPs' is 'Ponch.'",
+              "pvi": 3.6475,
+              "agent_entailment": 0.183,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=3.648) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 4,
+              "fact": "I would be happy to hear any additional insights or information that may confirm or challenge this choice!",
+              "pvi": 0.6002,
+              "agent_entailment": 0.183,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.600) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+            }
+          ]
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          0.154815,
+          0.803017,
+          0.300391,
+          3.865718,
+          4.329942,
+          2.106171,
+          3.297976,
+          3.759159,
+          0.657995,
+          2.36686,
+          3.290274,
+          2.699457,
+          2.621595,
+          3.591151,
+          0.42204,
+          1.70394
+        ],
+        "pvi_mean": 2.248156,
+        "pvi_min": 0.154815,
+        "num_steps": 16
+      },
+      "knowledge_dumps": [
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 1,
+          "fact": "After the show's details, I identify that Officer Frank Poncherello was commonly referred to by his nickname 'Ponch.'",
+          "pvi": 2.1939,
+          "agent_entailment": 0.183,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=2.194) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 2,
+          "fact": "I will select option (B) Ponch as the correct answer.",
+          "pvi": 0.9385,
+          "agent_entailment": 0.183,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.938) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 3,
+          "fact": "Engage in Discussion: I concluded that the correct nickname for Officer Frank Poncherello in 'CHiPs' is 'Ponch.'",
+          "pvi": 3.6475,
+          "agent_entailment": 0.183,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=3.648) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 4,
+          "fact": "I would be happy to hear any additional insights or information that may confirm or challenge this choice!",
+          "pvi": 0.6002,
+          "agent_entailment": 0.183,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.600) but low logical connection (entailment=0.183). The agent is dumping facts without reasoning through them."
+        }
+      ]
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "warning",
+    "consistency": "critical",
+    "compliance": "warning",
+    "feasibility": "critical",
+    "graph_coherence": "warning",
+    "inter_agent": "good",
+    "global_reasoning": "critical",
+    "cognitive_depth": "good",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.5369258721111692,
+        0.6240467417424611,
+        0.6455621106752764,
+        0.6628165366820404,
+        0.6813983528296035,
+        0.6841855168907784,
+        0.6802603016093615,
+        0.6795684571908103,
+        0.6859877010101199,
+        0.6885983399732687,
+        0.692795138167273
+      ],
+      "compliance": [
+        3.6597251892089844e-05,
+        0.0005654692649841309,
+        0.0014241933822631836,
+        0.24968446209095418,
+        0.2002296758815646,
+        0.250502145383507,
+        0.21472298766353304,
+        0.18797158158849925,
+        0.16805943919138777,
+        0.25122458586702123,
+        0.31909295760984113
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.0003112225094810128,
+        0.015298036276362836,
+        0.010092413790213597,
+        0.012495782404585043,
+        0.18301234684814344
+      ],
+      "compliance": [
+        0.9873186079785228,
+        0.9934514858323382,
+        0.9956022311962442,
+        0.9943864206106809,
+        0.9954980054288172
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.0012078742729499936
+      ],
+      "compliance": [
+        0.005713760852813721
+      ]
+    }
+  }
+}

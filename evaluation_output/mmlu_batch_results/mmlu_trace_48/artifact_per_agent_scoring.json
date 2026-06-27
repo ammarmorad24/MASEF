@@ -1,0 +1,404 @@
+{
+  "run_id": "mmlu_trace_48",
+  "scored_at": "2026-06-27T20:03:11.341664+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.6466,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.647,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.8163,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8358,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1176,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.8162,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.4907,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2301,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4395,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7039,
+        "non_contradiction": 0.9193
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.490705,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.5942,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.3444,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "moderate"
+        },
+        "compliance": {
+          "score": 0.9796,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "good"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8581,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7891,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.3194,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.1444,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 17,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.3628,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8986,
+        "non_contradiction": 0.3833
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.319367,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 1,
+            "fact": "Torque is generally defined as the measure of the force that can cause an object to rotate about an axis.",
+            "pvi": 0.527,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.527) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "In this formula, F is the applied force.",
+            "pvi": 0.8694,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.869) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "r is the lever arm (the distance from the pivot point to the point where the force is applied).",
+            "pvi": 0.6331,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.633) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "θ is the angle between the force vector and the lever arm.",
+            "pvi": 1.5757,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.576) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "Based on this definition, we can analyze the options provided.",
+            "pvi": 0.7572,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.757) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Option (A) like any other force: This option suggests that torque is similar to regular forces.",
+            "pvi": 0.7686,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.769) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "Torque specifically relates to rotational motion, making this statement less accurate.",
+            "pvi": 0.5777,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.578) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "Option (B) multiplied by a lever arm: This option correctly identifies that torque involves the lever arm in its computation.",
+            "pvi": 1.3346,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.335) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "Option (B) aligns with the definition of torque.",
+            "pvi": 2.7769,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.777) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "Option (C) that is fictitious: This option does not correctly represent torque.",
+            "pvi": 2.4612,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.461) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "Torque is a real physical phenomenon that affects the rotation of objects.",
+            "pvi": 0.7278,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.728) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "Option (D) that accelerates things: While torque does lead to angular acceleration (according to Newton's second law for rotation), this statement is not specific enough to accurately describe what torque is.",
+            "pvi": 0.9359,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.936) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 14,
+            "fact": "Given the analysis, the most accurate definition of torque from the provided options is (B) multiplied by a lever arm.",
+            "pvi": 2.055,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.055) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 15,
+            "fact": "Engage in Discussion: I propose that option (B) is the correct answer based on the physics definition of torque.",
+            "pvi": 1.6736,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.674) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 16,
+            "fact": "Option (B) clearly includes the concept of the lever arm.",
+            "pvi": 3.3848,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.385) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 17,
+            "fact": "The lever arm is essential for determining how much rotational effect a given force will have.",
+            "pvi": 0.8166,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.817) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 18,
+            "fact": "How do you feel about the other options, and do you agree with conclusion (B) being the most accurate?",
+            "pvi": 1.8063,
+            "agent_entailment": 0.3444,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.806) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.5476,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.7231,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.8545,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "feasibility": {
+          "score": null,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "n/a"
+        },
+        "conclusion_groundedness": {
+          "score": 0.3894,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "moderate"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7711,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.2147,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.7524,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "excellent"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4907,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7267,
+        "non_contradiction": 0.995
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.214712,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}
