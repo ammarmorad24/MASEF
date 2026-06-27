@@ -1,0 +1,363 @@
+{
+  "run_id": "108",
+  "scored_at": "2026-06-27T21:24:49.036330",
+  "scores": {
+    "mas_combined_score": 0.43344841892192276,
+    "mas_weighted_avg": 0.41581482311282825,
+    "mas_consistency": 0.5034151706513623,
+    "mas_compliance": 0.4825577482160519,
+    "mas_feasibility": 0.00024765729904174805,
+    "mas_graph_coherence": 0.6666666666666666,
+    "mas_inter_agent_coherence": 0.7142857142857143,
+    "mas_global_reasoning": 0.14444444444444443,
+    "mas_cognitive_depth": 0.5930392823719667,
+    "mas_pvi_mean": 0.4201776666666666,
+    "mas_global_pvi": 1.264847,
+    "mas_infogain_mean": 0.19483266666666665,
+    "mas_knowledge_dumps": 0,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.814,
+    "mas_information_flow": 0.7615,
+    "mas_loop_detection": 0.15875244140625
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.27099609375,
+      0.208740234375,
+      0.16975911458333337,
+      0.1734619140625,
+      0.16591796874999998,
+      0.15641276041666663,
+      0.1580636160714286,
+      0.15875244140625
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.5241595391391294,
+        "consistency": 0.6468122628096515,
+        "alignment": 0.7029854910714286,
+        "non_contradiction": 0.9200933319745153,
+        "compliance": 0.44486758577009566,
+        "feasibility": null,
+        "graph_coherence": 0.0,
+        "graph_detail": {
+          "score": 0.0,
+          "lambda2": 0.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "num_nodes": 7,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 7,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "warning",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "good"
+        },
+        "conclusion_groundedness": 0.8363,
+        "cognitive_depth": 0.7791178471158998
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.4724213208993604,
+        "consistency": 0.862085063675039,
+        "alignment": 0.8623046875,
+        "non_contradiction": 0.9997453060059343,
+        "compliance": 0.9998357978474814,
+        "feasibility": 0.00024765729904174805,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "excellent",
+          "compliance": "excellent",
+          "feasibility": "critical",
+          "graph_coherence": "excellent",
+          "weighted": "warning",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.250863609299995,
+        "consistency": 0.0013481854693964124,
+        "alignment": 0.908203125,
+        "non_contradiction": 0.0014844536781311035,
+        "compliance": 0.0029698610305786133,
+        "feasibility": null,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "critical",
+          "feasibility": "n/a",
+          "graph_coherence": "excellent",
+          "weighted": "critical",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      }
+    },
+    "inter_agent": {
+      "score": 0.7142857142857143,
+      "flag": "good",
+      "pairs_checked": 7,
+      "contradictions": 2,
+      "agent_pair_matrix": {
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 3,
+          "contradictions": 0,
+          "max_prob": 0.0003349935868754983,
+          "rate": 0.0,
+          "flag": "excellent"
+        },
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 3,
+          "contradictions": 2,
+          "max_prob": 0.997670590877533,
+          "rate": 0.6666666666666666,
+          "flag": "warning"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 1,
+          "contradictions": 0,
+          "max_prob": 0.0003802776918746531,
+          "rate": 0.0,
+          "flag": "excellent"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 9,
+        "total_pairs_possible": 36,
+        "total_candidate_pairs": 19,
+        "cross_agent_pairs": 7,
+        "nli_reduction_pct": 80.6
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.862085063675039,
+        "compliance": 0.9998357978474814,
+        "feasibility": 0.00024765729904174805,
+        "graph_coherence": 1.0
+      },
+      "without_tools": {
+        "consistency": 0.324080224139524,
+        "compliance": 0.22391872340033714,
+        "graph_coherence": 0.5
+      }
+    },
+    "cognitive": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.127976,
+              1.182772,
+              1.715644,
+              2.683511,
+              0.985869,
+              0.867427
+            ],
+            "pvi_mean": 1.260533,
+            "pvi_min": 0.127976,
+            "num_steps": 6
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.127976,
+              1.182772,
+              1.715644,
+              2.683511,
+              0.985869,
+              0.867427
+            ],
+            "pvi_mean": 1.260533,
+            "pvi_min": 0.127976,
+            "num_steps": 6
+          },
+          "cognitive_depth": 0.7791178471158998,
+          "infogain": {
+            "infogain_scores": [
+              0.057837,
+              0.366535,
+              0.132505,
+              -0.046108,
+              0.079151,
+              0.193415,
+              3.30815
+            ],
+            "infogain_mean": 0.584498,
+            "infogain_min": -0.046108,
+            "positive_steps": 6,
+            "negative_steps": 1,
+            "num_steps": 7
+          }
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          0.127976,
+          1.182772,
+          1.715644,
+          2.683511,
+          0.985869,
+          0.867427,
+          1.237457,
+          1.31812
+        ],
+        "pvi_mean": 1.264847,
+        "pvi_min": 0.127976,
+        "num_steps": 8
+      },
+      "knowledge_dumps": []
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "warning",
+    "consistency": "moderate",
+    "compliance": "warning",
+    "feasibility": "critical",
+    "graph_coherence": "moderate",
+    "inter_agent": "good",
+    "global_reasoning": "critical",
+    "cognitive_depth": "moderate",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.3842353280633688,
+        0.517588400409295,
+        0.5902319871124304,
+        0.6084448823714617,
+        0.628953843834197,
+        0.6384780288042009,
+        0.6468122628096515
+      ],
+      "compliance": [
+        0.05919337272644043,
+        0.034543901681900024,
+        0.3556719329984238,
+        0.27002557419473305,
+        0.2380633179564029,
+        0.35235936974640936,
+        0.44486758577009566
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.862085063675039
+      ],
+      "compliance": [
+        0.9998357978474814
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.0013481854693964124
+      ],
+      "compliance": [
+        0.0029698610305786133
+      ]
+    }
+  }
+}

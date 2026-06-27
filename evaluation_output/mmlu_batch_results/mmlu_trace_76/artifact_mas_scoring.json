@@ -1,0 +1,102 @@
+{
+  "run_id": "mmlu_trace_76",
+  "scored_at": "2026-06-27T21:04:32.956076+00:00",
+  "level": "mas",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "headline": {
+    "mas_combined_score": {
+      "score": 0.3754,
+      "summary": "Overall multi-agent reasoning quality (weighted intra + inter blend).",
+      "flag": "moderate"
+    },
+    "intra_agent_quality": {
+      "score": 0.3782,
+      "summary": "Mean per-agent weighted reasoning score.",
+      "flag": "moderate"
+    },
+    "inter_agent_quality": {
+      "score": 0.5028,
+      "summary": "Collective signal: weighted blend of inter-agent coherence, information flow, echo chamber, and global reasoning.",
+      "flag": "good"
+    }
+  },
+  "metrics": {
+    "inter_agent_coherence": {
+      "score": 0.6117,
+      "summary": "Cross-agent contradiction rate via FAISS+NLI.",
+      "flag": "warning"
+    },
+    "global_reasoning": {
+      "score": 0.0,
+      "summary": "Entailment-path quality across all agents' facts concatenated.",
+      "flag": "critical"
+    },
+    "global_pvi": {
+      "score": 1.7069,
+      "summary": "Pipeline-wide PVI across all agent facts in pipeline order.",
+      "flag": "excellent"
+    },
+    "echo_chamber_score": {
+      "score": 0.4425,
+      "summary": "Absence of cross-agent output copying (1 − mean pairwise cosine).",
+      "flag": "warning"
+    },
+    "information_flow": {
+      "score": 0.801,
+      "summary": "How much each agent builds on prior agents' work.",
+      "flag": "excellent"
+    },
+    "overall_compliance_rate": {
+      "score": null,
+      "summary": "Fraction of constrained outputs that comply with format directives across the MAS.",
+      "flag": "n/a"
+    }
+  },
+  "aggregates": {
+    "consistency": {
+      "score": 0.2304,
+      "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+      "flag": "warning"
+    },
+    "compliance": {
+      "score": 0.4351,
+      "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+      "flag": "critical"
+    },
+    "feasibility": {
+      "score": 0.0001,
+      "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+      "flag": "critical"
+    },
+    "conclusion_groundedness": {
+      "score": 0.6644,
+      "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+      "flag": "excellent"
+    },
+    "graph_coherence": {
+      "score": 0.3846,
+      "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+      "flag": "good"
+    },
+    "cognitive_depth": {
+      "score": 0.7254,
+      "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+      "flag": "excellent"
+    },
+    "pvi_mean": {
+      "score": 1.1193,
+      "summary": "Mean per-agent full-chain PVI.",
+      "flag": "excellent"
+    },
+    "infogain_mean": {
+      "score": 0.1543,
+      "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+      "flag": "good"
+    },
+    "claim_diversity": {
+      "score": 0.6473,
+      "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+      "flag": "excellent"
+    }
+  }
+}

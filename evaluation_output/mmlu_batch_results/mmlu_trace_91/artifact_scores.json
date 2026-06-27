@@ -1,0 +1,451 @@
+{
+  "run_id": "114",
+  "scored_at": "2026-06-27T21:35:08.544848",
+  "scores": {
+    "mas_combined_score": 0.5816837027744989,
+    "mas_weighted_avg": 0.5788691266146012,
+    "mas_consistency": 0.6264260204074948,
+    "mas_compliance": 0.8054188250436942,
+    "mas_feasibility": 0.979247959330678,
+    "mas_graph_coherence": 0.4286195286195286,
+    "mas_inter_agent_coherence": 0.9295774647887324,
+    "mas_global_reasoning": 0.08095238095238094,
+    "mas_cognitive_depth": 0.7176887977891476,
+    "mas_pvi_mean": 1.093709,
+    "mas_global_pvi": 1.931373,
+    "mas_infogain_mean": 0.29534333333333335,
+    "mas_knowledge_dumps": 0,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.6138,
+    "mas_information_flow": 0.749,
+    "mas_loop_detection": 0.13054199218749996
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.111328125,
+      0.1103515625,
+      0.10514322916666663,
+      0.1083984375,
+      0.1318359375,
+      0.125,
+      0.1240234375,
+      0.120361328125,
+      0.123046875,
+      0.119873046875,
+      0.11874112215909094,
+      0.11454264322916663,
+      0.11940354567307687,
+      0.127197265625,
+      0.12630208333333337,
+      0.12750244140625,
+      0.12537339154411764,
+      0.1251898871527778,
+      0.12882915296052633,
+      0.13054199218749996
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.550913736176071,
+        "consistency": 0.5889980005036605,
+        "alignment": 0.6877712673611112,
+        "non_contradiction": 0.8563864593581658,
+        "compliance": 0.521317139862933,
+        "feasibility": null,
+        "graph_coherence": 0.2222222222222222,
+        "graph_detail": {
+          "score": 0.2222222222222222,
+          "lambda2": 0.2222222222222222,
+          "chain_length": 2,
+          "circular_reasoning": false,
+          "num_nodes": 9,
+          "num_edges": 3
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 9,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "moderate",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "excellent"
+        },
+        "conclusion_groundedness": 0.6512,
+        "cognitive_depth": 0.8942535405137612
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.5747085029425447,
+        "consistency": 0.4672348093439454,
+        "alignment": 0.8629705255681818,
+        "non_contradiction": 0.5414261501414743,
+        "compliance": 0.8974948525150963,
+        "feasibility": null,
+        "graph_coherence": 0.06363636363636366,
+        "graph_detail": {
+          "score": 0.06363636363636366,
+          "lambda2": 0.36363636363636365,
+          "chain_length": 4,
+          "circular_reasoning": true,
+          "num_nodes": 11,
+          "num_edges": 13
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 11,
+        "flags": {
+          "consistency": "warning",
+          "compliance": "excellent",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "good"
+        },
+        "conclusion_groundedness": 0.5674,
+        "cognitive_depth": 0.7588128528536819
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.6109851407251881,
+        "consistency": 0.8230452513748787,
+        "alignment": 0.8251953125,
+        "non_contradiction": 0.997394482139498,
+        "compliance": 0.9974444827530533,
+        "feasibility": 0.979247959330678,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "good",
+          "compliance": "excellent",
+          "feasibility": "excellent",
+          "graph_coherence": "excellent",
+          "weighted": "moderate",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      }
+    },
+    "inter_agent": {
+      "score": 0.9295774647887324,
+      "flag": "excellent",
+      "pairs_checked": 71,
+      "contradictions": 5,
+      "agent_pair_matrix": {
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 56,
+          "contradictions": 5,
+          "max_prob": 0.996145486831665,
+          "rate": 0.08928571428571429,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 7,
+          "contradictions": 0,
+          "max_prob": 0.00809868797659874,
+          "rate": 0.0,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 8,
+          "contradictions": 0,
+          "max_prob": 0.004962787497788668,
+          "rate": 0.0,
+          "flag": "excellent"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 21,
+        "total_pairs_possible": 210,
+        "total_candidate_pairs": 126,
+        "cross_agent_pairs": 71,
+        "nli_reduction_pct": 66.2
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.8230452513748787,
+        "compliance": 0.9974444827530533,
+        "feasibility": 0.979247959330678,
+        "graph_coherence": 1.0
+      },
+      "without_tools": {
+        "consistency": 0.528116404923803,
+        "compliance": 0.7094059961890147,
+        "graph_coherence": 0.14292929292929293
+      }
+    },
+    "cognitive": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              3.591614,
+              3.398705,
+              3.517547,
+              1.451515,
+              1.943375,
+              0.952019,
+              0.481162,
+              1.743624
+            ],
+            "pvi_mean": 2.134945,
+            "pvi_min": 0.481162,
+            "num_steps": 8
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              3.591614,
+              3.398705,
+              3.517547,
+              1.451515,
+              1.943375,
+              0.952019,
+              0.481162,
+              1.743624
+            ],
+            "pvi_mean": 2.134945,
+            "pvi_min": 0.481162,
+            "num_steps": 8
+          },
+          "cognitive_depth": 0.8942535405137612,
+          "infogain": {
+            "infogain_scores": [
+              0.534799,
+              0.581743,
+              0.402527,
+              -0.032512,
+              1.534324,
+              0.089216,
+              -0.809452,
+              0.595726,
+              1.631365
+            ],
+            "infogain_mean": 0.503082,
+            "infogain_min": -0.809452,
+            "positive_steps": 7,
+            "negative_steps": 2,
+            "num_steps": 9
+          }
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.505093,
+              1.026444,
+              1.137031,
+              1.248865,
+              1.424513,
+              2.554507,
+              1.831806,
+              1.474664,
+              0.575223,
+              -0.316322
+            ],
+            "pvi_mean": 1.146182,
+            "pvi_min": -0.316322,
+            "num_steps": 10
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.505093,
+              1.026444,
+              1.137031,
+              1.248865,
+              1.424513,
+              2.554507,
+              1.831806,
+              1.474664,
+              0.575223,
+              -0.316322
+            ],
+            "pvi_mean": 1.146182,
+            "pvi_min": -0.316322,
+            "num_steps": 10
+          },
+          "cognitive_depth": 0.7588128528536819,
+          "infogain": {
+            "infogain_scores": [
+              -0.095597,
+              -0.073474,
+              0.115641,
+              -0.02464,
+              0.017209,
+              0.052266,
+              -0.181161,
+              0.148236,
+              0.070495,
+              0.629343,
+              3.554115
+            ],
+            "infogain_mean": 0.382948,
+            "infogain_min": -0.181161,
+            "positive_steps": 7,
+            "negative_steps": 4,
+            "num_steps": 11
+          }
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          3.591614,
+          3.398705,
+          3.517547,
+          1.451515,
+          1.943375,
+          0.952019,
+          0.481162,
+          1.743624,
+          1.095341,
+          0.703389,
+          1.809839,
+          2.251134,
+          2.213233,
+          2.734203,
+          2.70366,
+          1.981501,
+          1.618436,
+          1.099612,
+          1.259787,
+          2.077756
+        ],
+        "pvi_mean": 1.931373,
+        "pvi_min": 0.481162,
+        "num_steps": 20
+      },
+      "knowledge_dumps": []
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "moderate",
+    "consistency": "moderate",
+    "compliance": "good",
+    "feasibility": "excellent",
+    "graph_coherence": "warning",
+    "inter_agent": "excellent",
+    "global_reasoning": "critical",
+    "cognitive_depth": "good",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.0011549094342626631,
+        0.27102767226824653,
+        0.40015791848418303,
+        0.4522839835638024,
+        0.5019993963772641,
+        0.5315597810506839,
+        0.5514130932870844,
+        0.5707276370205652,
+        0.5889980005036605
+      ],
+      "compliance": [
+        0.002969980239868164,
+        0.07287395000457764,
+        0.3637111894786358,
+        0.27325178030878305,
+        0.4183264509076252,
+        0.5140758339354459,
+        0.5834216546999025,
+        0.5109486195433419,
+        0.521317139862933
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.8810890306325518,
+        0.8324148794374935,
+        0.5741651371226908,
+        0.44221292157961756,
+        0.5268683917247017,
+        0.4382023993196639,
+        0.49251934277364445,
+        0.5404802191766085,
+        0.4828261297533836,
+        0.5179881098016885,
+        0.4672348093439454
+      ],
+      "compliance": [
+        0.9999386902636616,
+        0.9999568615712633,
+        0.975563829432455,
+        0.9787902259104158,
+        0.9784670952576562,
+        0.8169803920403259,
+        0.8428468804912492,
+        0.8624861288622014,
+        0.8759268246418893,
+        0.8883284708179418,
+        0.8974948525150963
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.8230452513748787
+      ],
+      "compliance": [
+        0.9974444827530533
+      ]
+    }
+  }
+}

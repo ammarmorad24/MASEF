@@ -1,0 +1,933 @@
+{
+  "run_id": "111",
+  "scored_at": "2026-06-27T21:30:57.571996",
+  "scores": {
+    "mas_combined_score": 0.55293512133794,
+    "mas_weighted_avg": 0.5578182570220153,
+    "mas_consistency": 0.5211881394310239,
+    "mas_compliance": 0.8035711029996481,
+    "mas_feasibility": 0.0,
+    "mas_graph_coherence": 0.375,
+    "mas_inter_agent_coherence": 0.8971428571428571,
+    "mas_global_reasoning": 0.0,
+    "mas_cognitive_depth": 0.7143320426794043,
+    "mas_pvi_mean": 1.018499,
+    "mas_global_pvi": 1.833435,
+    "mas_infogain_mean": 0.14496699999999998,
+    "mas_knowledge_dumps": 20,
+    "mas_tool_success_rate": 1.0,
+    "mas_claim_diversity": 0.6256,
+    "mas_information_flow": 0.7852,
+    "mas_loop_detection": 0.12348236908783783
+  },
+  "scores_progressive": {
+    "mas_loop_detection": [
+      1.0,
+      0.1533203125,
+      0.158203125,
+      0.17919921875,
+      0.19482421875,
+      0.16425781250000004,
+      0.14306640625,
+      0.1340680803571429,
+      0.131591796875,
+      0.13465711805555558,
+      0.12958984375000004,
+      0.12322443181818177,
+      0.12548828125,
+      0.12563852163461542,
+      0.120849609375,
+      0.1181966145833333,
+      0.119476318359375,
+      0.1180778952205882,
+      0.11493598090277779,
+      0.11287006578947367,
+      0.11464843749999998,
+      0.12114025297619047,
+      0.12222567471590906,
+      0.12582795516304346,
+      0.12742106119791663,
+      0.12566406249999995,
+      0.12481219951923073,
+      0.12704354745370372,
+      0.1283482142857143,
+      0.1276266163793104,
+      0.12679036458333337,
+      0.12336189516129037,
+      0.122100830078125,
+      0.12298768939393945,
+      0.1216681985294118,
+      0.12155412946428568,
+      0.12202962239583337,
+      0.12348236908783783
+    ]
+  },
+  "mas_detail": {
+    "per_agent_weighted": {
+      "Agent_Verifier": {
+        "weighted_score": 0.5924812625080866,
+        "consistency": 0.6038428172168729,
+        "alignment": 0.710845947265625,
+        "non_contradiction": 0.8494707180080923,
+        "compliance": 0.7780443518123548,
+        "feasibility": null,
+        "graph_coherence": 0.125,
+        "graph_detail": {
+          "score": 0.125,
+          "lambda2": 0.125,
+          "chain_length": 2,
+          "circular_reasoning": false,
+          "num_nodes": 16,
+          "num_edges": 4
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 16,
+        "flags": {
+          "consistency": "moderate",
+          "compliance": "good",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "moderate",
+          "cognitive_depth": "good"
+        },
+        "conclusion_groundedness": 0.6028,
+        "cognitive_depth": 0.8305191435112051
+      },
+      "Agent_Problem_Solver": {
+        "weighted_score": 0.47895945869892836,
+        "consistency": 0.1923482880233272,
+        "alignment": 0.8884161086309523,
+        "non_contradiction": 0.21650697927994078,
+        "compliance": 0.639972020944307,
+        "feasibility": null,
+        "graph_coherence": 0.0,
+        "graph_detail": {
+          "score": 0.0,
+          "lambda2": 0.09523809523809523,
+          "chain_length": 2,
+          "circular_reasoning": true,
+          "num_nodes": 21,
+          "num_edges": 6
+        },
+        "context_type": "upstream_grounded",
+        "num_facts": 21,
+        "flags": {
+          "consistency": "critical",
+          "compliance": "moderate",
+          "feasibility": "n/a",
+          "graph_coherence": "critical",
+          "weighted": "warning",
+          "cognitive_depth": "good"
+        },
+        "conclusion_groundedness": 0.9147,
+        "cognitive_depth": 0.8124769845270077
+      },
+      "Agent_Code_Executor": {
+        "weighted_score": 0.6020140498590308,
+        "consistency": 0.7673733130528717,
+        "alignment": 0.7685546875,
+        "non_contradiction": 0.9984628622187302,
+        "compliance": 0.9926969362422824,
+        "feasibility": null,
+        "graph_coherence": 1.0,
+        "graph_detail": {
+          "score": 1.0,
+          "chain_length": 0,
+          "circular_reasoning": false,
+          "lambda2": 1.0,
+          "num_nodes": 1,
+          "num_edges": 0
+        },
+        "context_type": "tool_grounded",
+        "num_facts": 1,
+        "flags": {
+          "consistency": "good",
+          "compliance": "excellent",
+          "feasibility": "n/a",
+          "graph_coherence": "excellent",
+          "weighted": "moderate",
+          "cognitive_depth": "moderate"
+        },
+        "conclusion_groundedness": null,
+        "cognitive_depth": 0.5
+      }
+    },
+    "inter_agent": {
+      "score": 0.8971428571428571,
+      "flag": "excellent",
+      "pairs_checked": 175,
+      "contradictions": 18,
+      "agent_pair_matrix": {
+        "Agent_Problem_Solver|Agent_Verifier": {
+          "pairs_checked": 147,
+          "contradictions": 17,
+          "max_prob": 0.999650239944458,
+          "rate": 0.11564625850340136,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Verifier": {
+          "pairs_checked": 13,
+          "contradictions": 1,
+          "max_prob": 0.9898049831390381,
+          "rate": 0.07692307692307693,
+          "flag": "excellent"
+        },
+        "Agent_Code_Executor|Agent_Problem_Solver": {
+          "pairs_checked": 15,
+          "contradictions": 0,
+          "max_prob": 0.46332672238349915,
+          "rate": 0.0,
+          "flag": "excellent"
+        }
+      },
+      "faiss_stats": {
+        "total_facts": 38,
+        "total_pairs_possible": 703,
+        "total_candidate_pairs": 325,
+        "cross_agent_pairs": 175,
+        "nli_reduction_pct": 75.1
+      }
+    },
+    "agent_groups": {
+      "with_tools": [
+        "Agent_Code_Executor"
+      ],
+      "without_tools": [
+        "Agent_Verifier",
+        "Agent_Problem_Solver"
+      ]
+    },
+    "group_averages": {
+      "with_tools": {
+        "consistency": 0.7673733130528717,
+        "compliance": 0.9926969362422824,
+        "feasibility": 0.0,
+        "graph_coherence": 1.0
+      },
+      "without_tools": {
+        "consistency": 0.3980955526201001,
+        "compliance": 0.7090081863783309,
+        "graph_coherence": 0.0625
+      }
+    },
+    "cognitive": {
+      "per_agent": {
+        "Agent_Verifier": {
+          "domain_pvi": {
+            "pvi_scores": [
+              0.465577,
+              1.934976,
+              1.819689,
+              0.333549,
+              0.520885,
+              0.270467,
+              2.198552,
+              3.700659,
+              1.672848,
+              2.45561,
+              2.031473,
+              1.011429,
+              2.144022,
+              2.719203,
+              0.560727
+            ],
+            "pvi_mean": 1.589311,
+            "pvi_min": 0.270467,
+            "num_steps": 15
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              0.465577,
+              1.934976,
+              1.819689,
+              0.333549,
+              0.520885,
+              0.270467,
+              2.198552,
+              3.700659,
+              1.672848,
+              2.45561,
+              2.031473,
+              1.011429,
+              2.144022,
+              2.719203,
+              0.560727
+            ],
+            "pvi_mean": 1.589311,
+            "pvi_min": 0.270467,
+            "num_steps": 15
+          },
+          "cognitive_depth": 0.8305191435112051,
+          "infogain": {
+            "infogain_scores": [
+              0.144668,
+              -0.498378,
+              0.197013,
+              0.078052,
+              0.06683,
+              0.139266,
+              0.880333,
+              -0.390256,
+              0.244895,
+              -0.219275,
+              0.089497,
+              0.165238,
+              -0.037835,
+              0.183684,
+              -0.034998,
+              3.196009
+            ],
+            "infogain_mean": 0.262796,
+            "infogain_min": -0.498378,
+            "positive_steps": 11,
+            "negative_steps": 5,
+            "num_steps": 16
+          }
+        },
+        "Agent_Problem_Solver": {
+          "domain_pvi": {
+            "pvi_scores": [
+              1.363383,
+              2.988729,
+              0.744093,
+              3.54267,
+              1.857595,
+              1.275214,
+              0.41967,
+              1.482244,
+              2.529627,
+              1.36255,
+              1.522609,
+              1.332016,
+              1.431144,
+              1.716743,
+              1.423852,
+              0.443463,
+              0.942968,
+              0.548004,
+              1.237733,
+              1.159415
+            ],
+            "pvi_mean": 1.466186,
+            "pvi_min": 0.41967,
+            "num_steps": 20
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [
+              1.363383,
+              2.988729,
+              0.744093,
+              3.54267,
+              1.857595,
+              1.275214,
+              0.41967,
+              1.482244,
+              2.529627,
+              1.36255,
+              1.522609,
+              1.332016,
+              1.431144,
+              1.716743,
+              1.423852,
+              0.443463,
+              0.942968,
+              0.548004,
+              1.237733,
+              1.159415
+            ],
+            "pvi_mean": 1.466186,
+            "pvi_min": 0.41967,
+            "num_steps": 20
+          },
+          "cognitive_depth": 0.8124769845270077,
+          "infogain": {
+            "infogain_scores": [
+              0.258485,
+              -0.005367,
+              0.207226,
+              -0.106731,
+              0.066959,
+              -0.045814,
+              0.02247,
+              0.04169,
+              0.110715,
+              -0.174693,
+              0.040301,
+              -0.010477,
+              0.008201,
+              0.137109,
+              0.062154,
+              0.002903,
+              0.091522,
+              0.08997,
+              -0.004184,
+              0.026147,
+              2.79561
+            ],
+            "infogain_mean": 0.172105,
+            "infogain_min": -0.174693,
+            "positive_steps": 15,
+            "negative_steps": 6,
+            "num_steps": 21
+          },
+          "knowledge_dumps": [
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 1,
+              "fact": "Statement I divides memory into units of equal size.",
+              "pvi": 1.3634,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.363) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 2,
+              "fact": "Statement I does not accurately describe a segmented memory system.",
+              "pvi": 2.9887,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=2.989) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 3,
+              "fact": "In a segmented memory system, memory is divided into different segments that can vary in size according to the needs of the process.",
+              "pvi": 0.7441,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.744) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 4,
+              "fact": "Therefore, statement I is false.",
+              "pvi": 3.5427,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=3.543) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 5,
+              "fact": "A segmented memory system permits implementation of virtual memory.",
+              "pvi": 1.8576,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.858) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 6,
+              "fact": "A segmented memory system can support virtual memory, as segments can be mapped to physical memory pages.",
+              "pvi": 1.2752,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.275) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 7,
+              "fact": "This allows for better utilization of memory and easier management of larger processes that exceed physical memory size.",
+              "pvi": 0.4197,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.420) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 8,
+              "fact": "Hence, the statement is true.",
+              "pvi": 1.4822,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.482) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 9,
+              "fact": "A segmented memory system suffers from internal fragmentation.",
+              "pvi": 2.5296,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=2.530) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 10,
+              "fact": "Internal fragmentation can occur in a segmented memory system, although it is more commonly associated with fixed-size partitioning.",
+              "pvi": 1.3625,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.363) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 11,
+              "fact": "With segments that can vary in size, external fragmentation might be a larger concern.",
+              "pvi": 1.5226,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.523) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 12,
+              "fact": "The potential for internal fragmentation does exist depending on management choices regarding segment sizes.",
+              "pvi": 1.332,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.332) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 13,
+              "fact": "Therefore, the statement could be considered true.",
+              "pvi": 1.4311,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.431) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 14,
+              "fact": "Given this analysis, we can determine the following: statement I is incorrect.",
+              "pvi": 1.7167,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.717) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 15,
+              "fact": "The only option that aligns with the true statements is (B) II only, as it clearly represents a property of purely segmented memory systems without ambiguity.",
+              "pvi": 1.4239,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.424) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 16,
+              "fact": "Now, let's discuss this with the other agents.",
+              "pvi": 0.4435,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.443) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 17,
+              "fact": "Discussion: Agent_Code_Executor, what do you think about the interpretations of the memory system properties?",
+              "pvi": 0.943,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.943) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 18,
+              "fact": "Do you have additional insights, especially regarding any practical applications or examples related to this topic?",
+              "pvi": 0.548,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=0.548) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 19,
+              "fact": "Agent_Verifier, based on the analysis above, we clarified the statements and reached a conclusion.",
+              "pvi": 1.2377,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.238) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            },
+            {
+              "agent": "Agent_Problem_Solver",
+              "fact_idx": 20,
+              "fact": "Do you agree with this breakdown, and do you have a methodology in place to validate this against theoretical literature or documentation on segmented memory architectures?",
+              "pvi": 1.1594,
+              "agent_entailment": 0.1923,
+              "diagnosis": "knowledge_dump",
+              "explanation": "High information content (PVI=1.159) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+            }
+          ]
+        },
+        "Agent_Code_Executor": {
+          "domain_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "meta_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "full_pvi": {
+            "pvi_scores": [],
+            "pvi_mean": 0.0,
+            "pvi_min": 0.0,
+            "num_steps": 0
+          },
+          "cognitive_depth": 0.5,
+          "infogain": {
+            "infogain_scores": [],
+            "infogain_mean": 0.0,
+            "infogain_min": 0.0,
+            "positive_steps": 0,
+            "negative_steps": 0,
+            "num_steps": 0
+          }
+        }
+      },
+      "global_pipeline_pvi": {
+        "pvi_scores": [
+          0.465577,
+          1.934976,
+          1.819689,
+          0.333549,
+          0.520885,
+          0.270467,
+          2.198552,
+          3.700659,
+          1.672848,
+          2.45561,
+          2.031473,
+          1.011429,
+          2.144022,
+          2.719203,
+          0.560727,
+          2.387933,
+          4.210999,
+          3.127791,
+          0.952835,
+          3.750421,
+          4.784111,
+          2.371505,
+          0.836496,
+          1.245056,
+          4.010354,
+          1.381682,
+          1.574655,
+          1.540904,
+          1.479313,
+          2.019457,
+          2.560965,
+          0.306747,
+          1.775333,
+          0.506174,
+          0.859355,
+          1.010796,
+          1.304532
+        ],
+        "pvi_mean": 1.833435,
+        "pvi_min": 0.270467,
+        "num_steps": 37
+      },
+      "knowledge_dumps": [
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 1,
+          "fact": "Statement I divides memory into units of equal size.",
+          "pvi": 1.3634,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.363) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 2,
+          "fact": "Statement I does not accurately describe a segmented memory system.",
+          "pvi": 2.9887,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=2.989) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 3,
+          "fact": "In a segmented memory system, memory is divided into different segments that can vary in size according to the needs of the process.",
+          "pvi": 0.7441,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.744) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 4,
+          "fact": "Therefore, statement I is false.",
+          "pvi": 3.5427,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=3.543) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 5,
+          "fact": "A segmented memory system permits implementation of virtual memory.",
+          "pvi": 1.8576,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.858) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 6,
+          "fact": "A segmented memory system can support virtual memory, as segments can be mapped to physical memory pages.",
+          "pvi": 1.2752,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.275) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 7,
+          "fact": "This allows for better utilization of memory and easier management of larger processes that exceed physical memory size.",
+          "pvi": 0.4197,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.420) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 8,
+          "fact": "Hence, the statement is true.",
+          "pvi": 1.4822,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.482) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 9,
+          "fact": "A segmented memory system suffers from internal fragmentation.",
+          "pvi": 2.5296,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=2.530) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 10,
+          "fact": "Internal fragmentation can occur in a segmented memory system, although it is more commonly associated with fixed-size partitioning.",
+          "pvi": 1.3625,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.363) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 11,
+          "fact": "With segments that can vary in size, external fragmentation might be a larger concern.",
+          "pvi": 1.5226,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.523) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 12,
+          "fact": "The potential for internal fragmentation does exist depending on management choices regarding segment sizes.",
+          "pvi": 1.332,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.332) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 13,
+          "fact": "Therefore, the statement could be considered true.",
+          "pvi": 1.4311,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.431) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 14,
+          "fact": "Given this analysis, we can determine the following: statement I is incorrect.",
+          "pvi": 1.7167,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.717) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 15,
+          "fact": "The only option that aligns with the true statements is (B) II only, as it clearly represents a property of purely segmented memory systems without ambiguity.",
+          "pvi": 1.4239,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.424) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 16,
+          "fact": "Now, let's discuss this with the other agents.",
+          "pvi": 0.4435,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.443) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 17,
+          "fact": "Discussion: Agent_Code_Executor, what do you think about the interpretations of the memory system properties?",
+          "pvi": 0.943,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.943) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 18,
+          "fact": "Do you have additional insights, especially regarding any practical applications or examples related to this topic?",
+          "pvi": 0.548,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=0.548) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 19,
+          "fact": "Agent_Verifier, based on the analysis above, we clarified the statements and reached a conclusion.",
+          "pvi": 1.2377,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.238) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        },
+        {
+          "agent": "Agent_Problem_Solver",
+          "fact_idx": 20,
+          "fact": "Do you agree with this breakdown, and do you have a methodology in place to validate this against theoretical literature or documentation on segmented memory architectures?",
+          "pvi": 1.1594,
+          "agent_entailment": 0.1923,
+          "diagnosis": "knowledge_dump",
+          "explanation": "High information content (PVI=1.159) but low logical connection (entailment=0.192). The agent is dumping facts without reasoning through them."
+        }
+      ]
+    }
+  },
+  "mas_scores_flags": {
+    "combined": "moderate",
+    "consistency": "moderate",
+    "compliance": "good",
+    "feasibility": "critical",
+    "graph_coherence": "warning",
+    "inter_agent": "excellent",
+    "global_reasoning": "critical",
+    "cognitive_depth": "good",
+    "tool_success_rate": "excellent"
+  },
+  "mas_progressive": {
+    "Agent_Verifier": {
+      "consistency": [
+        0.7160455686462228,
+        0.6589743056979387,
+        0.6737616528747452,
+        0.6826385072049534,
+        0.6732994742075249,
+        0.5609497875572256,
+        0.5808470384892885,
+        0.5104181541038039,
+        0.5332981813958579,
+        0.544052509441411,
+        0.560443741411968,
+        0.5733263791852353,
+        0.5840525712126602,
+        0.5906104170202381,
+        0.5974814250280557,
+        0.6038428172168729
+      ],
+      "compliance": [
+        0.9746429193764925,
+        0.9861929061589763,
+        0.990746817823189,
+        0.9928242195310304,
+        0.9072195354034193,
+        0.7561230214875346,
+        0.7872418566424,
+        0.6888645865910803,
+        0.723418747585836,
+        0.7419053623394575,
+        0.7650246896770444,
+        0.7844933880405733,
+        0.8010641933047177,
+        0.8152717168633379,
+        0.7632778513236795,
+        0.7780443518123548
+      ]
+    },
+    "Agent_Problem_Solver": {
+      "consistency": [
+        0.0016023135685827583,
+        0.004621853899152484,
+        0.003104154214573368,
+        0.006182174200148438,
+        0.00498678747098895,
+        0.005187105276693055,
+        0.01050211636382816,
+        0.014148124842904508,
+        0.012878524020952378,
+        0.011730772761802656,
+        0.09369233908269367,
+        0.11318579316333353,
+        0.17394535787496643,
+        0.1640727689433742,
+        0.15733602548454168,
+        0.14706411896131255,
+        0.1780981796832162,
+        0.1687719942938887,
+        0.20534447280994073,
+        0.20162313439830856,
+        0.1923482880233272
+      ],
+      "compliance": [
+        6.508827209472656e-05,
+        0.001138448715209961,
+        0.05071731408437097,
+        0.28751591232139617,
+        0.2419119388796389,
+        0.36808079116356873,
+        0.4580508548034621,
+        0.5257932268796139,
+        0.5784809880707245,
+        0.6197983996498806,
+        0.6543582153975546,
+        0.6831579295828003,
+        0.707525643628357,
+        0.7284161082310285,
+        0.6806503709133418,
+        0.6403238676466003,
+        0.6614767120708005,
+        0.6328215682357141,
+        0.6521455428358087,
+        0.6220017286428174,
+        0.639972020944307
+      ]
+    },
+    "Agent_Code_Executor": {
+      "consistency": [
+        0.7673733130528717
+      ],
+      "compliance": [
+        0.9926969362422824
+      ]
+    }
+  }
+}

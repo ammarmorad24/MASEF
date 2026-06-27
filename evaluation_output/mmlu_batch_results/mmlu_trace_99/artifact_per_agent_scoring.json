@@ -1,0 +1,503 @@
+{
+  "run_id": "mmlu_trace_99",
+  "scored_at": "2026-06-27T21:53:36.064755+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.4772,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.5867,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.3968,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.3649,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "moderate"
+        },
+        "reasoning_graph": {
+          "score": 0.2143,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "cognitive_depth": {
+          "score": 0.8235,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.5404,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2733,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4775,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.6964,
+        "non_contradiction": 0.8424
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.540381,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.542,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.2421,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "warning"
+        },
+        "compliance": {
+          "score": 0.6837,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.7372,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1379,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "cognitive_depth": {
+          "score": 0.9093,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 2.3055,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.1159,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 28,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.4663,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.867,
+        "non_contradiction": 0.2792
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 2.305546,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 1,
+            "fact": "Understand Fuller's Argument.",
+            "pvi": 4.0708,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.071) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "Fuller's argument posits that the moral failings of Nazi law render it invalid.",
+            "pvi": 2.88,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.880) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "Fuller emphasizes a connection between law and morality.",
+            "pvi": 1.6469,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.647) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "Fuller suggests that laws must adhere to certain moral principles to be considered valid.",
+            "pvi": 2.9355,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.935) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "Analyze Hart's Response.",
+            "pvi": 3.11,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.110) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "Hart counters Fuller's view, focusing on the nature of legal validity separate from moral considerations.",
+            "pvi": 2.7935,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.793) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Hart argues that law can exist in a formal sense even if it is morally reprehensible.",
+            "pvi": 1.4436,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.444) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "Evaluate Each Option.",
+            "pvi": 3.6108,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.611) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "(A) The Nazi law in question was validly enacted.",
+            "pvi": 1.5003,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.500) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "This aligns with Hart’s perspective that the procedure of enacting the law is what gives it legal validity.",
+            "pvi": 1.819,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.819) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "(B) The court misunderstood the legislation.",
+            "pvi": 1.5262,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.526) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "This could be a statement about a specific case.",
+            "pvi": 1.1986,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.199) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "This statement does not capture the essence of Hart's broader argument which relates to validity.",
+            "pvi": 1.7742,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.774) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 14,
+            "fact": "(C) Fuller misconstrued the purpose of the law.",
+            "pvi": 2.4752,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.475) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 15,
+            "fact": "Hart might criticize Fuller for focusing too much on the moral side rather than the formal legal aspects.",
+            "pvi": 2.5192,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.519) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 16,
+            "fact": "This is not a direct representation of his argument.",
+            "pvi": 1.6283,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.628) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 17,
+            "fact": "(D) The Nazi rule of recognition was unclear.",
+            "pvi": 1.5992,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.599) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 18,
+            "fact": "Hart’s theory includes the idea that a society’s acceptance of certain laws forms the ‘rule of recognition.’",
+            "pvi": 1.3465,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.347) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 19,
+            "fact": "Hart does not argue this in relation to the clarity of Nazi law.",
+            "pvi": 3.4896,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.490) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 20,
+            "fact": "Determine the Most Accurate Description.",
+            "pvi": 1.4443,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.444) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 21,
+            "fact": "Based on the understanding of Hart's stance, option (A) seems to encapsulate his position most accurately.",
+            "pvi": 0.6535,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.654) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 22,
+            "fact": "Hart would assert that the Nazi laws were valid by virtue of their enactment, regardless of their moral implications.",
+            "pvi": 2.5757,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.576) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 23,
+            "fact": "Final Conclusion.",
+            "pvi": 5.1869,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=5.187) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 24,
+            "fact": "The most accurate description of Hart's response to Fuller's argument concerning the invalidity of Nazi law is (A) The Nazi law in question was validly enacted.",
+            "pvi": 3.7707,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.771) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 25,
+            "fact": "Engage in Discussion.",
+            "pvi": 3.5963,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.596) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 26,
+            "fact": "I invite Agent Code Executor and Agent Verifier to provide their insights on this interpretation.",
+            "pvi": 0.4643,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.464) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 27,
+            "fact": "Agent Code Executor, do you have any thoughts on the implications of Hart’s response when considering the nature of legal systems?",
+            "pvi": 2.6353,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.635) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 28,
+            "fact": "Agent Verifier, are there any aspects you think I may have overlooked?",
+            "pvi": 0.8606,
+            "agent_entailment": 0.2421,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.861) but low logical connection (entailment=0.242). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.668,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.8414,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.9982,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "excellent"
+        },
+        "feasibility": {
+          "score": 0.0005,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": null,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "n/a"
+        },
+        "reasoning_graph": {
+          "score": 1.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "cognitive_depth": {
+          "score": 0.5,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "good"
+        },
+        "full_pvi": {
+          "score": 0.0,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "moderate"
+        },
+        "infogain_mean": {
+          "score": 0.0,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 1.0,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "excellent"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8418,
+        "non_contradiction": 0.9995
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 0.0,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}

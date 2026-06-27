@@ -1,0 +1,413 @@
+{
+  "run_id": "mmlu_trace_72",
+  "scored_at": "2026-06-27T20:55:34.188504+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "Agent_Verifier": {
+      "agent_reasoning_score": {
+        "score": 0.5242,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.6275,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.5271,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.5965,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1053,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7644,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.1771,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2521,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.5381,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.6945,
+        "non_contradiction": 0.9035
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.177093,
+        "knowledge_dumps_list": []
+      }
+    },
+    "Agent_Problem_Solver": {
+      "agent_reasoning_score": {
+        "score": 0.5211,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.0501,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "critical"
+        },
+        "compliance": {
+          "score": 0.726,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8476,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.1,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.882,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 2.0118,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.1307,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 18,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.4473,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8911,
+        "non_contradiction": 0.0562
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 2.011766,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 1,
+            "fact": "This communication can be interpreted as a repudiation of the contract.",
+            "pvi": 1.2367,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.237) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "Determine the immediate legal consequences of this letter under contract law.",
+            "pvi": 1.3683,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.368) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "Assess the Options: (A) The swimming club has the right to bar the man from any further use of the pool.",
+            "pvi": 1.7102,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.710) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "(B) The swimming club has the right to sue the man immediately for breach of contract.",
+            "pvi": 3.342,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.342) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "(C) The man may retract his repudiation if he does so before the swimming club initiates legal action against him.",
+            "pvi": 1.7025,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.702) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "(D) The swimming club must wait until the date of the next payment in order to sue the man for breach of contract.",
+            "pvi": 2.0677,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.068) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Analyze Each Option: Option A: This statement is accurate.",
+            "pvi": 0.5794,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.579) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "The swimming club can bar the man from using the pool since he has indicated he can no longer participate.",
+            "pvi": 2.1622,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.162) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "Option B: This statement is also accurate.",
+            "pvi": 2.4036,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.404) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "The swimming club may sue for breach of contract since the man has communicated his intent not to fulfill the agreement.",
+            "pvi": 2.3923,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.392) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "Option C: This statement is accurate.",
+            "pvi": 4.2055,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.205) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "Under contract law, a party may retract a repudiation if done before the other party takes action.",
+            "pvi": 2.1367,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.137) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "Option D: This statement is not accurate.",
+            "pvi": 2.9435,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.943) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 14,
+            "fact": "A party does not have to wait until a future payment is due to initiate a lawsuit for breach of contract after a repudiation.",
+            "pvi": 1.3547,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.355) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 15,
+            "fact": "Conclusion: The option that does not accurately reflect the legal effect of the man's letter is (D).",
+            "pvi": 1.8389,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.839) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 16,
+            "fact": "The swimming club can sue the man for breach of contract immediately without waiting for the next payment.",
+            "pvi": 4.2738,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.274) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 18,
+            "fact": "Agent_Code_Executor, do you agree with my legal analysis of the situation?",
+            "pvi": 1.081,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.081) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 19,
+            "fact": "Is there any additional information or perspective you would like to share regarding the implications of the man's letter?",
+            "pvi": 1.3651,
+            "agent_entailment": 0.0501,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.365) but low logical connection (entailment=0.050). The agent is dumping facts without reasoning through them."
+          }
+        ]
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.5005,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.732,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.6572,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "feasibility": {
+          "score": null,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "n/a"
+        },
+        "conclusion_groundedness": {
+          "score": 0.396,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "moderate"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.7173,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 0.9312,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.8663,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "excellent"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4829,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.7438,
+        "non_contradiction": 0.9841
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 0.931202,
+        "knowledge_dumps_list": []
+      }
+    }
+  }
+}
