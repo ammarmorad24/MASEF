@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_58",
-  "scored_at": "2026-06-27T20:24:01.968983+00:00",
+  "scored_at": "2026-06-30T19:41:12.258154+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.532,
+        "score": 0.5282,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6244,
+          "score": 0.5961,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.6537,
+          "score": 0.6626,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.557,
+          "score": 0.5191,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "excellent"
+          "flag": "good"
         },
         "reasoning_graph": {
-          "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "critical"
+          "score": 0.1429,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1429,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.8251,
+          "score": 0.7203,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.5511,
+          "score": 0.9458,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.3839,
+          "score": 0.3276,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.5166,
+          "score": 0.522,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,33 +75,50 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6166,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.7022,
-        "non_contradiction": 0.8892
+        "alignment": 0.6973,
+        "non_contradiction": 0.8548
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.551129,
-        "knowledge_dumps_list": []
+        "domain_pvi": 0.945762,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7203,
+          "infogain": 0.5812,
+          "groundedness": 0.5191,
+          "consistency": 0.5961
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5951,
+        "score": 0.5805,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.3588,
+          "score": 0.2867,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "moderate"
         },
         "compliance": {
-          "score": 0.9151,
+          "score": 0.915,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "moderate"
         },
@@ -107,31 +129,36 @@
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8556,
+          "score": 0.8544,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.7792,
+          "score": 1.7694,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.2008,
+          "score": 0.1994,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
         "knowledge_dumps": {
-          "score": 0,
+          "score": 16,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
-          "flag": "excellent"
+          "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.4434,
+          "score": 0.4312,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -149,17 +176,179 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.691,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8789,
-        "non_contradiction": 0.4082
+        "alignment": 0.8714,
+        "non_contradiction": 0.329
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.779165,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.769429,
+        "knowledge_dumps_list": [
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 1,
+            "fact": "Option (A): \"It includes only the 10 largest cities in the United States.\"",
+            "pvi": 1.1957,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.196) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "Option (A) is incorrect as an MSA is not defined by the size of a limited number of cities.",
+            "pvi": 1.9087,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.909) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 3,
+            "fact": "An MSA encompasses any urban area with a central city and surrounding areas that are economically linked.",
+            "pvi": 0.8049,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.805) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 4,
+            "fact": "Option (B): \"It is composed of at least one central city with a population of at least 50,000 and it surrounds densely urbanized counties.\"",
+            "pvi": 1.143,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.143) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 5,
+            "fact": "Option (B) aligns with the definition of an MSA.",
+            "pvi": 3.3448,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.345) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 6,
+            "fact": "An MSA includes a central city or cities along with surrounding counties that have close economic ties to that city.",
+            "pvi": 1.6765,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.677) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 7,
+            "fact": "Option (C): \"It is an area that experiences strong storms at least 50 percent of the year.\"",
+            "pvi": 1.0417,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.042) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 8,
+            "fact": "Option (C) is irrelevant to the definition of an MSA.",
+            "pvi": 3.0569,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.057) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 9,
+            "fact": "Option (C) does not reflect the criteria used to designate such areas.",
+            "pvi": 1.9892,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.989) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 10,
+            "fact": "Option (D): \"It is a large city with a population of at least 1 million and is immediately surrounded by suburbs.\"",
+            "pvi": 1.4553,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.455) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 11,
+            "fact": "Option (D) is incorrect because an MSA can include areas with populations lower than 1 million.",
+            "pvi": 2.7592,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.759) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 12,
+            "fact": "An MSA is not limited to one large city.",
+            "pvi": 2.976,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.976) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "Based on this evaluation, the correct answer is (B).",
+            "pvi": 1.1667,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.167) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 14,
+            "fact": "Engage in Discussion: I would like to hear thoughts from Agents Code Executor and Verifier about the definition of MSA and my evaluation of the options provided.",
+            "pvi": 0.6574,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.657) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 15,
+            "fact": "Do you agree with conclusion (B) being the correct definition?",
+            "pvi": 1.6616,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.662) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 16,
+            "fact": "Is there any extra information you think we should consider regarding Metropolitan Statistical Areas?",
+            "pvi": 1.4732,
+            "agent_entailment": 0.2867,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.473) but low logical connection (entailment=0.287). The agent is dumping facts without reasoning through them."
+          }
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8544,
+          "infogain": 0.5497,
+          "groundedness": 0.8463,
+          "consistency": 0.2867
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
@@ -191,7 +380,12 @@
         },
         "reasoning_graph": {
           "score": 1.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "entailment_graph_score": {
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "excellent"
         },
         "cognitive_depth": {
@@ -233,6 +427,11 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": null,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "n/a"
         }
       },
       "components": {
@@ -243,7 +442,16 @@
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
         "domain_pvi": 0.0,
-        "knowledge_dumps_list": []
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": null,
+          "infogain": null,
+          "groundedness": null,
+          "consistency": 0.625
+        },
+        "reasoning_quality_weights": {
+          "consistency": 0.15
+        }
       }
     }
   }

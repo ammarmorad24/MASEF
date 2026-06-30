@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_26",
-  "scored_at": "2026-06-26T01:17:10.424826+00:00",
+  "scored_at": "2026-06-30T20:23:36.057618+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.6183,
+        "score": 0.5663,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6918,
+          "score": 0.6095,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.6388,
+          "score": 0.7519,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.7471,
+          "score": 0.5515,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.2143,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "warning"
+          "score": 0.2222,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "moderate"
+        },
+        "entailment_graph_score": {
+          "score": 0.2222,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "moderate"
         },
         "cognitive_depth": {
-          "score": 0.7993,
+          "score": 0.6964,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.3822,
+          "score": 0.8302,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.3088,
+          "score": 0.4979,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4897,
+          "score": 0.5117,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,35 +75,52 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6285,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.7066,
-        "non_contradiction": 0.979
+        "alignment": 0.6989,
+        "non_contradiction": 0.8721
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.382189,
-        "knowledge_dumps_list": []
+        "domain_pvi": 0.830185,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.6964,
+          "infogain": 0.622,
+          "groundedness": 0.5515,
+          "consistency": 0.6095
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.5491,
+        "score": 0.5296,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.7224,
+          "score": 0.724,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.9951,
+          "score": 0.9511,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "excellent"
+          "flag": "good"
         },
         "feasibility": {
           "score": null,
@@ -106,27 +128,32 @@
           "flag": "n/a"
         },
         "conclusion_groundedness": {
-          "score": 0.0677,
+          "score": 0.0043,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "critical"
         },
         "reasoning_graph": {
-          "score": 0.1818,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.1667,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1667,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.7782,
+          "score": 0.8019,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.2553,
+          "score": 1.3981,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.3309,
+          "score": 0.2931,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -136,7 +163,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.3911,
+          "score": 0.3867,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -154,30 +181,47 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.5335,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.7311,
-        "non_contradiction": 0.9881
+        "alignment": 0.7346,
+        "non_contradiction": 0.9855
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.255337,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.398122,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.8019,
+          "infogain": 0.5728,
+          "groundedness": 0.0043,
+          "consistency": 0.724
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5694,
+        "score": 0.5408,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "excellent"
+        "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.3161,
+          "score": 0.1732,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "moderate"
+          "flag": "warning"
         },
         "compliance": {
           "score": 0.9971,
@@ -191,7 +235,12 @@
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
@@ -233,11 +282,16 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6222,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.8867,
-        "non_contradiction": 0.3565
+        "alignment": 0.8934,
+        "non_contradiction": 0.1939
       },
       "detail": {
         "thinking_output_ratio": 0.0,
@@ -249,83 +303,95 @@
             "fact_idx": 2,
             "fact": "(B) Motion Parallax: This involves the perception of depth, where nearby objects appear to move faster than those further away; it does not explain the lack of awareness of image changes.",
             "pvi": 0.8226,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.823) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.823) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
             "fact": "(C) Perceptual Constancy: This psychological concept explains that we perceive objects as stable and unchanging despite variations in retinal image caused by shifts in viewpoint.",
             "pvi": 0.7315,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.731) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.731) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
             "fact": "This is the likely answer since it accounts for the continual recognition of the statue despite varying images.",
             "pvi": 1.1414,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.141) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.141) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
             "fact": "(D) Interpositioning: This refers to the perception of an object being blocked by another, indicating distance.",
             "pvi": 1.0119,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.012) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.012) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
             "fact": "It does not pertain to the inability to notice changes in the image.",
             "pvi": 0.7616,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.762) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.762) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
             "fact": "Conclusion: After evaluating the options, the best choice for not perceiving changes in retinal images due to movement is (C) Perceptual Constancy.",
             "pvi": 2.142,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.142) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.142) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
             "fact": "Engage in Discussion I have evaluated the options thoroughly and concluded that the correct answer is C - Perceptual Constancy.",
             "pvi": 1.8216,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.822) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.822) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
             "fact": "This reflects our ability to maintain the perception of an object as stable despite the changes in light patterns and angles as we move around it.",
             "pvi": 1.0662,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.066) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.066) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
             "fact": "Do you agree with this reasoning, or do you see any aspects that might warrant further discussion or reconsideration?",
             "pvi": 0.6217,
-            "agent_entailment": 0.3161,
+            "agent_entailment": 0.1732,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.622) but low logical connection (entailment=0.316). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.622) but low logical connection (entailment=0.173). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.7388,
+          "infogain": 0.5558,
+          "groundedness": 0.7949,
+          "consistency": 0.1732
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

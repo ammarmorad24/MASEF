@@ -1,6 +1,6 @@
 {
   "run_id": "mmlu_trace_54",
-  "scored_at": "2026-06-27T20:15:06.388683+00:00",
+  "scored_at": "2026-06-30T19:33:12.289475+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
@@ -28,7 +28,12 @@
         },
         "reasoning_graph": {
           "score": 0.1765,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1765,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
@@ -70,6 +75,11 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6497,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
@@ -80,48 +90,65 @@
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
         "domain_pvi": 0.93259,
-        "knowledge_dumps_list": []
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7176,
+          "infogain": 0.564,
+          "groundedness": 0.6592,
+          "consistency": 0.6181
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5681,
+        "score": 0.5756,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.245,
+          "score": 0.2451,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "warning"
         },
         "compliance": {
-          "score": 0.9932,
+          "score": 0.993,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "excellent"
         },
         "conclusion_groundedness": {
-          "score": 0.757,
+          "score": 0.7996,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8453,
+          "score": 0.8401,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.6985,
+          "score": 1.6589,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.1954,
+          "score": 0.1959,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -131,7 +158,7 @@
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.4263,
+          "score": 0.4253,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -149,23 +176,28 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6679,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8852,
+        "alignment": 0.8857,
         "non_contradiction": 0.2767
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.698484,
+        "domain_pvi": 1.658873,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
             "fact": "The fact does not strengthen the student's case regarding due process rights.",
             "pvi": 1.8535,
-            "agent_entailment": 0.245,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
             "explanation": "High information content (PVI=1.853) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
@@ -174,162 +206,174 @@
             "fact_idx": 2,
             "fact": "The fact merely highlights the university's financial struggles.",
             "pvi": 2.6261,
-            "agent_entailment": 0.245,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
             "explanation": "High information content (PVI=2.626) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
-            "fact": "The fact is irrelevant to the legal arguments about due process.",
-            "pvi": 2.4671,
-            "agent_entailment": 0.245,
+            "fact": "The university's financial struggles are irrelevant to the legal arguments about due process.",
+            "pvi": 2.7352,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.467) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.735) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
             "fact": "(B) The university did not re-allocate the student's financial aid to another deserving student.",
-            "pvi": 1.1637,
-            "agent_entailment": 0.245,
+            "pvi": 1.1315,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.164) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.131) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
-            "fact": "The fact shows that the financial aid was still available and not distributed elsewhere.",
-            "pvi": 1.9726,
-            "agent_entailment": 0.245,
+            "fact": "This fact shows that the financial aid was still available and not distributed elsewhere.",
+            "pvi": 1.5015,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.973) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.502) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
             "fact": "The fact does not address the due process argument that the student was denied notice of a hearing regarding the violation.",
-            "pvi": 1.8048,
-            "agent_entailment": 0.245,
+            "pvi": 1.6779,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.805) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.678) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
             "fact": "(C) The university received support from the state.",
-            "pvi": 1.7556,
-            "agent_entailment": 0.245,
+            "pvi": 1.7894,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.756) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.789) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
             "fact": "Similar to option A, the fact about state support does not pertain directly to the legal question of whether the student received proper due process in the handling of the honor code violation.",
-            "pvi": 1.7459,
-            "agent_entailment": 0.245,
+            "pvi": 1.7506,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.746) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.751) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
             "fact": "(D) The honor committee sent the student a letter to advise him of the hearing date.",
-            "pvi": 1.7566,
-            "agent_entailment": 0.245,
+            "pvi": 1.7503,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.757) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.750) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
-            "fact": "The fact is most pertinent to the student's argument about due process rights.",
-            "pvi": 2.6262,
-            "agent_entailment": 0.245,
+            "fact": "This fact is most pertinent to the student's argument about due process rights.",
+            "pvi": 2.1901,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.626) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.190) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 11,
-            "fact": "If the honor committee did notify the student about the hearing, it would significantly weaken the student's case, as the student would have been given the opportunity to defend himself against the allegations.",
-            "pvi": 1.4365,
-            "agent_entailment": 0.245,
+            "fact": "If the honor committee did indeed notify the student about the hearing, it would significantly weaken his case, as he would have been given the opportunity to defend himself against the allegations.",
+            "pvi": 1.5036,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.436) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.504) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 12,
             "fact": "Conclusion: The fact most helpful to the student is (D) 'The honor committee sent the student a letter to advise him of the hearing date.'",
-            "pvi": 3.3217,
-            "agent_entailment": 0.245,
+            "pvi": 3.2848,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.322) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.285) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 13,
-            "fact": "This directly addresses the due process complaint by indicating that the student was notified before the proceedings took place.",
-            "pvi": 1.2143,
-            "agent_entailment": 0.245,
+            "fact": "This fact directly addresses the due process complaint by indicating that the student was notified before the proceedings took place.",
+            "pvi": 1.3424,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.214) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.342) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 14,
             "fact": "Therefore, the student's claim of a violation of due process would likely be undermined by this fact.",
-            "pvi": 1.3095,
-            "agent_entailment": 0.245,
+            "pvi": 1.35,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.309) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.350) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 15,
             "fact": "Discussion: This analysis emphasizes that for due process claims, notification and the opportunity to be heard are critical elements.",
-            "pvi": 0.5531,
-            "agent_entailment": 0.245,
+            "pvi": 0.4964,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.553) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.496) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 16,
             "fact": "If the university followed appropriate processes, the student's case for the reinstatement of financial aid would weaken significantly.",
-            "pvi": 1.9064,
-            "agent_entailment": 0.245,
+            "pvi": 1.8387,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.906) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.839) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 17,
             "fact": "This also lays the groundwork for speculating about any potential counter-arguments the student might face based on this evidence.",
-            "pvi": 0.8082,
-            "agent_entailment": 0.245,
+            "pvi": 0.7879,
+            "agent_entailment": 0.2451,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.808) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.788) but low logical connection (entailment=0.245). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8401,
+          "infogain": 0.5488,
+          "groundedness": 0.7996,
+          "consistency": 0.2451
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.7077,
+        "score": 0.7235,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6238,
+          "score": 0.6412,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.7301,
+          "score": 0.7536,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
@@ -339,29 +383,34 @@
           "flag": "excellent"
         },
         "conclusion_groundedness": {
-          "score": 0.8085,
+          "score": 0.8034,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.25,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.3333,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "moderate"
+        },
+        "entailment_graph_score": {
+          "score": 0.3333,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "moderate"
         },
         "cognitive_depth": {
-          "score": 0.8337,
+          "score": 0.8097,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.6123,
+          "score": 1.4478,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.5013,
+          "score": 0.4385,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "excellent"
+          "flag": "good"
         },
         "knowledge_dumps": {
           "score": 0,
@@ -369,7 +418,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4272,
+          "score": 0.4146,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -387,17 +436,34 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7324,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8322,
-        "non_contradiction": 0.7496
+        "alignment": 0.8358,
+        "non_contradiction": 0.7672
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.612287,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.447839,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.8097,
+          "infogain": 0.6079,
+          "groundedness": 0.8034,
+          "consistency": 0.6412
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

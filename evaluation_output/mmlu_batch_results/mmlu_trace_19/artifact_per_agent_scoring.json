@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_19",
-  "scored_at": "2026-06-26T01:01:39.977600+00:00",
+  "scored_at": "2026-06-30T20:08:08.243672+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.5275,
+        "score": 0.5795,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "good"
+        "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.5271,
+          "score": 0.6362,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "good"
+          "flag": "excellent"
         },
         "compliance": {
-          "score": 0.5856,
+          "score": 0.6536,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "critical"
+          "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.7786,
+          "score": 0.7789,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.7463,
+          "score": 0.8289,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.0788,
+          "score": 1.578,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.261,
+          "score": 0.1694,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4995,
+          "score": 0.479,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,58 +75,80 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7158,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.6996,
-        "non_contradiction": 0.7535
+        "alignment": 0.7069,
+        "non_contradiction": 0.9
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.078797,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.577973,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.8289,
+          "infogain": 0.5423,
+          "groundedness": 0.7789,
+          "consistency": 0.6362
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.6164,
+        "score": 0.6114,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.3989,
+          "score": 0.3703,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "moderate"
         },
         "compliance": {
-          "score": 0.9996,
+          "score": 0.94,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "excellent"
+          "flag": "good"
         },
         "conclusion_groundedness": {
-          "score": 0.768,
+          "score": 0.7578,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.1538,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.2143,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.2143,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.7614,
+          "score": 0.7747,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.1606,
+          "score": 1.235,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.2667,
+          "score": 0.25,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -131,7 +158,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.416,
+          "score": 0.3931,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -149,35 +176,52 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6567,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8744,
-        "non_contradiction": 0.4562
+        "alignment": 0.8835,
+        "non_contradiction": 0.4191
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.16058,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.23501,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7747,
+          "infogain": 0.5622,
+          "groundedness": 0.7578,
+          "consistency": 0.3703
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.7617,
+        "score": 0.7187,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.752,
+          "score": 0.7499,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.9845,
+          "score": 0.7764,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "excellent"
+          "flag": "warning"
         },
         "feasibility": {
           "score": 0.994,
@@ -185,27 +229,32 @@
           "flag": "excellent"
         },
         "conclusion_groundedness": {
-          "score": 0.8326,
+          "score": 0.7534,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.2,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.1818,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1818,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.8069,
+          "score": 0.857,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.43,
+          "score": 1.7909,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.4044,
+          "score": 0.3717,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -215,7 +264,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.3892,
+          "score": 0.4004,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -233,17 +282,34 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7488,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8357,
-        "non_contradiction": 0.8999
+        "alignment": 0.825,
+        "non_contradiction": 0.9089
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.429977,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.79088,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.857,
+          "infogain": 0.5919,
+          "groundedness": 0.7534,
+          "consistency": 0.7499
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

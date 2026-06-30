@@ -1,23 +1,23 @@
 {
   "run_id": "mmlu_trace_30",
-  "scored_at": "2026-06-26T01:27:47.069815+00:00",
+  "scored_at": "2026-06-30T20:33:17.043061+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.607,
+        "score": 0.6126,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6913,
+          "score": 0.6604,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.7014,
+          "score": 0.7003,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
@@ -27,22 +27,27 @@
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.1111,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "critical"
+          "score": 0.1667,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1667,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.7529,
+          "score": 0.7573,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.1141,
+          "score": 1.138,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.2359,
+          "score": 0.2362,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4927,
+          "score": 0.4658,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,63 +75,85 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6984,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.7017,
-        "non_contradiction": 0.9852
+        "alignment": 0.7105,
+        "non_contradiction": 0.9295
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.114094,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.138003,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7573,
+          "infogain": 0.5588,
+          "groundedness": 0.7785,
+          "consistency": 0.6604
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5309,
+        "score": 0.538,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.1817,
+          "score": 0.1664,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "warning"
         },
         "compliance": {
-          "score": 0.7515,
+          "score": 0.8004,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "conclusion_groundedness": {
-          "score": 0.87,
+          "score": 0.8619,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8511,
+          "score": 0.8614,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.7433,
+          "score": 1.8269,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.1315,
+          "score": 0.1264,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
         "knowledge_dumps": {
-          "score": 26,
+          "score": 30,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
           "flag": "critical"
         },
@@ -149,305 +176,363 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6748,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8762,
-        "non_contradiction": 0.2073
+        "alignment": 0.8741,
+        "non_contradiction": 0.1903
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.743349,
+        "domain_pvi": 1.826935,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
             "fact": "Understanding Terms: Single-blind: The participants do not know which treatment they are receiving, but the experimenters do.",
             "pvi": 0.3459,
-            "agent_entailment": 0.1817,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.346) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.346) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 2,
             "fact": "Double-blind: Neither the participants nor the experimenters know who is receiving which treatment.",
             "pvi": 3.3023,
-            "agent_entailment": 0.1817,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.302) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.302) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
-            "fact": "Examination of Options: Option (A): This suggests that the presence of human subjects precludes the possibility of blinding.",
-            "pvi": 1.1903,
-            "agent_entailment": 0.1817,
+            "fact": "Examination of Options: Option (A): Option (A) suggests that the presence of human subjects precludes the possibility of blinding.",
+            "pvi": 0.9953,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.190) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.995) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
-            "fact": "This is incorrect; a blind study can be conducted with human subjects.",
-            "pvi": 1.8303,
-            "agent_entailment": 0.1817,
+            "fact": "Option (A) is incorrect; a blind study can be conducted with human subjects.",
+            "pvi": 2.6747,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.830) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.675) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
-            "fact": "Option (B): This states it's a single-blind experiment because no control group was included.",
-            "pvi": 1.9971,
-            "agent_entailment": 0.1817,
+            "fact": "Option (B): Option (B) states it is a single-blind experiment because no control group was included.",
+            "pvi": 1.5657,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.997) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.566) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
-            "fact": "However, whether or not there is a control group (like one receiving no treatment) does not inherently determine whether the study is single-blind or double-blind.",
-            "pvi": 1.1671,
-            "agent_entailment": 0.1817,
+            "fact": "Whether or not there is a control group (like one receiving no treatment) does not inherently determine whether the study is single-blind or double-blind.",
+            "pvi": 1.2139,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.167) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.214) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
-            "fact": "Option (C): Here, it claims it’s a single-blind experiment as patients will know their treatment.",
-            "pvi": 2.4854,
-            "agent_entailment": 0.1817,
+            "fact": "Option (C): Option (C) claims it is a single-blind experiment as patients will know their treatment.",
+            "pvi": 2.8541,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.485) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.854) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
-            "fact": "This is a valid observation if the patients can tell what treatment they receive.",
-            "pvi": 1.2138,
-            "agent_entailment": 0.1817,
+            "fact": "Option (C) is a valid observation if the patients can tell what treatment they receive.",
+            "pvi": 2.2423,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.214) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.242) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
-            "fact": "Option (D): This asserts that the experiment is double-blind since the experimenters can prevent the groups from knowing about the other group.",
-            "pvi": 1.8417,
-            "agent_entailment": 0.1817,
+            "fact": "Option (D): Option (D) asserts that the experiment is double-blind since the experimenters can prevent the groups from knowing about the other group.",
+            "pvi": 1.9924,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.842) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.992) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
-            "fact": "This is incorrect; while the patients can be blind to their treatment, there is no indication that the experimenters are also blind to the treatments being administered.",
-            "pvi": 1.6363,
-            "agent_entailment": 0.1817,
+            "fact": "Option (D) is incorrect; while the patients can be blind to their treatment, there is no indication that the experimenters are also blind to the treatments being administered.",
+            "pvi": 2.1231,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.636) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.123) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 11,
             "fact": "Conclusion: Based on the analysis, Option (C) is the correct statement.",
-            "pvi": 1.7448,
-            "agent_entailment": 0.1817,
+            "pvi": 2.1037,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.745) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.104) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 12,
             "fact": "The patients know what treatment they are receiving, which does make it a single-blind experiment.",
-            "pvi": 2.402,
-            "agent_entailment": 0.1817,
+            "pvi": 2.4612,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.402) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.461) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 13,
+            "fact": "Now that I have reached a conclusion regarding the options provided, I will summarize my findings and engage in discussion with the other agents to confirm or challenge my reasoning.",
+            "pvi": 0.3704,
+            "agent_entailment": 0.1664,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.370) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 14,
             "fact": "Summary of Findings: The correct interpretation is that the experiment is a single-blind experiment since patients can ascertain which treatment they are receiving, while it is not stated that the experimenters are also blind to this information.",
-            "pvi": 1.8959,
-            "agent_entailment": 0.1817,
+            "pvi": 1.8689,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.896) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.869) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 15,
             "fact": "Discussion: I recommend we go through the statements once more collaboratively.",
-            "pvi": 0.6207,
-            "agent_entailment": 0.1817,
+            "pvi": 0.5917,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.621) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.592) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 16,
             "fact": "Here's a concise overview based on our analysis of the experiment regarding patients with sleep disorders and the various options for determining whether it is a single-blind or double-blind study: Overview: Definitions: Single-blind: Only participants (patients) are unaware of which treatment they receive.",
-            "pvi": 1.0394,
-            "agent_entailment": 0.1817,
+            "pvi": 1.0281,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.039) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.028) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 17,
-            "fact": "Analysis of Options: Option (A): Incorrect.",
-            "pvi": 2.7852,
-            "agent_entailment": 0.1817,
+            "fact": "Analysis of Options: Option (A): Option (A) is Incorrect.",
+            "pvi": 1.3526,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.785) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.353) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 18,
             "fact": "Blinding can be implemented with human subjects.",
-            "pvi": 2.1051,
-            "agent_entailment": 0.1817,
+            "pvi": 1.9369,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.105) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.937) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 19,
-            "fact": "Option (B): Incorrect.",
-            "pvi": 3.1208,
-            "agent_entailment": 0.1817,
+            "fact": "Option (B): Option (B) is Incorrect.",
+            "pvi": 0.9595,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.121) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.959) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 20,
             "fact": "The presence or absence of a control group does not directly affect whether the study is single or double-blind.",
-            "pvi": 1.7447,
-            "agent_entailment": 0.1817,
+            "pvi": 1.7408,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.745) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.741) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 21,
-            "fact": "Option (C): Correct.",
-            "pvi": 3.1269,
-            "agent_entailment": 0.1817,
+            "fact": "Option (C) is correct.",
+            "pvi": 4.9835,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.127) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=4.984) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 22,
-            "fact": "The patients know which treatment they are receiving, indicating a single-blind status.",
-            "pvi": 2.8551,
-            "agent_entailment": 0.1817,
+            "fact": "The patients know which treatment they are receiving.",
+            "pvi": 3.3752,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.855) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.375) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 23,
-            "fact": "Option (D): Incorrect.",
-            "pvi": 3.0312,
-            "agent_entailment": 0.1817,
+            "fact": "The study has a single-blind status.",
+            "pvi": 2.5026,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.031) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.503) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 24,
-            "fact": "Although patients can be unaware of treatments, there’s no indication that the experimenters do not know the treatments.",
-            "pvi": 1.7925,
-            "agent_entailment": 0.1817,
+            "fact": "Option (D) is incorrect.",
+            "pvi": 4.5457,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.792) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=4.546) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 25,
-            "fact": "Conclusion: After evaluating the definitions and context of the experiment, the correct option is indeed (C).",
-            "pvi": 1.4679,
-            "agent_entailment": 0.1817,
+            "fact": "Although patients can be unaware of treatments, there is no indication that the experimenters do not know the treatments.",
+            "pvi": 1.9062,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.468) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.906) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 26,
-            "fact": "The patients are aware of their treatment, rendering the study single-blind.",
-            "pvi": 2.9379,
-            "agent_entailment": 0.1817,
+            "fact": "Conclusion: After evaluating the definitions and context of the experiment, the correct option is (C).",
+            "pvi": 1.6028,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.938) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.603) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 27,
+            "fact": "The patients are aware of their treatment.",
+            "pvi": 2.4858,
+            "agent_entailment": 0.1664,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.486) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 28,
-            "fact": "The output indicates that the option marked \"C\" is correct, validating our theoretical conclusions.",
-            "pvi": 0.4587,
-            "agent_entailment": 0.1817,
+            "fact": "The awareness of the patients renders the study single-blind.",
+            "pvi": 2.3195,
+            "agent_entailment": 0.1664,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.459) but low logical connection (entailment=0.182). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.320) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 30,
+            "fact": "The output indicates that the option marked \"C\" is correct.",
+            "pvi": 0.9187,
+            "agent_entailment": 0.1664,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.919) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 31,
+            "fact": "The output validates our theoretical conclusions.",
+            "pvi": 0.3678,
+            "agent_entailment": 0.1664,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.368) but low logical connection (entailment=0.166). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8614,
+          "infogain": 0.5315,
+          "groundedness": 0.8619,
+          "consistency": 0.1664
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.3957,
+        "score": 0.5891,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "moderate"
+        "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.117,
+          "score": 0.0713,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "critical"
         },
         "compliance": {
-          "score": 0.929,
+          "score": 0.9988,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "good"
+          "flag": "excellent"
         },
         "conclusion_groundedness": {
-          "score": 0.001,
+          "score": 0.9145,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "critical"
+          "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.9314,
+          "score": 0.9608,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 2.6085,
+          "score": 3.1982,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.4226,
+          "score": 0.5413,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "good"
+          "flag": "excellent"
         },
         "knowledge_dumps": {
-          "score": 7,
+          "score": 8,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.2705,
+          "score": 0.3164,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "tool_opportunity": {
           "score": 1.0,
@@ -463,81 +548,107 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7336,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8631,
-        "non_contradiction": 0.1355
+        "alignment": 0.8644,
+        "non_contradiction": 0.0825
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 2.608484,
+        "domain_pvi": 3.198224,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 1,
-            "fact": "NOTE: The code defines a function is_double_blind that returns true if neither patients nor experimenters know the treatment.",
-            "pvi": 4.327,
-            "agent_entailment": 0.117,
+            "fact": "The code defines a function is_double_blind that returns True if neither patients nor experimenters know the treatment.",
+            "pvi": 4.7062,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.327) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=4.706) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 2,
-            "fact": "NOTE: The experimental setup sets patients_detect_treatment to True.",
-            "pvi": 1.1827,
-            "agent_entailment": 0.117,
+            "fact": "The experimental setup sets patients_detect_treatment to True.",
+            "pvi": 2.0476,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.183) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.048) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 3,
-            "fact": "NOTE: The experimental setup sets experimenters_detect_treatment to True.",
-            "pvi": 4.7287,
-            "agent_entailment": 0.117,
+            "fact": "The experimental setup sets experimenters_detect_treatment to True.",
+            "pvi": 5.6848,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.729) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=5.685) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 4,
-            "fact": "NOTE: The code calculates is_single_blind_result by calling is_single_blind with both variables set to True.",
-            "pvi": 1.2843,
-            "agent_entailment": 0.117,
+            "fact": "The code evaluates is_single_blind_result by calling is_single_blind with True and True.",
+            "pvi": 1.0554,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.284) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.055) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 5,
-            "fact": "NOTE: The code calculates is_double_blind_result by calling is_double_blind with both variables set to True.",
-            "pvi": 3.5311,
-            "agent_entailment": 0.117,
+            "fact": "The code evaluates is_double_blind_result by calling is_double_blind with True and True.",
+            "pvi": 3.9099,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.531) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.910) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 6,
-            "fact": "NOTE: The code checks if is_single_blind_result is true and is_double_blind_result is false to determine the correct option.",
-            "pvi": 1.7465,
-            "agent_entailment": 0.117,
+            "fact": "The code checks if is_single_blind_result is True and is_double_blind_result is False.",
+            "pvi": 2.328,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.746) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.328) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Code_Executor",
             "fact_idx": 7,
-            "fact": "NOTE: The code prints the value of correct_option, which remains an empty string because the condition is not met.",
-            "pvi": 1.459,
-            "agent_entailment": 0.117,
+            "fact": "The code sets correct_option to 'C' if the condition is met.",
+            "pvi": 1.2874,
+            "agent_entailment": 0.0713,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.459) but low logical connection (entailment=0.117). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.287) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Code_Executor",
+            "fact_idx": 8,
+            "fact": "The code prints the correct_option.",
+            "pvi": 4.5665,
+            "agent_entailment": 0.0713,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.567) but low logical connection (entailment=0.071). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.9608,
+          "infogain": 0.6321,
+          "groundedness": 0.9145,
+          "consistency": 0.0713
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

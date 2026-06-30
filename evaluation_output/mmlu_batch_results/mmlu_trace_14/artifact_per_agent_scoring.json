@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_14",
-  "scored_at": "2026-06-26T00:51:29.983148+00:00",
+  "scored_at": "2026-06-30T19:57:30.867306+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.5671,
+        "score": 0.6331,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.5961,
+          "score": 0.6884,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.5014,
+          "score": 0.7199,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "critical"
+          "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.8023,
+          "score": 0.8046,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.1667,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.1538,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1538,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.7693,
+          "score": 0.799,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.2042,
+          "score": 1.3799,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.2296,
+          "score": 0.4292,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4927,
+          "score": 0.4575,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,58 +75,80 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7355,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.7145,
-        "non_contradiction": 0.8342
+        "alignment": 0.7086,
+        "non_contradiction": 0.9715
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.204161,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.379926,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.799,
+          "infogain": 0.6057,
+          "groundedness": 0.8046,
+          "consistency": 0.6884
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.4886,
+        "score": 0.5295,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.2028,
+          "score": 0.344,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "compliance": {
-          "score": 0.6588,
+          "score": 0.7261,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.7707,
+          "score": 0.7731,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8106,
+          "score": 0.8045,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.4539,
+          "score": 1.4144,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.1572,
+          "score": 0.1633,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -131,7 +158,7 @@
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.4946,
+          "score": 0.4819,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -149,225 +176,242 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6616,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8954,
-        "non_contradiction": 0.2264
+        "alignment": 0.8521,
+        "non_contradiction": 0.4037
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.453944,
+        "domain_pvi": 1.414443,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
-            "fact": "A public good is defined by two main characteristics.",
-            "pvi": 1.7409,
-            "agent_entailment": 0.2028,
+            "fact": "A public good is defined by two main characteristics: Non-excludability.",
+            "pvi": 1.1079,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.741) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.108) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "Agent_Problem_Solver",
+            "fact_idx": 2,
+            "fact": "It is difficult to prevent anyone from using the good.",
+            "pvi": 0.8632,
+            "agent_entailment": 0.344,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.863) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
-            "fact": "Non-rivalry means one person's use of the good does not reduce its availability to others.",
-            "pvi": 1.0365,
-            "agent_entailment": 0.2028,
+            "fact": "Non-rivalry: One person's use of the good does not reduce its availability to others.",
+            "pvi": 1.0358,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.037) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.036) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
-            "fact": "Now, let's evaluate the options: (A) A visit to the orthodontist-",
-            "pvi": 0.7255,
-            "agent_entailment": 0.2028,
+            "fact": "Now, let's evaluate the options: (A) A visit to the orthodontist.",
+            "pvi": 1.0142,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.725) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.014) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
             "fact": "A visit to the orthodontist is a private service that one pays for and excludes others from using.",
-            "pvi": 1.3218,
-            "agent_entailment": 0.2028,
+            "pvi": 1.4048,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.322) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.405) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
             "fact": "(B) A session at the tanning salon.",
-            "pvi": 1.23,
-            "agent_entailment": 0.2028,
+            "pvi": 1.0644,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.230) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.064) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
-            "fact": "A session at the tanning salon is a privately paid service that doesn't benefit others.",
-            "pvi": 2.7541,
-            "agent_entailment": 0.2028,
+            "fact": "A session at the tanning salon is similar to option A, a privately paid service that doesn't benefit others.",
+            "pvi": 2.4173,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.754) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.417) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
             "fact": "(C) A large pizza.",
-            "pvi": 1.1735,
-            "agent_entailment": 0.2028,
+            "pvi": 1.0872,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.174) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.087) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
             "fact": "While a large pizza can be shared, it is still a private good that can be sold and is excludable.",
-            "pvi": 1.4142,
-            "agent_entailment": 0.2028,
+            "pvi": 1.3883,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.414) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.388) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
             "fact": "(D) The International Space Station.",
-            "pvi": 0.7101,
-            "agent_entailment": 0.2028,
+            "pvi": 0.4463,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.710) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.446) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 11,
             "fact": "The International Space Station is a unique case.",
-            "pvi": 2.4084,
-            "agent_entailment": 0.2028,
+            "pvi": 2.3948,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.408) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.395) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 12,
-            "fact": "The International Space Station benefits humanity as a whole and contributes to scientific knowledge.",
-            "pvi": 0.7471,
-            "agent_entailment": 0.2028,
+            "fact": "While the International Space Station benefits humanity as a whole and contributes to scientific knowledge, access is regulated, and not everyone can use it at once.",
+            "pvi": 0.3508,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.747) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.351) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 13,
-            "fact": "Access to the International Space Station is regulated, and not everyone can use it at once.",
-            "pvi": 1.0681,
-            "agent_entailment": 0.2028,
+            "fact": "The International Space Station has elements of a public good, especially in terms of global collaboration.",
+            "pvi": 1.7047,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.068) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.705) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 14,
-            "fact": "The International Space Station has elements of a public good, especially in terms of global collaboration.",
-            "pvi": 1.6026,
-            "agent_entailment": 0.2028,
+            "fact": "Given the definitions and evaluations: A visit to the orthodontist is a private good.",
+            "pvi": 2.0255,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.603) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.025) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 15,
-            "fact": "Given the definitions and evaluations: A visit to the orthodontist is a private good.",
-            "pvi": 2.1422,
-            "agent_entailment": 0.2028,
+            "fact": "A session at the tanning salon is a private good.",
+            "pvi": 3.3641,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.142) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.364) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 16,
-            "fact": "A session at the tanning salon is a private good.",
-            "pvi": 3.3424,
-            "agent_entailment": 0.2028,
+            "fact": "A large pizza is a private good.",
+            "pvi": 3.7912,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.342) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.791) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 17,
-            "fact": "A large pizza is a private good.",
-            "pvi": 3.7598,
-            "agent_entailment": 0.2028,
+            "fact": "The International Space Station, while not perfectly fitting the public good description due to access limitations, serves a broader purpose for humanity.",
+            "pvi": 1.6897,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.760) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.690) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 18,
-            "fact": "The International Space Station is not perfectly fitting the public good description due to access limitations, but it serves a broader purpose for humanity.",
-            "pvi": 1.6512,
-            "agent_entailment": 0.2028,
+            "fact": "Conclusion: The best option among the provided choices that could be argued as a public good is (D) The International Space Station.",
+            "pvi": 1.8364,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.651) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.836) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
-            "fact_idx": 19,
-            "fact": "Conclusion: The best option among the provided choices that could be argued as a public good is (D) The International Space Station.",
-            "pvi": 1.9203,
-            "agent_entailment": 0.2028,
+            "fact_idx": 20,
+            "fact": "Discussion with Agents: Agent_Code_Executor, do you see any potential for a code-oriented solution to better visualize or analyze public goods?",
+            "pvi": 0.5457,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.920) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.546) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 21,
-            "fact": "Discussion with Agents: Agent_Code_Executor, do you see any potential for a code-oriented solution to better visualize or analyze public goods?",
-            "pvi": 0.6049,
-            "agent_entailment": 0.2028,
+            "fact": "Maybe a simulation or a model for illustrating the benefits of public goods versus private consumption?",
+            "pvi": 0.6998,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.605) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.700) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 22,
-            "fact": "Maybe there is a simulation or a model for illustrating the benefits of public goods versus private consumption?",
-            "pvi": 0.8862,
-            "agent_entailment": 0.2028,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.886) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 23,
             "fact": "Agent_Verifier, once we have synthesized our evaluations, can you help confirm the accuracy of our reasoning and ensure that it aligns with the definition of public goods?",
-            "pvi": 0.8969,
-            "agent_entailment": 0.2028,
+            "pvi": 0.8696,
+            "agent_entailment": 0.344,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.897) but low logical connection (entailment=0.203). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.870) but low logical connection (entailment=0.344). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8045,
+          "infogain": 0.5407,
+          "groundedness": 0.7731,
+          "consistency": 0.344
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.605,
+        "score": 0.5605,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.8049,
+          "score": 0.6431,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.9441,
+          "score": 0.8987,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "good"
+          "flag": "moderate"
         },
         "feasibility": {
           "score": 0.0007,
@@ -375,29 +419,34 @@
           "flag": "critical"
         },
         "conclusion_groundedness": {
-          "score": 0.7277,
+          "score": 0.8653,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.2857,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "moderate"
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8669,
+          "score": 0.955,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.8734,
+          "score": 3.0547,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.5866,
+          "score": 0.4773,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "excellent"
+          "flag": "good"
         },
         "knowledge_dumps": {
           "score": 0,
@@ -405,7 +454,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4028,
+          "score": 0.3799,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -423,17 +472,34 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.8013,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8071,
-        "non_contradiction": 0.9972
+        "alignment": 0.8058,
+        "non_contradiction": 0.7981
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.873399,
-        "knowledge_dumps_list": []
+        "domain_pvi": 3.054694,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.955,
+          "infogain": 0.6171,
+          "groundedness": 0.8653,
+          "consistency": 0.6431
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

@@ -1,6 +1,6 @@
 {
   "run_id": "mmlu_trace_13",
-  "scored_at": "2026-06-26T00:49:08.648055+00:00",
+  "scored_at": "2026-06-30T19:55:13.065142+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
@@ -28,7 +28,12 @@
         },
         "reasoning_graph": {
           "score": 0.1333,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1333,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
@@ -70,6 +75,11 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7128,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
@@ -80,58 +90,75 @@
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
         "domain_pvi": 1.358261,
-        "knowledge_dumps_list": []
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7955,
+          "infogain": 0.5668,
+          "groundedness": 0.8111,
+          "consistency": 0.5991
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.547,
+        "score": 0.5831,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "good"
+        "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.2305,
+          "score": 0.2703,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "compliance": {
-          "score": 0.7305,
+          "score": 0.7695,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "warning"
         },
         "conclusion_groundedness": {
-          "score": 0.8795,
+          "score": 0.8703,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "critical"
+          "score": 0.1765,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1765,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.8946,
+          "score": 0.8291,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 2.1387,
+          "score": 1.5793,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.1424,
+          "score": 0.2222,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
         "knowledge_dumps": {
-          "score": 26,
+          "score": 15,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.4478,
+          "score": 0.4199,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -149,268 +176,186 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6871,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8634,
-        "non_contradiction": 0.2669
+        "alignment": 0.8755,
+        "non_contradiction": 0.3088
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 2.138729,
+        "domain_pvi": 1.579276,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
-            "fact": "Step-by-Step Solution: Analyze the Content of the Passage.",
-            "pvi": 1.3533,
-            "agent_entailment": 0.2305,
+            "fact": "Step-by-Step Solution: Analyze the Content of the Passage: The passage discusses the religious edicts made by Henry IV, focusing on the restoration of Catholicism and the permission for Protestant Reformed religion to coexist without persecution.",
+            "pvi": 0.6541,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.353) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.654) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 2,
-            "fact": "The passage discusses the religious edicts made by Henry IV.",
-            "pvi": 2.0008,
-            "agent_entailment": 0.2305,
+            "fact": "Evaluate Each Option: Option (A): Henry IV was a Catholic: The passage mentions the reestablishment of the Catholic religion.",
+            "pvi": 1.4521,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.001) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.452) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
-            "fact": "The passage focuses on the restoration of Catholicism.",
-            "pvi": 2.2643,
-            "agent_entailment": 0.2305,
+            "fact": "Given that he issued this edict, it implies his identification with Catholicism.",
+            "pvi": 1.6044,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.264) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.604) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
-            "fact": "The passage focuses on the permission for Protestant Reformed religion to coexist without persecution.",
-            "pvi": 1.7579,
-            "agent_entailment": 0.2305,
+            "fact": "Thus, this option can be inferred.",
+            "pvi": 0.871,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.758) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.871) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
-            "fact": "Evaluate Each Option: Option (A): Henry IV was a Catholic.",
-            "pvi": 2.0558,
-            "agent_entailment": 0.2305,
+            "fact": "Option (B): Henry IV was a Protestant: The passage does not support this claim.",
+            "pvi": 3.3379,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.056) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.338) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
-            "fact": "The passage mentions the reestablishment of the Catholic religion.",
-            "pvi": 2.3105,
-            "agent_entailment": 0.2305,
+            "fact": "It states that Catholicism is being restored, which suggests that he was not a Protestant, making this option unlikely.",
+            "pvi": 1.9731,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.310) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.973) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
-            "fact": "The fact that Henry IV issued this edict implies his identification with Catholicism.",
-            "pvi": 2.3897,
-            "agent_entailment": 0.2305,
+            "fact": "Option (C): Prior to 1598, France had been free of religious conflict: The passage refers to a \"period of troubles,\" suggesting that there was indeed religious conflict before the edict.",
+            "pvi": 1.5015,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.390) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.501) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
-            "fact": "This option can be inferred.",
-            "pvi": 1.0841,
-            "agent_entailment": 0.2305,
+            "fact": "This option cannot be inferred.",
+            "pvi": 2.9243,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.084) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.924) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
-            "fact": "Option (B): Henry IV was a Protestant.",
-            "pvi": 4.2581,
-            "agent_entailment": 0.2305,
+            "fact": "Option (D): Prior to 1598, France was stricken with religious conflict: The mention of \"everything done ... during all the preceding period of troubles\" indicates that religious conflicts existed before the edict.",
+            "pvi": 2.0422,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.258) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.042) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
-            "fact": "The passage does not support this claim.",
-            "pvi": 2.3028,
-            "agent_entailment": 0.2305,
+            "fact": "Conclusion: Based on the analysis, the inferences drawn are: Support for Option (A) and Option (D).",
+            "pvi": 0.4086,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.303) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.409) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 11,
-            "fact": "The passage states that Catholicism is being restored.",
-            "pvi": 3.0027,
-            "agent_entailment": 0.2305,
+            "fact": "Rejection of Options (B) and (C).",
+            "pvi": 1.7115,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.003) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.711) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 12,
-            "fact": "This suggests that Henry IV was not a Protestant, making this option unlikely.",
-            "pvi": 2.867,
-            "agent_entailment": 0.2305,
+            "fact": "Summary of Findings: The correct inferences from the passage are that Henry IV was likely a Catholic (Option A) and that there was religious conflict in France prior to 1598 (Option D).",
+            "pvi": 2.7705,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.867) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 13,
-            "fact": "Option (C): Prior to 1598, France had been free of religious conflict.",
-            "pvi": 1.9285,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.929) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.770) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 14,
-            "fact": "The passage refers to a 'period of troubles'.",
-            "pvi": 1.1704,
-            "agent_entailment": 0.2305,
+            "fact": "--- Engaging Discussion with Other Agents: Agent Code Executor: Could you provide any coding examples or simulations that might help visualize the historical context of the Edict of Nantes?",
+            "pvi": 1.0979,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.170) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.098) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 15,
-            "fact": "This suggests that there was indeed religious conflict before the edict.",
-            "pvi": 2.4072,
-            "agent_entailment": 0.2305,
+            "fact": "Agent Verifier: What additional insights can you gather from historical texts about Henry IV's motivations behind the Edict?",
+            "pvi": 1.5596,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.407) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.560) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 16,
-            "fact": "This option cannot be inferred.",
-            "pvi": 3.3286,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.329) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 17,
-            "fact": "Option (D): Prior to 1598, France was stricken with religious conflict.",
-            "pvi": 3.6584,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.658) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 18,
-            "fact": "The mention of 'everything done ... during all the preceding period of troubles' indicates that religious conflicts existed before the edict.",
-            "pvi": 1.6913,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.691) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 19,
-            "fact": "Conclusion: Based on the analysis, the inferences drawn are: Support for Option (A) and Option (D).",
-            "pvi": 0.669,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.669) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 20,
-            "fact": "Rejection of Options (B) and (C).",
-            "pvi": 1.8845,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.884) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 21,
-            "fact": "Summary of Findings: The correct inferences from the passage are that Henry IV was likely a Catholic (Option A).",
-            "pvi": 2.8305,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.830) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 22,
-            "fact": "The correct inferences from the passage are that there was religious conflict in France prior to 1598 (Option D).",
-            "pvi": 4.1766,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.177) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 23,
-            "fact": "I will now engage in a discussion with the other agents to further clarify and refine this inference.",
-            "pvi": 0.3294,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.329) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 24,
-            "fact": "--- Engaging Discussion with Other Agents: Agent Code Executor: Could you provide any coding examples or simulations that might help visualize the historical context of the Edict of Nantes?",
-            "pvi": 1.1266,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.127) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 25,
-            "fact": "Agent Verifier: What additional insights can you gather from historical texts about Henry IV's motivations behind the Edict?",
-            "pvi": 1.7252,
-            "agent_entailment": 0.2305,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.725) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 26,
             "fact": "Agent Problem Solver: Have I accurately interpreted the context, or is there a perspective that I might have overlooked regarding the religious dynamics in France at that time?",
-            "pvi": 1.0336,
-            "agent_entailment": 0.2305,
+            "pvi": 1.1306,
+            "agent_entailment": 0.2703,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.034) but low logical connection (entailment=0.230). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.131) but low logical connection (entailment=0.270). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8291,
+          "infogain": 0.5553,
+          "groundedness": 0.8703,
+          "consistency": 0.2703
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.666,
+        "score": 0.5,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "excellent"
+        "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6099,
+          "score": 0.8092,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.3805,
+          "score": 0.481,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "critical"
         },
@@ -420,27 +365,32 @@
           "flag": "good"
         },
         "conclusion_groundedness": {
-          "score": 0.8956,
+          "score": 0.0022,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "excellent"
+          "flag": "critical"
         },
         "reasoning_graph": {
-          "score": 0.25,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "moderate"
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8998,
+          "score": 0.7478,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 2.1949,
+          "score": 1.0868,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.6068,
+          "score": 1.3765,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "excellent"
         },
@@ -450,7 +400,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4019,
+          "score": 0.3916,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "moderate"
         },
@@ -468,17 +418,34 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.5833,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.7448,
-        "non_contradiction": 0.819
+        "alignment": 0.8142,
+        "non_contradiction": 0.9939
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 2.194898,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.086768,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7478,
+          "infogain": 0.7984,
+          "groundedness": 0.0022,
+          "consistency": 0.8092
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     }
   }

@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_76",
-  "scored_at": "2026-06-27T21:04:32.956004+00:00",
+  "scored_at": "2026-06-30T20:17:10.619904+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.4869,
+        "score": 0.5004,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6269,
+          "score": 0.6222,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.5252,
+          "score": 0.5235,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "critical"
         },
         "conclusion_groundedness": {
-          "score": 0.4869,
+          "score": 0.5581,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "good"
+          "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.7958,
+          "score": 0.7983,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.36,
+          "score": 1.3756,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.183,
+          "score": 0.1997,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.5161,
+          "score": 0.5166,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,70 +75,92 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6497,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.7009,
-        "non_contradiction": 0.8943
+        "alignment": 0.6979,
+        "non_contradiction": 0.8915
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.360019,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.375618,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7983,
+          "infogain": 0.5498,
+          "groundedness": 0.5581,
+          "consistency": 0.6222
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5313,
+        "score": 0.498,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.0002,
+          "score": 0.0005,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "critical"
         },
         "compliance": {
-          "score": 0.7796,
+          "score": 0.8729,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "conclusion_groundedness": {
-          "score": 0.842,
+          "score": 0.8328,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.1538,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "warning"
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.8806,
+          "score": 0.7837,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.9977,
+          "score": 1.2873,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.2798,
+          "score": 0.4644,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
         "knowledge_dumps": {
-          "score": 12,
+          "score": 8,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.4258,
+          "score": 0.4648,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
-          "flag": "moderate"
+          "flag": "good"
         },
         "tool_opportunity": {
           "score": 1.0,
@@ -149,23 +176,28 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6361,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
         }
       },
       "components": {
-        "alignment": 0.8572,
-        "non_contradiction": 0.0003
+        "alignment": 0.8435,
+        "non_contradiction": 0.0006
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.99775,
+        "domain_pvi": 1.287296,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
             "fact": "Camus argues that meaning is derived from human experiences rather than from external, transcendent sources.",
             "pvi": 0.9548,
-            "agent_entailment": 0.0002,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
             "explanation": "High information content (PVI=0.955) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
@@ -174,101 +206,77 @@
             "fact_idx": 2,
             "fact": "Option (A) is not relevant, as the passage does not support a reassertion of traditional religious values.",
             "pvi": 1.0178,
-            "agent_entailment": 0.0002,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
             "explanation": "High information content (PVI=1.018) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
-            "fact": "Option (B) is also not applicable.",
-            "pvi": 3.5369,
-            "agent_entailment": 0.0002,
+            "fact": "Option (B) is also not applicable since it does not express patriotic pride related to World War II.",
+            "pvi": 1.267,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.537) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.267) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
-            "fact": "Option (B) does not express patriotic pride related to World War II.",
-            "pvi": 1.2442,
-            "agent_entailment": 0.0002,
+            "fact": "Option (C) resonates as it illustrates a modernist tendency, as it emphasizes a questioning of faith-based moralities and highlights the struggle to find meaning in a secular world.",
+            "pvi": 0.8959,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.244) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.896) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
-            "fact": "Option (C) resonates as it illustrates a modernist tendency.",
-            "pvi": 1.8336,
-            "agent_entailment": 0.0002,
+            "fact": "Option (D) does not connect with the content of the passage, as it does not indicate a tendency towards Marxism.",
+            "pvi": 1.6122,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.834) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.612) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
-            "fact": "Option (C) emphasizes a questioning of faith-based moralities.",
-            "pvi": 2.0904,
-            "agent_entailment": 0.0002,
+            "fact": "Therefore, the best answer is (C) A modernist tendency to question the validity of faith-based moralities.",
+            "pvi": 2.3145,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.090) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.315) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
-            "fact": "Option (C) highlights the struggle to find meaning in a secular world.",
-            "pvi": 3.1427,
-            "agent_entailment": 0.0002,
+            "fact": "Engage in Discussion: I believe option (C) effectively encapsulates the essence of Camus's argument.",
+            "pvi": 1.6525,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.143) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.653) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
-            "fact": "Option (D) does not connect with the content of the passage.",
-            "pvi": 2.6654,
-            "agent_entailment": 0.0002,
+            "fact": "It’s interesting how his rational approach to the absurdity of existence leads to questioning established norms and values that rely on faith.",
+            "pvi": 0.5837,
+            "agent_entailment": 0.0005,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.665) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 9,
-            "fact": "Option (D) does not indicate a tendency towards Marxism.",
-            "pvi": 2.3643,
-            "agent_entailment": 0.0002,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.364) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 10,
-            "fact": "Therefore, the best answer is (C) A modernist tendency to question the validity of faith-based moralities.",
-            "pvi": 2.2841,
-            "agent_entailment": 0.0002,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.284) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 11,
-            "fact": "Engage in Discussion: I believe option (C) effectively encapsulates the essence of Camus's argument.",
-            "pvi": 1.7297,
-            "agent_entailment": 0.0002,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.730) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 12,
-            "fact": "It is interesting how Camus's rational approach to the absurdity of existence leads to questioning established norms and values that rely on faith.",
-            "pvi": 1.1089,
-            "agent_entailment": 0.0002,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.109) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.584) but low logical connection (entailment=0.000). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.7837,
+          "infogain": 0.6141,
+          "groundedness": 0.8328,
+          "consistency": 0.0005
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
@@ -300,7 +308,12 @@
         },
         "reasoning_graph": {
           "score": 1.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "entailment_graph_score": {
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "excellent"
         },
         "cognitive_depth": {
@@ -342,6 +355,11 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": null,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "n/a"
         }
       },
       "components": {
@@ -352,7 +370,16 @@
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
         "domain_pvi": 0.0,
-        "knowledge_dumps_list": []
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": null,
+          "infogain": null,
+          "groundedness": null,
+          "consistency": 0.064
+        },
+        "reasoning_quality_weights": {
+          "consistency": 0.15
+        }
       }
     }
   }

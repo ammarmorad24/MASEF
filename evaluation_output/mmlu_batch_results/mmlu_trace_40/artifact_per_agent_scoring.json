@@ -1,6 +1,6 @@
 {
   "run_id": "mmlu_trace_40",
-  "scored_at": "2026-06-27T19:46:27.462269+00:00",
+  "scored_at": "2026-06-30T20:54:49.862052+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
@@ -28,7 +28,12 @@
         },
         "reasoning_graph": {
           "score": 0.1429,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1429,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
@@ -70,6 +75,11 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7505,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
@@ -80,315 +90,67 @@
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
         "domain_pvi": 2.253866,
-        "knowledge_dumps_list": []
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.905,
+          "infogain": 0.5763,
+          "groundedness": 0.8064,
+          "consistency": 0.5871
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.5868,
+        "score": 0.629,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.3012,
+          "score": 0.4007,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "moderate"
+          "flag": "good"
         },
         "compliance": {
-          "score": 0.9923,
+          "score": 0.9973,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "excellent"
         },
         "conclusion_groundedness": {
-          "score": 0.7427,
+          "score": 0.8706,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
-        "cognitive_depth": {
-          "score": 0.8976,
-          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
-          "flag": "excellent"
-        },
-        "full_pvi": {
-          "score": 2.171,
-          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
-          "flag": "excellent"
-        },
-        "infogain_mean": {
-          "score": 0.1679,
-          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "good"
-        },
-        "knowledge_dumps": {
-          "score": 20,
-          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
-          "flag": "critical"
-        },
-        "claim_diversity": {
-          "score": 0.3877,
-          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
-          "flag": "moderate"
-        },
-        "tool_opportunity": {
-          "score": 1.0,
-          "summary": "Absence of missed tool call opportunities in thinking steps.",
-          "flag": "excellent"
-        },
-        "tool_success_rate": {
-          "score": 1.0,
-          "summary": "Fraction of tool calls that succeeded without errors.",
-          "flag": "excellent"
-        },
-        "format_compliance": {
-          "score": null,
-          "summary": "Fraction of constrained outputs that comply with format directives.",
-          "flag": "n/a"
-        }
-      },
-      "components": {
-        "alignment": 0.8968,
-        "non_contradiction": 0.3358
-      },
-      "detail": {
-        "thinking_output_ratio": 0.0,
-        "meta_pvi": 0.0,
-        "domain_pvi": 2.171006,
-        "knowledge_dumps_list": [
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 1,
-            "fact": "Understanding Price Ceiling: A price ceiling is a maximum price that can be charged for a good or service, which is set by the government.",
-            "pvi": 1.1676,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.168) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 2,
-            "fact": "A price ceiling is effective if it is set below the market equilibrium price.",
-            "pvi": 1.4096,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.410) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 3,
-            "fact": "Analyzing Each Option: Option (A): \"An effective price ceiling must be at a price below the equilibrium price.\"",
-            "pvi": 2.1735,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.173) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 4,
-            "fact": "This statement is accurate.",
-            "pvi": 1.599,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.599) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 5,
-            "fact": "For a price ceiling to be effective, it needs to restrict prices below the equilibrium price.",
-            "pvi": 1.7322,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.732) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 6,
-            "fact": "The price restriction then creates a shortage.",
-            "pvi": 1.1335,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.133) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 7,
-            "fact": "Option (B): \"A price ceiling will increase the quantity of the good supplied.\"",
-            "pvi": 3.5296,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.530) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 8,
-            "fact": "This statement is inaccurate.",
-            "pvi": 2.4033,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.403) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 9,
-            "fact": "A price ceiling typically leads to a decrease in the quantity supplied since producers may not find it profitable to supply as much at the lower price.",
-            "pvi": 1.2685,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.269) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 10,
-            "fact": "Option (C): \"A price ceiling will cause a shift in the demand curve for the good.\"",
-            "pvi": 2.6047,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.605) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 11,
-            "fact": "This statement is inaccurate.",
-            "pvi": 2.7759,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.776) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 12,
-            "fact": "A price ceiling does not shift the demand curve.",
-            "pvi": 4.0092,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.009) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 13,
-            "fact": "A price ceiling affects the quantity demanded but does not change demand itself.",
-            "pvi": 2.4934,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.493) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 14,
-            "fact": "Option (D): \"A price ceiling will have no effect on the quantity of the good supplied.\"",
-            "pvi": 3.5545,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.554) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 15,
-            "fact": "This statement is misleading.",
-            "pvi": 0.3079,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.308) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 16,
-            "fact": "A price ceiling does affect the quantity supplied.",
-            "pvi": 4.6831,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=4.683) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 17,
-            "fact": "The effect usually results in a decrease due to lower prices.",
-            "pvi": 1.1298,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.130) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 18,
-            "fact": "Conclusion: After evaluating all statements, the only accurate statement is Option (A).",
-            "pvi": 1.407,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.407) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 19,
-            "fact": "Solution Summary: The accurate statement about a price ceiling is (A): An effective price ceiling must be at a price below the equilibrium price.",
-            "pvi": 2.678,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.678) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 20,
-            "fact": "Discussion: I believe my analysis correctly identifies the impact of price ceilings on market dynamics.",
-            "pvi": 1.3598,
-            "agent_entailment": 0.3012,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.360) but low logical connection (entailment=0.301). The agent is dumping facts without reasoning through them."
-          }
-        ]
-      }
-    },
-    "Agent_Code_Executor": {
-      "agent_reasoning_score": {
-        "score": 0.77,
-        "summary": "Composite headline: mean of calibrated per-agent metrics.",
-        "flag": "excellent"
-      },
-      "metrics": {
-        "consistency": {
-          "score": 0.8367,
-          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
-          "flag": "excellent"
-        },
-        "compliance": {
-          "score": 0.9943,
-          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "excellent"
-        },
-        "feasibility": {
-          "score": 0.9629,
-          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
-          "flag": "good"
-        },
-        "conclusion_groundedness": {
-          "score": 0.8674,
-          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "excellent"
-        },
-        "reasoning_graph": {
+        "entailment_graph_score": {
           "score": 0.0,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "critical"
         },
         "cognitive_depth": {
-          "score": 0.9587,
+          "score": 0.8763,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 3.1457,
+          "score": 1.9582,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.7759,
+          "score": 0.2522,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "excellent"
+          "flag": "good"
         },
         "knowledge_dumps": {
           "score": 0,
@@ -396,9 +158,9 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.2559,
+          "score": 0.3398,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
-          "flag": "warning"
+          "flag": "moderate"
         },
         "tool_opportunity": {
           "score": 1.0,
@@ -414,17 +176,137 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7251,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8376,
-        "non_contradiction": 0.9989
+        "alignment": 0.9144,
+        "non_contradiction": 0.4382
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 3.145656,
-        "knowledge_dumps_list": []
+        "domain_pvi": 1.958161,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.8763,
+          "infogain": 0.5627,
+          "groundedness": 0.8706,
+          "consistency": 0.4007
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "Agent_Code_Executor": {
+      "agent_reasoning_score": {
+        "score": 0.7153,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.4333,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "good"
+        },
+        "compliance": {
+          "score": 0.6802,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "feasibility": {
+          "score": 0.9629,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "good"
+        },
+        "conclusion_groundedness": {
+          "score": null,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "n/a"
+        },
+        "reasoning_graph": {
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "entailment_graph_score": {
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "cognitive_depth": {
+          "score": 0.5,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "good"
+        },
+        "full_pvi": {
+          "score": 0.0,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "moderate"
+        },
+        "infogain_mean": {
+          "score": 0.0,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 1.0,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "excellent"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 1.0,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "excellent"
+        },
+        "format_compliance": {
+          "score": null,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": null,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "n/a"
+        }
+      },
+      "components": {
+        "alignment": 0.8584,
+        "non_contradiction": 0.5048
+      },
+      "detail": {
+        "thinking_output_ratio": 0.0,
+        "meta_pvi": 0.0,
+        "domain_pvi": 0.0,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": null,
+          "infogain": null,
+          "groundedness": null,
+          "consistency": 0.4333
+        },
+        "reasoning_quality_weights": {
+          "consistency": 0.15
+        }
       }
     }
   }

@@ -1,48 +1,53 @@
 {
   "run_id": "mmlu_trace_5",
-  "scored_at": "2026-06-26T00:31:59.613644+00:00",
+  "scored_at": "2026-06-30T19:37:38.850448+00:00",
   "level": "per_agent",
   "scope": "reference-free reasoning quality; not factual correctness",
   "agents": {
     "Agent_Verifier": {
       "agent_reasoning_score": {
-        "score": 0.5705,
+        "score": 0.5533,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.6082,
+          "score": 0.5796,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.5545,
+          "score": 0.3278,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "critical"
         },
         "conclusion_groundedness": {
-          "score": 0.7013,
+          "score": 0.8171,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.2222,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "moderate"
+          "score": 0.1333,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1333,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.7661,
+          "score": 0.9086,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.1864,
+          "score": 2.2971,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.4685,
+          "score": 0.2884,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
@@ -52,7 +57,7 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.4653,
+          "score": 0.4609,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -70,33 +75,50 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7521,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.6861,
-        "non_contradiction": 0.8864
+        "alignment": 0.7029,
+        "non_contradiction": 0.8246
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.186392,
-        "knowledge_dumps_list": []
+        "domain_pvi": 2.297129,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.9086,
+          "infogain": 0.5716,
+          "groundedness": 0.8171,
+          "consistency": 0.5796
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Problem_Solver": {
       "agent_reasoning_score": {
-        "score": 0.4902,
+        "score": 0.471,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "good"
       },
       "metrics": {
         "consistency": {
-          "score": 0.3319,
+          "score": 0.2606,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "moderate"
         },
         "compliance": {
-          "score": 0.3352,
+          "score": 0.316,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
           "flag": "critical"
         },
@@ -106,32 +128,37 @@
           "flag": "excellent"
         },
         "reasoning_graph": {
-          "score": 0.1364,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
+          "score": 0.1429,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.1429,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
           "flag": "warning"
         },
         "cognitive_depth": {
-          "score": 0.8386,
+          "score": 0.8268,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
           "flag": "excellent"
         },
         "full_pvi": {
-          "score": 1.648,
+          "score": 1.5631,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
           "flag": "excellent"
         },
         "infogain_mean": {
-          "score": 0.15,
+          "score": 0.1559,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
           "flag": "good"
         },
         "knowledge_dumps": {
-          "score": 19,
+          "score": 17,
           "summary": "Count of facts with high information content but poor logical connection to reasoning.",
           "flag": "critical"
         },
         "claim_diversity": {
-          "score": 0.5195,
+          "score": 0.5186,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
           "flag": "good"
         },
@@ -149,207 +176,206 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6654,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
         }
       },
       "components": {
-        "alignment": 0.8088,
-        "non_contradiction": 0.4104
+        "alignment": 0.8161,
+        "non_contradiction": 0.3193
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 1.648038,
+        "domain_pvi": 1.563135,
         "knowledge_dumps_list": [
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 1,
             "fact": "Barack Obama is primarily known as a politician and served as the 44th President of the United States.",
             "pvi": 0.6572,
-            "agent_entailment": 0.3319,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.657) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.657) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 2,
             "fact": "Although Barack Obama has engaged in various endeavors post-presidency,",
             "pvi": 1.4141,
-            "agent_entailment": 0.3319,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.414) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.414) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 3,
             "fact": "Barack Obama is not primarily known as an entrepreneur.",
             "pvi": 2.7742,
-            "agent_entailment": 0.3319,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.774) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.774) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 4,
             "fact": "(B) James Dyson.",
             "pvi": 1.6415,
-            "agent_entailment": 0.3319,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.641) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.641) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 5,
             "fact": "James Dyson is a British inventor and entrepreneur.",
             "pvi": 1.6553,
-            "agent_entailment": 0.3319,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.655) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.655) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 6,
-            "fact": "James Dyson is known for founding Dyson Ltd.",
-            "pvi": 2.2795,
-            "agent_entailment": 0.3319,
+            "fact": "James Dyson is known for founding Dyson Ltd, a company specializing in innovative household appliances such as vacuum cleaners and bladeless fans.",
+            "pvi": 0.7787,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.280) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=0.779) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 7,
-            "fact": "Dyson Ltd. specializes in innovative household appliances such as vacuum cleaners and bladeless fans.",
-            "pvi": 0.9989,
-            "agent_entailment": 0.3319,
+            "fact": "(C) Damien Hirst.",
+            "pvi": 1.8255,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.999) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.825) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 8,
-            "fact": "(C) Damien Hirst.",
-            "pvi": 1.8904,
-            "agent_entailment": 0.3319,
+            "fact": "Damien Hirst is a prominent British artist best known for his work in contemporary art.",
+            "pvi": 1.3074,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.890) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.307) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 9,
-            "fact": "Damien Hirst is a prominent British artist best known for his work in contemporary art.",
-            "pvi": 1.2621,
-            "agent_entailment": 0.3319,
+            "fact": "While Damien Hirst has commercial success,",
+            "pvi": 1.9188,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.262) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.919) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 10,
-            "fact": "While Damien Hirst has commercial success,",
-            "pvi": 1.9542,
-            "agent_entailment": 0.3319,
+            "fact": "Damien Hirst is not primarily defined as an entrepreneur.",
+            "pvi": 2.8478,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.954) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.848) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 11,
-            "fact": "Damien Hirst is not primarily defined as an entrepreneur.",
-            "pvi": 2.8844,
-            "agent_entailment": 0.3319,
+            "fact": "(D) Mo Farah.",
+            "pvi": 1.067,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.884) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.067) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 12,
-            "fact": "(D) Mo Farah.",
-            "pvi": 1.0573,
-            "agent_entailment": 0.3319,
+            "fact": "Mo Farah is a British long-distance runner.",
+            "pvi": 2.0212,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.057) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.021) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 13,
-            "fact": "Mo Farah is a British long-distance runner.",
-            "pvi": 2.0388,
-            "agent_entailment": 0.3319,
+            "fact": "Mo Farah is known for his athletic achievements.",
+            "pvi": 2.8572,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.039) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=2.857) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 14,
-            "fact": "Mo Farah is known for his athletic achievements.",
-            "pvi": 2.8755,
-            "agent_entailment": 0.3319,
+            "fact": "Mo Farah is not recognized primarily as an entrepreneur.",
+            "pvi": 3.0593,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.875) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=3.059) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 15,
-            "fact": "Mo Farah is not recognized primarily as an entrepreneur.",
-            "pvi": 3.0708,
-            "agent_entailment": 0.3319,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=3.071) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 16,
             "fact": "Based on this analysis, the answer is: (B) James Dyson is the entrepreneur.",
-            "pvi": 1.976,
-            "agent_entailment": 0.3319,
+            "pvi": 1.9726,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.976) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.973) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 18,
-            "fact": "Identify Backgrounds: Look into each individual’s primary career focus.",
-            "pvi": 0.4776,
-            "agent_entailment": 0.3319,
+            "fact": "Focus on their contributions to business and innovation to evaluate entrepreneurial activities.",
+            "pvi": 1.3797,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=0.478) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.380) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           },
           {
             "agent": "Agent_Problem_Solver",
             "fact_idx": 19,
-            "fact": "Evaluate Entrepreneurial Activities: Focus on their contributions to business and innovation.",
-            "pvi": 1.1341,
-            "agent_entailment": 0.3319,
+            "fact": "Assess who fits the definition of an entrepreneur the best to draw conclusions.",
+            "pvi": 1.7373,
+            "agent_entailment": 0.2606,
             "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=1.134) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
-          },
-          {
-            "agent": "Agent_Problem_Solver",
-            "fact_idx": 20,
-            "fact": "Draw Conclusions: Assess who fits the definition of an entrepreneur the best.",
-            "pvi": 2.3884,
-            "agent_entailment": 0.3319,
-            "diagnosis": "knowledge_dump",
-            "explanation": "High information content (PVI=2.388) but low logical connection (entailment=0.332). The agent is dumping facts without reasoning through them."
+            "explanation": "High information content (PVI=1.737) but low logical connection (entailment=0.261). The agent is dumping facts without reasoning through them."
           }
-        ]
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8268,
+          "infogain": 0.5389,
+          "groundedness": 0.809,
+          "consistency": 0.2606
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
       }
     },
     "Agent_Code_Executor": {
       "agent_reasoning_score": {
-        "score": 0.7415,
+        "score": 0.8354,
         "summary": "Composite headline: mean of calibrated per-agent metrics.",
         "flag": "excellent"
       },
       "metrics": {
         "consistency": {
-          "score": 0.8044,
+          "score": 0.8504,
           "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
           "flag": "excellent"
         },
         "compliance": {
-          "score": 0.8319,
+          "score": 0.9913,
           "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
-          "flag": "moderate"
+          "flag": "excellent"
         },
         "feasibility": {
           "score": null,
@@ -357,29 +383,34 @@
           "flag": "n/a"
         },
         "conclusion_groundedness": {
-          "score": 0.8261,
+          "score": null,
           "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-          "flag": "excellent"
+          "flag": "n/a"
         },
         "reasoning_graph": {
-          "score": 0.3333,
-          "summary": "Quality of the entailment chain through the agent's reasoning steps.",
-          "flag": "moderate"
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
+        },
+        "entailment_graph_score": {
+          "score": 1.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "excellent"
         },
         "cognitive_depth": {
-          "score": 0.9119,
+          "score": 0.5,
           "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
-          "flag": "excellent"
+          "flag": "good"
         },
         "full_pvi": {
-          "score": 2.3365,
+          "score": 0.0,
           "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
-          "flag": "excellent"
+          "flag": "moderate"
         },
         "infogain_mean": {
-          "score": 0.7864,
+          "score": 0.0,
           "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
-          "flag": "excellent"
+          "flag": "moderate"
         },
         "knowledge_dumps": {
           "score": 0,
@@ -387,9 +418,9 @@
           "flag": "excellent"
         },
         "claim_diversity": {
-          "score": 0.3647,
+          "score": 1.0,
           "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
-          "flag": "moderate"
+          "flag": "excellent"
         },
         "tool_opportunity": {
           "score": 1.0,
@@ -405,17 +436,31 @@
           "score": null,
           "summary": "Fraction of constrained outputs that comply with format directives.",
           "flag": "n/a"
+        },
+        "reasoning_quality_score": {
+          "score": null,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "n/a"
         }
       },
       "components": {
-        "alignment": 0.8046,
-        "non_contradiction": 0.9998
+        "alignment": 0.8638,
+        "non_contradiction": 0.9846
       },
       "detail": {
         "thinking_output_ratio": 0.0,
         "meta_pvi": 0.0,
-        "domain_pvi": 2.336466,
-        "knowledge_dumps_list": []
+        "domain_pvi": 0.0,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": null,
+          "infogain": null,
+          "groundedness": null,
+          "consistency": 0.8504
+        },
+        "reasoning_quality_weights": {
+          "consistency": 0.15
+        }
       }
     }
   }
