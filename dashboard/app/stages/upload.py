@@ -46,7 +46,9 @@ def _reference_card() -> None:
 
 
 def render() -> None:
-    st.markdown("## Upload")
+    from app.components.chrome import hero
+
+    hero("01 · UPLOAD", "Bring a trace", "Drop a MASEF trace JSON to begin evaluation.")
     _reference_card()
     st.divider()
 
