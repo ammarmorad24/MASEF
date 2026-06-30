@@ -30,6 +30,15 @@ from layers.artifact.processing.faiss_filter import (
 )
 from layers.artifact.processing.models import _force_free
 from layers.artifact.reasoning_eval.reasoning_graph import reasoning_graph_score
+from layers.artifact.reasoning_eval.cognitive import sigmoid_01
+
+# Empirically chosen defaults; override via --rqs-weights for ablation runs.
+RQS_WEIGHTS_DEFAULT = {
+    "pvi":           0.35,
+    "infogain":      0.25,
+    "groundedness":  0.25,
+    "consistency":   0.15,
+}
 
 # ---------------------------------------------------------------------------
 #  Score quality flags
@@ -378,6 +387,7 @@ def compute_mas_scores(
     cognitive_enabled: bool = False,
     cognitive_infogain: bool = True,
     agent_hypotheses: Optional[Dict[str, str]] = None,
+    rqs_weights: Optional[Dict[str, float]] = None,
     **kwargs,
 ) -> Dict[str, Any]:
     """Compute two-level MAS reasoning scores with optional cognitive integration.
@@ -597,8 +607,12 @@ def compute_mas_scores(
         "mas_consistency": _avg(all_consistency),
         "mas_compliance": _avg(all_compliance),
         "mas_feasibility": _avg(all_feasibility),
-        "mas_graph_coherence": _avg(all_gc),
+        "mas_entailment_graph_score": _avg(all_gc),
         "mas_inter_agent_coherence": inter_score,
+        "mas_entailment_global_score": global_reasoning_detail.get("score", 0.0),
+        # DEPRECATED: use mas_entailment_graph_score
+        "mas_graph_coherence": _avg(all_gc),
+        # DEPRECATED: use mas_entailment_global_score
         "mas_global_reasoning": global_reasoning_detail.get("score", 0.0),
         # Flags
         "flags": {
@@ -606,8 +620,11 @@ def compute_mas_scores(
             "consistency": _flag(_avg(all_consistency)),
             "compliance": _flag(_avg(all_compliance)),
             "feasibility": _flag(_avg(all_feasibility)),
-            "graph_coherence": _flag(_avg(all_gc)),
+            "entailment_graph_score": _flag(_avg(all_gc)),
             "inter_agent": _flag(inter_score),
+            "entailment_global_score": _flag(global_reasoning_detail.get("score", 0.0)),
+            # DEPRECATED: use entailment_graph_score / entailment_global_score
+            "graph_coherence": _flag(_avg(all_gc)),
             "global_reasoning": _flag(global_reasoning_detail.get("score", 0.0)),
         },
     }
@@ -782,6 +799,88 @@ def compute_mas_scores(
         # Reload NLI if anything downstream needs it
         # (currently nothing does, but defensive)
 
+    # ── REASONING QUALITY SCORE (RQS) ──────────────────────────────────
+    # Computed after cognitive integration so PVI/InfoGain are available.
+    rqs_w = dict(rqs_weights or RQS_WEIGHTS_DEFAULT)
+    cognitive_per_agent = cognitive_detail.get("per_agent", {}) if cognitive_detail else {}
+
+    for chain in agent_chains:
+        a = chain.agent_name
+        ad = per_agent.get(a, {})
+        cog = cognitive_per_agent.get(a, {})
+
+        components = {}
+        raw_weights = {}
+
+        # PVI (unbounded → sigmoid)
+        pvi_data = cog.get("full_pvi", {})
+        pvi_mean = pvi_data.get("pvi_mean") if pvi_data.get("num_steps", 0) > 0 else None
+        if pvi_mean is not None:
+            components["pvi"] = round(sigmoid_01(pvi_mean, k=1.0), 4)
+            raw_weights["pvi"] = rqs_w.get("pvi", 0.35)
+        else:
+            components["pvi"] = None
+
+        # InfoGain (unbounded → sigmoid)
+        ig_data = cog.get("infogain", {})
+        ig_mean = ig_data.get("infogain_mean") if ig_data.get("num_steps", 0) > 0 else None
+        if ig_mean is not None:
+            components["infogain"] = round(sigmoid_01(ig_mean, k=1.0), 4)
+            raw_weights["infogain"] = rqs_w.get("infogain", 0.25)
+        else:
+            components["infogain"] = None
+
+        # Groundedness (already [0,1])
+        gnd = ad.get("conclusion_groundedness")
+        if gnd is not None:
+            components["groundedness"] = round(gnd, 4)
+            raw_weights["groundedness"] = rqs_w.get("groundedness", 0.25)
+        else:
+            components["groundedness"] = None
+
+        # Consistency (already [0,1])
+        cons = ad.get("consistency")
+        if cons is not None:
+            components["consistency"] = round(cons, 4)
+            raw_weights["consistency"] = rqs_w.get("consistency", 0.15)
+        else:
+            components["consistency"] = None
+
+        # Renormalize weights for present components
+        present = {k: v for k, v in raw_weights.items() if components.get(k) is not None}
+        if len(present) >= 2:
+            w_sum = sum(present.values())
+            norm_weights = {k: round(v / w_sum, 4) for k, v in present.items()}
+            rqs_score = round(sum(norm_weights[k] * components[k] for k in norm_weights), 4)
+        else:
+            norm_weights = present
+            rqs_score = None
+
+        per_agent[a]["reasoning_quality_score"] = rqs_score
+        per_agent[a]["reasoning_quality_components"] = components
+        per_agent[a]["reasoning_quality_weights"] = norm_weights
+        if rqs_score is not None:
+            per_agent[a]["flags"]["reasoning_quality_score"] = _flag(rqs_score)
+
+    # MAS-level RQS aggregate
+    all_rqs = [per_agent[a].get("reasoning_quality_score") for a in per_agent]
+    all_rqs_valid = [v for v in all_rqs if v is not None]
+    mas_rqs = round(float(np.mean(all_rqs_valid)), 4) if all_rqs_valid else None
+
+    # MAS-level component means
+    comp_keys = ["pvi", "infogain", "groundedness", "consistency"]
+    mas_rqs_components = {}
+    for ck in comp_keys:
+        vals = [per_agent[a].get("reasoning_quality_components", {}).get(ck)
+                for a in per_agent]
+        vals = [v for v in vals if v is not None]
+        mas_rqs_components[ck] = round(float(np.mean(vals)), 4) if vals else None
+
+    result["scores"]["mas_reasoning_quality_score"] = mas_rqs
+    result["scores"]["mas_reasoning_quality_components"] = mas_rqs_components
+    if mas_rqs is not None:
+        result["scores"]["flags"]["reasoning_quality_score"] = _flag(mas_rqs)
+
     if trace_metrics:
         result["trace_metrics"] = trace_metrics
         tsr = trace_metrics.get("tool_success_rate", {})
@@ -847,7 +946,7 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
             print(f"     Avg Consistency  : {_fs(wt_avg['consistency'])}")
             print(f"     Avg Compliance   : {_fs(wt_avg['compliance'])}")
             print(f"     Avg Feasibility  : {_fs(wt_avg['feasibility'])}")
-            print(f"     Avg Graph Coher. : {_fs(wt_avg['graph_coherence'])}")
+            print(f"     Avg Entail. Graph : {_fs(wt_avg['graph_coherence'])}")
         for a in wt:
             d = per_agent.get(a, {})
             fl = d.get("flags", {})
@@ -855,7 +954,7 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
             print(f"     │  Consistency  : {_fs(d.get('consistency', 0), fl.get('consistency'))}")
             print(f"     │  Compliance   : {_fs(d.get('compliance', 0), fl.get('compliance'))}")
             print(f"     │  Feasibility  : {_fs(d.get('feasibility', 0), fl.get('feasibility'))}")
-            print(f"     │  Graph Coher. : {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
+            print(f"     │  Entail. Graph: {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
             print(f"     └─ Weighted     : {_fs(d.get('weighted_score', 0), fl.get('weighted'))}")
 
     # Agents WITHOUT tools
@@ -866,14 +965,14 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         if nt_avg.get("consistency") is not None:
             print(f"     Avg Consistency  : {_fs(nt_avg['consistency'])}")
             print(f"     Avg Compliance   : {_fs(nt_avg['compliance'])}")
-            print(f"     Avg Graph Coher. : {_fs(nt_avg['graph_coherence'])}")
+            print(f"     Avg Entail. Graph: {_fs(nt_avg['graph_coherence'])}")
         for a in nt:
             d = per_agent.get(a, {})
             fl = d.get("flags", {})
             print(f"\n     ┌─ {a} ({d.get('num_facts', 0)} facts, {d.get('context_type', '')})")
             print(f"     │  Consistency  : {_fs(d.get('consistency', 0), fl.get('consistency'))}")
             print(f"     │  Compliance   : {_fs(d.get('compliance', 0), fl.get('compliance'))}")
-            print(f"     │  Graph Coher. : {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
+            print(f"     │  Entail. Graph: {_fs(d.get('graph_coherence', 0), fl.get('graph_coherence'))}")
             print(f"     └─ Weighted     : {_fs(d.get('weighted_score', 0), fl.get('weighted'))}")
 
     # ── INTER-AGENT LEVEL ──
@@ -905,9 +1004,9 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
     print(f"  Consistency           : {_fs(scores.get('mas_consistency', 0), flags.get('consistency'))}")
     print(f"  Compliance            : {_fs(scores.get('mas_compliance', 0), flags.get('compliance'))}")
     print(f"  Feasibility           : {_fs(scores.get('mas_feasibility', 0), flags.get('feasibility'))}")
-    print(f"  Graph Coherence       : {_fs(scores.get('mas_graph_coherence', 0), flags.get('graph_coherence'))}")
+    print(f"  Entailment Graph      : {_fs(scores.get('mas_entailment_graph_score', 0), flags.get('entailment_graph_score'))}")
     print(f"  Inter-Agent Coherence : {_fs(scores.get('mas_inter_agent_coherence', 0), flags.get('inter_agent'))}")
-    print(f"  Global MAS Reasoning  : {_fs(scores.get('mas_global_reasoning', 0), flags.get('global_reasoning'))}")
+    print(f"  Entailment Global     : {_fs(scores.get('mas_entailment_global_score', 0), flags.get('entailment_global_score'))}")
     if "mas_loop_detection" in scores:
         print(f"  MAS Loop Detection    : {_fs(scores.get('mas_loop_detection', 0))}")
     if "mas_tool_success_rate" in scores:
@@ -928,6 +1027,8 @@ def print_mas_scores(result: Dict[str, Any]) -> None:
         n_dumps = scores.get("mas_knowledge_dumps", 0)
         dump_icon = "🔴" if n_dumps > 0 else "🟢"
         print(f"  Knowledge Dumps       : {dump_icon} {n_dumps} detected")
+    if scores.get("mas_reasoning_quality_score") is not None:
+        print(f"  Reasoning Quality     : {_fs(scores.get('mas_reasoning_quality_score', 0), flags.get('reasoning_quality_score'))}")
     print(f"  Weighted Average      : {_fs(scores.get('mas_weighted_avg', 0))}")
     print(f"  Combined Score        : {_fs(scores.get('mas_combined_score', 0), flags.get('combined'))}")
 

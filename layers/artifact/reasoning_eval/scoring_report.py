@@ -31,11 +31,15 @@ _BANDS = {
     # C — entailment graph
     "reasoning_graph":         (0.50, 0.35, 0.22, 0.12),
     "global_reasoning":        (0.50, 0.35, 0.22, 0.12),
+    "entailment_graph_score":  (0.50, 0.35, 0.22, 0.12),
+    "entailment_global_score": (0.50, 0.35, 0.22, 0.12),
     # D — diversity / flow / depth
     "claim_diversity":         (0.60, 0.45, 0.30, 0.18),
     "information_flow":        (0.60, 0.45, 0.30, 0.18),
     "cognitive_depth":         (0.60, 0.45, 0.30, 0.18),
     "tool_opportunity":        (0.60, 0.45, 0.30, 0.18),
+    # E — reasoning quality score (RQS)
+    "reasoning_quality_score": (0.65, 0.50, 0.35, 0.20),
     # D' — echo chamber (higher = less copying)
     "echo_chamber_score":      (0.85, 0.70, 0.55, 0.40),
     # Op — operational
@@ -92,7 +96,8 @@ METRIC_SUMMARIES: dict[str, str] = {
     "compliance": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
     "feasibility": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
     "conclusion_groundedness": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
-    "reasoning_graph": "Quality of the entailment chain through the agent's reasoning steps.",
+    "reasoning_graph": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+    "entailment_graph_score": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
     "cognitive_depth": "Overall reasoning depth mapped from PVI via sigmoid.",
     "full_pvi": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
     "infogain_mean": "Mean information gain per reasoning step (how much each step increases model confidence).",
@@ -107,13 +112,15 @@ METRIC_SUMMARIES: dict[str, str] = {
     "intra_agent_quality": "Mean per-agent weighted reasoning score.",
     "inter_agent_quality": "Collective signal: weighted blend of inter-agent coherence, information flow, echo chamber, and global reasoning.",
     "inter_agent_coherence": "Cross-agent contradiction rate via FAISS+NLI.",
-    "global_reasoning": "Entailment-path quality across all agents' facts concatenated.",
+    "global_reasoning": "Entailment-DAG longest-path score (NLI-based) across all agents' facts concatenated.",
+    "entailment_global_score": "Entailment-DAG longest-path score (NLI-based) across all agents' facts concatenated.",
     "global_pvi": "Pipeline-wide PVI across all agent facts in pipeline order.",
     "echo_chamber_score": "Absence of cross-agent output copying (1 − mean pairwise cosine).",
     "information_flow": "How much each agent builds on prior agents' work.",
     "overall_compliance_rate": "Fraction of constrained outputs that comply with format directives across the MAS.",
-    "graph_coherence": "Mean per-agent reasoning graph quality.",
+    "graph_coherence": "Mean per-agent entailment-DAG longest-path score (NLI-based).",
     "pvi_mean": "Mean per-agent full-chain PVI.",
+    "reasoning_quality_score": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
 }
 
 _SCOPE = "reference-free reasoning quality; not factual correctness"
@@ -225,6 +232,7 @@ def build_per_agent_report(
             "conclusion_groundedness", adata.get("conclusion_groundedness"),
         )
         agent_metrics["reasoning_graph"] = _entry("reasoning_graph", adata.get("graph_coherence"))
+        agent_metrics["entailment_graph_score"] = _entry("entailment_graph_score", adata.get("graph_coherence"))
         agent_metrics["cognitive_depth"] = _entry("cognitive_depth", adata.get("cognitive_depth"))
         agent_metrics["full_pvi"] = _entry_pvi("full_pvi", cog.get("full_pvi", {}).get("pvi_mean"))
         agent_metrics["infogain_mean"] = _entry_pvi(
@@ -245,6 +253,10 @@ def build_per_agent_report(
             fc_score = format_compliance.get("overall_compliance_rate")
         agent_metrics["format_compliance"] = _entry("format_compliance", fc_score)
 
+        # Reasoning Quality Score (RQS) — scalar + breakdown
+        rqs = adata.get("reasoning_quality_score")
+        agent_metrics["reasoning_quality_score"] = _entry("reasoning_quality_score", rqs)
+
         # Composite headline — mean of the agent's calibrated metrics
         # (N/A components are dropped, not counted as 0).
         headline = _agent_reasoning_score(adata, has_tools)
@@ -261,6 +273,8 @@ def build_per_agent_report(
                 "meta_pvi": cog.get("meta_pvi", {}).get("pvi_mean"),
                 "domain_pvi": cog.get("domain_pvi", {}).get("pvi_mean"),
                 "knowledge_dumps_list": dumps,
+                "reasoning_quality_components": adata.get("reasoning_quality_components"),
+                "reasoning_quality_weights": adata.get("reasoning_quality_weights"),
             },
         }
 
@@ -310,6 +324,7 @@ def build_mas_report(
 
     headline = {
         "mas_combined_score": _entry("mas_combined_score", scores.get("mas_combined_score")),
+        "reasoning_quality_score": _entry("reasoning_quality_score", scores.get("mas_reasoning_quality_score")),
         "intra_agent_quality": _entry("intra_agent_quality", intra),
         "inter_agent_quality": _entry("inter_agent_quality", inter),
     }
@@ -318,6 +333,8 @@ def build_mas_report(
     fc_constrained = format_compliance.get("total_constrained_outputs", 0) or 0
     metrics = {
         "inter_agent_coherence": _entry("inter_agent_coherence", inter_coherence),
+        "entailment_global_score": _entry("entailment_global_score", global_reas),
+        # DEPRECATED: use entailment_global_score
         "global_reasoning": _entry("global_reasoning", global_reas),
         "global_pvi": _entry_pvi("global_pvi", scores.get("mas_global_pvi")),
         "echo_chamber_score": _entry("echo_chamber_score", echo),
@@ -349,11 +366,17 @@ def build_mas_report(
         "compliance": _entry("compliance", _safe_avg(all_compliance)),
         "feasibility": _entry("feasibility", _avg_or_none(tool_feasibility)),
         "conclusion_groundedness": _entry("conclusion_groundedness", _avg_or_none(all_conclusion)),
+        "entailment_graph_score": _entry("entailment_graph_score", _safe_avg(all_gc)),
+        # DEPRECATED: use entailment_graph_score
         "graph_coherence": _entry("reasoning_graph", _safe_avg(all_gc)),
         "cognitive_depth": _entry("cognitive_depth", _safe_avg(all_cd)),
         "pvi_mean": _entry_pvi("pvi_mean", _safe_avg(all_pvi)),
         "infogain_mean": _entry_pvi("infogain_mean", _safe_avg(all_ig)),
         "claim_diversity": _entry("claim_diversity", _safe_avg(all_claim_div)),
+        "reasoning_quality_score": _entry(
+            "reasoning_quality_score", scores.get("mas_reasoning_quality_score"),
+        ),
+        "reasoning_quality_components": scores.get("mas_reasoning_quality_components"),
     }
 
     return {

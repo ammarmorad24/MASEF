@@ -317,7 +317,7 @@ def compute_infogain_chain(
 #  Reasoning Depth — pure information-theoretic reasoning score
 # ---------------------------------------------------------------------------
 
-def _sigmoid_01(x: float, k: float = 1.0) -> float:
+def sigmoid_01(x: float, k: float = 1.0) -> float:
     """Map x ∈ (-∞, +∞) → (0, 1) using a scaled sigmoid."""
     return float(1.0 / (1.0 + np.exp(-k * x)))
 
@@ -348,9 +348,9 @@ def compute_reasoning_depth(
     Returns:
         Score ∈ [0, 1]. Mapped via sigmoid since PVI/InfoGain are unbounded.
     """
-    pvi_score = _sigmoid_01(pvi_mean, k=1.0)
+    pvi_score = sigmoid_01(pvi_mean, k=1.0)
     if infogain_mean is not None:
-        ig_score = _sigmoid_01(infogain_mean, k=1.0)
+        ig_score = sigmoid_01(infogain_mean, k=1.0)
         return 0.6 * pvi_score + 0.4 * ig_score
     return pvi_score
 

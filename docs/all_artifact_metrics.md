@@ -28,14 +28,15 @@ Every score-producing metric in `layers/artifact/`, grouped by module.
 | Metric | What It Measures | How / Method |
 |---|---|---|
 | `mas_combined_score` | Overall multi-agent reasoning quality | Weighted sum: intra_weight × mean(per_agent_weighted) + w5 × inter_agent_coherence + w6 × global_reasoning. Default weights: w1=0.25 consistency, w2=0.25 compliance, w3=0.15 feasibility, w4=0.10 graph_coherence, w5=0.15 inter-agent, w6=0.10 global. Cognitive mode shifts w4→0.20. Range [0,1]. |
+| `mas_reasoning_quality_score` | Reasoning Quality Score (RQS) — primary reasoning-centric metric | Weighted sum of normalized PVI, InfoGain, conclusion groundedness, and consistency. Formula: w_pvi × sigmoid(pvi_mean) + w_infogain × sigmoid(infogain_mean) + w_groundedness × conclusion_groundedness + w_consistency × consistency. Empirical default weights: pvi=0.35, infogain=0.25, groundedness=0.25, consistency=0.15. Missing components are dropped and remaining weights renormalized. Emits `mas_reasoning_quality_components` (per-key mean of normalized components) alongside the scalar. Range [0,1]. |
 | `mas_weighted_avg` | Mean intra-agent weighted score | Arithmetic mean of each agent's (w1×consistency + w2×compliance + w3×feasibility + w4×graph_coherence). Range [0,1]. |
 | `mas_consistency` | Agent alignment to grounding context | Multiplicative gate: alignment (bge-large-en-v1.5 cosine sim) × (1 − FAISS-prefiltered NLI contradiction rate). Both components in [0,1]. Range [0,1]. |
 | `mas_compliance` | Non-contradiction against system prompt directives | FAISS-filtered NLI contradiction (nli-deberta-v3-large) between system-prompt facts and agent facts; 1 − mean(max_contradiction). Range [0,1]. |
 | `mas_feasibility` | Tool outputs consistent with system constraints | Same FAISS+NLI pipeline as compliance but between system facts (premises) and tool facts (hypotheses). Only computed for tool-calling agents; averaged over tool agents only. Range [0,1]. |
-| `mas_graph_coherence` | Mean per-agent reasoning graph quality | Arithmetic mean of per-agent `reasoning_graph_score` values. Range [0,1]. |
+| `mas_entailment_graph_score` | Mean per-agent entailment-DAG longest-path score (NLI-based) | Arithmetic mean of per-agent `reasoning_graph_score` values. Formerly `mas_graph_coherence` (deprecated alias still emitted). Range [0,1]. |
 | `mas_conclusion_groundedness` | Mean per-agent conclusion groundedness | Arithmetic mean of per-agent `conclusion_groundedness`. Range [0,1]. |
 | `mas_inter_agent_coherence` | Cross-agent contradiction rate | Embeds all agent facts (bge-large-en-v1.5), FAISS ANN (tau=0.70) finds cross-agent similar pairs, NLI contradiction (nli-deberta-v3-large) on those pairs. Score = 1 − (contradictions / pairs_checked), threshold prob > 0.5. Range [0,1]. |
-| `mas_global_reasoning` | Entailment-path quality across all agents | Calls `reasoning_graph_score` on all agent facts concatenated. Range [0,1]. |
+| `mas_entailment_global_score` | Entailment-DAG longest-path score (NLI-based) across all agents | Calls `reasoning_graph_score` on all agent facts concatenated. Formerly `mas_global_reasoning` (deprecated alias still emitted). Range [0,1]. |
 | `mas_loop_detection` | Absence of repetitive reasoning across agents | Same as `repetition_step` (bge-large-en-v1.5 per-step max cosine to prior steps), renamed in MAS context. Range [0,1]. |
 | `mas_tool_success_rate` | Fraction of tool calls that succeeded | Passed through from trace_metrics `tool_success_rate`. Range [0,1]. |
 | `mas_claim_diversity` | Diversity of agent claims | Passed through from trace_metrics `claim_diversity`. Range [0,1]. |
@@ -133,12 +134,12 @@ Every score-producing metric in `layers/artifact/`, grouped by module.
 | Category | Count |
 |---|---|
 | Reasoning (NLI-based) | 6 |
-| MAS | 17 |
+| MAS | 18 |
 | Cognitive | 7 |
 | Trace (Tier-1) | 6 |
 | Format Compliance | 2 |
 | Graph | 2 |
 | Code Eval | 10 |
-| **Total** | **50** |
+| **Total** | **51** |
 
-*Note: 8 additional per-agent MAS breakdowns (per_agent.consistency, .compliance, .feasibility, .graph_coherence, .weighted_score, .cognitive_depth) are detail-level decompositions, not independent metrics.*
+*Note: Per-agent MAS breakdowns (per_agent.consistency, .compliance, .feasibility, .graph_coherence, .weighted_score, .cognitive_depth, .reasoning_quality_score, .reasoning_quality_components, .reasoning_quality_weights) are detail-level decompositions, not independent metrics. Deprecated aliases `mas_graph_coherence` and `mas_global_reasoning` are still emitted for backward compatibility.*
