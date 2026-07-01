@@ -38,8 +38,9 @@ def render() -> None:
             st.rerun()
         return
 
-    st.markdown("## Configure")
-    st.caption("Pick layers and metrics before the run — one pass, no wasted compute. Unsupported metrics are locked by the trace's capability level.")
+    from app.components.chrome import hero
+
+    hero("03 · CONFIGURE", "Evaluation setup", "Pick layers and metrics before the run — one pass, no wasted compute.")
 
     run_id = st.text_input(
         "Run ID (output dir name under evaluation_output/)",

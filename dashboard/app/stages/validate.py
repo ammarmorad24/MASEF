@@ -41,7 +41,9 @@ def render() -> None:
             st.rerun()
         return
 
-    st.markdown("## Validate")
+    from app.components.chrome import hero
+
+    hero("02 · VALIDATE", "Schema validation", "Checking trace structure and capability levels.")
     validation = validate_l0(trace)
     st.session_state["validation"] = validation
 
