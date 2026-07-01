@@ -1,7 +1,7 @@
 # MASEF — Multi-Agent System Evaluation Framework
 
-> **Version:** 2.0.0  
-> **Date:** March 2026  
+> **Version:** 4.0.0  
+> **Date:** July 2026  
 > **Branch:** `main`
 
 ---
