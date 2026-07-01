@@ -78,18 +78,18 @@ setup_database(...)              -> str  # optional, for MAS examples that need 
    - **Tool layer:** `compute_session_knowledge_fidelity` (sentence embeddings, optional artifact-layer link), `compute_session_tft` (LLM-as-judge over tool failure taxonomy).
    - **Artifact layer (multi-step pipeline):**
      1. `parse_artifact_trace` → `artifact_layer_traces.json`.
-     2. `generate_fact_table` → `roscoe.trace_claims.extract_claims_from_traces(...)` produces `fact_table.json` (per-agent claims, tool facts, system facts, all_facts, trace_format, extraction_mode/model).
+     2. `generate_fact_table` → `processing/trace_claims.extract_claims_from_traces(...)` produces `fact_table.json` (per-agent claims, tool facts, system facts, all_facts, trace_format, extraction_mode/model).
      3. `run_polish_step` (optional) — LLM polish on existing fact table.
-     4. `run_artifact_metrics` → `RoscoeFactScorer.score_fact_table(...)` runs ROSCOE semantic + inference groups; `MASRoscoeScorer` adds per-agent + inter-agent scores; `roscoe.trace_metrics.compute_trace_metrics(...)` runs Tier-1 trace-direct metrics; `roscoe.receval_bridge` adds PVI / InfoGain / cognitive depth / knowledge-dump detection (only if `--receval`).
-     5. `run_format_compliance` → `FormatComplianceMetric.analyze(...)` parses directives from `system_prompts`, validates outputs, writes per-agent compliance.
+     4. `run_artifact_metrics` → `reasoning_eval/fact_scorer` runs semantic + inference scoring; `reasoning_eval/mas_scorer` adds per-agent + inter-agent scores + RQS; `reasoning_eval/trace_metrics` runs Tier-1 trace-direct metrics; `reasoning_eval/cognitive` adds PVI / InfoGain / cognitive depth / knowledge-dump detection.
+     5. `run_format_compliance` → `reasoning_eval/format_compliance.FormatComplianceMetric.analyze(...)` parses directives from `system_prompts`, validates outputs, writes per-agent compliance.
      6. `run_tool_opp_step` — embedding-based + LLM-refined "missed tool opportunities".
-     7. `run_code_eval` — extracts code blocks via `code_extraction.extractor`, runs `CodeJudgeEvaluator` / `CodeTestEvaluator` / `CodeBenchmarkScorer` orchestrated by `CodeEvaluator`.
+     7. `run_code_eval` — extracts code blocks via `processing/extractor`, runs `CodeJudgeEvaluator` / `CodeTestEvaluator` / `CodeBenchmarkScorer` orchestrated by `CodeEvaluator`.
    - **Performance layer:** `compute_latency_analysis` (E2E + per-agent/tool/model + critical path + hotspots at `μ + LATENCY_HOTSPOT_SIGMA·σ`), `compute_throughput` (req/sec, tokens/sec, max/avg concurrency via interval overlap), `compute_resource_utilization` (token-intensity classification + optional psutil rollup), `compute_cost_analysis` (`pricing.estimate_cost` + `extract_cost_from_trace`), `compute_scalability_analysis` (linear regression slope across previous runs in the same `output_dir`).
 7. **Cross-layer judges (run on demand).**
    - `layers.common.mast.run_mast_from_trace(...)` builds a narrative from agents/tools/artifact layer JSONs and asks an LLM judge to flag MAST failure modes (codified IDs `1.1`–`3.x` from `prompts/mast_failure_mode_definitions.txt`).
    - `layers.tools.metrics.tft.run_tft_from_trace(...)` rule-based + embedding-based + LLM judge for tool failure taxonomy IDs `T1.1`–`T3.2`.
 8. **Output persistence.** Every metric writes a JSON file via `output_layout.write_json` to a deterministic path (`agents_<metric>.json`, `tools_<metric>.json`, `performance_<metric>.json`, `format_compliance.json`, `roscoe.json`, `fact_table.json`, etc.). `manifest.json` is incrementally updated.
-9. **Visualization.** `dashboard.py` (Streamlit) reads `manifest.json` + the per-metric JSONs and renders charts/gauges for human review. The dashboard never calls the evaluation runtime directly.
+9. **Visualization.** `dashboard/main.py` (Streamlit) reads `manifest.json` + the per-metric JSONs and renders charts/gauges for human review. The dashboard never calls the evaluation runtime directly.
 
 ### 3.3 External Resources & Side-Effects
 
@@ -137,7 +137,7 @@ All four layer parsers are robust to format variation: `_detect_format(...)` dis
 - **Reviewer / Stakeholder** — secondary. Consumes the Streamlit dashboard or generated JSON/Markdown reports.
 
 ### 4.2 The System
-- **MASEF — Multi-Agent System Evaluation Framework.** A local Python application with two CLI entry points (`run_example.py`, `run_evaluation.py`), one Streamlit UI (`dashboard.py`), and a layered evaluation library (`layers/`).
+- **MASEF — Multi-Agent System Evaluation Framework.** A local Python application with two CLI entry points (`run_example.py`, `run_evaluation.py`), one Streamlit UI (`dashboard/main.py`), and a layered evaluation library (`layers/`).
 
 ### 4.3 External software systems
 
@@ -171,13 +171,13 @@ All four layer parsers are robust to format variation: `_detect_format(...)` dis
 | C5 | **Common Eval Plumbing** | In-process Python module | `layers/common/{output_layout.py,mast.py}` + `layers/config.py` | `RunLayout`, `ensure_run_layout`, `write_json`, `update_run_manifest`, MAST cross-layer judge, global thresholds. |
 | C6 | **Agent Layer** | In-process Python module | `layers/agents/{parser,models,main,printer,metrics/}` | Parses trace → `AgentLayerResult`; runs orchestration metrics (loop_detection, upr, network_influence, coalition_detection, plan_adherence, message_manipulation, information_diversity). |
 | C7 | **Tool Layer** | In-process Python module | `layers/tools/{parser,models,main,printer,metrics/}` (incl. `tft.py`) | Parses trace → `ToolLayerResult`; runs tool-execution metrics (knowledge_fidelity) + Tools Failure Taxonomy LLM judge. |
-| C8 | **Artifact Layer (incl. Reasoning Engine)** | In-process Python module | `layers/artifact/{processing,models,main}` + `roscoe/` + `receval/` + `metrics/format_compliance.py` + `code_extraction/` + `code_eval/` | Parses trace → `ArtifactLayerResult`; produces `fact_table.json`; runs ROSCOE / MAS-ROSCOE / ReCEval / format compliance / code-eval / tool-opportunity. **The reasoning-evaluation engine lives here.** |
+| C8 | **Artifact Layer (incl. Reasoning Engine)** | In-process Python module | `layers/artifact/{processing,models,main}` + `reasoning_eval/` + `code_eval/` | Parses trace → `ArtifactLayerResult`; produces `fact_table.json`; runs semantic/inference/MAS scoring, cognitive metrics (PVI/InfoGain), format compliance, code eval, tool-opportunity. **The reasoning-evaluation engine lives here.** |
 | C9 | **Performance Layer** | In-process Python module | `layers/performance/{parser,models,main,pricing,printer,metrics/}` | Latency / throughput / resource utilization / cost / scalability. |
-| C10 | **Model Cache & Manager** | In-process Python module + on-disk model files | `layers/artifact/roscoe/models.ModelManager` + `~/.cache/huggingface/`, `roscoe/pvi_models/` | Lazy-load + explicit-unload of sentence / NLI / PVI / GPT-2-XL; auto-downloads PVI from Drive. Dynamic safe NLI batch sizing. |
+| C10 | **Model Cache & Manager** | In-process Python module + on-disk model files | `core/models/model_manager.py` + `core/registry.py` + `~/.cache/huggingface/` | Lazy-load + explicit-unload of sentence / NLI / PVI / GPT-2-XL; auto-downloads PVI from Drive. Dynamic safe NLI batch sizing. |
 | C11 | **Eval Output Store** | File-system blob | `evaluation_output/<example>/` | Per-run `manifest.json` + per-layer/metric JSON files. The contract between evaluation and dashboard. |
-| C12 | **Dashboard** | Streamlit web app | `dashboard.py` (+ `.streamlit/config.toml`) | Reads C11; renders charts/gauges/tables. |
+| C12 | **Dashboard** | Streamlit web app | `dashboard/main.py` (+ `dashboard/app/`) | Reads C11; renders charts/gauges/tables. |
 | C13 | **Resource Monitor** | In-process Python module / background thread | `core/resource_monitor.py` (`ResourceMonitor`) | psutil-based runtime CPU/memory sampler. Optional, attached during Pass 1 when `--enable-runtime-monitoring`. |
-| C14 | **LLM Client Factory** | In-process Python module | `core/llm.py` (`LLMConfig`, `get_llm`) | Single point of LLM provider configuration; used by judge metrics in C5/C7/C8 (and exposed for target MAS authors as a convenience). |
+| C14 | **LLM Client Factory** | In-process Python module | `core/llm.py` (`LLMConfig`, `get_llm`) + `core/config.py` (`MASEFConfig`) + `core/registry.py` (`MASEFRegistry`) | Single point of LLM provider configuration and model lifecycle; used by judge metrics in C5/C7/C8 (and exposed for target MAS authors as a convenience). |
 
 > Notes:
 > - C6–C9 are *logically* distinct containers but **physically run in the same Python process** as C4. C4-style "containers" can include logical components when there is a strong contract boundary — and here the cross-layer boundary is genuine: layers communicate only via the JSON files in C11.
@@ -213,7 +213,7 @@ All four layer parsers are robust to format variation: `_detect_format(...)` dis
 
 - `traces/` — append-only (timestamped). Single file per run.
 - `evaluation_output/<example>/` — overwritten per-metric per run; `manifest.json` is incrementally merged.
-- `~/.cache/huggingface/`, `layers/artifact/roscoe/pvi_models/`, FastText `.bin` — read-mostly model caches.
+- `~/.cache/huggingface/` — read-mostly model caches.
 
 ---
 
@@ -221,11 +221,11 @@ All four layer parsers are robust to format variation: `_detect_format(...)` dis
 
 > Direct answer to the original prompt's emphasis on **reasoning paths**, **telemetry**, **error analysis**.
 
-- **Telemetry → reasoning engine.** The Artifact layer (C8) treats the OTel spans as *reasoning evidence*. `ArtifactLayerParser._extract_llm_output` and `_looks_like_thinking` separate the agent's *output* from its *thinking*; `_parse_chain_span_otel` derives one `ArtifactInteraction` per chain span. The resulting `artifact_layer_traces.json` is the input to claim extraction (`trace_claims.extract_claims_from_traces`) and from there to ROSCOE / MAS-ROSCOE / ReCEval.
+- **Telemetry → reasoning engine.** The Artifact layer (C8) treats the OTel spans as *reasoning evidence*. `ArtifactLayerParser._extract_llm_output` and `_looks_like_thinking` separate the agent's *output* from its *thinking*; `_parse_chain_span_otel` derives one `ArtifactInteraction` per chain span. The resulting `artifact_layer_traces.json` is the input to claim extraction (`processing/trace_claims.extract_claims_from_traces`) and from there to scoring.
 - **Reasoning-path metrics.**
-  - **Inside-an-agent path coherence**: ROSCOE `faithfulness`, `repetition_step`, `informativeness_*` (semantic group); `discourse_representation`, `coherence_step_vs_step` (inference group). All driven by `RoscoeFactScorer` on the `FactChain` of one agent's facts.
-  - **Across-the-agent-pipeline reasoning quality** (the multi-agent extension): `MASRoscoeScorer` builds an `AgentFactChain` per agent and computes inter-agent contradictions via FAISS-prefiltered NLI (`mas._faiss_filtered_contradiction`); pipeline-wide PVI from `compute_global_pipeline_pvi`.
-  - **Cognitive depth & info flow.** `receval_bridge.compute_pvi_chain` + `compute_infogain_chain` + `compute_cognitive_depth` per agent; `roscoe/trace_metrics.information_flow_score` measures how each agent's claims build on prior agents'.
+  - **Inside-an-agent path coherence**: `faithfulness`, `repetition_step`, `informativeness_*` (semantic group); `discourse_representation`, `coherence_step_vs_step` (inference group). All driven by `reasoning_eval/fact_scorer` on the `FactChain` of one agent's facts.
+  - **Across-the-agent-pipeline reasoning quality** (the multi-agent extension): `reasoning_eval/mas_scorer` builds an `AgentFactChain` per agent and computes inter-agent contradictions via FAISS-prefiltered NLI; pipeline-wide PVI from `compute_global_pipeline_pvi`.
+  - **Cognitive depth & info flow.** `reasoning_eval/cognitive` computes PVI, InfoGain, cognitive depth, and knowledge-dump detection per agent; `reasoning_eval/trace_metrics.information_flow_score` measures how each agent's claims build on prior agents'.
   - **Plan vs runtime path divergence.** Agent layer `plan_adherence` compares declared `communication_graph.edges` vs runtime handoffs; `loop_detection` finds cycles; `upr` computes the Unnecessary Path Ratio over the spatial graph.
 - **Error / failure analysis.**
   - **Codified failure-mode taxonomies (LLM judge):** MAST (`layers/common/mast.py`, IDs 1.1–3.x — multi-agent system failure taxonomy) + TFT (`layers/tools/metrics/tft.py`, IDs T1.1–T3.2 — tool-specific failures).

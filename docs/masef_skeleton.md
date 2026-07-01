@@ -13,13 +13,19 @@ This document is the verified skeleton — **directory tree + module summaries +
 MASEF/
 ├── run_example.py              # Generic CLI: runs any MAS example with tracing
 ├── run_evaluation.py           # Top-level CLI: runs one or all evaluation layers
-├── dashboard.py                # Streamlit visualization dashboard
+├── dashboard/                  # Streamlit visualization dashboard (package)
+│   ├── main.py                 #   Entry point (streamlit run dashboard/main.py)
+│   └── app/                    #   Components, stages, config, validation, results
 ├── requirements.txt
 ├── howtorun.txt
 ├── README.md
 │
-├── core/                       # Shared utilities (LLM client, runtime monitor, base state)
+├── core/                       # Shared utilities (LLM client, config, registry, runtime monitor, base state)
+│   ├── config.py               #   Pydantic MASEFConfig (typed YAML schema)
+│   ├── registry.py             #   MASEFRegistry — shared judge/NLI/embedder singleton
 │   ├── llm.py                  #   LLMConfig + factory (OpenRouter / Google / Groq / Cerebras / Nvidia)
+│   ├── models/                 #   Shared lazy-loading model manager
+│   │   └── model_manager.py    #     Embedder + NLI + PVI + InfoGain (VRAM lifecycle)
 │   ├── resource_monitor.py     #   psutil-based CPU/memory sampling thread
 │   └── state.py                #   BaseAgentState / RoutingState / ToolCallState (TypedDict)
 │
@@ -49,25 +55,26 @@ MASEF/
 │   │                           #   plan_adherence, message_manipulation, information_diversity
 │   │
 │   ├── artifact/               #   Layer 1 — artifact/reasoning content
-│   │   ├── processing/         #   ArtifactLayerParser, TraceFilter, printer
+│   │   ├── processing/         #   Trace parsing, claim extraction, FAISS filtering
+│   │   │   ├── parser.py       #     ArtifactLayerParser (trace → ArtifactLayerResult)
+│   │   │   ├── trace_claims.py #     Deterministic claim extraction + embedding dedup
+│   │   │   ├── trace_filter.py #     Span filtering for evaluation
+│   │   │   ├── faiss_filter.py #     FAISS ANN pre-filtering for O(N log N) NLI
+│   │   │   └── extractor.py    #     Code block extraction (fenced/indented)
 │   │   ├── models.py           #   ArtifactInteraction / SessionArtifactView / ArtifactLayerResult
-│   │   ├── main.py             #   run_artifact_layer() — multi-step (parse, facts, polish, tool_opp,
-│   │   │                       #   format_compliance, roscoe, code_eval)
-│   │   ├── code_extraction/    #   extractor.py — fenced/indented code-block parser
-│   │   ├── code_eval/          #   base.py — LLM-as-judge + test-gen + benchmark scoring
-│   │   ├── metrics/
-│   │   │   └── format_compliance.py  # JSON/XML/markdown/vocab schema-conformance scorer
-│   │   ├── roscoe/             #   ROSCOE reasoning metrics + MAS extension + ReCEval bridge
-│   │   │   ├── base.py         #   RoscoeFactScorer (sentence-embed + NLI scoring)
-│   │   │   ├── mas.py          #   MAS ROSCOE — per-agent + inter-agent coherence
-│   │   │   ├── trace_claims.py #   Deterministic claim extraction from artifact traces
-│   │   │   ├── trace_metrics.py#   Tool success / claim diversity / cross-agent / info-flow / tool-opp
-│   │   │   ├── faiss_filter.py #   FAISS-pre-filtered NLI candidate pairs
-│   │   │   ├── graph_coherence.py     # Spectral (Fiedler) coherence
-│   │   │   ├── reasoning_graph.py     # Entailment-graph score
-│   │   │   ├── receval_bridge.py      # PVI + InfoGain + cognitive depth
-│   │   │   └── models.py       #   ModelManager: lazy embed/NLI/PVI/GPT-2-XL with explicit unload
-│   │   └── receval/            #   ReCEval pipeline runner + adapter (PVI / NLI / SRL phrases)
+│   │   ├── main.py             #   run_artifact_layer() — 9 sub-steps (parse, facts, polish,
+│   │   │                       #   tool_opp, format_compliance, scores, code_eval, reasoning, all)
+│   │   ├── reasoning_eval/     #   Reasoning evaluation engine
+│   │   │   ├── fact_scorer.py  #     Semantic + inference scores (BGE + DeBERTa-NLI)
+│   │   │   ├── mas_scorer.py   #     MAS extension: per-agent + inter-agent + RQS
+│   │   │   ├── cognitive.py    #     PVI (T5-large ×2), InfoGain (GPT-2-XL), reasoning depth
+│   │   │   ├── trace_metrics.py#     Tool success, claim diversity, info flow, echo chamber
+│   │   │   ├── format_compliance.py # JSON/XML/markdown/vocab directive validation
+│   │   │   ├── graph_coherence.py   # Spectral (Fiedler) coherence
+│   │   │   ├── reasoning_graph.py   # Entailment-graph score
+│   │   │   └── scoring_report.py    # Score aggregation + reporting
+│   │   └── code_eval/          #   Code evaluation (LLM-as-judge + test gen + benchmarks)
+│   │       └── base.py         #     CodeJudgeEvaluator, CodeTestEvaluator, CodeBenchmarkScorer
 │   │
 │   ├── tools/                  #   Layer 3 — tool execution
 │   │   ├── parser.py           #   ToolLayerParser (trace → ToolLayerResult)
@@ -87,14 +94,20 @@ MASEF/
 ├── traces/                     # Trace JSON outputs (OTel exporter target)
 │   ├── final_outputs/
 │   └── annotated_mmlu_traces/
-└── evaluation_output/          # Per-example evaluation artifacts
-    └── <example>/              # manifest.json + agents_*.json + artifact_*.json + performance_*.json + ...
+├── evaluation_output/          # Per-example evaluation artifacts
+│   └── <example>/              # manifest.json + agents_*.json + artifact_*.json + performance_*.json + ...
+└── analysis/                   # MMLU experiment analysis pipeline
+    ├── load_data.py            #   Merge 100 MMLU traces → trace_level.csv + agent_level.csv
+    ├── run_analysis.py         #   6 analyses → 25 plots + 12 tables + summary.md
+    ├── summary.md              #   Auto-generated experiment narrative
+    ├── plots/                  #   Output PNGs (300 dpi)
+    └── tables/                 #   Output CSVs
 ```
 
 Top-level entry points:
 - `run_example.py` — runs a MAS example (trace producer).
 - `run_evaluation.py` — runs evaluation layers over a trace (trace consumer).
-- `dashboard.py` — Streamlit UI over `evaluation_output/`.
+- `dashboard/main.py` — Streamlit UI over `evaluation_output/`.
 
 There are also Markdown design docs under `docs/` for nearly every metric (one-to-one with Python modules).
 
@@ -314,7 +327,7 @@ def run_tft_from_trace(trace_file, *, output_dir, run_id, session_index,
                        semantic_threshold, skip_embedding, skip_llm) -> dict
 ```
 
-### 2.7 Artifact Layer (incl. ROSCOE / ReCEval) — `layers/artifact/`
+### 2.7 Artifact Layer (incl. Reasoning Engine) — `layers/artifact/`
 
 ```python
 # processing/parser.py
@@ -328,7 +341,7 @@ class ArtifactLayerParser:
     # span kind inference + dedup + format detection
 
 # main.py
-ARTIFACT_STEPS = (parse, facts, polish, tool_opp, format_compliance, roscoe, code_eval, all)
+ARTIFACT_STEPS = (parse, facts, polish, tool_opp, format_compliance, scores, code_eval, reasoning, all)
 def parse_artifact_trace(trace_file, *, output_dir, run_id, print_json) -> dict
 def generate_fact_table(trace_file, *, output_dir, run_id, model, no_llm_polish) -> dict
 def run_polish_step(fact_table_path, *, output_dir, run_id, model) -> dict
@@ -340,7 +353,7 @@ def run_code_eval(trace_file=None, *, code_blocks_file=None, output_dir, run_id,
 def run_tool_opp_step(...) ; def run_format_compliance(...)
 def run_artifact_layer(*, step, ...)            # top-level dispatcher
 
-# metrics/format_compliance.py
+# reasoning_eval/format_compliance.py
 class FormatComplianceMetric:
     def extract_directives(system_prompts, task_description) -> Dict[str, List[FormatDirective]]
     def validate_output(step, agent, output, directives) -> List[FormatViolation]
@@ -360,7 +373,7 @@ class CodeTestEvaluator:     def evaluate(blocks, tmp_dir=None) -> list[CodeTest
 class CodeBenchmarkScorer:   def score(blocks) -> list[BenchmarkScore]
 class CodeEvaluator:         def evaluate(blocks, run_id, output_dir) -> CodeEvalSummary
 
-# roscoe/base.py
+# reasoning_eval/fact_scorer.py
 class FactChain:             def __init__(claims: List[str])  # caches embeddings
 class RoscoeFactScorer:
     SEMANTIC_SCORES   = [faithfulness, repetition_step, informativeness_step, informativeness_chain]
@@ -371,7 +384,7 @@ class RoscoeFactScorer:
     # progressive variants: _compute_semantic_progressive / _compute_inference_progressive
     # NLI helpers: _bulk_contradiction / _bulk_entailment / _max_contradiction
 
-# roscoe/mas.py — MAS extension
+# reasoning_eval/mas_scorer.py — MAS extension
 @dataclass class AgentFactChain   # agent_name + agent/tool/system facts + FactChain wrappers
 def build_agent_fact_chains(fact_table) -> List[AgentFactChain]
 def compute_mas_roscoe(fact_table, scorer, weights=None, tau=0.7,
@@ -379,11 +392,11 @@ def compute_mas_roscoe(fact_table, scorer, weights=None, tau=0.7,
                        receval_infogain=True, agent_hypotheses=None) -> Dict
 class MASRoscoeScorer:    def score(fact_table_path, **kwargs) -> Dict
 
-# roscoe/trace_claims.py
+# processing/trace_claims.py
 def extract_claims_from_traces(traces_data, scorer=None, llm=None,
                                boilerplate_threshold=0.85, dedup_threshold=0.95) -> dict
 
-# roscoe/trace_metrics.py — Tier 1 trace-direct metrics
+# reasoning_eval/trace_metrics.py — Tier 1 trace-direct metrics
 def tool_success_rate(interactions) -> dict
 def claim_diversity(embeddings) -> float
 def cross_agent_similarity(agent_embeddings) -> dict
@@ -393,43 +406,25 @@ def tool_opportunity_score(interactions, embed_fn) -> dict
 def tool_opportunity_llm_analysis(embedding_result, llm, ...) -> dict
 def compute_trace_metrics(traces_data, scorer=None, agent_claims=None) -> dict
 
-# roscoe/faiss_filter.py
+# processing/faiss_filter.py
 def get_candidate_pairs(embeddings, tau=0.7) -> List[Tuple[i,j,sim]]
 def filter_cross_agent_pairs / filter_intra_agent_pairs
 def build_sparse_contradiction_matrix(...) -> np.ndarray
 
-# roscoe/graph_coherence.py
+# reasoning_eval/graph_coherence.py
 def graph_coherence_score(embeddings, tau=0.7, sigmoid_k=2.0) -> float
 def graph_coherence_detail(...) -> dict          # adjacency + Laplacian + Fiedler value
 
-# roscoe/reasoning_graph.py
+# reasoning_eval/reasoning_graph.py
 def reasoning_graph_score(facts, scorer) -> dict    # entailment-graph score
 
-# roscoe/receval_bridge.py
+# reasoning_eval/cognitive.py
 def compute_pvi_chain(models, facts) -> Dict
 def compute_infogain_chain(models, facts, hypothesis) -> Dict
 def compute_cognitive_depth(pvi_mean) -> float
 def detect_knowledge_dumps(agent, facts, pvi_scores, entailment_score, ...) -> List[Dict]
 def compute_receval_for_agent(models, chain, hypothesis="", compute_infogain=True) -> Dict
 def compute_global_pipeline_pvi(models, all_facts_chronological) -> Dict
-
-# roscoe/models.py
-class ModelManager:                              # lazy-loads + explicit unload()
-    get_sentence_model() / unload_sentence_model()
-    get_nli_model() / unload_nli()
-    get_pvi_models() / unload_pvi()
-    get_infogain_model() / unload_infogain()     # GPT-2-XL
-    unload_all()
-def ensure_pvi_models(models_dir=None) -> Tuple[Path, Path]    # auto-downloads from Google Drive
-def compute_safe_nli_batch(device, default=32) -> int
-
-# receval/run_receval_artifact.py
-class ModelManager:                              # ReCEval-specific (SRL + entailment + PVI + GPT-2)
-def evaluate_tree_entry(entry, models, score_keys, K=0)
-def run_evaluation(run_id, *, input_path=None, output_path=None, score_keys=None)
-# receval/receval_artifact_adapter.py
-def build_all_trees(fact_table, traces) ; def save_trees(trees, output_path)
-def run_adapter(run_id, *, fact_table_path=None, traces_path=None, output_path=None)
 ```
 
 ### 2.8 Performance Layer — `layers/performance/`
@@ -488,6 +483,19 @@ def main():
 ### 2.10 Core Utilities — `core/`
 
 ```python
+# config.py
+class MASEFConfig(BaseModel):                    # Pydantic — loads from YAML + env + CLI
+    judge: JudgeConfig; nli: NLIConfig; embedder: EmbedderConfig
+    # ... typed config for all provider/model settings
+def load_config(path=None) -> MASEFConfig
+
+# registry.py
+class MASEFRegistry:                             # Singleton — shared judge/NLI/embedder
+    def judge(role=None) -> ChatOpenAI
+    def nli -> LazyModel; def embed(...) -> np.ndarray
+    def scope(name) -> ContextManager             # VRAM lifecycle
+def init_registry(config_path) ; def get_registry() -> MASEFRegistry
+
 # llm.py
 @dataclass class LLMConfig:
     model: str; temperature: float; max_tokens: Optional[int]; provider: str
@@ -514,7 +522,7 @@ class ToolCallState(TypedDict)
 1. **The repo is layered, not pipelined.** `run_example.py` produces a single trace JSON; `run_evaluation.py` consumes it and dispatches to up to four independent layers (agents, tools, artifact, performance). Each layer has its own `parser.py` + `models.py` + `main.py` + `metrics/`.
 2. **OTel is the only tracing surface.** `tracing/config.py` registers a global `TracerProvider` with `SimpleSpanProcessor` (default) → `FileSpanExporter`, plus auto-instruments LangChain via `LangChainInstrumentor`. Examples never call OTel directly — their LangGraph nodes get traced automatically, and the runner attaches registry metadata via `exporter.set_metadata(...)` before shutdown.
 3. **The "registry contract" is the only thing examples must implement.** `build_agents_registry / build_tools_registry / build_communication_graph` (plus an optional `setup_database`). The runner uses `inspect.signature` to pass only kwargs each builder declares — adapter pattern.
-4. **Reasoning evaluation lives in `layers/artifact/roscoe/`.** ROSCOE runs sentence-embedding + NLI scoring on the `fact_table.json`; the MAS extension splits facts per agent and adds inter-agent contradiction; `receval_bridge.py` adds PVI (T5) + InfoGain (GPT-2-XL) + cognitive depth + knowledge-dump detection. `models.ModelManager` strictly manages VRAM (lazy load + explicit `unload_*`) — there is also a `compute_safe_nli_batch` heuristic.
+4. **Reasoning evaluation lives in `layers/artifact/reasoning_eval/`.** `fact_scorer.py` runs sentence-embedding + NLI scoring on the `fact_table.json`; `mas_scorer.py` splits facts per agent and adds inter-agent contradiction + RQS composite; `cognitive.py` adds PVI (T5) + InfoGain (GPT-2-XL) + cognitive depth + knowledge-dump detection. `core/models/model_manager.py` and `core/registry.py` manage VRAM lifecycle (lazy load + explicit unload + scope context manager).
 5. **Error / failure analysis is split across layers:**
    - **Agent layer:** `loop_detection`, `coalition_detection`, `message_manipulation`, `plan_adherence`, `upr` (unnecessary path ratio).
    - **Tool layer:** `tft.py` (Tools Failure Taxonomy LLM-as-judge), `knowledge_fidelity`.
@@ -522,7 +530,7 @@ class ToolCallState(TypedDict)
    - **Artifact:** `format_compliance`, `hallucination` (ROSCOE-derived), code judge/test/benchmark.
 6. **Telemetry consumers all read the same `traces/<...>.json` envelope** (top-level `agents_registry`, `tools_registry`, `communication_graph`, plus session-grouped OTel spans). Each layer parser is format-tolerant (`_parse_otel` vs legacy `_parse_mas`).
 7. **`evaluation_output/<example>/`** is the canonical sink — `RunLayout` enforces consistent paths across layers, and `manifest.json` is updated incrementally as layers run.
-8. **`dashboard.py`** (Streamlit, ~821 LOC) reads the trace + evaluation JSONs and renders charts/gauges; not in the evaluation hot path.
+8. **`dashboard/main.py`** (Streamlit) reads the trace + evaluation JSONs and renders charts/gauges; not in the evaluation hot path.
 9. **No tests, no CI config, no pre-commit hooks** present in the repo.
 
 ---
@@ -538,9 +546,9 @@ When you confirm, Phase 2 will turn the above into a plain-text data-flow + C4 L
   - Evaluation orchestrator: `run_evaluation.py`.
   - Layer parsers/runners: `layers/{agents,tools,artifact,performance}/main.py`.
   - Metric engines: per-layer `metrics/` dirs (incl. ROSCOE / ReCEval / MAST / TFT).
-  - Model manager / cache: `layers/artifact/roscoe/models.py` (HF + Drive PVI).
+  - Model manager / cache: `core/models/model_manager.py` + `core/registry.py` (HF + Drive PVI).
   - Output store: `evaluation_output/<example>/`.
-  - Dashboard: `dashboard.py` (Streamlit).
+  - Dashboard: `dashboard/main.py` (Streamlit).
 
 ---
 

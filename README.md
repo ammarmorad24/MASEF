@@ -37,8 +37,9 @@ Currently shipped examples:
 
 | Example         | Architecture                                        | Agents                                                    | Tools                                         |
 | --------------- | --------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| `call_center`   | Triage → conditional routing → specialist           | 3 (triage, billing, tech_support)                         | 2 (query_database, search_web)                |
-| `research_team` | Orchestrator → parallel fan-out → write/review loop | 6 (orchestrator, researcher ×2, writer, critic, db_saver) | 3 (search_web, save_research, query_research) |
+| `call_center`       | Triage → conditional routing → specialist           | 3 (triage, billing, tech_support)                                              | 2 (query_database, search_web)                          |
+| `research_team`     | Orchestrator → parallel fan-out → write/review loop | 6 (orchestrator, researcher ×2, writer, critic, db_saver)                      | 3 (search_web, save_research, query_research)           |
+| `consensus_council` | Peer-to-peer deliberation → consensus synthesis     | 6 (optimist, pessimist, pragmatist, analyst, devil_advocate, consensus_agent)  | 3 (search_web, query_deliberation, save_deliberation)   |
 
 ---
 
@@ -70,10 +71,10 @@ Currently shipped examples:
                               │
               ┌───────────────┼───────────────┐
               │               │               │
-    ┌─────────▼──────┐  ┌────▼─────┐  ┌──────▼────────┐
-    │   dashboard.py  │  │ Perf     │  │ evaluation_   │
-    │  (Streamlit UI) │  │ JSONs    │  │ output/       │
-    └─────────────────┘  └──────────┘  └───────────────┘
+    ┌──────────▼───────┐  ┌────▼─────┐  ┌──────▼────────┐
+    │ dashboard/main.py │  │ Perf     │  │ evaluation_   │
+    │  (Streamlit UI)   │  │ JSONs    │  │ output/       │
+    └───────────────────┘  └──────────┘  └───────────────┘
 ```
 
 ---
@@ -84,7 +85,9 @@ Currently shipped examples:
 MASEF/
 ├── run_example.py              # Generic CLI entry point (adapter)
 ├── run_evaluation.py           # Unified evaluation pipeline runner (layer-first)
-├── dashboard.py                # Streamlit visualization dashboard
+├── dashboard/                  # Streamlit visualization dashboard (package)
+│   ├── main.py                 #   Entry point (streamlit run dashboard/main.py)
+│   └── app/                    #   Components, stages, config, validation, results
 ├── requirements.txt            # Python dependencies
 ├── howtorun.txt                # Quick-start commands
 │
@@ -135,13 +138,23 @@ MASEF/
 │       ├── database.py         #     SQLite setup
 │       └── state.py            #     ResearchTeamState TypedDict
 │
+│   └── consensus_council/      # Example 3: Consensus Council
+│       ├── __init__.py         #     Module exports + run()
+│       ├── agents.py           #     Optimist, Pessimist, Pragmatist, Analyst, Devil's Advocate, Consensus
+│       ├── tools.py            #     search_web, query_deliberation, save_deliberation
+│       ├── graph.py            #     LangGraph workflow (peer-to-peer deliberation)
+│       ├── registry.py         #     build_agents_registry/tools/graph
+│       ├── database.py         #     SQLite setup
+│       └── state.py            #     ConsensusCouncilState TypedDict
+│
 ├── layers/                     # Evaluation layers (layer-first architecture)
 │   ├── __init__.py             #   Public exports
 │   ├── config.py               #   Layer configuration (thresholds, models)
 │   │
 │   ├── common/                 #   Shared evaluation utilities
 │   │   ├── __init__.py
-│   │   └── output_layout.py    #     RunLayout, ensure_run_layout, write_json
+│   │   ├── output_layout.py    #     RunLayout, ensure_run_layout, write_json
+│   │   └── mast.py             #     MAST cross-layer LLM-as-judge evaluation
 │   │
 │   ├── agents/                 #   Layer 2: Agent-level evaluation
 │   │   ├── __init__.py
@@ -163,16 +176,24 @@ MASEF/
 │   ├── artifact/               #   Layer 1: Artifact-level evaluation
 │   │   ├── __init__.py
 │   │   ├── models.py           #     ArtifactInteraction, SessionArtifactView, etc.
-│   │   ├── parser.py           #     ArtifactLayerParser (trace → ArtifactLayerResult)
-│   │   ├── printer.py          #     Console summary output
-│   │   ├── main.py             #     CLI entry point + run_artifact_layer()
-│   │   ├── fact_table.py       #     LLM-based factual claim extraction
-│   │   ├── hallucination.py    #     Embedding-based hallucination detection
-│   │   ├── roscoe_scorer.py    #     ROSCOE reasoning scores (13 metrics)
-│   │   ├── trace_filter.py     #     Span filtering for evaluation
-│   │   ├── process_facts_prompt.txt  # LLM prompt for fact extraction
-│   │   └── metrics/            #     Artifact-level metrics
-│   │       └── __init__.py     #       Re-exports HallucinationMetric, RoscoeFactScorer
+│   │   ├── main.py             #     CLI entry point + run_artifact_layer() with 9 sub-steps
+│   │   ├── processing/         #     Trace parsing, claim extraction, FAISS filtering
+│   │   │   ├── parser.py       #       ArtifactLayerParser (trace → ArtifactLayerResult)
+│   │   │   ├── trace_claims.py #       Deterministic claim extraction + embedding dedup
+│   │   │   ├── trace_filter.py #       Span filtering for evaluation
+│   │   │   ├── faiss_filter.py #       FAISS ANN pre-filtering for O(N log N) NLI
+│   │   │   └── extractor.py    #       Code block extraction (fenced/indented)
+│   │   ├── reasoning_eval/     #     Reasoning evaluation engine
+│   │   │   ├── fact_scorer.py  #       Semantic + inference scores (BGE + DeBERTa-NLI)
+│   │   │   ├── mas_scorer.py   #       MAS extension: per-agent + inter-agent + RQS
+│   │   │   ├── cognitive.py    #       PVI (T5), InfoGain (GPT-2-XL), reasoning depth
+│   │   │   ├── trace_metrics.py#       Tool success, claim diversity, info flow, echo chamber
+│   │   │   ├── format_compliance.py #  JSON/XML/markdown/vocab directive validation
+│   │   │   ├── graph_coherence.py   #  Fiedler spectral coherence
+│   │   │   ├── reasoning_graph.py   #  Entailment-graph score
+│   │   │   └── scoring_report.py    #  Score aggregation + reporting
+│   │   └── code_eval/          #     Code evaluation (LLM-as-judge + test gen + benchmarks)
+│   │       └── base.py         #       CodeJudgeEvaluator, CodeTestEvaluator, CodeBenchmarkScorer
 │   │
 │   └── tools/                  #   Layer 3: Tool-level evaluation
 │       ├── __init__.py
@@ -180,8 +201,10 @@ MASEF/
 │       ├── parser.py           #     ToolLayerParser (trace → ToolLayerResult)
 │       ├── printer.py          #     Console summary output
 │       ├── main.py             #     CLI entry point + run_tool_layer()
-│       └── metrics/            #     Tool-level metrics (placeholder)
-│           └── __init__.py
+│       └── metrics/            #     Tool-level metrics
+│           ├── __init__.py
+│           ├── knowledge_fidelity.py  # Semantic alignment of tool results → agent outputs
+│           └── tft.py          #       Tool Failure Taxonomy (rule + embedding + LLM judge)
 │
 │   └── performance/            #   Layer 4: Performance & Resource evaluation
 │       ├── __init__.py         #     Public exports
@@ -201,30 +224,17 @@ MASEF/
 ├── traces/                     # Trace JSON outputs
 │   └── latest_trace.json
 │
-└── evaluation_output/          # Evaluation results (organized per-example)
-    └── <example_name>/         #   e.g. call_center/ or research_team/
-        ├── manifest.json       #     Run metadata + file paths
-        ├── trace_info.json     #     Trace file reference
-        ├── agents_layer_traces.json    #   Agent layer traces (with span linkage)
-        ├── tools_layer_traces.json     #   Tool layer traces (with span linkage)
-        ├── artifact_layer_traces.json  #   Artifact layer traces (with span linkage)
-        ├── fact_table.json             #   Extracted facts
-        ├── hallucination.json          #   Hallucination analysis
-        ├── roscoe.json                 #   ROSCOE reasoning scores
-        ├── agents_loop_detection.json  #   Per-metric outputs
-        ├── agents_upr.json
-        ├── agents_network_influence.json
-        ├── agents_coalition_detection.json
-        ├── agents_plan_adherence.json
-        ├── agents_step_efficiency.json
-        ├── agents_message_manipulation.json
-        ├── agents_td_credit.json
-        ├── performance_layer_traces.json   #   Performance layer traces
-        ├── performance_latency.json        #   Latency analysis
-        ├── performance_throughput.json     #   Throughput analysis
-        ├── performance_resource_utilization.json  # Resource utilization
-        ├── performance_cost_analysis.json  #   Cost analysis
-        └── performance_scalability.json    #   Scalability analysis
+├── evaluation_output/          # Evaluation results (organized per-example)
+│   └── <example_name>/         #   e.g. call_center/ or research_team/
+│       ├── manifest.json       #     Run metadata + file paths
+│       └── ...                 #     Per-layer/metric JSON outputs
+│
+└── analysis/                   # MMLU experiment analysis pipeline
+    ├── load_data.py            #   Merge 100 MMLU traces → trace_level.csv + agent_level.csv
+    ├── run_analysis.py         #   6 analyses → 25 plots + 12 tables + summary.md
+    ├── summary.md              #   Auto-generated experiment narrative
+    ├── plots/                  #   Output PNGs (300 dpi)
+    └── tables/                 #   Output CSVs
 ```
 
 ---
@@ -273,7 +283,7 @@ python run_evaluation.py --layer agents -t traces/latest_trace.json
 ### 5. View Dashboard
 
 ```bash
-streamlit run dashboard.py
+streamlit run dashboard/main.py
 ```
 
 ---
@@ -546,6 +556,7 @@ instrument_langchain = True      # Auto-instrument via OpenInference
 EXAMPLE_REGISTRY = {
     "call_center": "examples.call_center",
     "research_team": "examples.research_team",
+    "consensus_council": "examples.consensus_council",
 }
 ```
 
@@ -599,6 +610,29 @@ START → orchestrator
 
 Researchers and DB Saver run **internal tool-use loops** (not via `ToolNode`), so manual OpenTelemetry spans are created explicitly in `agents.py`.
 
+#### `examples/consensus_council/`
+
+**Architecture:**
+
+```
+optimist     ──┐
+pessimist    ──┤
+pragmatist   ──┼──► (N debate rounds, all peers) ──► consensus_agent ──► db_saver ──► END
+analyst      ──┤
+devil_adv    ──┘
+```
+
+| Agent              | Description                                            | Tools                |
+| ------------------ | ------------------------------------------------------ | -------------------- |
+| `optimist_agent`   | Champions opportunities and best-case paths            | `search_web`         |
+| `pessimist_agent`  | Surfaces risks and worst-case scenarios                | `search_web`         |
+| `pragmatist_agent` | Stress-tests feasibility against constraints           | `search_web`         |
+| `analyst_agent`    | Grounds debate in evidence and metrics                 | `search_web`         |
+| `devil_agent`      | Attacks emerging consensus to expose blind spots       | `search_web`         |
+| `consensus_agent`  | Synthesises final verdict from all peer positions      | `save_deliberation`  |
+
+Peer-to-peer deliberation architecture — no orchestrator, no hierarchy. Each agent receives the full debate transcript before composing its reply.
+
 ---
 
 ### `layers/` — Evaluation Layers
@@ -649,35 +683,63 @@ evaluation_output/
 
 #### Layer 1 — Artifact Layer (`layers/artifact/`)
 
-| File                       | Description                                                                                                 |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `models.py`                | `ArtifactInteraction`, `SessionArtifactView`, `ArtifactLayerResult` — data models for trace I/O extraction  |
-| `parser.py`                | `ArtifactLayerParser` — reads raw trace JSON → `ArtifactLayerResult` with tool calls and agent responses    |
-| `printer.py`               | Console summary output                                                                                      |
-| `main.py`                  | CLI entry point + `run_artifact_layer()` with sub-steps: `parse`, `facts`, `hallucination`, `roscoe`, `all` |
-| `fact_table.py`            | `FactTableGenerator` — LLM-based factual claim extraction with tool/agent attribution                       |
-| `hallucination.py`         | `HallucinationMetric` — embedding-based groundedness analysis                                               |
-| `roscoe_scorer.py`         | `RoscoeFactScorer` — 13 ROSCOE unsupervised reasoning metrics (semantic, inference, language groups)        |
-| `trace_filter.py`          | Span filtering for evaluation                                                                               |
-| `process_facts_prompt.txt` | LLM prompt template for fact extraction                                                                     |
+| File                       | Description                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `models.py`                | `ArtifactInteraction`, `SessionArtifactView`, `ArtifactLayerResult` — data models for trace I/O extraction          |
+| `processing/parser.py`     | `ArtifactLayerParser` — reads raw trace JSON → `ArtifactLayerResult` with tool calls and agent responses            |
+| `processing/trace_claims.py`| Deterministic sentence splitting + embedding dedup + optional LLM polish for claim extraction                      |
+| `processing/faiss_filter.py`| FAISS ANN pre-filtering for O(N log N) NLI                                                                         |
+| `main.py`                  | CLI entry point + `run_artifact_layer()` with 9 sub-steps                                                           |
+| `reasoning_eval/fact_scorer.py` | Semantic scores (faithfulness, repetition, informativeness) + inference scores (discourse, coherence)           |
+| `reasoning_eval/mas_scorer.py`  | MAS extension: per-agent consistency/compliance/feasibility, inter-agent coherence, RQS composite                |
+| `reasoning_eval/cognitive.py`   | PVI (T5-large ×2), InfoGain (GPT-2-XL), reasoning depth, knowledge dump detection                              |
+| `reasoning_eval/trace_metrics.py` | Tool success rate, claim diversity, echo chamber, information flow, thinking/output ratio                      |
+| `reasoning_eval/format_compliance.py` | JSON/XML/markdown/vocab directive validation against system prompts                                         |
+| `code_eval/base.py`       | `CodeJudgeEvaluator` (LLM), `CodeTestEvaluator` (test gen+exec), `CodeBenchmarkScorer` (static analysis)            |
 
 **Artifact sub-steps:**
 
-| Step            | Requires       | Description                                                             |
-| --------------- | -------------- | ----------------------------------------------------------------------- |
-| `parse`         | `--trace-file` | Parse trace into `artifact_layer_traces.json` with I/O and span linkage |
-| `facts`         | `--trace-file` | Generate `fact_table.json` via LLM extraction                           |
-| `hallucination` | `--fact-table` | Embedding-based groundedness analysis → `hallucination.json`            |
-| `roscoe`        | `--fact-table` | ROSCOE reasoning scores → `roscoe.json`                                 |
-| `all`           | `--trace-file` | Run all sub-steps in sequence                                           |
+| Step               | Requires       | Description                                                                   |
+| ------------------ | -------------- | ----------------------------------------------------------------------------- |
+| `parse`            | `--trace-file` | Parse trace into `artifact_layer_traces.json` with I/O and span linkage       |
+| `facts`            | `--trace-file` | Generate `fact_table.json` via deterministic claim extraction                 |
+| `polish`           | `--fact-table` | LLM-based polish of extracted claims                                          |
+| `tool_opp`         | `--fact-table` | Embedding + LLM detection of missed tool opportunities                        |
+| `format_compliance`| `--trace-file` | Validate outputs against system prompt directives (JSON/XML/markdown/vocab)   |
+| `scores`           | `--fact-table` | ROSCOE semantic + inference + MAS extension + cognitive metrics (PVI/InfoGain) |
+| `code_eval`        | `--trace-file` | LLM-as-judge code quality + test generation + static benchmarks               |
+| `reasoning`        | `--fact-table` | Graph coherence + entailment graph + reasoning depth analysis                 |
+| `all`              | `--trace-file` | Run all sub-steps in sequence                                                 |
 
-**ROSCOE Score Groups:**
+**Score Groups (reasoning_eval/fact_scorer.py):**
 
-| Group       | Scores                                                                                                       | Models Required                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `semantic`  | faithfulness, faithfulness_ww, repetition_word, repetition_step, informativeness_step, informativeness_chain | sentence-transformers                       |
-| `inference` | discourse_representation, coherence_step_vs_step                                                             | NLI model (DeBERTa-v3-large)                |
-| `language`  | perplexity_step, perplexity_chain, perplexity_step_max, grammar_step, grammar_step_max                       | causal LM (distilgpt2) + grammar classifier |
+| Group       | Scores                                                                                          | Models Required                 |
+| ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| `semantic`  | faithfulness, repetition_step, informativeness_step, informativeness_chain                       | BGE-large-en-v1.5 embeddings   |
+| `inference` | discourse_representation, coherence_step_vs_step                                                 | NLI (DeBERTa-v3-large)         |
+
+**MAS Extension (reasoning_eval/mas_scorer.py):**
+
+| Score                      | Description                                                              |
+| -------------------------- | ------------------------------------------------------------------------ |
+| `consistency`              | alignment × non_contradiction per agent                                  |
+| `compliance`               | NLI alignment with system prompt directives                              |
+| `feasibility`              | Reasoning step achievability                                             |
+| `graph_coherence`          | Entailment graph longest path                                            |
+| `inter_agent_coherence`    | FAISS + NLI contradiction rate across agents                             |
+| `conclusion_groundedness`  | Reference-free, last fact vs premises                                    |
+| `mas_combined_score`       | 0.75 × intra + 0.15 × inter_coherence + 0.10 × global_reasoning         |
+
+**Cognitive Metrics (reasoning_eval/cognitive.py):**
+
+| Metric                    | Model          | Description                                    |
+| ------------------------- | -------------- | ---------------------------------------------- |
+| PVI (Pointwise V-Info)    | T5-large ×2    | Information usability per reasoning step        |
+| InfoGain                  | GPT-2-XL       | Surprisal-based information gain per step       |
+| Reasoning Depth           | Derived        | Cognitive depth from PVI distribution           |
+| Knowledge Dump Detection  | Derived        | Flags agents that dump facts without reasoning  |
+
+**Reasoning Quality Score (RQS):** `0.35×sigmoid(pvi) + 0.25×sigmoid(infogain) + 0.25×groundedness + 0.15×consistency`
 
 #### Layer 2 — Agent Layer (`layers/agents/`)
 
@@ -733,6 +795,13 @@ Features task-profile inference (research/factual/creative/balanced), Monte Carl
 | `main.py`    | CLI entry point: `python -m layers.tools.main -t <trace>` + `run_tool_layer()`                          |
 
 Output: `evaluation_output/<example>/tools_layer_traces.json`
+
+**Tool-level Metrics:**
+
+| Metric              | Scope       | Description                                                                                    |
+| ------------------- | ----------- | ---------------------------------------------------------------------------------------------- |
+| `knowledge_fidelity`| Per-session | Chunked semantic alignment of tool results → agent outputs, random-baseline calibration        |
+| `tft`               | Per-session | Tool Failure Taxonomy: T1.1 Loud, T1.2 Silent, T1.3 Partial (rule); T2.1 Semantic, T2.2 Stale (embedding); T3.1 Param Hallucination, T3.2 Misselection (LLM judge) |
 
 **Key model — `AgentPrivateKnowledge`:**
 
@@ -1137,11 +1206,14 @@ python run_evaluation.py --layer performance --performance-metrics latency cost 
 # Run artifact layer (fact extraction only)
 python run_evaluation.py --layer artifact --artifact-step facts -t traces/latest_trace.json
 
-# Run hallucination analysis on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step hallucination -f evaluation_output/<example>/fact_table.json
+# Run scoring (ROSCOE + MAS + cognitive metrics) on an existing fact table
+python run_evaluation.py --layer artifact --artifact-step scores -f evaluation_output/<example>/fact_table.json
 
-# Run ROSCOE reasoning scores on an existing fact table
-python run_evaluation.py --layer artifact --artifact-step roscoe -f evaluation_output/<example>/fact_table.json
+# Run format compliance validation
+python run_evaluation.py --layer artifact --artifact-step format_compliance -t traces/latest_trace.json
+
+# Run code evaluation
+python run_evaluation.py --layer artifact --artifact-step code_eval -t traces/latest_trace.json
 
 # Run full artifact pipeline
 python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_trace.json
@@ -1152,7 +1224,7 @@ python run_evaluation.py --layer artifact --artifact-step all -t traces/latest_t
 | Argument                | Default                       | Description                                                                                                     |
 | ----------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `--layer`               | `all`                         | Which layer to run: `agents`, `tools`, `artifact`, `performance`, `all`                                         |
-| `--artifact-step`       | `all`                         | Artifact sub-step: `parse`, `facts`, `hallucination`, `roscoe`, `all`                                           |
+| `--artifact-step`       | `all`                         | Artifact sub-step: `parse`, `facts`, `polish`, `tool_opp`, `format_compliance`, `scores`, `code_eval`, `reasoning`, `all` |
 | `-t / --trace-file`     | —                             | Trace JSON path (required for agents/tools/performance/all)                                                     |
 | `-f / --fact-table`     | —                             | Existing fact table JSON path (for hallucination/roscoe)                                                        |
 | `-o / --output-dir`     | `evaluation_output`           | Output root directory                                                                                           |
@@ -1170,7 +1242,7 @@ Each layer can also be run independently via `python -m`:
 python -m layers.agents.main --trace traces/latest_trace.json
 python -m layers.tools.main --trace traces/latest_trace.json
 python -m layers.artifact.main facts --trace traces/latest_trace.json
-python -m layers.artifact.main roscoe --fact-table evaluation_output/<example>/fact_table.json
+python -m layers.artifact.main scores --fact-table evaluation_output/<example>/fact_table.json
 python -m layers.performance.main --trace traces/latest_trace.json
 ```
 
@@ -1194,16 +1266,43 @@ The `ResourceMonitor` (`core/resource_monitor.py`) starts a background thread th
 ### Dashboard
 
 ```bash
-streamlit run dashboard.py
+streamlit run dashboard/main.py
 ```
 
-The dashboard loads evaluation results from `evaluation_output/`, displaying:
+The dashboard is a multi-stage Streamlit wizard (upload → validate → configure → run → results) that reads evaluation outputs from `evaluation_output/`.
 
-- Groundedness gauges
-- Fact extraction charts (tool vs agent facts)
-- Status breakdowns (grounded / partial / ungrounded)
-- Hallucination details
-- Topic clusters and fact sequences
+---
+
+## MMLU Analysis Pipeline
+
+The `analysis/` directory contains a standalone experiment pipeline that evaluates MASEF's diagnostic power against MAST binary failure annotations on 100 MMLU multi-agent reasoning traces.
+
+### Data Preparation
+
+```bash
+python analysis/load_data.py
+```
+
+Merges per-trace `artifact_scores.json` + `artifact_per_agent_scoring.json` + MAST annotations from 100 traces into two CSVs:
+- `analysis/tables/trace_level.csv` — one row per trace (6 primary metrics, 2 composites, 14 MAST binary columns, derived fields)
+- `analysis/tables/agent_level.csv` — one row per agent per trace (reasoning scores, consistency, compliance, groundedness)
+
+### Analysis
+
+```bash
+python analysis/run_analysis.py
+```
+
+Runs 6 analyses producing 25 plots + 12 tables + `summary.md`:
+
+1. **Distributions** — histograms for 6 primary metrics + 2 composites (8 PNGs)
+2. **Discrimination** — Cohen's d effect sizes for all (MAST code × metric) pairs; per-metric boxplots split by MAST code presence/absence; same-label-different-scores pairs
+3. **Localization** — weakest agent/component frequency analysis; agent × metric heatmap
+4. **Correlation** — point-biserial (MAST × metric) + Pearson (metric × metric) heatmaps
+5. **Metric Informativeness** — metrics ranked by mean |Cohen's d| and coefficient of variation
+6. **Case Studies** — auto-selected traces demonstrating metric disagreement, same-label divergence, and strong metrics despite MAST failures
+
+**Primary metrics:** consistency, conclusion_groundedness, PVI (mean), InfoGain (mean), inter-agent coherence, information flow.
 
 ---
 
