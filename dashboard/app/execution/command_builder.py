@@ -49,15 +49,36 @@ def build_layer_command(
             argv.extend(chosen)
 
     if layer.key == "artifact":
-        step = layer_selection.get("artifact_step", "all")
-        argv.extend(["--artifact-step", step])
+        stages = layer_selection.get("metrics", [])
+        all_stage_keys = {m.key for m in layer.metrics}
+        if not stages or set(stages) >= all_stage_keys:
+            argv.extend(["--artifact-step", "all"])
+        else:
+            argv.extend(["--artifact-step", "all"])
+
         if layer_selection.get("no_llm_polish"):
             argv.append("--no-llm-polish")
         if layer_selection.get("code_eval"):
             argv.append("--code-eval")
+        if layer_selection.get("skip_cognitive"):
+            argv.append("--skip-cognitive")
+        if layer_selection.get("skip_infogain"):
+            argv.append("--skip-infogain")
+
+        code_eval_mode = layer_selection.get("code_eval_mode")
+        if code_eval_mode and code_eval_mode != "judge":
+            argv.extend(["--code-eval-mode", code_eval_mode])
+        if layer_selection.get("code_eval_benchmarks"):
+            argv.append("--code-eval-benchmarks")
+        code_blocks = layer_selection.get("code_blocks_file")
+        if code_blocks:
+            argv.extend(["--code-blocks", str(code_blocks)])
+        tool_opp_model = layer_selection.get("tool_opp_model")
+        if tool_opp_model:
+            argv.extend(["--tool-opp-model", str(tool_opp_model)])
         model = layer_selection.get("model")
         if model:
-            argv.extend(["-m", model])
+            argv.extend(["-m", str(model)])
 
     return argv
 

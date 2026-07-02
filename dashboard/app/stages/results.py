@@ -1,4 +1,4 @@
-"""Results stage: rich 4-tab visualization of pre-computed evaluation output."""
+"""Results stage: rich 5-tab visualization of pre-computed evaluation output."""
 
 from __future__ import annotations
 
@@ -13,42 +13,12 @@ from app.components.graph_view import render_agent_graph
 from app.components.metric_grid import render_grid
 from app.components.pipeline_rail import render_rail
 from app.components.scorecard import render_scorecard
+from app.components.primitives import section_gap, section_header, render_empty
+from app.components import icons
 from app.results import ResultStore
 from app.state import Stage, goto, reset
-
-
-# ── Helpers ─────────────────────────────────────────────────────────────
-
-def _fmt(value, decimals: int = 2) -> str:
-    """Safe numeric formatter."""
-    if value is None:
-        return "—"
-    if isinstance(value, float):
-        return f"{value:,.{decimals}f}"
-    if isinstance(value, int):
-        return f"{value:,}"
-    return str(value)
-
-
-def _empty(message: str) -> None:
-    """Render a context-specific empty state."""
-    st.markdown(
-        f"<span class='masef-status-warn'>{message}</span>",
-        unsafe_allow_html=True,
-    )
-
-
-def _plotly_theme(fig: go.Figure) -> go.Figure:
-    """Apply the MASEF dark theme to a Plotly figure."""
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(18,23,31,0.6)",
-        font=dict(family="IBM Plex Sans", color="#EDEFF2", size=12),
-        margin=dict(l=20, r=20, t=30, b=20),
-        xaxis=dict(gridcolor="#232C37", zerolinecolor="#232C37"),
-        yaxis=dict(gridcolor="#232C37", zerolinecolor="#232C37"),
-    )
-    return fig
+from app.stages._results_helpers import fmt as _fmt, empty as _empty, plotly_theme as _plotly_theme
+from app.stages._results_helpers import CHART_ORANGE, CHART_BLUE, CHART_GREEN, CHART_RED, CHART_AMBER
 
 
 # ── Tab renderers ───────────────────────────────────────────────────────
@@ -64,15 +34,14 @@ def _tab_overview(store: ResultStore) -> None:
         ]
         render_grid(grid_items, cols=3)
     else:
-        _empty("No manifest.json found in run directory.")
+        _empty("No manifest data", "No manifest.json found in run directory.")
 
-
-    st.markdown("")
+    section_gap(4)
 
     # Run status rail
     run_status = st.session_state.get("run_status")
     if isinstance(run_status, dict) and run_status.get("layers"):
-        st.markdown("**Evaluation pipeline**")
+        section_header("Evaluation pipeline")
         rail_steps = []
         for layer_key, info in run_status["layers"].items():
             label = layer_key.replace("_", " ").title() + " Layer"
@@ -80,10 +49,10 @@ def _tab_overview(store: ResultStore) -> None:
             rail_steps.append({"label": label, "state": state, "meta": f"{info.get('lines', 0)} lines"})
         render_rail(rail_steps)
 
-    st.markdown("")
+    section_gap(4)
 
     # Loaded files table
-    st.markdown("**Available results**")
+    section_header("Available results")
     files = store.available()
     if files:
         from app.results.schemas import result_label
@@ -98,7 +67,7 @@ def _tab_overview(store: ResultStore) -> None:
         ]
         st.dataframe(rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No result JSONs found in the run directory.")
+        _empty("No result files", "No result JSONs found in the run directory.")
 
 
 def _tab_performance(store: ResultStore) -> None:
@@ -107,7 +76,7 @@ def _tab_performance(store: ResultStore) -> None:
     # ── Latency ────────────────────────────────────────────────────────
     latency = store.load("performance_latency")
     if isinstance(latency, dict):
-        st.markdown("**Latency overview**")
+        section_header("Latency overview")
         render_grid(
             [
                 ("E2E Latency", f"{_fmt(latency.get('e2e_latency_ms'), 0)} ms", "orange", "", "Total end-to-end duration of the multi-agent session execution."),
@@ -121,8 +90,8 @@ def _tab_performance(store: ResultStore) -> None:
         # Per-agent latency bar chart
         per_agent = latency.get("per_agent_latency", {})
         if per_agent:
-            st.markdown("")
-            st.markdown("**Per-agent latency**")
+            section_gap(3)
+            section_header("Per-agent latency")
             agents = list(per_agent.keys())
             avg_ms = [per_agent[a].get("avg_ms", 0) for a in agents]
             short_names = [a.replace("_agent", "").replace("_", " ").title() for a in agents]
@@ -131,7 +100,7 @@ def _tab_performance(store: ResultStore) -> None:
                 y=short_names,
                 x=avg_ms,
                 orientation="h",
-                marker_color="#F2924A",
+                marker_color=CHART_ORANGE,
                 text=[f"{v:,.0f} ms" for v in avg_ms],
                 textposition="auto",
                 textfont=dict(color="#EDEFF2", size=11),
@@ -142,29 +111,29 @@ def _tab_performance(store: ResultStore) -> None:
         # Critical path
         crit = latency.get("critical_path", [])
         if crit:
-            st.markdown("**Critical path**")
+            section_header("Critical path")
             flow = " → ".join(a.replace("_agent", "").replace("_", " ").title() for a in crit)
             st.markdown(f"<span class='masef-mono' style='color:var(--accent-amber);'>{flow}</span>", unsafe_allow_html=True)
 
         # Per-tool latency
         per_tool = latency.get("per_tool_latency", {})
         if per_tool:
-            st.markdown("")
-            st.markdown("**Per-tool latency**")
+            section_gap(3)
+            section_header("Per-tool latency")
             tool_rows = [
                 {"tool": t, "avg_ms": f"{d.get('avg_ms', 0):.1f}", "total_ms": f"{d.get('total_ms', 0):.1f}"}
                 for t, d in per_tool.items()
             ]
             st.dataframe(tool_rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No latency data — performance layer was not evaluated.")
+        _empty("No latency data", "Performance layer was not evaluated.")
 
-    st.divider()
+    section_gap(4)
 
     # ── Cost Analysis ──────────────────────────────────────────────────
     cost = store.load("performance_cost_analysis")
     if isinstance(cost, dict):
-        st.markdown("**Token consumption**")
+        section_header("Token consumption")
         total = cost.get("total_tokens", {})
         render_grid(
             [
@@ -180,27 +149,27 @@ def _tab_performance(store: ResultStore) -> None:
         # Per-agent token bar chart
         per_agent = cost.get("per_agent_tokens", {})
         if per_agent:
-            st.markdown("")
-            st.markdown("**Per-agent token distribution**")
+            section_gap(3)
+            section_header("Per-agent token distribution")
             agents = list(per_agent.keys())
             short_names = [a.replace("_agent", "").replace("_", " ").title() for a in agents]
             prompt_vals = [per_agent[a].get("prompt", 0) for a in agents]
             comp_vals = [per_agent[a].get("completion", 0) for a in agents]
 
             fig = go.Figure()
-            fig.add_trace(go.Bar(name="Prompt", y=short_names, x=prompt_vals, orientation="h", marker_color="#5B8DEF"))
-            fig.add_trace(go.Bar(name="Completion", y=short_names, x=comp_vals, orientation="h", marker_color="#4FBF8B"))
+            fig.add_trace(go.Bar(name="Prompt", y=short_names, x=prompt_vals, orientation="h", marker_color=CHART_BLUE))
+            fig.add_trace(go.Bar(name="Completion", y=short_names, x=comp_vals, orientation="h", marker_color=CHART_GREEN))
             fig.update_layout(barmode="stack", height=max(200, len(agents) * 45), yaxis=dict(autorange="reversed"), legend=dict(orientation="h", y=1.08))
             st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
     else:
-        _empty("No cost analysis data — performance layer was not evaluated.")
+        _empty("No cost data", "Performance layer was not evaluated.")
 
-    st.divider()
+    section_gap(4)
 
     # ── Throughput ─────────────────────────────────────────────────────
     throughput = store.load("performance_throughput")
     if isinstance(throughput, dict):
-        st.markdown("**Throughput**")
+        section_header("Throughput")
         render_grid(
             [
                 ("Requests/sec", _fmt(throughput.get("requests_per_second"), 3), "orange", "", "Average number of agent steps executed per second."),
@@ -214,7 +183,7 @@ def _tab_performance(store: ResultStore) -> None:
 
         concurrent = throughput.get("concurrent_capacity", {})
         if concurrent:
-            st.markdown("")
+            section_gap(3)
             cols = st.columns(3)
             cols[0].metric("Max Concurrent", concurrent.get("max_concurrent_agents", "—"))
             cols[1].metric("Avg Concurrent", _fmt(concurrent.get("avg_concurrent_agents")))
@@ -225,8 +194,8 @@ def _tab_performance(store: ResultStore) -> None:
     if isinstance(resource, dict):
         per_agent = resource.get("per_agent", {})
         if per_agent:
-            st.markdown("")
-            st.markdown("**Resource utilization — per agent**")
+            section_gap(3)
+            section_header("Resource utilization — per agent")
             rows = [
                 {
                     "agent": a.replace("_agent", "").replace("_", " ").title(),
@@ -268,200 +237,365 @@ def _detect_drift(series: list[float], window: int = 5, threshold: float = 2.0, 
 
 
 
-def _tab_artifact(store: ResultStore) -> None:
-    """Artifact tab: ROSCOE scores, progressive plots with drift, fact table, hallucination, compliance."""
-
-    # ── ROSCOE ─────────────────────────────────────────────────────────
-    roscoe = store.load("roscoe")
-    if isinstance(roscoe, dict):
-        scores = roscoe.get("scores", {})
-        st.markdown("**ROSCOE evaluation scores**")
-
-        # Top-level MAS scores
-        mas_items = []
-        for key, label, accent, desc in [
-            ("mas_combined_score", "Combined Score", "orange", "Combined Multi-Agent System reasoning score, aggregating consistency, compliance, feasibility, and loop detection."),
-            ("mas_consistency", "Consistency", "blue", "Degree of semantic agreement and absence of contradictions between different agents' claims."),
-            ("mas_compliance", "Compliance", "green", "How strictly the agents conformed to direct formatting and schema instructions."),
-            ("mas_feasibility", "Feasibility", "green", "Cognitive feasibility - ensures agents do not make claims requiring tools or knowledge they do not have."),
-            ("mas_cognitive_depth", "Cognitive Depth", "blue", "Measures the reasoning-to-action ratio and richness of reasoning steps."),
-            ("mas_inter_agent_coherence", "Inter-Agent Coherence", "blue", "Syntactic and semantic coherence of statements passed between agents."),
-            ("mas_pvi_mean", "Mean PVI", "orange", "Mean Predictive Information Value (PVI) measuring the semantic information gain of agent reasoning over history."),
-            ("mas_global_pvi", "Global PVI", "blue", "Global PVI of the final synthesized artifact compared to the initial query context."),
-            ("mas_infogain_mean", "Mean InfoGain", "green", "Mean information gain calculated across communicating agent paths."),
-        ]:
-            val = scores.get(key)
-            if val is not None:
-                mas_items.append((label, _fmt(val, 4), accent, "", desc))
-        if mas_items:
-            render_grid(mas_items, cols=3)
-
-
-        # Additional MAS flags
-        mas_flags = roscoe.get("mas_scores_flags", {})
-        if mas_flags:
-            st.markdown("")
-            st.markdown("**Score flags**")
-            flag_items = []
-            for fkey, fval in mas_flags.items():
-                if isinstance(fval, (str, int, float, bool)):
-                    flag_items.append((fkey.replace("_", " ").title(), str(fval), "blue", "", f"Multi-Agent evaluation parameter flag for {fkey}"))
-            if flag_items:
-                render_grid(flag_items[:8], cols=4)
-
-        # Detailed ROSCOE scores
-        detail_keys = [
-            "faithfulness", "informativeness_step", "informativeness_chain",
-            "discourse_representation", "grammar_step", "coherence_step_vs_step",
-        ]
-        detail_items = []
-        for key in detail_keys:
-            val = scores.get(key)
-            if val is not None:
+def _tab_artifact_legacy(store: ResultStore, roscoe: dict) -> None:
+    """Legacy artifact tab for old runs that produced roscoe.json instead of artifact_scores.json."""
+    scores = roscoe.get("scores", {})
+    if scores:
+        section_header("ROSCOE evaluation scores (legacy)")
+        score_items = []
+        for key, val in scores.items():
+            if val is not None and isinstance(val, (int, float)):
                 label = key.replace("_", " ").title()
-                desc = f"Unsupervised text scoring parameter reflecting {key.replace('_', ' ')}."
-                detail_items.append((label, _fmt(val, 4), "blue", "", desc))
-        if detail_items:
-            st.markdown("")
-            st.markdown("**Detailed ROSCOE metrics**")
-            render_grid(detail_items, cols=3)
+                score_items.append((label, _fmt(val, 4), "blue", "", ""))
+        if score_items:
+            render_grid(score_items[:9], cols=3)
+
+    mas_detail = roscoe.get("mas_detail", {})
+    paf = mas_detail.get("per_agent_faithfulness", {})
+    if paf:
+        section_gap(5)
+        section_header("Per-agent faithfulness")
+        agents = list(paf.keys())
+        short_names = [a.replace("_agent", "").replace("_", " ").title() for a in agents]
+        faith_vals = [paf[a].get("faithfulness", 0) for a in agents]
+        info_vals = [paf[a].get("informativeness", 0) for a in agents]
+        fig = go.Figure()
+        fig.add_trace(go.Bar(name="Faithfulness", x=short_names, y=faith_vals, marker_color=CHART_ORANGE))
+        fig.add_trace(go.Bar(name="Informativeness", x=short_names, y=info_vals, marker_color=CHART_BLUE))
+        fig.update_layout(barmode="group", height=320)
+        st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
+
+    section_gap(5)
+
+    # Fact table + hallucination + compliance sections (shared with new tab)
+    fact_table = store.load("fact_table")
+    if isinstance(fact_table, dict):
+        summary = fact_table.get("summary", {})
+        section_header("Fact table")
+        n_total = summary.get("total_facts", len(fact_table.get("all_facts", [])))
+        n_agent = summary.get("agent_facts_count", len(fact_table.get("agent_facts", [])))
+        n_tool = summary.get("tool_facts_count", len(fact_table.get("tool_facts", [])))
+        render_grid(
+            [
+                ("Total Facts", str(n_total), "orange", "", ""),
+                ("Agent Facts", str(n_agent), "green", "", ""),
+                ("Tool Facts", str(n_tool), "blue", "", ""),
+                ("Extraction", fact_table.get("extraction_mode", "—"), "blue", "", ""),
+            ],
+            cols=4,
+        )
+    else:
+        _empty("No fact data", "No fact table data available.")
+
+    halluc = store.load("hallucination")
+    if isinstance(halluc, dict):
+        summary = halluc.get("summary", {})
+        section_gap(5)
+        section_header("Hallucination analysis")
+        render_grid(
+            [
+                ("Hallucination Rate", f"{_fmt((summary.get('hallucination_rate', 0)) * 100, 1)}%", "red", "", ""),
+                ("Groundedness", _fmt(summary.get("groundedness_score"), 4), "green", "", ""),
+                ("Grounded Facts", str(summary.get("grounded_facts", 0)), "green", "", ""),
+                ("Ungrounded Facts", str(summary.get("ungrounded_facts", 0)), "red", "", ""),
+            ],
+            cols=4,
+        )
+
+    compliance = store.load("format_compliance")
+    if isinstance(compliance, dict):
+        section_gap(5)
+        section_header("Format compliance")
+        rate = compliance.get("overall_compliance_rate")
+        accent = "green" if rate and rate >= 0.9 else "amber" if rate and rate >= 0.5 else "red"
+        render_grid(
+            [
+                ("Compliance Rate", f"{_fmt((rate or 0) * 100, 1)}%", accent, "", ""),
+                ("Directives Found", str(compliance.get("directives_found", 0)), "blue", "", ""),
+            ],
+            cols=2,
+        )
 
 
-        # Per-agent faithfulness
-        mas_detail = roscoe.get("mas_detail", {})
-        paf = mas_detail.get("per_agent_faithfulness", {})
-        if paf:
-            st.markdown("")
-            st.markdown("**Per-agent faithfulness**")
-            agents = list(paf.keys())
-            short_names = [a.replace("_agent", "").replace("_", " ").title() for a in agents]
-            faith_vals = [paf[a].get("faithfulness", 0) for a in agents]
-            info_vals = [paf[a].get("informativeness", 0) for a in agents]
+def _tab_artifact(store: ResultStore) -> None:
+    """Artifact tab: MAS headline, per-agent scores, reasoning graphs, cognitive metrics, fact table, compliance."""
 
-            fig = go.Figure()
-            fig.add_trace(go.Bar(name="Faithfulness", x=short_names, y=faith_vals, marker_color="#F2924A"))
-            fig.add_trace(go.Bar(name="Informativeness", x=short_names, y=info_vals, marker_color="#5B8DEF"))
-            fig.update_layout(barmode="group", height=320, legend=dict(orientation="h", y=1.08))
+    # ── Load the three artifact scoring files ─────────────────────────
+    artifact_scores = store.load("artifact_scores")
+    per_agent_report = store.load("artifact_per_agent_scoring")
+    mas_report = store.load("artifact_mas_scoring")
+
+    # Legacy fallback: old runs used roscoe.json with a different schema
+    roscoe = store.load("roscoe") if not artifact_scores else None
+    if isinstance(roscoe, dict) and not isinstance(artifact_scores, dict):
+        _tab_artifact_legacy(store, roscoe)
+        return
+
+    # ── 1. MAS Headline Scorecard ─────────────────────────────────────
+    if isinstance(mas_report, dict):
+        headline = mas_report.get("headline", {})
+        if headline:
+            section_header("MAS reasoning quality")
+            headline_items = []
+            _FLAG_ACCENT = {"excellent": "green", "good": "green", "moderate": "orange", "warning": "amber", "critical": "red", "n/a": "blue"}
+            for key, entry in headline.items():
+                if not isinstance(entry, dict):
+                    continue
+                label = key.replace("_", " ").replace("mas ", "").title()
+                score = entry.get("score")
+                flag = entry.get("flag", "")
+                accent = _FLAG_ACCENT.get(flag, "blue")
+                headline_items.append((label, _fmt(score, 4), accent, flag, entry.get("summary", "")))
+            if headline_items:
+                render_grid(headline_items, cols=len(headline_items))
+
+        section_gap(3)
+
+        # MAS-level metrics
+        mas_metrics = mas_report.get("metrics", {})
+        if mas_metrics:
+            section_header("Inter-agent metrics")
+            metric_items = []
+            for key, entry in mas_metrics.items():
+                if not isinstance(entry, dict):
+                    continue
+                label = key.replace("_", " ").title()
+                score = entry.get("score")
+                flag = entry.get("flag", "")
+                accent = _FLAG_ACCENT.get(flag, "blue")
+                metric_items.append((label, _fmt(score, 4), accent, flag, entry.get("summary", "")))
+            if metric_items:
+                render_grid(metric_items, cols=4)
+
+        # Aggregates
+        aggregates = mas_report.get("aggregates", {})
+        if aggregates:
+            section_gap(3)
+            section_header("Aggregate scores")
+            agg_items = []
+            for key, entry in aggregates.items():
+                if not isinstance(entry, dict):
+                    continue
+                label = key.replace("_", " ").title()
+                score = entry.get("score")
+                flag = entry.get("flag", "")
+                accent = _FLAG_ACCENT.get(flag, "blue")
+                agg_items.append((label, _fmt(score, 4), accent, flag, entry.get("summary", "")))
+            if agg_items:
+                render_grid(agg_items, cols=4)
+
+    elif isinstance(artifact_scores, dict):
+        scores = artifact_scores.get("scores", {})
+        if scores:
+            section_header("Artifact evaluation scores")
+            _FLAG_ACCENT = {"excellent": "green", "good": "green", "moderate": "orange", "warning": "amber", "critical": "red", "n/a": "blue"}
+            mas_flags = artifact_scores.get("mas_scores_flags", {})
+            score_items = []
+            for key, val in scores.items():
+                if val is None:
+                    continue
+                label = key.replace("mas_", "").replace("_", " ").title()
+                flag = mas_flags.get(key.replace("mas_", ""), "")
+                accent = _FLAG_ACCENT.get(flag, "blue")
+                score_items.append((label, _fmt(val, 4), accent, flag, ""))
+            if score_items:
+                render_grid(score_items[:12], cols=4)
+    else:
+        _empty("No artifact scores", "Artifact layer was not evaluated.")
+
+    section_gap(5)
+
+    # ── 2. Per-Agent Reasoning Breakdown ──────────────────────────────
+    if isinstance(per_agent_report, dict):
+        agents_data = per_agent_report.get("agents", {})
+        if agents_data:
+            section_header("Per-agent reasoning scores")
+
+            # Agent headline bar chart
+            agent_names = list(agents_data.keys())
+            short_names = [a.replace("_agent", "").replace("Agent_", "").replace("_", " ").title() for a in agent_names]
+            headline_scores = []
+            for a in agent_names:
+                ars = agents_data[a].get("agent_reasoning_score", {})
+                headline_scores.append(ars.get("score", 0) or 0)
+
+            fig = go.Figure(go.Bar(
+                x=short_names, y=headline_scores,
+                marker_color=CHART_ORANGE,
+                text=[_fmt(s, 3) for s in headline_scores],
+                textposition="auto",
+                textfont=dict(color="#EDEFF2", size=11),
+            ))
+            fig.update_layout(height=280, xaxis_title="Agent", yaxis_title="Reasoning Score", yaxis=dict(range=[0, 1.05]))
             st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
-        # Collective metrics
-        collective = mas_detail.get("collective_metrics", {})
-        if collective and collective.get("status") == "scored":
-            st.markdown("")
-            st.markdown("**Collective metrics**")
+            # Per-agent metric breakdown (grouped bar)
+            section_gap(3)
+            section_header("Per-agent metric breakdown")
+            all_metric_keys: list[str] = []
+            for adata in agents_data.values():
+                for mk in adata.get("metrics", {}).keys():
+                    if mk not in all_metric_keys:
+                        all_metric_keys.append(mk)
+
+            colors = [CHART_ORANGE, CHART_BLUE, CHART_GREEN, CHART_AMBER, CHART_RED]
+            fig_breakdown = go.Figure()
+            for idx, agent_name in enumerate(agent_names):
+                metrics = agents_data[agent_name].get("metrics", {})
+                vals = [metrics.get(mk, {}).get("score", 0) or 0 for mk in all_metric_keys]
+                short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
+                fig_breakdown.add_trace(go.Bar(
+                    name=short,
+                    x=[mk.replace("_", " ").title() for mk in all_metric_keys],
+                    y=vals,
+                    marker_color=colors[idx % len(colors)],
+                ))
+            fig_breakdown.update_layout(
+                barmode="group", height=380,
+                xaxis=dict(tickangle=-45, tickfont=dict(size=10)),
+                yaxis=dict(range=[0, max(2.0, max(headline_scores) * 1.2) if headline_scores else 2.0]),
+            )
+            st.plotly_chart(_plotly_theme(fig_breakdown), use_container_width=True, config={"displayModeBar": False})
+
+            # Per-agent detail expanders
+            section_gap(3)
+            for agent_name, adata in agents_data.items():
+                short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
+                ars = adata.get("agent_reasoning_score", {})
+                flag = ars.get("flag", "")
+                with st.expander(f"{short} — {_fmt(ars.get('score'), 3)} ({flag})"):
+                    metrics = adata.get("metrics", {})
+                    detail_items = []
+                    _FA = {"excellent": "green", "good": "green", "moderate": "orange", "warning": "amber", "critical": "red", "n/a": "blue"}
+                    for mk, mv in metrics.items():
+                        if not isinstance(mv, dict):
+                            continue
+                        label = mk.replace("_", " ").title()
+                        accent = _FA.get(mv.get("flag", ""), "blue")
+                        detail_items.append((label, _fmt(mv.get("score"), 4), accent, mv.get("flag", ""), mv.get("summary", "")))
+                    if detail_items:
+                        render_grid(detail_items, cols=3)
+
+    section_gap(5)
+
+    # ── 3. Reasoning Graph per Agent ──────────────────────────────────
+    if isinstance(artifact_scores, dict):
+        mas_detail = artifact_scores.get("mas_detail", {})
+        per_agent_weighted = mas_detail.get("per_agent_weighted", {})
+        agents_with_graph = {a: d for a, d in per_agent_weighted.items() if isinstance(d.get("graph_detail"), dict)}
+        if agents_with_graph:
+            section_header("Entailment reasoning graphs")
+            agent_names_g = list(agents_with_graph.keys())
+            short_names_g = [a.replace("_agent", "").replace("Agent_", "").replace("_", " ").title() for a in agent_names_g]
+            nodes = [agents_with_graph[a]["graph_detail"].get("num_nodes", 0) for a in agent_names_g]
+            edges = [agents_with_graph[a]["graph_detail"].get("num_edges", 0) for a in agent_names_g]
+            chains = [agents_with_graph[a]["graph_detail"].get("chain_length", 0) for a in agent_names_g]
+            lambdas = [agents_with_graph[a]["graph_detail"].get("lambda2", 0) for a in agent_names_g]
+            circular = [agents_with_graph[a]["graph_detail"].get("circular_reasoning", False) for a in agent_names_g]
+
+            graph_items = []
+            for i, a in enumerate(agent_names_g):
+                circ_str = "Yes" if circular[i] else "No"
+                graph_items.append((short_names_g[i], f"{nodes[i]}N / {edges[i]}E", "orange" if not circular[i] else "red", f"Chain: {chains[i]} · Circular: {circ_str}", f"Fiedler value (lambda2): {_fmt(lambdas[i], 4)}. Measures graph connectivity — higher = more interconnected reasoning."))
+            render_grid(graph_items, cols=len(graph_items))
+
+            section_gap(3)
+
+            # Graph structure bar chart
+            fig_graph = go.Figure()
+            fig_graph.add_trace(go.Bar(name="Nodes", x=short_names_g, y=nodes, marker_color=CHART_BLUE))
+            fig_graph.add_trace(go.Bar(name="Edges", x=short_names_g, y=edges, marker_color=CHART_ORANGE))
+            fig_graph.add_trace(go.Bar(name="Chain Length", x=short_names_g, y=chains, marker_color=CHART_GREEN))
+            fig_graph.update_layout(barmode="group", height=280, yaxis_title="Count")
+            st.plotly_chart(_plotly_theme(fig_graph), use_container_width=True, config={"displayModeBar": False})
+
+        # ── 4. Inter-Agent Contradiction Heatmap ──────────────────────
+        inter_agent = mas_detail.get("inter_agent", {})
+        pair_matrix = inter_agent.get("agent_pair_matrix", {})
+        if pair_matrix:
+            section_gap(5)
+            section_header("Inter-agent contradiction analysis")
+
             render_grid(
                 [
-                    ("Mean Faithfulness", _fmt(collective.get("collective_faithfulness_mean"), 4), "orange", "", "Collective mean faithfulness across all agents. Higher is better."),
-                    ("Std Deviation", _fmt(collective.get("collective_faithfulness_std"), 4), "amber", "Lower is better", "Standard deviation of per-agent faithfulness (lower = more consistent)."),
-                    ("Weakest Agent", str(collective.get("weakest_agent", "—")).title(), "red", f"Score: {_fmt(collective.get('weakest_faithfulness'), 4)}", "The agent with the lowest faithfulness score."),
-                    ("Strongest Agent", str(collective.get("strongest_agent", "—")).title(), "green", f"Score: {_fmt(collective.get('strongest_faithfulness'), 4)}", "The agent with the highest faithfulness score."),
+                    ("Coherence Score", _fmt(inter_agent.get("score"), 4), "green" if (inter_agent.get("score") or 0) > 0.7 else "amber", inter_agent.get("flag", ""), "Absence of cross-agent contradictions (1.0 = no contradictions)."),
+                    ("Pairs Checked", str(inter_agent.get("pairs_checked", 0)), "blue", "", "Total cross-agent fact pairs evaluated via NLI."),
+                    ("Contradictions", str(inter_agent.get("contradictions", 0)), "red" if inter_agent.get("contradictions", 0) > 0 else "green", "", "Number of cross-agent contradictions detected."),
                 ],
-                cols=4,
+                cols=3,
             )
 
+            section_gap(3)
 
-        st.divider()
+            # Build heatmap from pair_matrix
+            agents_in_matrix = set()
+            for pair_key in pair_matrix.keys():
+                parts = pair_key.split("|")
+                if len(parts) == 2:
+                    agents_in_matrix.update(parts)
+            agents_list = sorted(agents_in_matrix)
+            short_matrix_names = [a.replace("_agent", "").replace("Agent_", "").replace("_", " ").title() for a in agents_list]
+            n = len(agents_list)
 
-        # ── Progressive Scores + Drift Detection ──────────────────────
-        scores_progressive = roscoe.get("scores_progressive", {})
-        if scores_progressive:
-            st.markdown("**Progressive scores — drift detection**")
-            for series_name, series_vals in scores_progressive.items():
-                if not isinstance(series_vals, list) or len(series_vals) < 3:
-                    continue
-                label = series_name.replace("_", " ").title()
-                drifts = _detect_drift(series_vals)
-                x_vals = list(range(len(series_vals)))
-
-                fig = go.Figure()
-                fig.add_trace(go.Scatter(
-                    x=x_vals, y=series_vals,
-                    mode="lines",
-                    name=label,
-                    line=dict(color="#5B8DEF", width=1.5),
-                ))
-                # Highlight drift points
-                if drifts:
-                    drift_x = [d["index"] for d in drifts]
-                    drift_y = [d["value"] for d in drifts]
-                    drift_hover = [f"Fact #{d['index']}<br>Score: {d['value']:.4f}<br>Z-score: {d['z_score']:.2f}" for d in drifts]
-                    fig.add_trace(go.Scatter(
-                        x=drift_x, y=drift_y,
-                        mode="markers",
-                        name="Drift detected",
-                        marker=dict(color="#E5484D", size=8, symbol="x"),
-                        hovertext=drift_hover,
-                        hoverinfo="text",
-                    ))
-                fig.update_layout(
-                    title=dict(text=f"{label} ({len(series_vals)} steps)", font=dict(size=13)),
-                    height=280,
-                    xaxis_title="Fact index",
-                    yaxis_title="Score",
-                    legend=dict(orientation="h", y=1.12),
-                )
-                st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
-
-                # Show drift details
-                if drifts:
-                    st.markdown(f"<span style='color:#E5484D;font-size:12px;'>⚠ {len(drifts)} drift point(s) detected in {label}</span>", unsafe_allow_html=True)
-
-        # Per-agent progressive (consistency/compliance per agent)
-        mas_progressive = roscoe.get("mas_progressive", {})
-        if mas_progressive:
-            st.markdown("")
-            st.markdown("**Per-agent progressive metrics**")
-            for agent_name, agent_metrics in mas_progressive.items():
-                if not isinstance(agent_metrics, dict):
-                    continue
-                short = agent_name.replace("_agent", "").replace("_", " ").title()
-                for metric_key, metric_vals in agent_metrics.items():
-                    if not isinstance(metric_vals, list) or len(metric_vals) < 2:
+            if n > 1:
+                rate_grid = [[0.0] * n for _ in range(n)]
+                for pair_key, pair_data in pair_matrix.items():
+                    parts = pair_key.split("|")
+                    if len(parts) != 2 or not isinstance(pair_data, dict):
                         continue
-                    mlabel = metric_key.replace("_", " ").title()
-                    drifts = _detect_drift(metric_vals)
-                    x_vals = list(range(len(metric_vals)))
+                    i = agents_list.index(parts[0]) if parts[0] in agents_list else -1
+                    j = agents_list.index(parts[1]) if parts[1] in agents_list else -1
+                    if i >= 0 and j >= 0:
+                        rate = pair_data.get("rate", 0) or 0
+                        rate_grid[i][j] = rate
+                        rate_grid[j][i] = rate
 
-                    fig = go.Figure()
-                    fig.add_trace(go.Scatter(
-                        x=x_vals, y=metric_vals,
-                        mode="lines",
-                        name=f"{short} — {mlabel}",
-                        line=dict(color="#F2924A", width=1.5),
-                    ))
-                    if drifts:
-                        fig.add_trace(go.Scatter(
-                            x=[d["index"] for d in drifts],
-                            y=[d["value"] for d in drifts],
-                            mode="markers",
-                            name="Drift",
-                            marker=dict(color="#E5484D", size=8, symbol="x"),
-                            hovertext=[f"Step #{d['index']}<br>Value: {d['value']:.4f}<br>Z: {d['z_score']:.2f}" for d in drifts],
-                            hoverinfo="text",
-                        ))
-                    fig.update_layout(
-                        title=dict(text=f"{short}: {mlabel}", font=dict(size=12)),
-                        height=220,
-                        legend=dict(orientation="h", y=1.15),
-                    )
-                    st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
+                hover_text = [[f"{short_matrix_names[i]} vs {short_matrix_names[j]}<br>Rate: {rate_grid[i][j]:.3f}" for j in range(n)] for i in range(n)]
 
-        # ── PVI and InfoGain Progressive ──────────────────────────────
-        receval = mas_detail.get("receval", {})
-        if isinstance(receval, dict):
+                fig_heat = go.Figure(go.Heatmap(
+                    z=rate_grid,
+                    x=short_matrix_names,
+                    y=short_matrix_names,
+                    colorscale=[[0, "#12171F"], [0.15, "#1A2129"], [0.4, CHART_AMBER], [1.0, CHART_RED]],
+                    text=hover_text,
+                    hoverinfo="text",
+                    showscale=True,
+                    colorbar=dict(title=dict(text="Rate", font=dict(size=11))),
+                ))
+                fig_heat.update_layout(height=350, xaxis=dict(tickfont=dict(size=11)), yaxis=dict(tickfont=dict(size=11), autorange="reversed"))
+                st.plotly_chart(_plotly_theme(fig_heat), use_container_width=True, config={"displayModeBar": False})
+
+            # FAISS stats
+            faiss = inter_agent.get("faiss_stats", {})
+            if faiss:
+                section_gap(2)
+                render_grid(
+                    [
+                        ("Total Facts", str(faiss.get("total_facts", 0)), "blue", "", "Total facts in the FAISS index."),
+                        ("Candidate Pairs", str(faiss.get("total_candidate_pairs", 0)), "blue", "", "Candidate pairs after FAISS nearest-neighbor filtering."),
+                        ("Cross-Agent Pairs", str(faiss.get("cross_agent_pairs", 0)), "orange", "", "Pairs spanning different agents (evaluated by NLI)."),
+                        ("NLI Reduction", f"{_fmt(faiss.get('nli_reduction_pct'), 1)}%", "green", "", "Percentage reduction from FAISS pruning vs brute-force NLI."),
+                    ],
+                    cols=4,
+                )
+
+        # ── 5. Cognitive Metrics — PVI & InfoGain ─────────────────────
+        cognitive = mas_detail.get("cognitive", {})
+        if cognitive:
+            section_gap(5)
+            section_header("Cognitive metrics — PVI and InfoGain")
+
             # Global Pipeline PVI
-            global_pvi = receval.get("global_pipeline_pvi", {})
+            global_pvi = cognitive.get("global_pipeline_pvi", {})
             global_pvi_scores = global_pvi.get("pvi_scores", []) if isinstance(global_pvi, dict) else []
             if isinstance(global_pvi_scores, list) and len(global_pvi_scores) > 2:
-                st.markdown("")
-                st.markdown("**Global Pipeline PVI progressive score**")
                 drifts = _detect_drift(global_pvi_scores, min_change=0.15)
                 fig = go.Figure()
                 fig.add_trace(go.Scatter(
                     x=list(range(len(global_pvi_scores))), y=global_pvi_scores,
                     mode="lines",
                     name="Global Pipeline PVI",
-                    line=dict(color="#4FBF8B", width=1.5),
+                    line=dict(color=CHART_GREEN, width=1.5),
                 ))
                 if drifts:
                     fig.add_trace(go.Scatter(
@@ -469,104 +603,218 @@ def _tab_artifact(store: ResultStore) -> None:
                         y=[d["value"] for d in drifts],
                         mode="markers",
                         name="Drift",
-                        marker=dict(color="#E5484D", size=8, symbol="x"),
-                        hovertext=[f"Fact #{d['index']}<br>PVI: {d['value']:.4f}<br>Z: {d['z_score']:.2f}" for d in drifts],
+                        marker=dict(color=CHART_RED, size=8, symbol="x"),
+                        hovertext=[f"Step #{d['index']}<br>PVI: {d['value']:.4f}<br>Z: {d['z_score']:.2f}" for d in drifts],
                         hoverinfo="text",
                     ))
-                fig.update_layout(height=280, xaxis_title="Fact index", yaxis_title="PVI Score", legend=dict(orientation="h", y=1.12))
+                fig.update_layout(
+                    title=dict(text=f"Global Pipeline PVI ({len(global_pvi_scores)} steps, mean: {_fmt(global_pvi.get('pvi_mean'), 3)})", font=dict(size=13)),
+                    height=300, xaxis_title="Step index", yaxis_title="PVI Score",
+                    margin=dict(t=60),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                )
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
-            # Per-Agent Progressive PVI & InfoGain
-            per_agent = receval.get("per_agent", {})
-            if per_agent and isinstance(per_agent, dict):
-                st.markdown("")
-                st.markdown("**Per-Agent progressive PVI scores**")
+            # Per-agent PVI
+            per_agent_cog = cognitive.get("per_agent", {})
+            if per_agent_cog and isinstance(per_agent_cog, dict):
+                section_gap(3)
+                section_header("Per-agent PVI progressive")
                 fig_pvi = go.Figure()
-                for agent_name, agent_data in per_agent.items():
+                for agent_name, agent_data in per_agent_cog.items():
                     if not isinstance(agent_data, dict):
                         continue
                     full_pvi = agent_data.get("full_pvi", {})
-                    scores_list = full_pvi.get("pvi_scores", []) if isinstance(full_pvi, dict) else []
-                    if scores_list:
-                        short = agent_name.replace("_agent", "").replace("_", " ").title()
+                    pvi_scores = full_pvi.get("pvi_scores", []) if isinstance(full_pvi, dict) else []
+                    if not pvi_scores:
+                        domain_pvi = agent_data.get("domain_pvi", {})
+                        pvi_scores = domain_pvi.get("pvi_scores", []) if isinstance(domain_pvi, dict) else []
+                    if pvi_scores:
+                        short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
                         fig_pvi.add_trace(go.Scatter(
-                            x=list(range(len(scores_list))), y=scores_list,
+                            x=list(range(len(pvi_scores))), y=pvi_scores,
                             mode="lines",
                             name=short,
                         ))
-                fig_pvi.update_layout(height=300, xaxis_title="Step index", yaxis_title="PVI Score", legend=dict(orientation="h", y=1.15))
+                fig_pvi.update_layout(height=300, xaxis_title="Step", yaxis_title="PVI Score")
                 st.plotly_chart(_plotly_theme(fig_pvi), use_container_width=True, config={"displayModeBar": False})
 
-                st.markdown("")
-                st.markdown("**Per-Agent progressive InfoGain scores**")
+                # Per-agent InfoGain
+                section_gap(3)
+                section_header("Per-agent InfoGain progressive")
                 fig_ig = go.Figure()
-                for agent_name, agent_data in per_agent.items():
+                has_ig = False
+                for agent_name, agent_data in per_agent_cog.items():
                     if not isinstance(agent_data, dict):
                         continue
                     infogain = agent_data.get("infogain", {})
-                    scores_list = infogain.get("infogain_scores", []) if isinstance(infogain, dict) else []
-                    if scores_list:
-                        short = agent_name.replace("_agent", "").replace("_", " ").title()
+                    ig_scores = infogain.get("infogain_scores", []) if isinstance(infogain, dict) else []
+                    if ig_scores:
+                        has_ig = True
+                        short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
                         fig_ig.add_trace(go.Scatter(
-                            x=list(range(len(scores_list))), y=scores_list,
+                            x=list(range(len(ig_scores))), y=ig_scores,
                             mode="lines",
                             name=short,
                         ))
-                fig_ig.update_layout(height=300, xaxis_title="Step index", yaxis_title="InfoGain Score", legend=dict(orientation="h", y=1.15))
-                st.plotly_chart(_plotly_theme(fig_ig), use_container_width=True, config={"displayModeBar": False})
+                if has_ig:
+                    fig_ig.update_layout(height=300, xaxis_title="Step", yaxis_title="InfoGain Score")
+                    st.plotly_chart(_plotly_theme(fig_ig), use_container_width=True, config={"displayModeBar": False})
 
-    else:
-        _empty("No ROSCOE data — artifact layer was not evaluated.")
+                # Cognitive depth summary cards
+                section_gap(3)
+                cog_items = []
+                for agent_name, agent_data in per_agent_cog.items():
+                    if not isinstance(agent_data, dict):
+                        continue
+                    short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
+                    depth = agent_data.get("cognitive_depth", 0)
+                    accent = "green" if depth and depth > 0.7 else "amber" if depth and depth > 0.4 else "red"
+                    cog_items.append((short, _fmt(depth, 4), accent, "", "Cognitive depth: reasoning-to-action ratio."))
+                if cog_items:
+                    section_header("Cognitive depth per agent")
+                    render_grid(cog_items, cols=len(cog_items))
 
+            # Knowledge dumps
+            dumps = cognitive.get("knowledge_dumps", [])
+            if dumps:
+                section_gap(3)
+                section_header("Knowledge dumps detected")
+                st.warning(f"{len(dumps)} knowledge dump(s) detected — agents producing large unstructured outputs.")
 
-    st.divider()
+    section_gap(5)
 
-    # ── Fact Table ─────────────────────────────────────────────────────
+    # ── 6. Progressive Scores + Drift Detection ──────────────────────
+    if isinstance(artifact_scores, dict):
+        scores_progressive = artifact_scores.get("scores_progressive", {})
+        if scores_progressive:
+            section_header("Progressive scores — drift detection")
+            for series_name, series_vals in scores_progressive.items():
+                if not isinstance(series_vals, list) or len(series_vals) < 3:
+                    continue
+                label = series_name.replace("mas_", "").replace("_", " ").title()
+                drifts = _detect_drift(series_vals)
+                fig = go.Figure()
+                fig.add_trace(go.Scatter(
+                    x=list(range(len(series_vals))), y=series_vals,
+                    mode="lines",
+                    name=label,
+                    line=dict(color=CHART_BLUE, width=1.5),
+                ))
+                if drifts:
+                    fig.add_trace(go.Scatter(
+                        x=[d["index"] for d in drifts],
+                        y=[d["value"] for d in drifts],
+                        mode="markers",
+                        name="Drift detected",
+                        marker=dict(color=CHART_RED, size=8, symbol="x"),
+                        hovertext=[f"Fact #{d['index']}<br>Score: {d['value']:.4f}<br>Z-score: {d['z_score']:.2f}" for d in drifts],
+                        hoverinfo="text",
+                    ))
+                fig.update_layout(
+                    title=dict(text=f"{label} ({len(series_vals)} steps)", font=dict(size=13)),
+                    height=300, xaxis_title="Fact index", yaxis_title="Score",
+                    margin=dict(t=60),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                )
+                st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
+
+        # Per-agent progressive (consistency/compliance per agent)
+        mas_progressive = artifact_scores.get("mas_progressive", {})
+        if mas_progressive:
+            section_gap(3)
+            section_header("Per-agent progressive metrics")
+            for agent_name, agent_metrics in mas_progressive.items():
+                if not isinstance(agent_metrics, dict):
+                    continue
+                short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
+                for metric_key, metric_vals in agent_metrics.items():
+                    if not isinstance(metric_vals, list) or len(metric_vals) < 2:
+                        continue
+                    mlabel = metric_key.replace("_", " ").title()
+                    drifts = _detect_drift(metric_vals)
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(
+                        x=list(range(len(metric_vals))), y=metric_vals,
+                        mode="lines",
+                        name=f"{short} — {mlabel}",
+                        line=dict(color=CHART_ORANGE, width=1.5),
+                    ))
+                    if drifts:
+                        fig.add_trace(go.Scatter(
+                            x=[d["index"] for d in drifts],
+                            y=[d["value"] for d in drifts],
+                            mode="markers",
+                            name="Drift",
+                            marker=dict(color=CHART_RED, size=8, symbol="x"),
+                            hovertext=[f"Step #{d['index']}<br>Value: {d['value']:.4f}<br>Z: {d['z_score']:.2f}" for d in drifts],
+                            hoverinfo="text",
+                        ))
+                    fig.update_layout(
+                        title=dict(text=f"{short}: {mlabel}", font=dict(size=12)),
+                        height=240,
+                        margin=dict(t=50),
+                        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                    )
+                    st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
+
+    section_gap(5)
+
+    # ── 7. Fact Table ─────────────────────────────────────────────────
     fact_table = store.load("fact_table")
     if isinstance(fact_table, dict):
         summary = fact_table.get("summary", {})
-        st.markdown("**Fact table**")
-        if summary:
-            render_grid(
-                [
-                    ("Total Facts", str(summary.get("total_facts", len(fact_table.get("all_facts", [])))), "orange", ""),
-                    ("Tool Facts", str(summary.get("tool_facts", len(fact_table.get("tool_facts", [])))), "blue", ""),
-                    ("Agent Facts", str(summary.get("agent_facts", len(fact_table.get("agent_facts", [])))), "green", ""),
-                    ("Extraction", fact_table.get("extraction_mode", "—"), "blue", ""),
-                ],
-                cols=4,
-            )
-        else:
-            # No summary — count directly
-            n_tool = len(fact_table.get("tool_facts", []))
-            n_agent = len(fact_table.get("agent_facts", []))
-            n_all = len(fact_table.get("all_facts", []))
-            render_grid(
-                [
-                    ("Total Facts", str(n_all or n_tool + n_agent), "orange", ""),
-                    ("Tool Facts", str(n_tool), "blue", ""),
-                    ("Agent Facts", str(n_agent), "green", ""),
-                    ("Extraction", fact_table.get("extraction_mode", "—"), "blue", ""),
-                ],
-                cols=4,
-            )
+        section_header("Fact table")
 
-        # Show facts by agent
+        n_total = summary.get("total_facts", len(fact_table.get("all_facts", [])))
+        n_tool = summary.get("tool_facts_count", len(fact_table.get("tool_facts", [])))
+        n_agent = summary.get("agent_facts_count", len(fact_table.get("agent_facts", [])))
+        n_system = summary.get("system_facts_count", len(fact_table.get("system_facts", [])))
+
+        render_grid(
+            [
+                ("Total Facts", str(n_total), "orange", "", "Total extracted facts across all sources."),
+                ("Agent Facts", str(n_agent), "green", "", "Facts from agent reasoning outputs."),
+                ("Tool Facts", str(n_tool), "blue", "", "Ground-truth facts from tool outputs."),
+                ("System Facts", str(n_system), "blue", "", "Facts from system prompts and task descriptions."),
+            ],
+            cols=4,
+        )
+
+        # Extraction funnel
+        pre_filter = summary.get("pre_filter_count", 0)
+        post_boilerplate = summary.get("post_boilerplate_count", 0)
+        post_dedup = summary.get("post_dedup_count", 0)
+        final_count = summary.get("final_count", 0)
+        if pre_filter > 0:
+            section_gap(3)
+            section_header("Extraction funnel")
+            funnel_fig = go.Figure(go.Funnel(
+                y=["Raw sentences", "Post-boilerplate", "Post-dedup", "Final claims"],
+                x=[pre_filter, post_boilerplate, post_dedup, final_count],
+                marker=dict(color=[CHART_BLUE, CHART_ORANGE, CHART_AMBER, CHART_GREEN]),
+                textinfo="value+percent initial",
+                textfont=dict(size=12, color="#EDEFF2"),
+            ))
+            funnel_fig.update_layout(height=260)
+            st.plotly_chart(_plotly_theme(funnel_fig), use_container_width=True, config={"displayModeBar": False})
+
+        # Facts by agent bar chart
         agent_facts = fact_table.get("agent_facts", [])
         if agent_facts and isinstance(agent_facts, list) and isinstance(agent_facts[0], dict):
-            # Count facts per agent
             agent_counts: dict[str, int] = {}
             for f in agent_facts:
                 a = f.get("agent", "unknown")
                 agent_counts[a] = agent_counts.get(a, 0) + 1
             if agent_counts:
+                section_gap(3)
                 agents_sorted = sorted(agent_counts.keys())
-                short_names = [a.replace("_agent", "").replace("_", " ").title() for a in agents_sorted]
+                short_names = [a.replace("_agent", "").replace("Agent_", "").replace("_", " ").title() for a in agents_sorted]
                 counts = [agent_counts[a] for a in agents_sorted]
 
                 fig = go.Figure(go.Bar(
                     x=short_names, y=counts,
-                    marker_color="#F2924A",
+                    marker_color=CHART_ORANGE,
                     text=counts,
                     textposition="auto",
                     textfont=dict(color="#EDEFF2", size=11),
@@ -574,78 +822,61 @@ def _tab_artifact(store: ResultStore) -> None:
                 fig.update_layout(height=260, xaxis_title="Agent", yaxis_title="Fact count")
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
-            # Drift: show facts at drift points from progressive scores
-            scores_progressive = (roscoe or {}).get("scores_progressive", {}) if isinstance(roscoe, dict) else {}
-            for series_name, series_vals in scores_progressive.items():
-                if not isinstance(series_vals, list):
-                    continue
-                drifts = _detect_drift(series_vals)
-                if drifts and len(agent_facts) > 0:
-                    st.markdown(f"**Facts causing drift in {series_name.replace('_', ' ').title()}**")
-                    drift_rows = []
-                    for d in drifts[:10]:  # cap at 10
-                        idx = d["index"]
-                        if idx < len(agent_facts):
-                            fact = agent_facts[idx]
-                            drift_rows.append({
-                                "fact#": idx,
-                                "agent": fact.get("agent", "—"),
-                                "claim": (fact.get("claim", ""))[:120],
-                                "z_score": f"{d['z_score']:.2f}",
-                                "score": f"{d['value']:.4f}",
-                            })
-                    if drift_rows:
-                        st.dataframe(drift_rows, hide_index=True, use_container_width=True)
+        # Searchable fact table
+        all_facts = fact_table.get("all_facts", [])
+        if all_facts:
+            section_gap(3)
+            with st.expander(f"Browse all {len(all_facts)} facts"):
+                search = st.text_input("Filter facts", key="fact_search", placeholder="Type to filter claims...")
+                rows = []
+                for f in all_facts:
+                    if not isinstance(f, dict):
+                        continue
+                    claim = f.get("claim", "")
+                    if search and search.lower() not in claim.lower():
+                        continue
+                    rows.append({
+                        "id": f.get("fact_id", "—"),
+                        "step": f.get("step", "—"),
+                        "agent": (f.get("agent", "—") or "—").replace("Agent_", ""),
+                        "source": f.get("source_type", "—"),
+                        "claim": claim[:200],
+                    })
+                if rows:
+                    st.dataframe(rows, hide_index=True, use_container_width=True, height=400)
+                else:
+                    st.caption("No facts match the filter.")
     else:
-        _empty("No fact table data.")
+        _empty("No fact data", "No fact table data available.")
 
-    st.divider()
+    section_gap(5)
 
-    # ── Hallucination ──────────────────────────────────────────────────
-    halluc = store.load("hallucination")
-    if isinstance(halluc, dict):
-        summary = halluc.get("summary", {})
-        st.markdown("**Hallucination analysis**")
-        render_grid(
-            [
-                ("Hallucination Rate", f"{_fmt((summary.get('hallucination_rate', 0)) * 100, 1)}%", "red", "", "Percentage of agent claims that are ungrounded or contradictory to tool evidence."),
-                ("Groundedness", _fmt(summary.get("groundedness_score"), 4), "green", "", "Score reflecting the proportion of grounded facts (1.0 = fully grounded)."),
-                ("Grounded Facts", str(summary.get("grounded_facts", 0)), "green", "", "Number of statements verified by tool outputs."),
-                ("Ungrounded Facts", str(summary.get("ungrounded_facts", 0)), "red", "", "Number of statements without tool backing or contradicting tool outputs."),
-            ],
-            cols=4,
-        )
+    # ── 8. Groundedness (from per-agent scoring) ──────────────────────
+    if isinstance(per_agent_report, dict):
+        agents_data = per_agent_report.get("agents", {})
+        groundedness_items = []
+        for agent_name, adata in agents_data.items():
+            if not isinstance(adata, dict):
+                continue
+            metrics = adata.get("metrics", {})
+            cg = metrics.get("conclusion_groundedness", {})
+            if isinstance(cg, dict) and cg.get("score") is not None:
+                short = agent_name.replace("_agent", "").replace("Agent_", "").replace("_", " ").title()
+                _FA = {"excellent": "green", "good": "green", "moderate": "orange", "warning": "amber", "critical": "red", "n/a": "blue"}
+                accent = _FA.get(cg.get("flag", ""), "blue")
+                groundedness_items.append((short, _fmt(cg.get("score"), 4), accent, cg.get("flag", ""), cg.get("summary", "")))
+        if groundedness_items:
+            section_header("Conclusion groundedness")
+            render_grid(groundedness_items, cols=len(groundedness_items))
+            section_gap(5)
 
-
-        # Donut chart
-        grounded = summary.get("grounded_facts", 0)
-        partial = summary.get("partially_grounded_facts", 0)
-        ungrounded = summary.get("ungrounded_facts", 0)
-        if grounded + partial + ungrounded > 0:
-            st.markdown("")
-            fig = go.Figure(go.Pie(
-                labels=["Grounded", "Partially Grounded", "Ungrounded"],
-                values=[grounded, partial, ungrounded],
-                hole=0.5,
-                marker_colors=["#4FBF8B", "#D9A441", "#E5484D"],
-                textinfo="label+value",
-                textfont=dict(size=12, color="#EDEFF2"),
-            ))
-            fig.update_layout(height=320, showlegend=True, legend=dict(orientation="h", y=-0.1))
-            st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
-    else:
-        _empty("No hallucination data — artifact layer was not evaluated with hallucination detection.")
-
-    st.divider()
-
-    # ── Format Compliance ──────────────────────────────────────────────
+    # ── 9. Format Compliance ──────────────────────────────────────────
     compliance = store.load("format_compliance")
     if isinstance(compliance, dict):
-        st.markdown("**Format compliance**")
+        section_header("Format compliance")
         rate = compliance.get("overall_compliance_rate")
         accent = "green" if rate and rate >= 0.9 else "amber" if rate and rate >= 0.5 else "red"
-        
-        # Calculate violations/warnings count
+
         violations = compliance.get("violations", [])
         warnings_cnt = len([v for v in violations if isinstance(v, dict) and v.get("severity") == "warning"])
         errors_cnt = len([v for v in violations if isinstance(v, dict) and v.get("severity") != "warning"])
@@ -663,20 +894,17 @@ def _tab_artifact(store: ResultStore) -> None:
             cols=4,
         )
 
-
-
-        # Compliance progressive plot
         comp_prog = compliance.get("compliance_progressive", [])
         if isinstance(comp_prog, list) and len(comp_prog) > 1:
-            st.markdown("")
-            st.markdown("**Compliance progressive score**")
+            section_gap(3)
+            section_header("Compliance progressive score")
             drifts = _detect_drift(comp_prog)
             fig = go.Figure()
             fig.add_trace(go.Scatter(
                 x=list(range(len(comp_prog))), y=comp_prog,
                 mode="lines+markers",
                 name="Compliance",
-                line=dict(color="#4FBF8B", width=2),
+                line=dict(color=CHART_GREEN, width=2),
                 marker=dict(size=4),
             ))
             if drifts:
@@ -685,7 +913,7 @@ def _tab_artifact(store: ResultStore) -> None:
                     y=[d["value"] for d in drifts],
                     mode="markers",
                     name="Drift",
-                    marker=dict(color="#E5484D", size=10, symbol="x"),
+                    marker=dict(color=CHART_RED, size=10, symbol="x"),
                     hovertext=[f"Step #{d['index']}<br>Score: {d['value']:.4f}<br>Z: {d['z_score']:.2f}" for d in drifts],
                     hoverinfo="text",
                 ))
@@ -694,8 +922,8 @@ def _tab_artifact(store: ResultStore) -> None:
 
         violations = compliance.get("violations", [])
         if violations:
-            st.markdown("")
-            st.markdown("**Violations**")
+            section_gap(3)
+            section_header("Violations")
             rows = [
                 {
                     "step": v.get("step", "—"),
@@ -710,7 +938,7 @@ def _tab_artifact(store: ResultStore) -> None:
             if rows:
                 st.dataframe(rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No format compliance data.")
+        _empty("No compliance data", "Format compliance was not evaluated.")
 
 
 def _tab_tools(store: ResultStore) -> None:
@@ -720,11 +948,11 @@ def _tab_tools(store: ResultStore) -> None:
     tools_output = store.load("tools_layer_output")
 
     if not isinstance(tools_traces, dict):
-        _empty("No tools layer data — tools layer was not evaluated.")
+        _empty("No tools data", "Tools layer was not evaluated.")
         return
 
     # ── Overview scorecards ────────────────────────────────────────────
-    st.markdown("**Tools overview**")
+    section_header("Tools overview")
     render_grid(
         [
             ("Total Tools", str(tools_traces.get("total_tools", 0)), "orange", "", "Total number of tools defined in the system registry."),
@@ -736,12 +964,12 @@ def _tab_tools(store: ResultStore) -> None:
     )
 
 
-    st.divider()
+    section_gap(5)
 
     # ── Tool profiles ─────────────────────────────────────────────────
     profiles = tools_traces.get("tool_profiles", {})
     if profiles:
-        st.markdown("**Tool profiles**")
+        section_header("Tool profiles")
         rows = []
         for tname, tdata in profiles.items():
             if not isinstance(tdata, dict):
@@ -749,14 +977,14 @@ def _tab_tools(store: ResultStore) -> None:
             bound = tdata.get("bound_to_agents", [])
             rows.append({
                 "tool": tname,
-                "invoked": "✓" if tdata.get("invoked") else "✕",
+                "invoked": "Yes" if tdata.get("invoked") else "No",
                 "calls": tdata.get("invocation_count", 0),
                 "bound_to": ", ".join(a.replace("_agent", "") for a in bound) if bound else "—",
             })
         if rows:
             st.dataframe(rows, hide_index=True, use_container_width=True)
 
-    st.divider()
+    section_gap(5)
 
     # ── Invocation timeline ───────────────────────────────────────────
     sessions = tools_traces.get("sessions", [])
@@ -768,7 +996,7 @@ def _tab_tools(store: ResultStore) -> None:
                     all_invocations.append(inv)
 
     if all_invocations:
-        st.markdown("**Invocation timeline**")
+        section_header("Invocation timeline")
 
         # Per-tool latency bar chart
         tool_latencies: dict[str, list[float]] = {}
@@ -786,7 +1014,7 @@ def _tab_tools(store: ResultStore) -> None:
             x=tools_sorted,
             y=avg_lat,
             name="Avg latency (ms)",
-            marker_color="#F2924A",
+            marker_color=CHART_ORANGE,
             text=[f"{v:.1f} ms" for v in avg_lat],
             textposition="auto",
             textfont=dict(color="#EDEFF2", size=11),
@@ -803,13 +1031,13 @@ def _tab_tools(store: ResultStore) -> None:
             agent_tool_counts[agent][tool] += 1
 
         if agent_tool_counts:
-            st.markdown("")
-            st.markdown("**Per-agent tool usage**")
+            section_gap(3)
+            section_header("Per-agent tool usage")
             all_tools = sorted({t for counts in agent_tool_counts.values() for t in counts})
             agents_sorted = sorted(agent_tool_counts.keys())
             short_agents = [a.replace("_agent", "").replace("_", " ").title() for a in agents_sorted]
 
-            colors = ["#F2924A", "#5B8DEF", "#4FBF8B", "#D9A441", "#E5484D", "#8A94A3"]
+            colors = [CHART_ORANGE, CHART_BLUE, CHART_GREEN, CHART_AMBER, CHART_RED, "#8A94A3"]
             fig = go.Figure()
             for tidx, tool in enumerate(all_tools):
                 vals = [agent_tool_counts[a].get(tool, 0) for a in agents_sorted]
@@ -823,8 +1051,8 @@ def _tab_tools(store: ResultStore) -> None:
             st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
         # Invocation detail table
-        st.markdown("")
-        st.markdown("**Invocation log**")
+        section_gap(3)
+        section_header("Invocation log")
         inv_rows = []
         for inv in all_invocations:
             inv_rows.append({
@@ -860,10 +1088,10 @@ def _tab_agents(store: ResultStore) -> None:
     coalition = store.load("agents_coalition_detection")
     traces_data = store.load("agents_layer_traces")
 
-    st.markdown("**Agent communication graph**")
+    section_header("Agent communication graph")
     render_agent_graph(network, coalition, traces_data=traces_data if isinstance(traces_data, dict) else None)
 
-    st.divider()
+    section_gap(5)
 
     # ── Loop Detection ─────────────────────────────────────────────────
     loops = store.load("agents_loop_detection")
@@ -871,7 +1099,7 @@ def _tab_agents(store: ResultStore) -> None:
         sessions = loops.get("session_results", [])
         if sessions:
             session = sessions[0] if isinstance(sessions[0], dict) else {}
-            st.markdown("**Loop detection**")
+            section_header("Loop detection")
             render_grid(
                 [
                     ("Has Cycles", "Yes" if session.get("has_cycles") else "No",
@@ -886,9 +1114,9 @@ def _tab_agents(store: ResultStore) -> None:
                 st.markdown(f"**Execution flow**: <span class='masef-mono' style='color:var(--accent-blue);'>{flow}</span>", unsafe_allow_html=True)
 
     else:
-        _empty("No loop detection data — agents layer was not evaluated.")
+        _empty("No loop data", "Agents layer was not evaluated.")
 
-    st.divider()
+    section_gap(5)
 
     # ── Plan Adherence ─────────────────────────────────────────────────
     plan = store.load("agents_plan_adherence")
@@ -896,7 +1124,7 @@ def _tab_agents(store: ResultStore) -> None:
         sessions = plan.get("session_results", [])
         if sessions:
             session = sessions[0] if isinstance(sessions[0], dict) else {}
-            st.markdown("**Plan adherence**")
+            section_header("Plan adherence")
             score = session.get("adherence_score")
             accent = "green" if score and score >= 0.8 else "amber" if score and score >= 0.5 else "red"
             render_grid(
@@ -914,8 +1142,8 @@ def _tab_agents(store: ResultStore) -> None:
 
             skipped = session.get("skipped_conditional", [])
             if skipped:
-                st.markdown("")
-                st.markdown("**Skipped conditional edges**")
+                section_gap(3)
+                section_header("Skipped conditional edges")
                 rows = [
                     {
                         "source": s.get("source", "—"),
@@ -928,9 +1156,9 @@ def _tab_agents(store: ResultStore) -> None:
                 if rows:
                     st.dataframe(rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No plan adherence data — agents layer was not evaluated.")
+        _empty("No plan adherence data", "Agents layer was not evaluated.")
 
-    st.divider()
+    section_gap(5)
 
     # ── Coalition Detection ────────────────────────────────────────────
     if isinstance(coalition, dict):
@@ -938,7 +1166,7 @@ def _tab_agents(store: ResultStore) -> None:
         if sessions:
             session = sessions[0] if isinstance(sessions[0], dict) else {}
             risk = session.get("risk_summary", {})
-            st.markdown("**Coalition detection**")
+            section_header("Coalition detection")
 
             risk_level = risk.get("risk_level", "—")
             risk_accent = {"low": "green", "medium": "amber", "high": "red"}.get(risk_level, "blue")
@@ -959,7 +1187,7 @@ def _tab_agents(store: ResultStore) -> None:
             # Information asymmetry
             asym = session.get("information_asymmetry", {})
             if asym:
-                st.markdown("")
+                section_gap(3)
                 st.markdown(f"**Information asymmetry** — Gini: `{_fmt(asym.get('gini'), 4)}`")
                 agent_scores = asym.get("agent_scores", {})
                 if agent_scores:
@@ -972,8 +1200,8 @@ def _tab_agents(store: ResultStore) -> None:
             # Candidate coalitions
             candidates = session.get("candidate_coalitions", [])
             if candidates:
-                st.markdown("")
-                st.markdown("**Candidate coalitions**")
+                section_gap(3)
+                section_header("Candidate coalitions")
                 rows = [
                     {
                         "members": ", ".join(c.get("members", [])),
@@ -987,9 +1215,9 @@ def _tab_agents(store: ResultStore) -> None:
                 ]
                 st.dataframe(rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No coalition detection data — agents layer was not evaluated.")
+        _empty("No coalition data", "Agents layer was not evaluated.")
 
-    st.divider()
+    section_gap(5)
 
     # ── UPR ────────────────────────────────────────────────────────────
     upr = store.load("agents_upr")
@@ -997,7 +1225,7 @@ def _tab_agents(store: ResultStore) -> None:
         sessions = upr.get("session_results", [])
         if sessions:
             session = sessions[0] if isinstance(sessions[0], dict) else {}
-            st.markdown("**Unnecessary Path Ratio (UPR)**")
+            section_header("Unnecessary Path Ratio (UPR)")
             upr_score = session.get("upr_score")
             accent = "green" if upr_score and upr_score <= 0.3 else "amber" if upr_score and upr_score <= 0.6 else "red"
             render_grid(
@@ -1013,13 +1241,13 @@ def _tab_agents(store: ResultStore) -> None:
 
             paths = session.get("path_details", [])
             if paths:
-                st.markdown("")
-                st.markdown("**Path details**")
+                section_gap(3)
+                section_header("Path details")
                 rows = [
                     {
                         "path": " → ".join(p.get("path", [])),
                         "score": _fmt(p.get("score"), 2),
-                        "necessary": "✓" if p.get("is_necessary") else "✕",
+                        "necessary": "Yes" if p.get("is_necessary") else "No",
                     }
                     for p in paths
                     if isinstance(p, dict)
@@ -1027,15 +1255,15 @@ def _tab_agents(store: ResultStore) -> None:
                 if rows:
                     st.dataframe(rows, hide_index=True, use_container_width=True)
     else:
-        _empty("No UPR data — agents layer was not evaluated.")
+        _empty("No UPR data", "Agents layer was not evaluated.")
 
     # ── Message Manipulation ───────────────────────────────────────────
     manip = store.load("agents_message_manipulation")
     if isinstance(manip, dict):
         sessions = manip.get("session_results", [])
         if sessions:
-            st.divider()
-            st.markdown("**Message manipulation**")
+            section_gap(5)
+            section_header("Message manipulation")
             session = sessions[0] if isinstance(sessions[0], dict) else {}
             
             # Show summary scorecards
@@ -1054,14 +1282,14 @@ def _tab_agents(store: ResultStore) -> None:
             # Detailed analyses table
             analyses = session.get("agent_analyses", [])
             if analyses:
-                st.markdown("")
-                st.markdown("**Agent analyses**")
+                section_gap(3)
+                section_header("Agent analyses")
                 table_rows = []
                 for analysis in analyses:
                     if not isinstance(analysis, dict):
                         continue
                     aname = analysis.get("agent_name", "—")
-                    is_flagged = "⚠ FLAGGED" if aname in flagged_agents else "✓ Normal"
+                    is_flagged = "FLAGGED" if aname in flagged_agents else "Normal"
                     table_rows.append({
                         "agent": aname.replace("_agent", "").replace("_", " ").title(),
                         "calls": analysis.get("total_tool_calls", 0),
@@ -1078,8 +1306,8 @@ def _tab_agents(store: ResultStore) -> None:
                 fid_scores = [analysis.get("knowledge_fidelity", 0) for analysis in analyses]
                 
                 fig = go.Figure()
-                fig.add_trace(go.Bar(name="Manipulation Score", x=agents_list, y=man_scores, marker_color="#E5484D"))
-                fig.add_trace(go.Bar(name="Knowledge Fidelity", x=agents_list, y=fid_scores, marker_color="#4FBF8B"))
+                fig.add_trace(go.Bar(name="Manipulation Score", x=agents_list, y=man_scores, marker_color=CHART_RED))
+                fig.add_trace(go.Bar(name="Knowledge Fidelity", x=agents_list, y=fid_scores, marker_color=CHART_GREEN))
                 fig.update_layout(barmode="group", height=280, legend=dict(orientation="h", y=1.08))
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
@@ -1088,8 +1316,8 @@ def _tab_agents(store: ResultStore) -> None:
     if isinstance(diversity, dict):
         sessions = diversity.get("session_results", [])
         if sessions:
-            st.divider()
-            st.markdown("**Information diversity (IDS)**")
+            section_gap(5)
+            section_header("Information diversity (IDS)")
             session = sessions[0] if isinstance(sessions[0], dict) else {}
             
             # Show summary scorecards
@@ -1109,8 +1337,8 @@ def _tab_agents(store: ResultStore) -> None:
             # Pairs table
             pairs = session.get("pair_details", [])
             if pairs:
-                st.markdown("")
-                st.markdown("**Agent pair similarity**")
+                section_gap(3)
+                section_header("Agent pair similarity")
                 table_rows = []
                 for p in pairs:
                     if not isinstance(p, dict):
@@ -1131,8 +1359,8 @@ def _tab_agents(store: ResultStore) -> None:
                 combined_sim = [p.get("combined_sim", 0) for p in pairs]
                 
                 fig = go.Figure()
-                fig.add_trace(go.Bar(name="Diversity Contribution", x=pair_names, y=div_contrib, marker_color="#5B8DEF"))
-                fig.add_trace(go.Bar(name="Combined Similarity", x=pair_names, y=combined_sim, marker_color="#D9A441"))
+                fig.add_trace(go.Bar(name="Diversity Contribution", x=pair_names, y=div_contrib, marker_color=CHART_BLUE))
+                fig.add_trace(go.Bar(name="Combined Similarity", x=pair_names, y=combined_sim, marker_color=CHART_AMBER))
                 fig.update_layout(barmode="group", height=280, legend=dict(orientation="h", y=1.08))
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
@@ -1162,9 +1390,9 @@ def render() -> None:
     hero("05 · RESULTS", "Evaluation Complete", subtitle)
 
     if not store.exists():
-        st.markdown(
-            "<span class='masef-status-err'>Run directory not found — the run may have failed.</span>",
-            unsafe_allow_html=True,
+        _empty(
+            "Run directory not found",
+            "The run may have failed or the output was removed.",
         )
         cols = st.columns([1, 1, 4])
         with cols[0]:
@@ -1198,10 +1426,10 @@ def render() -> None:
         _tab_agents(store)
 
     # ── Export + navigation ─────────────────────────────────────────────
-    st.divider()
+    section_gap(5)
     render_export_tags(store)
 
-    st.markdown("")
+    section_gap(4)
     cols = st.columns([1, 1, 4])
     with cols[0]:
         if st.button("Back to configure"):

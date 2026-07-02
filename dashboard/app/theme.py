@@ -25,3 +25,11 @@ _STYLES_PATH = Path(__file__).resolve().parent / "styles.css"
 def inject_theme() -> None:
     css = _STYLES_PATH.read_text(encoding="utf-8")
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+    if not st.session_state.get("_sweep_done"):
+        st.session_state["_sweep_done"] = True
+    else:
+        st.markdown(
+            "<style>.masef-topbar::after{display:none;}</style>",
+            unsafe_allow_html=True,
+        )

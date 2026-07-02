@@ -5,10 +5,13 @@ from __future__ import annotations
 import csv
 import io
 import json
+import logging
 
 import streamlit as st
 
 from app.results.store import ResultStore
+
+log = logging.getLogger(__name__)
 
 
 def _build_csv(store: ResultStore) -> str:
@@ -36,39 +39,13 @@ def _build_json(store: ResultStore) -> str:
     return json.dumps(bundle, indent=2, default=str)
 
 
-def _build_report(store: ResultStore) -> str:
-    """Generate a readable markdown report from results."""
-    lines = ["# MASEF Evaluation Report", ""]
-
-    manifest = store.manifest()
-    if manifest:
-        lines.append(f"**Example**: {manifest.get('example_name', '—')}")
-        lines.append(f"**Layers**: {', '.join(manifest.get('layers', []))}")
-        lines.append(f"**Generated**: {manifest.get('updated_at', '—')}")
-        lines.append("")
-
-    for filename in store.available():
-        data = store.load(filename)
-        stem = filename.replace(".json", "").replace("_", " ").title()
-        lines.append(f"## {stem}")
-        if isinstance(data, dict):
-            for key, value in data.items():
-                if isinstance(value, (str, int, float, bool)):
-                    lines.append(f"- **{key}**: {value}")
-                elif isinstance(value, dict) and len(value) <= 8:
-                    lines.append(f"- **{key}**: {json.dumps(value, default=str)}")
-        lines.append("")
-
-    return "\n".join(lines)
-
-
 def render_export_tags(store: ResultStore) -> None:
     """Render the three download tag buttons."""
     cols = st.columns(3)
     with cols[0]:
         csv_data = _build_csv(store)
         st.download_button(
-            "⤓ CSV",
+            "CSV",
             data=csv_data,
             file_name="masef_results.csv",
             mime="text/csv",
@@ -77,18 +54,29 @@ def render_export_tags(store: ResultStore) -> None:
     with cols[1]:
         json_data = _build_json(store)
         st.download_button(
-            "⤓ JSON",
+            "JSON",
             data=json_data,
             file_name="masef_results.json",
             mime="application/json",
             use_container_width=True,
         )
     with cols[2]:
-        report_data = _build_report(store)
-        st.download_button(
-            "⤓ Report",
-            data=report_data,
-            file_name="masef_report.md",
-            mime="text/markdown",
-            use_container_width=True,
-        )
+        pdf_key = "_masef_pdf_data"
+        if pdf_key in st.session_state:
+            st.download_button(
+                "Download PDF",
+                data=st.session_state[pdf_key],
+                file_name="masef_report.pdf",
+                mime="application/pdf",
+                use_container_width=True,
+            )
+        else:
+            if st.button("Report (PDF)", use_container_width=True):
+                try:
+                    from app.reports import build_pdf
+                    with st.spinner("Building PDF report…"):
+                        st.session_state[pdf_key] = build_pdf(store)
+                    st.rerun()
+                except Exception as exc:
+                    log.warning("PDF generation failed: %s", exc)
+                    st.error(f"PDF failed: {exc}")

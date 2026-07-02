@@ -187,10 +187,8 @@ def render_agent_graph(
         G = _build_graph_from_metrics(network_data)
 
     if G is None or len(G.nodes) == 0:
-        st.markdown(
-            "<span class='masef-status-warn'>No agent graph data available.</span>",
-            unsafe_allow_html=True,
-        )
+        from app.stages._results_helpers import empty
+        empty("No graph data", "No agent communication data available.")
         return
 
     # Use hierarchical layout (top-down flow from entry)

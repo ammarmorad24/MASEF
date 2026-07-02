@@ -103,6 +103,18 @@ def main() -> None:
         help="Enable code evaluation (writes artifact_code_eval.json).",
     )
     parser.add_argument(
+        "--skip-cognitive",
+        action="store_true",
+        default=False,
+        help="Disable cognitive metrics (PVI, InfoGain, knowledge dumps).",
+    )
+    parser.add_argument(
+        "--skip-infogain",
+        action="store_true",
+        default=False,
+        help="Keep cognitive metrics but disable InfoGain computation.",
+    )
+    parser.add_argument(
         "--performance-metrics",
         nargs="+",
         default=list(PERF_DEFAULT_METRICS),
@@ -171,6 +183,8 @@ def main() -> None:
             code_blocks_file=args.code_blocks_file,
             code_eval_benchmarks=args.code_eval_benchmarks,
             no_llm_polish=args.no_llm_polish,
+            cognitive_enabled=not args.skip_cognitive,
+            cognitive_no_infogain=args.skip_infogain,
         )
     elif args.layer == "all":
         results["artifact"] = run_artifact_layer(
@@ -186,6 +200,8 @@ def main() -> None:
             code_blocks_file=args.code_blocks_file,
             code_eval_benchmarks=args.code_eval_benchmarks,
             no_llm_polish=args.no_llm_polish,
+            cognitive_enabled=not args.skip_cognitive,
+            cognitive_no_infogain=args.skip_infogain,
         )
 
     if args.layer in {"performance", "all"}:

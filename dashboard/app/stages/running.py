@@ -1,7 +1,11 @@
-"""Running stage: simulated layered evaluation with interactive progress."""
+"""Running stage: real subprocess execution with live progress.
+
+Falls back to simulation when MASEF_DASHBOARD_SIMULATE=1 is set.
+"""
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -9,12 +13,15 @@ import streamlit as st
 
 from app.components.chrome import hero
 from app.components.pipeline_rail import render_rail
-from app.execution.simulator import available_layers, match_output_dir, simulate_layer
+from app.components.primitives import section_gap, render_empty
+from app.components.pill import pill_html
+from app.components import icons
+from app.execution.command_builder import build_commands
+from app.execution.runner import SubprocessRunner
 from app.state import Stage, goto
 
 _OUTPUT_ROOT = Path(__file__).resolve().parents[3] / "evaluation_output"
 
-# Ordered layer labels for the pipeline rail
 _LAYER_LABELS = {
     "agents": "Agents Layer",
     "tools": "Tools Layer",
@@ -22,29 +29,51 @@ _LAYER_LABELS = {
     "performance": "Performance Layer",
 }
 
+_SIMULATE = os.environ.get("MASEF_DASHBOARD_SIMULATE", "") == "1"
+
+
+def _rail_html(steps: list[dict]) -> str:
+    nodes = []
+    for step in steps:
+        state = step.get("state", "idle")
+        label = step.get("label", "")
+        meta = step.get("meta", "")
+        meta_html = f"<span class='masef-rail-meta'>{meta}</span>" if meta else ""
+        nodes.append(f"<div class='masef-rail-node {state}'>{label}{meta_html}</div>")
+    return f"<div class='masef-rail'>{''.join(nodes)}</div>"
+
 
 def _done_summary(run_status: dict) -> None:
-    """Show a summary of completed layers with status indicators."""
     layers = run_status.get("layers", {})
     for layer_key, info in layers.items():
         label = _LAYER_LABELS.get(layer_key, layer_key)
         if info.get("ok"):
             st.markdown(
-                f"<span class='masef-status-ok'>● {label}</span> "
-                f"<span class='masef-mono'>rc={info.get('returncode')} · {info.get('lines')} lines</span>",
+                f"<div style='display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);'>"
+                f"{icons.colored(icons.CHECK, 'var(--accent-green)')}"
+                f"<span class='masef-mono' style='color:var(--text-primary);'>{label}</span>"
+                f"<span class='masef-caption'>rc={info.get('returncode')} · {info.get('lines')} lines</span>"
+                f"</div>",
                 unsafe_allow_html=True,
             )
         else:
             st.markdown(
-                f"<span class='masef-status-err'>✕ {label}</span> "
-                f"<span class='masef-mono'>rc={info.get('returncode')} · {info.get('lines')} lines</span>",
+                f"<div style='display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);'>"
+                f"{icons.colored(icons.X_MARK, 'var(--accent-red)')}"
+                f"<span class='masef-mono' style='color:var(--accent-red);'>{label}</span>"
+                f"<span class='masef-caption'>rc={info.get('returncode')} · {info.get('lines')} lines</span>"
+                f"</div>",
                 unsafe_allow_html=True,
             )
+            if info.get("error_lines"):
+                with st.expander(f"Error output ({label})"):
+                    st.code("\n".join(info["error_lines"][-30:]), language="text")
 
 
 def render() -> None:
     selection = st.session_state.get("selection")
     trace = st.session_state.get("trace_json")
+    trace_path = st.session_state.get("trace_path")
     run_id = st.session_state.get("run_id")
 
     if not selection or trace is None or not run_id:
@@ -54,15 +83,14 @@ def render() -> None:
             st.rerun()
         return
 
-    hero("04 · RUNNING", "Evaluation Pipeline", f"Run {run_id}")
+    hero("04 · Running", "Evaluation pipeline", f"Run: {run_id}")
 
-    # ── Already done? Show summary ──────────────────────────────────────
+    # ── Already done? Show summary ─────────────────────────────────
     run_status = st.session_state.get("run_status")
     if isinstance(run_status, dict) and run_status.get("done"):
-        st.markdown("**Layer status**")
         _done_summary(run_status)
 
-        # Show the final pipeline rail (all done)
+        section_gap(3)
         layers_status = run_status.get("layers", {})
         rail_steps = [
             {
@@ -74,96 +102,169 @@ def render() -> None:
         ]
         render_rail(rail_steps)
 
-        st.divider()
-        cols = st.columns([1, 1, 4])
-        with cols[0]:
+        section_gap(4)
+        col_results, col_back, _ = st.columns([1, 1, 4])
+        with col_results:
             if st.button("View results", type="primary"):
                 st.session_state["run_dir"] = run_status.get("run_dir", "")
                 goto(Stage.RESULTS)
                 st.rerun()
-        with cols[1]:
+        with col_back:
             if st.button("Back to configure"):
                 goto(Stage.CONFIGURE)
                 st.rerun()
         return
 
-    # ── Match trace → pre-computed output ───────────────────────────────
+    # ── Simulation fallback ────────────────────────────────────────
+    if _SIMULATE:
+        _run_simulated(selection, trace, run_id)
+        return
+
+    # ── Real execution ─────────────────────────────────────────────
+    if not trace_path:
+        st.error("No trace file path — go back to Upload.")
+        return
+
+    output_root = str(_OUTPUT_ROOT)
+    commands = build_commands(selection, trace_path, output_root, run_id)
+
+    if not commands:
+        render_empty(
+            "No layers selected",
+            "Go back to Configure and enable at least one layer.",
+            icon=icons.WARNING,
+        )
+        return
+
+    ordered_keys = [layer_key for layer_key, _ in commands]
+    command_map = {layer_key: argv for layer_key, argv in commands}
+
+    statuses: dict = {}
+    runner = SubprocessRunner()
+
+    # Pipeline rail
+    rail_placeholder = st.empty()
+    rail_steps = [
+        {"label": _LAYER_LABELS.get(k, k), "state": "idle", "meta": ""}
+        for k in ordered_keys
+    ]
+    rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
+
+    section_gap(3)
+
+    # Progress area
+    progress_label = st.empty()
+    log_block = st.empty()
+    progress_bar = st.progress(0)
+
+    for layer_index, layer_key in enumerate(ordered_keys):
+        argv = command_map[layer_key]
+        label = _LAYER_LABELS.get(layer_key, layer_key)
+
+        rail_steps[layer_index]["state"] = "active"
+        rail_steps[layer_index]["meta"] = "running..."
+        rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
+
+        progress_label.markdown(
+            f"<div style='display:flex;align-items:center;gap:var(--space-2);'>"
+            f"{icons.colored(icons.CLOCK, 'var(--accent-orange)')}"
+            f"<span class='masef-mono' style='color:var(--accent-orange);'>"
+            f"{label} ({layer_index + 1}/{len(ordered_keys)})</span></div>",
+            unsafe_allow_html=True,
+        )
+
+        lines_collected: list[str] = []
+        error_lines: list[str] = []
+        for line in runner.stream(argv):
+            lines_collected.append(line)
+            tail = "\n".join(lines_collected[-20:])
+            log_block.code(tail, language="text")
+
+            frac = (layer_index + len(lines_collected) / max(len(lines_collected) + 10, 50)) / len(ordered_keys)
+            progress_bar.progress(min(frac, 0.99))
+
+            lower = line.lower()
+            if "error" in lower or "traceback" in lower or "failed" in lower:
+                error_lines.append(line)
+
+        rc = runner.returncode or 0
+        ok = rc == 0
+
+        statuses[layer_key] = {
+            "ok": ok,
+            "lines": len(lines_collected),
+            "returncode": rc,
+            "error_lines": error_lines if not ok else [],
+        }
+
+        rail_steps[layer_index]["state"] = "done" if ok else "err"
+        rail_steps[layer_index]["meta"] = f"{len(lines_collected)} lines"
+        rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
+
+    progress_bar.progress(1.0)
+    progress_label.empty()
+    log_block.empty()
+
+    run_dir = str(_OUTPUT_ROOT / run_id)
+    st.session_state["run_status"] = {
+        "done": True,
+        "layers": statuses,
+        "run_dir": run_dir,
+        "run_id": run_id,
+    }
+    st.session_state["run_dir"] = run_dir
+    st.rerun()
+
+
+def _run_simulated(selection: dict, trace: dict, run_id: str) -> None:
+    """Legacy simulation path — kept for demos where the backend isn't set up."""
+    from app.execution.simulator import match_output_dir, simulate_layer
+
     output_dir = match_output_dir(trace, str(_OUTPUT_ROOT))
     if output_dir is None:
-        st.markdown(
-            "<span class='masef-status-err'>"
-            "Could not match this trace to any pre-computed evaluation output. "
-            "Check that evaluation_output/ contains results for this trace."
-            "</span>",
-            unsafe_allow_html=True,
+        render_empty(
+            "No matching evaluation output",
+            "Could not match this trace to any pre-computed results. "
+            "Unset MASEF_DASHBOARD_SIMULATE to run real evaluation.",
+            icon=icons.WARNING,
         )
-        if st.button("Back to configure"):
-            goto(Stage.CONFIGURE)
-            st.rerun()
         return
 
-    # ── Determine which layers to simulate ──────────────────────────────
     selected_layers = [
-        key
-        for key, sel in selection.items()
+        key for key, sel in selection.items()
         if isinstance(sel, dict) and sel.get("enabled")
     ]
-    # Order them consistently
     ordered = [l for l in ["agents", "tools", "artifact", "performance"] if l in selected_layers]
     if not ordered:
-        st.markdown(
-            "<span class='masef-status-warn'>No layers selected — go back and enable at least one.</span>",
-            unsafe_allow_html=True,
-        )
         return
 
-    # ── Run the simulation ──────────────────────────────────────────────
     statuses: dict = {}
-
-    # Initial rail — all idle
     rail_placeholder = st.empty()
     rail_steps = [
         {"label": _LAYER_LABELS.get(l, l), "state": "idle", "meta": ""}
         for l in ordered
     ]
-    rail_placeholder.markdown(
-        _rail_html(rail_steps), unsafe_allow_html=True
-    )
+    rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
 
-    st.markdown("")  # spacer
+    section_gap(3)
 
     for layer_index, layer_key in enumerate(ordered):
-        # Update rail: current layer → active
         rail_steps[layer_index]["state"] = "active"
-        rail_steps[layer_index]["meta"] = "evaluating…"
-        rail_placeholder.markdown(
-            _rail_html(rail_steps), unsafe_allow_html=True
-        )
+        rail_steps[layer_index]["meta"] = "evaluating..."
+        rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
 
-        label = _LAYER_LABELS.get(layer_key, layer_key)
-        with st.status(f"⏱ {label}", expanded=True) as status_widget:
-            log_block = st.empty()
-            progress = st.progress(0)
-            result = simulate_layer(layer_key, output_dir, log_block, progress)
-            statuses[layer_key] = result
+        log_block = st.empty()
+        progress = st.progress(0)
+        result = simulate_layer(layer_key, output_dir, log_block, progress)
+        statuses[layer_key] = result
 
-            if result["ok"]:
-                status_widget.update(label=f"✓ {label}", state="complete")
-            else:
-                status_widget.update(label=f"✕ {label}", state="error")
-
-        # Update rail: current layer → done
         rail_steps[layer_index]["state"] = "done" if result["ok"] else "err"
         rail_steps[layer_index]["meta"] = f"{result['lines']} lines"
-        rail_placeholder.markdown(
-            _rail_html(rail_steps), unsafe_allow_html=True
-        )
+        rail_placeholder.markdown(_rail_html(rail_steps), unsafe_allow_html=True)
 
-        # Inter-layer pause for dramatic effect
         if layer_index < len(ordered) - 1:
-            time.sleep(0.6)
+            time.sleep(0.4)
 
-    # ── Store results and auto-advance ──────────────────────────────────
     st.session_state["run_status"] = {
         "done": True,
         "layers": statuses,
@@ -172,15 +273,3 @@ def render() -> None:
     }
     st.session_state["run_dir"] = str(output_dir)
     st.rerun()
-
-
-def _rail_html(steps: list[dict]) -> str:
-    """Build pipeline rail HTML directly (avoids nested st.markdown issues during simulation)."""
-    nodes = []
-    for step in steps:
-        state = step.get("state", "idle")
-        label = step.get("label", "")
-        meta = step.get("meta", "")
-        meta_html = f"<span class='masef-rail-meta'>{meta}</span>" if meta else ""
-        nodes.append(f"<div class='masef-rail-node {state}'>{label}{meta_html}</div>")
-    return f"<div class='masef-rail'>{''.join(nodes)}</div>"

@@ -12,6 +12,7 @@ CORE_RESULTS = (
     "hallucination.json",
     "fact_table.json",
     "format_compliance.json",
+    "tool_opportunity.json",
     "code_blocks.json",
 )
 

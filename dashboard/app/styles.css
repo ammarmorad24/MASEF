@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
+/* ========== TOKENS ========== */
+
 :root {
+  /* --- palette (do not change) --- */
   --bg-base: #0A0E13;
   --bg-surface: #12171F;
   --bg-surface-raised: #1A2129;
@@ -17,12 +20,28 @@
   --glow-orange: rgba(242, 146, 74, 0.45);
   --glow-blue: rgba(91, 141, 239, 0.40);
   --glow-green: rgba(79, 191, 139, 0.40);
+
+  /* --- spacing scale --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 48px;
+  --space-10: 64px;
 }
+
+/* ========== GLOBAL RESET ========== */
 
 html, body, [class*="css"] {
   font-family: 'IBM Plex Sans', sans-serif;
   color: var(--text-primary);
 }
+
+/* ========== GRID BACKGROUND ========== */
 
 .stApp {
   background-color: var(--bg-base);
@@ -64,6 +83,8 @@ header[data-testid="stHeader"] {
   border-bottom: none !important;
 }
 
+/* ========== LAYOUT ========== */
+
 .block-container,
 [data-testid="stMainBlockContainer"],
 [data-testid="stAppViewBlockContainer"] {
@@ -71,10 +92,12 @@ header[data-testid="stHeader"] {
   padding-bottom: 4rem;
   padding-left: clamp(1.5rem, 3vw, 3.5rem);
   padding-right: clamp(1.5rem, 3vw, 3.5rem);
-  max-width: 100% !important;
+  max-width: 1440px !important;
   width: 100% !important;
-  margin-inline: 0 !important;
+  margin-inline: auto !important;
 }
+
+/* ========== TYPE RAMP ========== */
 
 h1, h2, h3, .masef-display {
   font-family: 'Space Grotesk', sans-serif;
@@ -82,11 +105,105 @@ h1, h2, h3, .masef-display {
   font-weight: 600;
 }
 
-code, .masef-mono, .stCode {
+.masef-display {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.masef-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.masef-section {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+}
+
+.masef-body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.masef-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.masef-caption {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+code, .stCode {
   font-family: 'IBM Plex Mono', monospace;
 }
 
-/* ---------- top bar ---------- */
+/* ========== SECTION HEADER ========== */
+
+.masef-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.masef-section-header:first-child { margin-top: 0; }
+
+.masef-section-header .masef-section-kicker {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-orange);
+}
+
+.masef-section-header .masef-section-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.masef-section-header .masef-section-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-bright), transparent 70%);
+  margin-top: var(--space-1);
+}
+
+/* ========== SPACING UTILITIES ========== */
+
+.masef-gap-1 { height: var(--space-1); }
+.masef-gap-2 { height: var(--space-2); }
+.masef-gap-3 { height: var(--space-3); }
+.masef-gap-4 { height: var(--space-4); }
+.masef-gap-5 { height: var(--space-5); }
+.masef-gap-6 { height: var(--space-6); }
+.masef-gap-7 { height: var(--space-7); }
+.masef-gap-8 { height: var(--space-8); }
+.masef-gap-9 { height: var(--space-9); }
+.masef-gap-10 { height: var(--space-10); }
+
+/* ========== TOPBAR ========== */
 
 .masef-topbar {
   position: relative;
@@ -94,16 +211,11 @@ code, .masef-mono, .stCode {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px 18px;
+  gap: var(--space-3) var(--space-5);
   border-bottom: none;
-  padding: 4px 2px 14px 2px;
-  margin-bottom: 22px;
+  padding: var(--space-1) var(--space-1) var(--space-4) var(--space-1);
+  margin-bottom: var(--space-6);
   overflow: hidden;
-}
-
-.masef-breadcrumb {
-  flex: 1 1 auto;
-  justify-content: center;
 }
 
 .masef-topbar::after {
@@ -118,6 +230,10 @@ code, .masef-mono, .stCode {
   animation: masef-sweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) 1 forwards;
 }
 
+.masef-topbar.sweep-done::after {
+  display: none;
+}
+
 @keyframes masef-sweep {
   0%   { left: -30%; opacity: 0; }
   10%  { opacity: 1; }
@@ -128,7 +244,7 @@ code, .masef-mono, .stCode {
 .masef-brandgroup {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .masef-wordmark {
@@ -158,7 +274,9 @@ code, .masef-mono, .stCode {
   color: var(--text-faint);
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: var(--space-1);
 }
 
 .masef-breadcrumb .crumb {
@@ -191,7 +309,7 @@ code, .masef-mono, .stCode {
   color: var(--text-muted);
   border: 1px solid var(--border-hairline);
   border-radius: 2px;
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-3);
 }
 
 .masef-dot {
@@ -212,7 +330,7 @@ code, .masef-mono, .stCode {
   100% { box-shadow: 0 0 0 0 rgba(242, 146, 74, 0); }
 }
 
-/* ---------- hero stage header ---------- */
+/* ========== HERO ========== */
 
 .masef-hero {
   position: relative;
@@ -221,8 +339,8 @@ code, .masef-mono, .stCode {
   border-radius: 2px;
   background:
     linear-gradient(180deg, var(--bg-surface), rgba(18, 23, 31, 0.4));
-  padding: 16px 20px;
-  margin-bottom: 18px;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
 }
 
 .masef-hero-kicker {
@@ -231,7 +349,7 @@ code, .masef-mono, .stCode {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent-orange);
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 
 .masef-hero-title {
@@ -246,15 +364,15 @@ code, .masef-mono, .stCode {
 .masef-hero-sub {
   font-size: 13px;
   color: var(--text-muted);
-  margin-top: 6px;
+  margin-top: var(--space-2);
   max-width: 70ch;
 }
 
-/* ---------- pipeline rail ---------- */
+/* ========== PIPELINE RAIL ========== */
 
 .masef-rail {
   position: relative;
-  margin: 4px 0 4px 8px;
+  margin: var(--space-1) 0 var(--space-1) var(--space-2);
   padding-left: 26px;
 }
 
@@ -304,22 +422,51 @@ code, .masef-mono, .stCode {
   color: var(--text-faint);
   font-size: 11px;
   letter-spacing: 0.06em;
-  margin-left: 8px;
+  margin-left: var(--space-2);
 }
 
-/* ---------- cards / containers ---------- */
+/* ========== CARDS ========== */
 
 .masef-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: 2px;
-  padding: 14px 16px;
+  padding: var(--space-4);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.masef-card:hover {
+  border-color: var(--border-bright);
+}
+
+.masef-card:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.15);
+}
+
+.masef-card--raised {
+  background: var(--bg-surface-raised);
+  border-color: var(--border-bright);
+}
+
+.masef-card--raised:hover {
+  border-color: var(--text-faint);
+}
+
+.masef-card--selected {
+  border-left: 2px solid var(--accent-orange);
+  box-shadow: inset 3px 0 12px -4px var(--glow-orange);
+}
+
+.masef-card[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 [data-testid="stVerticalBlockBorderWrapper"] {
   border-radius: 2px !important;
   border-color: var(--border-hairline) !important;
-  background: linear-gradient(180deg, rgba(26, 33, 41, 0.45), var(--bg-surface)) !important;
+  background: var(--bg-surface) !important;
   transition: border-color 0.2s ease;
 }
 
@@ -327,12 +474,150 @@ code, .masef-mono, .stCode {
   border-color: var(--border-bright) !important;
 }
 
+/* ========== SCORECARDS ========== */
+
+.masef-scorecard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--card-accent, var(--accent-blue));
+  border-radius: 2px;
+  padding: var(--space-3) var(--space-4);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.masef-scorecard:hover {
+  border-color: var(--border-bright);
+  border-left-color: var(--card-accent, var(--accent-blue));
+}
+
+.masef-scorecard-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.masef-scorecard-help {
+  cursor: help;
+  color: var(--text-faint);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.masef-scorecard-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--card-accent, var(--accent-blue));
+  margin-top: var(--space-1);
+  line-height: 1.2;
+}
+
+.masef-scorecard-sub {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* ========== STATUS PILLS ========== */
+
+.masef-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid;
+  line-height: 1.4;
+}
+
+.masef-pill--ok {
+  color: var(--accent-green);
+  border-color: rgba(79, 191, 139, 0.35);
+  background: rgba(79, 191, 139, 0.08);
+}
+
+.masef-pill--warn {
+  color: var(--accent-amber);
+  border-color: rgba(217, 164, 65, 0.35);
+  background: rgba(217, 164, 65, 0.08);
+}
+
+.masef-pill--err {
+  color: var(--accent-red);
+  border-color: rgba(229, 72, 77, 0.35);
+  background: rgba(229, 72, 77, 0.08);
+}
+
+.masef-pill--info {
+  color: var(--accent-blue);
+  border-color: rgba(91, 141, 239, 0.35);
+  background: rgba(91, 141, 239, 0.08);
+}
+
+.masef-pill--neutral {
+  color: var(--text-muted);
+  border-color: var(--border-hairline);
+  background: rgba(138, 148, 163, 0.06);
+}
+
+.masef-pill--lg {
+  font-size: 13px;
+  padding: 5px 14px;
+  font-weight: 600;
+}
+
+/* legacy inline status spans — keep for backward compat during migration */
 .masef-status-ok { color: var(--accent-green); }
 .masef-status-warn { color: var(--accent-amber); }
 .masef-status-err { color: var(--accent-red); }
 .masef-status-run { color: var(--accent-orange); }
 
-/* ---------- buttons ---------- */
+/* ========== EMPTY STATE ========== */
+
+.masef-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--border-hairline);
+  border-radius: 2px;
+  background: var(--bg-surface);
+}
+
+.masef-empty-icon {
+  color: var(--text-faint);
+  margin-bottom: var(--space-3);
+}
+
+.masef-empty-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.masef-empty-body {
+  font-size: 13px;
+  color: var(--text-faint);
+  max-width: 45ch;
+  line-height: 1.5;
+}
+
+/* ========== BUTTONS ========== */
 
 .stButton > button {
   border-radius: 2px;
@@ -369,7 +654,28 @@ code, .masef-mono, .stCode {
   outline-offset: 2px;
 }
 
-/* ---------- inputs ---------- */
+.stDownloadButton > button {
+  border-radius: 2px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg-surface-raised);
+  color: var(--text-primary);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-weight: 500;
+  transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stDownloadButton > button:hover {
+  border-color: var(--accent-blue);
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.2);
+}
+
+.stDownloadButton > button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* ========== INPUTS ========== */
 
 .stTextInput input, .stSelectbox div[data-baseweb="select"] > div {
   border-radius: 2px !important;
@@ -382,7 +688,13 @@ code, .masef-mono, .stCode {
   box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.3) !important;
 }
 
-/* ---------- dropzone ---------- */
+.stCheckbox label:focus-within {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ========== DROPZONE ========== */
 
 [data-testid="stFileUploaderDropzone"] {
   background: linear-gradient(180deg, rgba(26, 33, 41, 0.5), var(--bg-surface));
@@ -396,17 +708,22 @@ code, .masef-mono, .stCode {
   box-shadow: inset 0 0 24px rgba(91, 141, 239, 0.06);
 }
 
-/* ---------- dataframe ---------- */
+[data-testid="stFileUploaderDropzone"]:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px rgba(91, 141, 239, 0.3);
+}
+
+/* ========== DATAFRAME ========== */
 
 [data-testid="stDataFrame"] {
   border: 1px solid var(--border-hairline);
   border-radius: 2px;
 }
 
-/* ---------- tabs ---------- */
+/* ========== TABS ========== */
 
 .stTabs [data-baseweb="tab-list"] {
-  gap: 4px;
+  gap: 24px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -418,11 +735,33 @@ code, .masef-mono, .stCode {
   color: var(--text-muted);
 }
 
+.stTabs [data-baseweb="tab"]:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -2px;
+}
+
 .stTabs [aria-selected="true"] {
   color: var(--accent-blue) !important;
 }
 
-/* ---------- captions / metrics ---------- */
+.stTabs [data-baseweb="tab-panel"] {
+  padding-top: 40px;
+}
+
+/* ========== EXPANDER ========== */
+
+.stExpander {
+  border-color: var(--border-hairline) !important;
+  border-radius: 2px !important;
+  background: var(--bg-surface) !important;
+}
+
+.stExpander summary:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* ========== CAPTIONS / METRICS ========== */
 
 [data-testid="stCaptionContainer"] { color: var(--text-muted); }
 
@@ -431,13 +770,42 @@ code, .masef-mono, .stCode {
   color: var(--accent-orange);
 }
 
-.masef-divider {
-  height: 1px;
-  background: linear-gradient(90deg, var(--border-bright), transparent);
-  margin: 18px 0;
+/* ========== FOCUS-VISIBLE GLOBAL ========== */
+
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
 }
 
+/* ========== RESPONSIVE ========== */
+
+@media (max-width: 960px) {
+  .masef-hero-title { font-size: 22px; }
+  .masef-display { font-size: 22px; }
+  .masef-scorecard-value { font-size: 18px; }
+  .masef-breadcrumb { font-size: 10px; gap: 2px; }
+  .masef-breadcrumb .crumb { padding: 2px 6px; }
+  .masef-topbar { gap: var(--space-2) var(--space-3); }
+}
+
+/* ========== REDUCED MOTION ========== */
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+
   .masef-topbar::after { display: none; }
+
+  .masef-dot.run {
+    animation: none !important;
+    box-shadow: 0 0 8px var(--glow-orange);
+  }
+
+  .masef-rail-node.active::before {
+    animation: none !important;
+    box-shadow: 0 0 8px var(--glow-orange);
+  }
 }

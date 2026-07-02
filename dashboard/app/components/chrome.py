@@ -11,12 +11,10 @@ def hero(kicker: str, title: str, subtitle: str | None = None) -> None:
     if subtitle:
         sub_html = f"<div class='masef-hero-sub'>{subtitle}</div>"
     st.markdown(
-        f"""
-        <div class="masef-hero">
-          <div class="masef-hero-kicker">{kicker}</div>
-          <h2 class="masef-hero-title">{title}</h2>
-          {sub_html}
-        </div>
-        """,
+        f"""<div class="masef-hero">
+<div class="masef-hero-kicker">{kicker}</div>
+<h2 class="masef-hero-title">{title}</h2>
+{sub_html}
+</div>""",
         unsafe_allow_html=True,
     )
