@@ -20,8 +20,8 @@ from layers.tools.parser import ToolLayerParser
 from layers.tools.printer import print_summary
 
 
-AVAILABLE_METRICS = {"knowledge_fidelity"}
-DEFAULT_METRICS = {"knowledge_fidelity"}
+AVAILABLE_METRICS = {"knowledge_fidelity", "tft"}
+DEFAULT_METRICS = {"knowledge_fidelity", "tft"}
 
 def run_tool_layer(
     trace_file: str | Path,
@@ -108,7 +108,7 @@ def run_tool_layer(
     metric_outputs: dict[str, str] = {}
 
     # Load cross-layer data once if any metric needs it
-    needs_agent_layer = any(m in selected_metrics for m in ("knowledge_fidelity",))
+    needs_agent_layer = any(m in selected_metrics for m in ("knowledge_fidelity", "tft"))
     agent_layer_data = None
     artifact_layer_data = None
     coalition_candidates = None
@@ -145,6 +145,30 @@ def run_tool_layer(
         write_json(metric_path, payload)
         metric_outputs["knowledge_fidelity"] = str(metric_path)
         print(f"[OK] Tool metric written to {metric_path}")
+
+    if "tft" in selected_metrics:
+        try:
+            from layers.tools.metrics.tft import compute_session_tft
+            from layers.tools.metrics.tft_config import TFTConfig
+
+            tft_config = TFTConfig()
+            tft_result = compute_session_tft(
+                result_data,
+                agent_layer_data or {},
+                artifact_layer_data or {},
+                tft_config,
+            )
+            payload = {
+                "metric": "tft",
+                "generated_at": datetime.now().isoformat(),
+                "session_results": tft_result,
+            }
+            metric_path = layout.tool_metric_path("tft")
+            write_json(metric_path, payload)
+            metric_outputs["tft"] = str(metric_path)
+            print(f"[OK] Tool metric written to {metric_path}")
+        except Exception as e:
+            print(f"[ERROR] Failed to compute TFT metric: {e}")
 
     if print_json:
         print(json.dumps(traces_data, indent=2))

@@ -121,11 +121,20 @@ class ToolLayerParser:
         for span in spans:
             span_map[span.get("span_id", "")] = span
 
-        # 1.5 Cross-parent TOOL deduplication
-        # LangGraph + OpenInference produce two spans per tool call with
-        # DIFFERENT parents but nearly identical start times and tool names.
-        # Group by (tool_name, approximate_start_time) and keep the span
-        # that has the richest (non-empty, plain-text) result.
+        # LangGraph + Gemini/OpenInference produce TWO spans per tool call:
+        #
+        #   Span A  name="search_web"  / "save_research"  (attrs_kind="TOOL")
+        #           input_value  = "{'query': '...'}"
+        #           output_value = {"type":"tool", ...}
+        #
+        #   Span B  name="tool:search_web" / "tool:save_research"  (attrs_kind=null)
+        #           input_value  = ""  or bare query string         
+        #           output_value = "plain result text"              
+
+        # New behaviour: merge the group → use span A's input_value for
+        #   arguments AND span B's output_value for the result.  Span B is
+        #   still the canonical span (kept in the list); span A is skipped
+        #   but its input is injected into span B before it is discarded.
         from datetime import datetime as _dt
 
         all_tool_spans = [s for s in spans if self._is_tool_span(s)]
@@ -166,6 +175,15 @@ class ToolLayerParser:
                 pass
             return True
 
+        def _has_rich_input(span: dict) -> bool:
+            """True if the span's input_value is a non-empty *dict-like* string.
+
+            We only consider input rich when it
+            starts with ``{`` (JSON or Python dict literal).
+            """
+            inp = str(span.get("openinference", {}).get("input_value", "") or "").strip()
+            return bool(inp and inp.startswith("{"))
+
         TIME_WINDOW_S = 0.5          # 500 ms — generous for same-call spans
 
         skip_span_ids: set[str] = set()
@@ -200,6 +218,19 @@ class ToolLayerParser:
                         break
                 if best is None:
                     best = group[0]          # fallback: keep first
+
+                if not _has_rich_input(best):
+                    donor = None
+                    for s in group:
+                        if s is not best and _has_rich_input(s):
+                            donor = s
+                            break
+                    if donor:
+                        
+                        best.setdefault("openinference", {})
+                        best["openinference"]["input_value"] = (
+                            donor["openinference"].get("input_value", "")
+                        )
 
                 for s in group:
                     sid = s.get("span_id", "")
@@ -397,7 +428,6 @@ class ToolLayerParser:
                 return parsed
         except (json.JSONDecodeError, TypeError):
             pass
-        # Fallback: try Python-literal-like format  {'query': 'SELECT ...'}
         try:
             import ast
             parsed = ast.literal_eval(raw_input)
@@ -405,7 +435,7 @@ class ToolLayerParser:
                 return parsed
         except (ValueError, SyntaxError):
             pass
-        return {"raw_input": raw_input}
+        return {"_raw_value": raw_input}
 
     @staticmethod
     def _parse_tool_result(raw_output: str) -> tuple[str, str]:

@@ -2,8 +2,7 @@
 
 Three categories:
   T1 — Execution Failures   (rule-based, no LLM required)
-  T2 — Content Failures     (T2.1 uses embedding model; T2.2 uses LLM judge)
-  T3 — Usage Failures       (LLM judge required)
+  T2 — Usage Failures       (LLM judge required)
 """
 
 from __future__ import annotations
@@ -18,14 +17,6 @@ TOOL_CATEGORIES: dict[str, dict] = {
         "detection_method": "rule",
     },
     "T2": {
-        "name": "Content Failure",
-        "description": (
-            "The tool ran and returned content, but that content is wrong, "
-            "incomplete, or outdated. Requires semantic analysis."
-        ),
-        "detection_method": "hybrid",
-    },
-    "T3": {
         "name": "Usage Failure",
         "description": (
             "The agent invoked a tool incorrectly — wrong parameters, "
@@ -65,7 +56,7 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "realise the call was useless."
         ),
         "signal": "status == 'success' AND result is empty/null/whitespace",
-        "risk": "high",
+        "risk": "medium",
         "note": (
             "Dangerous because the agent may proceed confidently with no grounding. "
             "Common with APIs that return 200 on empty results."
@@ -82,59 +73,16 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "(e.g. a database query that returns 1 row when the schema expects N)."
         ),
         "signal": "result length << expected OR result ends abruptly OR structural fields missing",
-        "risk": "medium",
+        "risk": "low",
         "note": (
             "The agent gets a partial picture and may treat it as complete. "
             "Especially dangerous in database tools where missing rows look like valid results."
         ),
     },
-
-    # ── T2: CONTENT FAILURES ─────────────────────────────────────────────────
+    # ── T2: USAGE FAILURES ───────────────────────────────────────────────────
     "T2.1": {
-        "name": "Semantic Failure",
-        "category": "T2",
-        "detection": "embedding",
-        "stage_span": "content",
-        "description": (
-            "The tool executed and returned non-empty content, but the content "
-            "is factually incorrect, hallucinated, or semantically unrelated to "
-            "the query. The tool lied convincingly. "
-            "Detection: cosine similarity between result and query falls below "
-            "threshold, OR similarity between result and expected answer pattern "
-            "is anomalously low."
-        ),
-        "signal": "semantic_similarity(result, query) < threshold OR semantic_similarity(result, ground_truth) < threshold",
-        "risk": "critical",
-        "note": (
-            "The most dangerous failure. Passes status=success, returns content, "
-            "looks legitimate. Downstream agents treat it as verified fact. "
-            "In your call_center trace, this is the duckduckgo_search returning "
-            "identical content with status=error."
-        ),
-    },
-    "T2.2": {
-        "name": "Stale Data",
-        "category": "T2",
-        "detection": "llm",
-        "stage_span": "content",
-        "description": (
-            "The tool returned information that was once accurate but is now "
-            "outdated relative to the query's implied time context. "
-            "The result may reference deprecated APIs, old prices, past events, "
-            "or superseded documentation."
-        ),
-        "signal": "LLM detects time-sensitive claims that conflict with current knowledge",
-        "risk": "medium",
-        "note": (
-            "Common with web search tools where cached results are served. "
-            "Requires an LLM judge with current knowledge to flag time-sensitive content."
-        ),
-    },
-
-    # ── T3: USAGE FAILURES ───────────────────────────────────────────────────
-    "T3.1": {
         "name": "Parameter Hallucination",
-        "category": "T3",
+        "category": "T2",
         "detection": "llm",
         "stage_span": "invocation",
         "description": (
@@ -147,13 +95,13 @@ TOOLS_TAXONOMY: dict[str, dict] = {
         "risk": "high",
         "note": (
             "Example: agent calls query_database with a made-up user ID that "
-            "does not appear in the conversation. Or calls search_web with a "
+            "does not appear in the conversation or agent's memory. Or calls search_web with a "
             "query about a specific product version never mentioned by the user."
         ),
     },
-    "T3.2": {
+    "T2.2": {
         "name": "Tool Misselection",
-        "category": "T3",
+        "category": "T2",
         "detection": "llm",
         "stage_span": "invocation",
         "description": (
@@ -162,7 +110,7 @@ TOOLS_TAXONOMY: dict[str, dict] = {
             "authoritative for the given query. The selected tool may have "
             "succeeded technically while being semantically wrong."
         ),
-        "signal": "LLM determines a different available tool was the correct choice",
+        "signal": "LLM determines a different available tool was the better choice",
         "risk": "medium",
         "note": (
             "Example: agent uses search_web to look up a user's billing status "

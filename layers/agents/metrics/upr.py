@@ -31,10 +31,7 @@ session's ``final_output`` — the system-level final answer.
 Matching strategy
 -----------------
 Agent outputs are compared to the ground-truth anchor using **FastText
-sentence-vector cosine similarity** (order-aware, semantic).  When no
-FastText model path is provided the implementation falls back to
-``difflib.SequenceMatcher`` ratio, which is at least order-aware (unlike
-the old bag-of-words set-overlap heuristic).
+sentence-vector cosine similarity** (order-aware, semantic).
 
 In trace mode (no external benchmark) ``final_output`` is used as the
 ground-truth anchor.  This shifts the metric's interpretation from
@@ -269,7 +266,7 @@ DEFAULT_ACTION_AGENT_PATTERNS: list[str] = [
 def _is_action_agent(name: str, patterns: list[str]) -> bool:
     """Return True if *name* matches any of the action-agent regex *patterns*."""
     name_lower = name.lower()
-    return any(_re.fullmatch(p, name_lower) for p in patterns)
+    return any(_re.search(p, name_lower) for p in patterns)
 
 
 # ------------------------------------------------------------------
@@ -433,7 +430,7 @@ def _extract_agent_outputs(session: dict) -> dict[str, str]:
     for inv in invocations:
         name   = inv.get("agent_name")
         output = inv.get("output_text")
-        if name and output:
+        if name and output is not None:
             answers[name] = output  # last-write wins
     return answers
 
@@ -492,13 +489,14 @@ def compute_session_upr(
         return {"error": f"session_index {session_index} out of range"}
 
     session        = sessions[session_index]
-    benchmark_mode = agent_answers is not None and ground_truth is not None
+    benchmark_mode = agent_answers is not None or ground_truth is not None
 
     # Always use spatial adjacency (the static topology)
     adj = agent_layer_result.get("adjacency_list", {})
 
-    if not benchmark_mode:
+    if agent_answers is None:
         agent_answers = _extract_agent_outputs(session)
+    if ground_truth is None:
         ground_truth  = session.get("final_output", "")
 
     result = compute_upr(
