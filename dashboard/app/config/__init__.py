@@ -60,12 +60,7 @@ PERFORMANCE_METRICS = (
            description="Scaling characteristics under load."),
 )
 
-ARTIFACT_STAGES = (
-    Metric("parse", "Parse trace",
-           description="Extract sessions and spans from trace.",
-           always_on=True),
-    Metric("facts", "Extract facts",
-           description="Build fact table from agent outputs."),
+ARTIFACT_METRICS = (
     Metric("format_compliance", "Format compliance",
            description="Check output format adherence per agent."),
     Metric("scores", "Reasoning scores",
@@ -74,8 +69,13 @@ ARTIFACT_STAGES = (
     Metric("tool_opp", "Tool opportunity",
            requires="tool_evaluation",
            description="Identify missed tool invocation opportunities."),
-    Metric("code_eval", "Code evaluation",
-           description="Evaluate code blocks for correctness and quality."),
+)
+
+TOOL_METRICS = (
+    Metric("knowledge_fidelity", "Knowledge fidelity",
+           description="Measure how faithfully agents use retrieved tool knowledge."),
+    Metric("tft", "Tool Faithfulness Taxonomy",
+           description="Classify tool invocations against a taxonomy of usage patterns."),
 )
 
 LAYERS = (
@@ -83,10 +83,11 @@ LAYERS = (
           description="Agent interaction analysis: loops, coalitions, influence.",
           metrics_flag="--agent-metrics", metrics=AGENT_METRICS),
     Layer("tools", "Tools",
-          description="Tool invocation profiling and timeline analysis."),
+          description="Tool invocation profiling and timeline analysis.",
+          metrics_flag="--tool-metrics", metrics=TOOL_METRICS),
     Layer("artifact", "Artifact",
           description="Reasoning quality, fact extraction, and compliance scoring.",
-          metrics=ARTIFACT_STAGES),
+          metrics=ARTIFACT_METRICS),
     Layer("performance", "Performance",
           description="Latency, throughput, cost, and resource metrics.",
           metrics_flag="--performance-metrics", metrics=PERFORMANCE_METRICS),

@@ -10,13 +10,26 @@ import streamlit as st
 
 from app.components.chrome import hero
 from app.components.primitives import section_gap, section_header
-from app.components.pill import pill_html
 from app.components import icons
 from app.config import LAYERS
 from app.execution.command_builder import build_commands
 from app.state import Stage, goto
 
 _OUTPUT_ROOT = str(Path(__file__).resolve().parents[3] / "evaluation_output")
+
+_LAYER_ICONS = {
+    "agents": icons.LAYERS,
+    "tools": icons.LINK,
+    "artifact": icons.SHIELD,
+    "performance": icons.CLOCK,
+}
+
+_LAYER_COLORS = {
+    "agents": ("var(--accent-orange)", "var(--glow-orange)"),
+    "tools": ("var(--accent-blue)", "var(--glow-blue)"),
+    "artifact": ("var(--accent-green)", "var(--glow-green)"),
+    "performance": ("var(--accent-amber)", "var(--glow-orange)"),
+}
 
 
 def _slug(name: str) -> str:
@@ -29,12 +42,30 @@ def _default_run_id(trace_name: str) -> str:
     return f"{_slug(trace_name)}_{int(time.time())}"
 
 
-_LAYER_ICONS = {
-    "agents": icons.LAYERS,
-    "tools": icons.LINK,
-    "artifact": icons.SHIELD,
-    "performance": icons.CLOCK,
-}
+def _render_layer_card(layer, enabled: bool) -> None:
+    """Render a styled layer card header."""
+    color, glow = _LAYER_COLORS.get(layer.key, ("var(--accent-orange)", "var(--glow-orange)"))
+    icon = _LAYER_ICONS.get(layer.key, icons.LAYERS)
+    opacity = "1" if enabled else "0.4"
+
+    st.markdown(
+        f"""<div style="
+            border: 1px solid {color if enabled else 'var(--border-hairline)'};
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            background: {f'linear-gradient(135deg, {glow} 0%, transparent 60%)' if enabled else 'var(--bg-surface)'};
+            opacity: {opacity};
+            transition: all 0.2s;
+        ">
+            <div style="display:flex;align-items:center;gap:10px;">
+                {icons.colored(icon, color if enabled else 'var(--text-faint)')}
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:{'var(--text-primary)' if enabled else 'var(--text-muted)'};">{layer.label}</span>
+            </div>
+            <div class="masef-caption" style="margin-top:6px;">{layer.description}</div>
+        </div>""",
+        unsafe_allow_html=True,
+    )
 
 
 def render() -> None:
@@ -66,7 +97,7 @@ def render() -> None:
         help="Output directory name under evaluation_output/.",
     )
 
-    section_gap(4)
+    section_gap(6)
 
     # ── Row 2: Layer cards in 2×2 grid ───────────────────────────────
     selection: dict = {}
@@ -80,8 +111,6 @@ def render() -> None:
 
     for layer_idx, layer in enumerate(LAYERS):
         with layer_columns[layer_idx % len(layer_columns)]:
-            layer_icon = _LAYER_ICONS.get(layer.key, icons.LAYERS)
-
             enabled = st.checkbox(
                 f"**{layer.label}**",
                 value=layer.default_on,
@@ -90,47 +119,25 @@ def render() -> None:
 
             layer_selection: dict = {"enabled": enabled}
 
-            # Layer header
-            n_metrics = len(layer.metrics) if layer.metrics else 0
-            desc_html = (
-                f"<div class='masef-caption'>{layer.description}</div>"
-                if layer.description
-                else ""
-            )
-            st.markdown(
-                f'<div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-2);">{icons.colored(layer_icon, "var(--accent-orange)" if enabled else "var(--text-faint)")}<span class="masef-mono" style="font-size:12px;color:var(--text-muted);">{n_metrics} metric{"s" if n_metrics != 1 else ""}</span></div>{desc_html}',
-                unsafe_allow_html=True,
-            )
+            _render_layer_card(layer, enabled)
 
-            # Metrics as cards
-            if layer.metrics:
-                chosen = []
+            if layer.metrics and enabled:
                 for metric in layer.metrics:
                     locked = (
                         metric.requires is not None
                         and not supports.get(metric.requires, False)
                     )
-                    is_always_on = getattr(metric, "always_on", False)
 
-                    if is_always_on:
-                        checked = True
-                        disabled = True
-                    elif locked:
+                    if locked:
                         checked = False
                         disabled = True
                     else:
-                        disabled = not enabled
-
-                    # Build the label with status indicator
-                    lock_indicator = ""
-                    if locked:
-                        lock_indicator = f" {icons.colored(icons.LOCK, 'var(--text-faint)')}"
-                    elif is_always_on:
-                        lock_indicator = f" {pill_html('required', 'neutral')}"
+                        checked = True
+                        disabled = False
 
                     checked = st.checkbox(
                         metric.label,
-                        value=checked if (locked or is_always_on) else not locked,
+                        value=checked,
                         disabled=disabled,
                         key=f"metric_{layer.key}_{metric.key}",
                         help=metric.description or (
@@ -138,13 +145,8 @@ def render() -> None:
                         ),
                     )
 
-                    if lock_indicator:
-                        st.markdown(lock_indicator, unsafe_allow_html=True)
-
                     if checked and not locked:
-                        chosen.append(metric.key)
-
-                layer_selection["metrics"] = chosen
+                        layer_selection.setdefault("metrics", []).append(metric.key)
 
             # Artifact-specific advanced options
             if layer.key == "artifact" and enabled:
@@ -169,17 +171,6 @@ def render() -> None:
                             "Include benchmarks (complexity, security)",
                             value=False,
                             key="artifact_benchmarks",
-                        )
-                    layer_selection["skip_cognitive"] = st.checkbox(
-                        "Skip cognitive metrics (PVI, InfoGain)",
-                        value=False,
-                        key="artifact_skip_cognitive",
-                    )
-                    if not layer_selection["skip_cognitive"]:
-                        layer_selection["skip_infogain"] = st.checkbox(
-                            "Skip InfoGain only",
-                            value=False,
-                            key="artifact_skip_infogain",
                         )
 
             selection[layer.key] = layer_selection

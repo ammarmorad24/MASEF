@@ -1383,9 +1383,13 @@ def render() -> None:
     run_id = st.session_state.get("run_id", "")
     manifest = store.manifest()
     example_name = manifest.get("example_name", "") if manifest else ""
-    subtitle = f"Run: {run_id}" if run_id else ""
-    if example_name:
-        subtitle = f"{example_name} · {subtitle}" if subtitle else example_name
+    subtitle = ""
+    if example_name and run_id and example_name != run_id:
+        subtitle = f"{example_name} · Run: {run_id}"
+    elif run_id:
+        subtitle = run_id
+    elif example_name:
+        subtitle = example_name
 
     hero("05 · RESULTS", "Evaluation Complete", subtitle)
 

@@ -49,21 +49,12 @@ def build_layer_command(
             argv.extend(chosen)
 
     if layer.key == "artifact":
-        stages = layer_selection.get("metrics", [])
-        all_stage_keys = {m.key for m in layer.metrics}
-        if not stages or set(stages) >= all_stage_keys:
-            argv.extend(["--artifact-step", "all"])
-        else:
-            argv.extend(["--artifact-step", "all"])
+        argv.extend(["--artifact-step", "all"])
 
         if layer_selection.get("no_llm_polish"):
             argv.append("--no-llm-polish")
         if layer_selection.get("code_eval"):
             argv.append("--code-eval")
-        if layer_selection.get("skip_cognitive"):
-            argv.append("--skip-cognitive")
-        if layer_selection.get("skip_infogain"):
-            argv.append("--skip-infogain")
 
         code_eval_mode = layer_selection.get("code_eval_mode")
         if code_eval_mode and code_eval_mode != "judge":
