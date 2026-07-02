@@ -70,7 +70,7 @@ class JudgeConfig(_Strict):
     """Shared LLM-as-a-Judge configuration."""
 
     provider: str = "nvidia"  # nvidia | openrouter | google | groq | cerebras | openai | vllm | ollama
-    model: str = "z-ai/glm4.7"
+    model: str = "google/diffusiongemma-26b-a4b-it"
     temperature: float = 0.0
     max_tokens: int = 8192
     api_key_env: str = "NVIDIA_API_KEY"
