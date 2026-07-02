@@ -72,6 +72,34 @@ import numpy as np
 DEFAULT_THRESHOLD     = 0.5   # path contribution-score cutoff
 DEFAULT_SIM_THRESHOLD = 0.6   # cosine-similarity cutoff for a single-agent match
 
+_AUTO_MODEL_NAME = "glove-wiki-gigaword-100"
+_AUTO_MODEL_DIR  = None  # resolved lazily
+
+
+def _auto_download_vectors() -> str:
+    """Download a lightweight word-vector model via gensim and return the path."""
+    global _AUTO_MODEL_DIR
+    if _KeyedVectors is None:
+        raise ImportError(
+            "gensim is not installed (needed for auto-download of word vectors).\n"
+            "Install with:  pip install gensim"
+        )
+    import gensim.downloader as gensim_api
+    cache_dir = __import__("os").path.join(
+        __import__("os").path.expanduser("~"), ".cache", "masef", "word_vectors",
+    )
+    __import__("os").makedirs(cache_dir, exist_ok=True)
+    kv_path = __import__("os").path.join(cache_dir, f"{_AUTO_MODEL_NAME}.kv")
+    if __import__("os").path.exists(kv_path):
+        _AUTO_MODEL_DIR = kv_path
+        return kv_path
+    print(f"[UPR] No word-vector model provided — auto-downloading {_AUTO_MODEL_NAME} …")
+    model = gensim_api.load(_AUTO_MODEL_NAME)
+    model.save(kv_path)
+    print(f"[UPR] Saved to {kv_path}. Future runs will load instantly.")
+    _AUTO_MODEL_DIR = kv_path
+    return kv_path
+
 
 # ------------------------------------------------------------------
 # Word-vector model — lazy loader with module-level cache
@@ -365,12 +393,7 @@ def compute_upr(
                                     ``path``, ``score``, ``is_necessary``
     """
     if not fasttext_model_path:
-        raise ValueError(
-            "UPR requires a word-vector model.  Pass fasttext_model_path= with a path to:\n"
-            "  .bin  — FastText binary  (pip install fasttext-wheel)\n"
-            "  .vec  — plain-text vectors (pip install gensim)\n"
-            "Download models from: https://fasttext.cc/docs/en/english-vectors.html"
-        )
+        fasttext_model_path = _auto_download_vectors()
     ft_model       = _load_vector_model(fasttext_model_path)
     match_strategy = "fasttext_" + fasttext_model_path.rsplit(".", 1)[-1].lower()
     patterns       = action_agent_patterns if action_agent_patterns is not None else DEFAULT_ACTION_AGENT_PATTERNS

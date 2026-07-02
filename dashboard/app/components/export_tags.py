@@ -61,22 +61,60 @@ def render_export_tags(store: ResultStore) -> None:
             use_container_width=True,
         )
     with cols[2]:
-        pdf_key = "_masef_pdf_data"
+        pdf_key = "_masef_diagnostics_pdf_data"
+        
+        # Check if we need to auto-trigger download
+        if st.session_state.get("_trigger_auto_download") and pdf_key in st.session_state:
+            import base64
+            b64 = base64.b64encode(st.session_state[pdf_key]).decode()
+            href = f'<a id="masef_diag_download_link" href="data:application/pdf;base64,{b64}" download="masef_diagnostics_report.pdf"></a>'
+            js = """
+            <script>
+            var link = document.getElementById('masef_diag_download_link');
+            if (link) {
+                link.click();
+            }
+            </script>
+            """
+            st.markdown(href + js, unsafe_allow_html=True)
+            st.session_state["_trigger_auto_download"] = False
+
         if pdf_key in st.session_state:
             st.download_button(
-                "Download PDF",
+                "Download Diagnostics Report",
                 data=st.session_state[pdf_key],
-                file_name="masef_report.pdf",
+                file_name="masef_diagnostics_report.pdf",
                 mime="application/pdf",
                 use_container_width=True,
+                type="primary",
             )
+            if st.button("Generate New Report", use_container_width=True):
+                st.session_state.pop(pdf_key, None)
+                st.rerun()
         else:
-            if st.button("Report (PDF)", use_container_width=True):
+            is_generating = st.session_state.get("generating_diagnostics", False)
+            if st.button(
+                "Generate Diagnostics Report",
+                type="primary",
+                disabled=is_generating,
+                use_container_width=True,
+            ):
+                st.session_state["generating_diagnostics"] = True
+                st.rerun()
+
+            if st.session_state.get("generating_diagnostics"):
                 try:
-                    from app.reports import build_pdf
-                    with st.spinner("Building PDF report…"):
-                        st.session_state[pdf_key] = build_pdf(store)
+                    from app.reports import build_diagnostics_pdf
+                    with st.spinner("Generating Diagnostics Report…"):
+                        pdf_data = build_diagnostics_pdf(store)
+                        st.session_state[pdf_key] = pdf_data
+                        st.session_state["_trigger_auto_download"] = True
+                    st.session_state["generating_diagnostics"] = False
+                    st.toast("Diagnostics Report generated successfully!", icon="✅")
                     st.rerun()
                 except Exception as exc:
-                    log.warning("PDF generation failed: %s", exc)
-                    st.error(f"PDF failed: {exc}")
+                    log.warning("Diagnostics PDF generation failed: %s", exc)
+                    st.error(f"Diagnostics PDF failed: {exc}")
+                    st.session_state["generating_diagnostics"] = False
+                    st.rerun()
+

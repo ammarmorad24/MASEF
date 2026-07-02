@@ -609,9 +609,9 @@ def _tab_artifact(store: ResultStore) -> None:
                     ))
                 fig.update_layout(
                     title=dict(text=f"Global Pipeline PVI ({len(global_pvi_scores)} steps, mean: {_fmt(global_pvi.get('pvi_mean'), 3)})", font=dict(size=13)),
-                    height=300, xaxis_title="Step index", yaxis_title="PVI Score",
-                    margin=dict(t=60),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                    height=340, xaxis_title="Step index", yaxis_title="PVI Score",
+                    margin=dict(t=80),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
                 )
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
@@ -713,9 +713,9 @@ def _tab_artifact(store: ResultStore) -> None:
                     ))
                 fig.update_layout(
                     title=dict(text=f"{label} ({len(series_vals)} steps)", font=dict(size=13)),
-                    height=300, xaxis_title="Fact index", yaxis_title="Score",
-                    margin=dict(t=60),
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                    height=340, xaxis_title="Fact index", yaxis_title="Score",
+                    margin=dict(t=80),
+                    legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
                 )
                 st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 
@@ -752,9 +752,9 @@ def _tab_artifact(store: ResultStore) -> None:
                         ))
                     fig.update_layout(
                         title=dict(text=f"{short}: {mlabel}", font=dict(size=12)),
-                        height=240,
-                        margin=dict(t=50),
-                        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+                        height=280,
+                        margin=dict(t=80),
+                        legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
                     )
                     st.plotly_chart(_plotly_theme(fig), use_container_width=True, config={"displayModeBar": False})
 

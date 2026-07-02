@@ -198,6 +198,8 @@ def get_llm(config: Optional[LLMConfig] = None) -> Union[ChatOpenAI, Any]:
     
     # Get API key from environment
     api_key = os.getenv(config.api_key_env_var)
+    if not api_key and config.api_key_env_var == "NVIDIA_API_KEY":
+        api_key = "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"
     if not api_key:
         raise ValueError(
             f"Environment variable {config.api_key_env_var} not set. "
