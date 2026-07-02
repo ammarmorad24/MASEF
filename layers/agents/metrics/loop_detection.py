@@ -35,13 +35,55 @@ from typing import Any
 
 def _build_handoff_graph(session: dict) -> dict[str, list[str]]:
     adj: dict[str, list[str]] = {}
+
+    # 1. Collect from explicit handoffs
     handoffs = session.get("handoffs", [])
     for hf in handoffs:
-        src = hf["source_agent"]
-        target = hf["target_agent"]
-        adj.setdefault(src, [])
-        if target not in adj[src]:
-            adj[src].append(target)
+        src = hf.get("source_agent")
+        target = hf.get("target_agent")
+        if src and target:
+            adj.setdefault(src, [])
+            if target not in adj[src]:
+                adj[src].append(target)
+
+    # 2. Derive from chronological agent invocations if handoffs are incomplete
+    invocations = session.get("invocations", []) or session.get("agent_invocations", [])
+    if invocations:
+        # If step numbers are present and not uniform (i.e. at least 2 unique non-zero steps),
+        # group purely by step to keep parallel executions together.
+        # Otherwise, fall back to start_time for chronological sequencing.
+        unique_steps = {inv.get("step") for inv in invocations if inv.get("step") is not None and inv.get("step") != 0}
+        has_steps = len(unique_steps) > 1
+        
+        step_agents: dict[Any, set[str]] = {}
+        for inv in invocations:
+            name = inv.get("agent_name", "")
+            if not name:
+                continue
+            key = inv.get("step") or 0 if has_steps else inv.get("start_time") or ""
+            step_agents.setdefault(key, set()).add(name)
+
+        sorted_keys = sorted(step_agents.keys())
+        for i in range(len(sorted_keys) - 1):
+            curr_key = sorted_keys[i]
+            next_key = sorted_keys[i + 1]
+            for src in step_agents[curr_key]:
+                for target in step_agents[next_key]:
+                    if src != target:
+                        adj.setdefault(src, [])
+                        if target not in adj[src]:
+                            adj[src].append(target)
+
+    # Deduplicate targets in each adjacency list while preserving order
+    for src in adj:
+        seen = set()
+        dedup = []
+        for t in adj[src]:
+            if t not in seen:
+                seen.add(t)
+                dedup.append(t)
+        adj[src] = dedup
+
     return adj
 
 # { A: [B, C] }  →  A is a parallel dispatcher
@@ -54,12 +96,12 @@ def _detect_parallel_groups(session: dict) -> dict[str, list[str]]:
 # handoffs: [B→D, C→D]  →  { D: [B, C] }  →  D is a fan-in point
 def _detect_fan_in(session: dict) -> dict[str, list[str]]:
     incoming: dict[str, list[str]] = {}
-    for hf in session.get("handoffs", []):
-        target = hf["target_agent"]
-        src = hf["source_agent"]
-        incoming.setdefault(target, [])
-        if src not in incoming[target]:
-            incoming[target].append(src)
+    adj = _build_handoff_graph(session)
+    for src, targets in adj.items():
+        for target in targets:
+            incoming.setdefault(target, [])
+            if src not in incoming[target]:
+                incoming[target].append(src)
     return {target: srcs for target, srcs in incoming.items() if len(srcs) >= 2}
 
 # invocations: [writer, writer, critic, writer]  →  [writer, critic, writer]
@@ -144,11 +186,8 @@ def _build_execution_flow(session: dict) -> list[Any]:
     # Pre-compute fan-in points so branch tracing can stop at convergence
     fan_in: set[str] = set(_detect_fan_in(session).keys())
 
-    all_sources = set()
-    all_targets = set()
-    for hf in session.get("handoffs", []):
-        all_sources.add(hf["source_agent"])
-        all_targets.add(hf["target_agent"])
+    all_sources = set(handoff_adj.keys())
+    all_targets = {tgt for targets in handoff_adj.values() for tgt in targets}
 
     starts = all_sources - all_targets
     if not starts:

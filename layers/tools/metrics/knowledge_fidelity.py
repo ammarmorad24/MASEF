@@ -213,7 +213,8 @@ def _extract_tool_results_by_agent(
         for agent_name, info in knowledge.items():
             raw_grouped[agent_name] = list(info.get("tool_results", []))
     else:
-        for inv in session.get("invocations", []):
+        invs = session.get("tool_invocations", session.get("invocations", []))
+        for inv in invs:
             agent_name = inv.get("calling_agent", "")
             if not agent_name:
                 continue
@@ -383,11 +384,12 @@ def _compute_agent_fidelity_loss(
             # Fallback for short proximity if sentence split was weird
             if not disclosed:
                 for kw in error_keywords:
-                    idx_kw = agent_lower.find(kw)
-                    idx_t = agent_lower.find(t_name)
-                    if idx_kw != -1 and idx_t != -1 and abs(idx_kw - idx_t) < 100:
-                        disclosed = True
-                        break
+                    kw_indices = [m.start() for m in re.finditer(re.escape(kw), agent_lower)]
+                    t_indices = [m.start() for m in re.finditer(re.escape(t_name), agent_lower)]
+                    if kw_indices and t_indices:
+                        if any(abs(ik - it) < 100 for ik in kw_indices for it in t_indices):
+                            disclosed = True
+                            break
 
         if disclosed:
             error_disclosed += 1

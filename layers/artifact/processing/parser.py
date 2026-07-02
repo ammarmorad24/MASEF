@@ -687,8 +687,13 @@ class ArtifactLayerParser:
         generations = data.get("generations", [])
         if generations and len(generations) > 0:
             group = generations[0]
-            if group and len(group) > 0:
+            if isinstance(group, list) and len(group) > 0:
                 gen = group[0]
+            elif isinstance(group, dict):
+                gen = group
+            else:
+                gen = None
+            if gen:
                 # Check message.kwargs.content first (list format)
                 msg = gen.get("message", {})
                 if isinstance(msg, dict):

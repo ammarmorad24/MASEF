@@ -157,6 +157,12 @@ def _write_agents_layer_traces(result_data: dict, layout) -> None:
                 "available_agents": inv.get("available_agents", []),
                 "status": inv.get("status"),
             }
+            if inv.get("start_time"):
+                inv_dict["start_time"] = inv["start_time"]
+            if inv.get("end_time"):
+                inv_dict["end_time"] = inv["end_time"]
+            if inv.get("duration_ms"):
+                inv_dict["duration_ms"] = inv["duration_ms"]
             # Add span linkage fields
             if inv.get("span_id"):
                 inv_dict["span_id"] = inv["span_id"]

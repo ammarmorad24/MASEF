@@ -40,57 +40,47 @@ def _runtime_edges(
 ) -> set[tuple[str, str]]:
     """Return the set of (source, target) pairs that actually fired.
 
-    An edge (A, B) is considered "traversed" if:
-      1. A executed before B (by step number, then start_time)
-      2. B is in A's adjacency list (declared communication allowed)
-
-    The ordering constraint is critical: it correctly handles mutually
-    exclusive conditionals (critic→writer vs critic→db_saver) — only
-    the edge whose target actually executed AFTER the source counts.
-
-    Falls back to handoffs data if adjacency_list is not provided.
+    We combine actual handoffs (if present) with transitions derived from the
+    chronological sequence of invocations. This ensures that even if handoffs are
+    logged incompletely, we accurately capture all active communication edges
+    (including parallel executions and plan deviations).
     """
-    if adjacency_list:
-        invocations = session.get("invocations", []) or session.get("agent_invocations", [])
+    edges: set[tuple[str, str]] = set()
 
-        if not invocations:
-            # Fallback: can't determine order, return empty
-            return set()
+    # 1. Collect from explicit handoffs
+    handoffs = session.get("handoffs", [])
+    for hf in handoffs:
+        src = hf.get("source_agent")
+        target = hf.get("target_agent")
+        if src and target:
+            edges.add((src, target))
 
-        # Build agent → earliest execution time mapping
-        # Use (step, start_time) for ordering
-        agent_order: dict[str, tuple[int, str]] = {}
+    # 2. Derive from chronological agent invocations
+    invocations = session.get("invocations", []) or session.get("agent_invocations", [])
+    if invocations:
+        # If step numbers are present and not uniform (i.e. at least 2 unique non-zero steps),
+        # group purely by step to keep parallel executions together.
+        # Otherwise, fall back to start_time for chronological sequencing.
+        unique_steps = {inv.get("step") for inv in invocations if inv.get("step") is not None and inv.get("step") != 0}
+        has_steps = len(unique_steps) > 1
+        
+        step_agents: dict[Any, set[str]] = {}
         for inv in invocations:
             name = inv.get("agent_name", "")
             if not name:
                 continue
-            step = inv.get("step") or 0
-            start = inv.get("start_time", "")
-            val = (step, start)
-            # Keep the earliest occurrence of each agent
-            if name not in agent_order or val < agent_order[name]:
-                agent_order[name] = val
+            key = inv.get("step") or 0 if has_steps else inv.get("start_time") or ""
+            step_agents.setdefault(key, set()).add(name)
 
-        # Build edges: source executed before target AND target in adjacency
-        edges: set[tuple[str, str]] = set()
-        for src, targets in adjacency_list.items():
-            if src not in agent_order:
-                continue
-            src_order = agent_order[src]
-            for target in targets:
-                if target not in agent_order:
-                    continue
-                target_order = agent_order[target]
-                # Edge traversed only if source executed before target
-                if src_order < target_order:
-                    edges.add((src, target))
+        sorted_keys = sorted(step_agents.keys())
+        for i in range(len(sorted_keys) - 1):
+            curr_key = sorted_keys[i]
+            next_key = sorted_keys[i + 1]
+            for src in step_agents[curr_key]:
+                for target in step_agents[next_key]:
+                    if src != target:
+                        edges.add((src, target))
 
-        return edges
-
-    # Fallback: use handoffs if no adjacency_list (legacy behavior)
-    edges: set[tuple[str, str]] = set()
-    for hf in session.get("handoffs", []):
-        edges.add((hf["source_agent"], hf["target_agent"]))
     return edges
 
 
