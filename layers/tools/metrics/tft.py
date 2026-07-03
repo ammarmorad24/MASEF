@@ -457,8 +457,8 @@ def _parse_judge_response(
             #  Style B — semicolons:    (instance 1: ...; instance 2: ...; ...)
             #  Style C — plain lines:     instance N: Tool span=id — reason
             instance_matches = list(re.finditer(
-                r"(?:[-\u2022*]\s*)?instance\s*(\d+)[:\s]+(.+?)"
-                r"(?=(?:[-\u2022*]\s*)?instance\s*\d+[:\s]"  # before next instance
+                r"(?:[-\u2022*\s]+)?instance\s*(\d+)\s*\*?\s*[:\s]+(.+?)"
+                r"(?=(?:[-\u2022*\s]+)?instance\s*\d+\s*\*?\s*[:\s]"  # before next instance
                 r"|\)\s*\Z"                                    # before closing paren at end
                 r"|;\s*\n"                                    # before semicolon+newline
                 r"|\n\n|\Z)",                                 # double newline or EOF
