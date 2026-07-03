@@ -35,6 +35,11 @@ AGENTS_RESULTS = (
     "agents_td_credit.json",
 )
 
+TOOLS_RESULTS = (
+    "tools_tft.json",
+    "tools_knowledge_fidelity.json",
+)
+
 PERFORMANCE_RESULTS = (
     "performance_latency.json",
     "performance_throughput.json",
@@ -49,6 +54,7 @@ KNOWN_RESULTS = (
     CORE_RESULTS
     + LAYER_TRACE_RESULTS
     + AGENTS_RESULTS
+    + TOOLS_RESULTS
     + PERFORMANCE_RESULTS
     + ARTIFACT_RESULTS
 )

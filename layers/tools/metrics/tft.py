@@ -815,7 +815,7 @@ def run_tft_from_trace(
         "generated_at": datetime.now().isoformat(),
         "session_results": tft_result,
     }
-    metric_path = layout.example_dir / "tft.json"
+    metric_path = layout.tool_metric_path("tft")
     write_json(metric_path, payload)
     print(f"[OK] TFT metric written to {metric_path}")
 
