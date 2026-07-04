@@ -1,0 +1,1729 @@
+{
+  "run_id": "research_team_trace_1783078713",
+  "scored_at": "2026-07-03T12:12:41.158392+00:00",
+  "level": "per_agent",
+  "scope": "reference-free reasoning quality; not factual correctness",
+  "agents": {
+    "orchestrator": {
+      "agent_reasoning_score": {
+        "score": 0.6725,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.7138,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.8511,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8966,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.901,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 2.2083,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.1914,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4116,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7835,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
+        }
+      },
+      "components": {
+        "alignment": 0.7204,
+        "non_contradiction": 0.9908
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 2.208336,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.901,
+          "infogain": 0.5477,
+          "groundedness": 0.8966,
+          "consistency": 0.7138
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "researcher_1": {
+      "agent_reasoning_score": {
+        "score": 0.5295,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.663,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.6217,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "feasibility": {
+          "score": 0.2528,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.7229,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.9166,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 2.3976,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.055,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4629,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7294,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
+        }
+      },
+      "components": {
+        "alignment": 0.7725,
+        "non_contradiction": 0.8581
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 2.397584,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.9166,
+          "infogain": 0.5137,
+          "groundedness": 0.7229,
+          "consistency": 0.663
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "researcher_2": {
+      "agent_reasoning_score": {
+        "score": 0.6991,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "excellent"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.5615,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.8745,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "feasibility": {
+          "score": 0.9847,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "excellent"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8929,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.8808,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 2.0001,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.026,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4614,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.7424,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
+        }
+      },
+      "components": {
+        "alignment": 0.779,
+        "non_contradiction": 0.7208
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 2.000053,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.8808,
+          "infogain": 0.5065,
+          "groundedness": 0.8929,
+          "consistency": 0.5615
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "writer": {
+      "agent_reasoning_score": {
+        "score": 0.5465,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.2483,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "warning"
+        },
+        "compliance": {
+          "score": 0.7088,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "warning"
+        },
+        "conclusion_groundedness": {
+          "score": 0.8515,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.069,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.069,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.8549,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.7732,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.0374,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 83,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.457,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6767,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
+        }
+      },
+      "components": {
+        "alignment": 0.9112,
+        "non_contradiction": 0.2725
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.773218,
+        "knowledge_dumps_list": [
+          {
+            "agent": "writer",
+            "fact_idx": 1,
+            "fact": "Two parts of research.",
+            "pvi": 1.8806,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.881) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 2,
+            "fact": "Part 1: Technical architecture (Non-RT RIC, A1/O1 interfaces, integration mechanisms like containerization/SBA).",
+            "pvi": 0.3217,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.322) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 3,
+            "fact": "Part 2: Functional use cases (Network Optimization, Energy Efficiency, Traffic Management).",
+            "pvi": 1.9603,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.960) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 4,
+            "fact": "Introduction: Define O-RAN, Non-RT RIC, and rApps.",
+            "pvi": 2.9826,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.983) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 5,
+            "fact": "Distinguish them from xApps (latency/control loop).",
+            "pvi": 1.2707,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.271) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 6,
+            "fact": "Technical Foundation: The Non-RT RIC role.",
+            "pvi": 3.7342,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.734) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 7,
+            "fact": "Interfaces (A1 for policy, O1 for management).",
+            "pvi": 1.6023,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.602) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 8,
+            "fact": "Integration (Containers, SBA, Lifecycle management).",
+            "pvi": 2.0733,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.073) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 9,
+            "fact": "Functional Use Cases (The \"What they do\" part): Network Optimization (Policy, SLA, AI/ML training, Parameter tuning).",
+            "pvi": 1.2893,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.289) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 10,
+            "fact": "Energy Efficiency (Sleep modes, MIMO, Power scaling).",
+            "pvi": 1.9623,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.962) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 11,
+            "fact": "Traffic Management (Slicing, Steering, Predictive modeling, Congestion control).",
+            "pvi": 1.8086,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.809) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 12,
+            "fact": "Conclusion: Summary of the impact of rApps on the future of RAN.",
+            "pvi": 2.3808,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.381) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 13,
+            "fact": "Title Idea: Unlocking Intelligence in O-RAN: A Deep Dive into rApps and Their Use Cases.",
+            "pvi": 2.4242,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.424) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 14,
+            "fact": "Introduction: Start with the evolution of RAN.",
+            "pvi": 2.5767,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.577) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 15,
+            "fact": "Introduce the Non-RT RIC as the \"brain\" for long-term intelligence.",
+            "pvi": 2.4594,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.459) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 16,
+            "fact": "Define rApps as the software running on it.",
+            "pvi": 3.0282,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.028) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 17,
+            "fact": "Key distinction: Control loop > 1 second.",
+            "pvi": 1.3937,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.394) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 18,
+            "fact": "Section 1: Technical Architecture and Integration: The Non-RT RIC: It's the high-level orchestrator.",
+            "pvi": 2.4789,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.479) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 19,
+            "fact": "Interfaces: A1: The bridge to Near-RT RIC.",
+            "pvi": 3.3566,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.357) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 21,
+            "fact": "O1: The management bridge.",
+            "pvi": 3.0395,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.039) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 22,
+            "fact": "Configuration/Fault/Performance.",
+            "pvi": 0.6916,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.692) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 23,
+            "fact": "Integration: How do they actually run?",
+            "pvi": 2.073,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.073) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 24,
+            "fact": "Containerization (Docker/K8s), Service-Based Architecture (APIs), and Data Abstraction (multi-vendor support).",
+            "pvi": 1.0672,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.067) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 25,
+            "fact": "Section 2: Functional Use Cases: (This is the meat of the article).",
+            "pvi": 2.812,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.812) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 26,
+            "fact": "Sub-section 2.1: Network Optimization: Focus on the \"Macro\" view.",
+            "pvi": 2.3869,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.387) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 27,
+            "fact": "Policy management, SLA enforcement, and the crucial AI/ML training loop (training in Non-RT, executing in Near-RT).",
+            "pvi": 1.7996,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.800) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 28,
+            "fact": "Sub-section 2.2: Energy Efficiency: Focus on sustainability/OPEX.",
+            "pvi": 3.1612,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.161) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 29,
+            "fact": "Predictive sleep modes, MIMO management, and load-based scaling.",
+            "pvi": 2.1829,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.183) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 30,
+            "fact": "Sub-section 2.3: Traffic Management: Focus on capacity and slicing.",
+            "pvi": 3.5404,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.540) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 31,
+            "fact": "Network slicing lifecycle, traffic steering (Sub-6 vs mmWave), and predictive modeling for surges.",
+            "pvi": 0.6915,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.691) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 32,
+            "fact": "Conclusion: Summarize. rApps transform the RAN from a static hardware-centric model to a dynamic, software-defined, intelligent ecosystem.",
+            "pvi": 2.1514,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.151) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 33,
+            "fact": "Check: Did I include the A1/O1 details?",
+            "pvi": 2.0297,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.030) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 34,
+            "fact": "Check: Did I include the containerization/SBA part?",
+            "pvi": 3.1425,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.142) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 35,
+            "fact": "Check: Did I distinguish between rApps and xApps?",
+            "pvi": 3.0315,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.031) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 36,
+            "fact": "Check: Is the tone professional?",
+            "pvi": 0.8939,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.894) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 37,
+            "fact": "Check: Are there any emojis?",
+            "pvi": 0.7407,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.741) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 39,
+            "fact": "Flow Check: The transition from \"How they work\" (Architecture) to \"What they do\" (Use Cases) should be logical.",
+            "pvi": 1.0323,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.032) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 40,
+            "fact": "Self-Correction during drafting: I initially thought about putting use cases first, but it's better to establish the technical context (what an rApp is and how it connects) before explaining what it does.",
+            "pvi": 1.2137,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.214) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 42,
+            "fact": "Unlocking Intelligence in O-RAN: A Comprehensive Guide to rApps and Their Use Cases Introduction As the telecommunications industry shifts toward Open Radio Access Networks (O-RAN), the transition from hardware-centric to software-defined architectures is accelerating.",
+            "pvi": 1.733,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.733) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 43,
+            "fact": "At the heart of this evolution lies the concept of intelligent automation, driven by specialized software applications.",
+            "pvi": 0.7978,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.798) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 44,
+            "fact": "Within the O-RAN framework, these applications are categorized by their control loop latency.",
+            "pvi": 2.4237,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.424) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 45,
+            "fact": "While xApps handle near-real-time decisions, rApps (Non-RT RAN Intelligent Applications) serve as the high-level \"brain\" of the network.",
+            "pvi": 2.577,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.577) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 46,
+            "fact": "Operating within the Non-Real-Time RAN Intelligent Controller (Non-RT RIC), rApps manage control loops with latencies greater than one second.",
+            "pvi": 2.1788,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.179) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 47,
+            "fact": "This temporal advantage allows them to process massive datasets, train complex machine learning models, and implement long-term strategic optimizations that are impossible at the near-real-time level.",
+            "pvi": 0.6186,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.619) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 48,
+            "fact": "--- Technical Architecture and Integration To understand the utility of rApps, one must first understand the environment in which they reside and how they communicate with the broader network ecosystem.",
+            "pvi": 1.3787,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.379) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 49,
+            "fact": "The Non-RT RIC Framework The Non-RT RIC is designed for long-term intelligence and management orchestration.",
+            "pvi": 2.1016,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.102) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 50,
+            "fact": "Unlike the Near-RT RIC, which focuses on immediate radio resource management, the Non-RT RIC provides the policy guidance and high-level optimization required to maintain network health and efficiency over extended periods.",
+            "pvi": 1.2524,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.252) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 51,
+            "fact": "Standardized Interfaces: A1 and O1 The effectiveness of rApps relies on two critical standardized interfaces that allow them to influence the network: The A1 Interface: This is the primary mechanism for policy-driven control.",
+            "pvi": 1.2963,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.296) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 52,
+            "fact": "It connects the Non-RT RIC to the Near-RT RIC.",
+            "pvi": 3.36,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.360) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 53,
+            "fact": "Downlink: The Non-RT RIC uses the A1 interface to send policy guidance (such as mobility or radio resource management policies) to the Near-RT RIC to guide the execution of xApps.",
+            "pvi": 2.4747,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.475) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 54,
+            "fact": "Uplink: The Near-RT RIC sends performance reports and telemetry data back to the Non-RT RIC, providing the raw material rApps need to analyze trends and update policies.",
+            "pvi": 2.1506,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.151) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 55,
+            "fact": "The O1 Interface: This interface is dedicated to management and orchestration, connecting the Non-RT RIC to O-RAN elements like the O-CU, O-DU, and O-RU.",
+            "pvi": 1.2605,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.261) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 56,
+            "fact": "Utilizing protocols such as NETCONF and YANG models, the O1 interface allows rApps to perform configuration, fault management, and performance monitoring across multi-vendor hardware.",
+            "pvi": 1.7003,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.700) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 57,
+            "fact": "Integration Mechanisms To ensure scalability and vendor interoperability, rApps are integrated using modern cloud-native principles: Containerization: rApps are typically deployed as containerized microservices (e.g., via Docker or Kubernetes), allowing for seamless scaling and lifecycle management.",
+            "pvi": 1.278,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.278) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 58,
+            "fact": "Service-Based Architecture (SBA): The Non-RT RIC provides standardized APIs, enabling rApps to interact with internal services like policy engines and data management systems.",
+            "pvi": 1.9984,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.998) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 59,
+            "fact": "Data Abstraction: To prevent vendor lock-in, the Non-RT RIC provides abstracted data models, ensuring rApps can operate across diverse hardware implementations without needing to understand specific proprietary details.",
+            "pvi": 2.0935,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.094) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 60,
+            "fact": "The intelligence provided by rApps is applied across three primary domains: network optimization, energy efficiency, and traffic management.",
+            "pvi": 2.2882,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.288) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 61,
+            "fact": "Network Optimization rApps drive long-term network health by focusing on high-level policy and configuration rather than immediate radio adjustments.",
+            "pvi": 1.5995,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.599) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 62,
+            "fact": "Policy Management and Orchestration: rApps define global policies across entire geographic regions.",
+            "pvi": 1.7457,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.746) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 63,
+            "fact": "rApps set rules for handover thresholds and interference management based on historical data.",
+            "pvi": 1.3463,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.346) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 64,
+            "fact": "SLA Monitoring and Enforcement: By analyzing long-term Key Performance Indicators (KPIs), rApps identify when specific services (such as ultra-reliable low-latency communication) are drifting from their targets.",
+            "pvi": 1.1174,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.117) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 65,
+            "fact": "rApps suggest configuration changes to rectify these drifts.",
+            "pvi": 1.9794,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.979) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 66,
+            "fact": "AI/ML Model Training: A cornerstone of rApp functionality is the machine learning lifecycle.",
+            "pvi": 1.71,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.710) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 67,
+            "fact": "rApps collect massive datasets from the RAN to train sophisticated models.",
+            "pvi": 2.1001,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.100) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 68,
+            "fact": "The sophisticated models are then pushed down to xApps for real-time execution.",
+            "pvi": 1.8503,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.850) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 69,
+            "fact": "Parameter Tuning: rApps perform long-term optimization of physical and MAC layer parameters, such as antenna tilt and power control, to adapt to changing environmental conditions.",
+            "pvi": 1.0782,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.078) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 70,
+            "fact": "Energy Efficiency: As energy consumption becomes a critical operational expenditure (OPEX), rApps provide the intelligence necessary to balance high performance with sustainability.",
+            "pvi": 1.1752,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.175) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 71,
+            "fact": "Predictive Sleep Mode Management: By analyzing historical traffic patterns, rApps can predict low-demand periods and orchestrate 'Cell Sleep Modes'.",
+            "pvi": 1.1963,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.196) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 72,
+            "fact": "rApps instruct hardware to power down specific components during these windows.",
+            "pvi": 1.4955,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.496) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 73,
+            "fact": "Dynamic MIMO Configuration: rApps can manage the activation of Massive MIMO antenna elements.",
+            "pvi": 2.0165,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.016) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 74,
+            "fact": "rApps reduce the number of active layers during low-traffic periods to conserve power without impacting user experience.",
+            "pvi": 1.119,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.119) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 75,
+            "fact": "Load-Based Power Scaling: Instead of maintaining constant power, rApps implement strategies that scale transmission power based on predicted traffic loads.",
+            "pvi": 1.5949,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.595) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 76,
+            "fact": "Traffic Management rApps manage network resources at a macro level to prevent congestion and support diverse service requirements.",
+            "pvi": 1.9072,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.907) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 77,
+            "fact": "Network Slicing Management: In 5G and 6G environments, rApps manage the lifecycle of network slices.",
+            "pvi": 1.313,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.313) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 78,
+            "fact": "rApps ensure that resources allocated to an IoT slice versus an eMBB (enhanced Mobile Broadband) slice align with business requirements.",
+            "pvi": 0.9592,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.959) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 79,
+            "fact": "Traffic Steering and Load Balancing: rApps analyze distribution across frequency bands (e.g., Sub-6GHz vs. mmWave).",
+            "pvi": 0.954,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.954) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 80,
+            "fact": "rApps implement long-term steering policies to move traffic from congested cells to underutilized ones.",
+            "pvi": 1.3773,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.377) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 81,
+            "fact": "Predictive Traffic Modeling: Using machine learning, rApps forecast traffic surges caused by specific events (e.g., concerts or holidays).",
+            "pvi": 1.1436,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.144) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 82,
+            "fact": "The forecasting allows the network to proactively reconfigure capacity before congestion occurs.",
+            "pvi": 0.5537,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.554) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 83,
+            "fact": "Congestion Control: rApps implement policies to reserve bandwidth or priority levels for mission-critical traffic, ensuring service continuity during extreme network loads.",
+            "pvi": 1.7999,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.800) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 84,
+            "fact": "Conclusion: rApps represent a fundamental shift in how Radio Access Networks are managed.",
+            "pvi": 2.655,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.655) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 85,
+            "fact": "Conclusion: By leveraging the Non-RT RIC to handle long-term intelligence, policy orchestration, and complex AI/ML training, rApps transform the RAN from a static infrastructure into a dynamic, self-optimizing, and energy-aware ecosystem.",
+            "pvi": 1.9402,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.940) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "writer",
+            "fact_idx": 86,
+            "fact": "As 5G and 6G continue to evolve, the role of rApps in managing complexity and driving operational efficiency will only become more central to the success of mobile operators worldwide.",
+            "pvi": 1.2082,
+            "agent_entailment": 0.2483,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.208) but low logical connection (entailment=0.248). The agent is dumping facts without reasoning through them."
+          }
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8549,
+          "infogain": 0.5094,
+          "groundedness": 0.8515,
+          "consistency": 0.2483
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "critic": {
+      "agent_reasoning_score": {
+        "score": 0.4887,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.084,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "critical"
+        },
+        "compliance": {
+          "score": 0.8913,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "conclusion_groundedness": {
+          "score": 0.6252,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "entailment_graph_score": {
+          "score": 0.0,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "critical"
+        },
+        "cognitive_depth": {
+          "score": 0.8429,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.6797,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.0988,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "moderate"
+        },
+        "knowledge_dumps": {
+          "score": 39,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "critical"
+        },
+        "claim_diversity": {
+          "score": 0.4883,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "good"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.5951,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "good"
+        }
+      },
+      "components": {
+        "alignment": 0.8678,
+        "non_contradiction": 0.0968
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.679707,
+        "knowledge_dumps_list": [
+          {
+            "agent": "critic",
+            "fact_idx": 2,
+            "fact": "Clarity and Professional Tone.",
+            "pvi": 1.5482,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.548) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 3,
+            "fact": "Introduction: Defines O-RAN, xApps vs. rApps, and the Non-RT RIC.",
+            "pvi": 2.1803,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.180) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 4,
+            "fact": "Correctly identifies the latency (>1s) and the role of rApps as the \"brain.\" Technical Architecture: Non-RT RIC: Correctly describes its role in long-term management.",
+            "pvi": 1.6232,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.623) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 5,
+            "fact": "A1 Interface: Correctly identifies the link between Non-RT RIC and Near-RT RIC.",
+            "pvi": 2.4512,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.451) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 6,
+            "fact": "Downlink (policy) and Uplink (telemetry/reports) are accurate.",
+            "pvi": 0.7399,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.740) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 7,
+            "fact": "O1 Interface: Correctly identifies management/orchestration (NETCONF/YANG) and connection to O-CU/DU/RU.",
+            "pvi": 1.6331,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.633) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 8,
+            "fact": "Integration: Mentions containerization, SBA, and data abstraction.",
+            "pvi": 1.4648,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.465) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 9,
+            "fact": "This is technically sound for modern cloud-native O-RAN implementations.",
+            "pvi": 2.1135,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.114) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 10,
+            "fact": "Functional Use Cases: Network Optimization: Policy management, SLA monitoring, AI/ML training (crucial point), and parameter tuning.",
+            "pvi": 0.7709,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.771) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 11,
+            "fact": "Energy Efficiency: Sleep modes, MIMO configuration, load-based scaling.",
+            "pvi": 1.5205,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.521) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 12,
+            "fact": "All standard rApp use cases.",
+            "pvi": 4.8727,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=4.873) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 13,
+            "fact": "Traffic Management: Network slicing, traffic steering, predictive modeling, congestion control.",
+            "pvi": 1.2576,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.258) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 14,
+            "fact": "Conclusion: Summarizes the shift from static to dynamic infrastructure.",
+            "pvi": 1.7851,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.785) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 15,
+            "fact": "Accuracy and Depth: Very high.",
+            "pvi": 2.7697,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.770) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 16,
+            "fact": "It covers the specific interfaces (A1, O1) which are often missed in high-level overviews.",
+            "pvi": 1.2795,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.279) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 17,
+            "fact": "It correctly distinguishes between the control loops of xApps and rApps.",
+            "pvi": 2.4978,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.498) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 18,
+            "fact": "The distinction between policy (A1) and management (O1) is precise.",
+            "pvi": 2.1603,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.160) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 19,
+            "fact": "Structure and Flow: Logical progression: Intro $\\rightarrow$ Architecture $\\rightarrow$ Interfaces $\\rightarrow$ Integration $\\rightarrow$ Use Cases $\\rightarrow$ Conclusion.",
+            "pvi": 1.2089,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.209) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 20,
+            "fact": "The draft moves from the 'what' to the 'how' to the 'why'.",
+            "pvi": 0.6793,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.679) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 21,
+            "fact": "The tone is authoritative, technical, and suitable for a white paper or a professional blog post.",
+            "pvi": 1.2393,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.239) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 22,
+            "fact": "The use of bolding and bullet points aids readability.",
+            "pvi": 0.533,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.533) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 24,
+            "fact": "Is anything missing?",
+            "pvi": 0.5438,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=0.544) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 25,
+            "fact": "Perhaps a brief mention of the R1 interface connects the Non-RT RIC to the Service Management and Orchestration SMO framework?",
+            "pvi": 1.7076,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.708) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 26,
+            "fact": "While the draft focuses on the RIC, the rApp ecosystem is heavily tied to the SMO.",
+            "pvi": 2.1438,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.144) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 27,
+            "fact": "For a guide specifically about rApps and their use cases, the current scope is sufficient.",
+            "pvi": 2.8763,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.876) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 28,
+            "fact": "The current scope doesn't feel 'incomplete,' just focused.",
+            "pvi": 1.1526,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.153) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 29,
+            "fact": "The distinction between A1 and O1 is excellent.",
+            "pvi": 2.3643,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.364) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 30,
+            "fact": "The use cases are well-categorized.",
+            "pvi": 3.1166,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.117) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 31,
+            "fact": "The author will give it a 9.5/10.",
+            "pvi": 1.1095,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.109) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 32,
+            "fact": "The draft is nearly perfect, but a mention of the SMO/R1 interface would elevate it from a 'Guide to rApps' to a 'Guide to the rApp Ecosystem.'",
+            "pvi": 1.3061,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.306) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 33,
+            "fact": "NOTE: The code hardcodes a score of 9 and a critique stating the draft is exceptionally well-written, demonstrating high technical accuracy and a sophisticated understanding of the O-RAN architecture.",
+            "pvi": 1.5528,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.553) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 34,
+            "fact": "The distinction between the A1 and O1 interfaces is precise.",
+            "pvi": 3.0671,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=3.067) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 35,
+            "fact": "The categorization of use cases (Optimization, Energy, Traffic) provides excellent logical cohesion.",
+            "pvi": 1.7781,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.778) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 36,
+            "fact": "The flow from architectural theory to practical application is seamless.",
+            "pvi": 1.6788,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.679) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 37,
+            "fact": "To reach 'Perfect' status, consider a brief mention of the R1 interface or the relationship between the Non-RT RIC and the Service Management and Orchestration (SMO) framework, as rApps often operate within that broader orchestration context.",
+            "pvi": 1.485,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.485) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 38,
+            "fact": "Otherwise, the tone and clarity are professional and industry-ready.",
+            "pvi": 1.9469,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.947) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 39,
+            "fact": "Is the approved approved in JSON format?",
+            "pvi": 1.1432,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.143) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 40,
+            "fact": "Yes.",
+            "pvi": 2.5332,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=2.533) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          },
+          {
+            "agent": "critic",
+            "fact_idx": 41,
+            "fact": "NOTE: The code defines a JSON object with a score of 9, a critique stating the draft is of high professional quality with technical accuracy and logical cohesion, and an approved status of true.",
+            "pvi": 1.0537,
+            "agent_entailment": 0.084,
+            "diagnosis": "knowledge_dump",
+            "explanation": "High information content (PVI=1.054) but low logical connection (entailment=0.084). The agent is dumping facts without reasoning through them."
+          }
+        ],
+        "reasoning_quality_components": {
+          "pvi": 0.8429,
+          "infogain": 0.5247,
+          "groundedness": 0.6252,
+          "consistency": 0.084
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    },
+    "db_saver": {
+      "agent_reasoning_score": {
+        "score": 0.5409,
+        "summary": "Composite headline: mean of calibrated per-agent metrics.",
+        "flag": "good"
+      },
+      "metrics": {
+        "consistency": {
+          "score": 0.7463,
+          "summary": "Agent claims are grounded in context facts and not contradicted by them (alignment × non-contradiction).",
+          "flag": "excellent"
+        },
+        "compliance": {
+          "score": 0.8413,
+          "summary": "Agent claims do not contradict its system-prompt directives (non-violation, not active adherence).",
+          "flag": "moderate"
+        },
+        "feasibility": {
+          "score": 0.0125,
+          "summary": "Tool outputs do not contradict system constraints (non-violation, not active adherence).",
+          "flag": "critical"
+        },
+        "conclusion_groundedness": {
+          "score": 0.6694,
+          "summary": "Agent's final answer is semantically supported by its own prior reasoning (alignment × non-contradiction); reference-free.",
+          "flag": "excellent"
+        },
+        "reasoning_graph": {
+          "score": 0.2105,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "entailment_graph_score": {
+          "score": 0.2105,
+          "summary": "Entailment-DAG longest-path score (NLI-based) through the agent's reasoning steps.",
+          "flag": "warning"
+        },
+        "cognitive_depth": {
+          "score": 0.7656,
+          "summary": "Overall reasoning depth mapped from PVI via sigmoid.",
+          "flag": "excellent"
+        },
+        "full_pvi": {
+          "score": 1.1838,
+          "summary": "Pointwise V-Information across the full agent fact chain (how much prior facts inform subsequent ones).",
+          "flag": "excellent"
+        },
+        "infogain_mean": {
+          "score": 0.2061,
+          "summary": "Mean information gain per reasoning step (how much each step increases model confidence).",
+          "flag": "good"
+        },
+        "knowledge_dumps": {
+          "score": 0,
+          "summary": "Count of facts with high information content but poor logical connection to reasoning.",
+          "flag": "excellent"
+        },
+        "claim_diversity": {
+          "score": 0.4268,
+          "summary": "Semantic diversity of claims within the agent (1 − mean pairwise cosine similarity).",
+          "flag": "moderate"
+        },
+        "tool_opportunity": {
+          "score": 1.0,
+          "summary": "Absence of missed tool call opportunities in thinking steps.",
+          "flag": "excellent"
+        },
+        "tool_success_rate": {
+          "score": 0.1667,
+          "summary": "Fraction of tool calls that succeeded without errors.",
+          "flag": "critical"
+        },
+        "format_compliance": {
+          "score": 1.0,
+          "summary": "Fraction of constrained outputs that comply with format directives.",
+          "flag": "excellent"
+        },
+        "reasoning_quality_score": {
+          "score": 0.6851,
+          "summary": "Weighted composite of PVI, InfoGain, conclusion groundedness, and consistency (empirical defaults; configurable via --rqs-weights).",
+          "flag": "excellent"
+        }
+      },
+      "components": {
+        "alignment": 0.7474,
+        "non_contradiction": 0.9986
+      },
+      "detail": {
+        "thinking_output_ratio": 0.4256,
+        "meta_pvi": 0.0,
+        "domain_pvi": 1.183798,
+        "knowledge_dumps_list": [],
+        "reasoning_quality_components": {
+          "pvi": 0.7656,
+          "infogain": 0.5514,
+          "groundedness": 0.6694,
+          "consistency": 0.7463
+        },
+        "reasoning_quality_weights": {
+          "pvi": 0.35,
+          "infogain": 0.25,
+          "groundedness": 0.25,
+          "consistency": 0.15
+        }
+      }
+    }
+  }
+}

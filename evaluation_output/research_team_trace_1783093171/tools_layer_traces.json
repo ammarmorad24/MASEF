@@ -1,0 +1,243 @@
+{
+  "layer": "tools",
+  "framework_name": "research_team",
+  "export_time": "2026-04-17T00:37:06.508010",
+  "total_sessions": 1,
+  "total_invocations": 6,
+  "total_tools": 3,
+  "total_invoked_tools": 2,
+  "cross_link_index": {
+    "812137981f7b9ea2": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_1_agent"
+    },
+    "c9c054bf85dbbda6": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "3dcdaa2b12de0494": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_1_agent"
+    },
+    "c7177d8f9efa8ff6": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "f95a5805cf39c8de": {
+      "type": "invocation",
+      "tool": "search_web",
+      "agent": "researcher_2_agent"
+    },
+    "e8291c4ecbd6a3f7": {
+      "type": "invocation",
+      "tool": "save_research",
+      "agent": "db_saver_agent"
+    }
+  },
+  "tool_profiles": {
+    "search_web": {
+      "tool_name": "search_web",
+      "description": "Search the web for research material on a given topic.\n\nUse this to find:\n- Academic papers and summaries\n- Technical articles and blog posts\n- News and recent developments\n- Definitions and explanations\n\nArgs:\n    query: Search query for research material\n\nReturns:\n    Search results with relevant snippets",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "bound_to_agents": [
+        "researcher_1_agent",
+        "researcher_2_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 5
+    },
+    "save_research": {
+      "tool_name": "save_research",
+      "description": "Save a completed research paper to the database.\n\nUse this ONLY when the critic has approved the research (score >= 8).\n\nArgs:\n    topic: The main research topic\n    sub_topics: Comma-separated list of sub-topics researched\n    content: The full final research article\n    score: The critic's quality score (1-10)\n    revision_count: Number of revision cycles it took\n\nReturns:\n    Confirmation message with the saved paper ID",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "sub_topics": {
+            "title": "Sub Topics",
+            "type": "string"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "score": {
+            "default": 0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "revision_count": {
+            "default": 0,
+            "title": "Revision Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "sub_topics",
+          "content"
+        ]
+      },
+      "bound_to_agents": [
+        "db_saver_agent"
+      ],
+      "invoked": true,
+      "invocation_count": 1
+    },
+    "query_research": {
+      "tool_name": "query_research",
+      "description": "Search the research database for previously saved papers.\n\nUse this to find past research on a topic.\n\nArgs:\n    search_term: Keyword to search in topic and content\n\nReturns:\n    List of matching research papers with previews",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "search_term": {
+            "title": "Search Term",
+            "type": "string"
+          }
+        },
+        "required": [
+          "search_term"
+        ]
+      },
+      "bound_to_agents": [],
+      "invoked": false,
+      "invocation_count": 0
+    }
+  },
+  "sessions": [
+    {
+      "session_id": "e097d42289108b2d",
+      "trace_id": "e097d42289108b2d7d0f6d3c8fca71ee",
+      "invocations": [
+        {
+          "invocation_id": "tool-1",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_1_agent",
+          "arguments": {
+            "query": "O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:29.609399",
+          "end_time": "2026-04-17T00:34:29.612581",
+          "duration_ms": 3.181807,
+          "span_id": "812137981f7b9ea2",
+          "parent_span_id": "31c4195b4578fd83",
+          "raw_input": "{'query': 'O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms'}",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Non-RT RIC architecture rApps A1 O1 interfaces integration mechanisms': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-2",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "query": "rApps use cases network optimization energy efficiency traffic management O-RAN"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'rApps use cases network optimization energy efficiency traffic management O-RAN': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:32.625684",
+          "end_time": "2026-04-17T00:34:32.630500",
+          "duration_ms": 4.815977,
+          "span_id": "c9c054bf85dbbda6",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "{'query': 'rApps use cases network optimization energy efficiency traffic management O-RAN'}",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'rApps use cases network optimization energy efficiency traffic management O-RAN': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-3",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_1_agent",
+          "arguments": {
+            "query": "O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:35.306561",
+          "end_time": "2026-04-17T00:34:35.314178",
+          "duration_ms": 7.617353,
+          "span_id": "3dcdaa2b12de0494",
+          "parent_span_id": "31c4195b4578fd83",
+          "raw_input": "{'query': 'O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications'}",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN Alliance Non-RT RIC rApps A1 interface O1 interface technical specifications': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-4",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "query": "O-RAN rApps application scenarios network optimization energy efficiency traffic management"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN rApps application scenarios network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:37.254508",
+          "end_time": "2026-04-17T00:34:37.266490",
+          "duration_ms": 11.981381,
+          "span_id": "c7177d8f9efa8ff6",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "{'query': 'O-RAN rApps application scenarios network optimization energy efficiency traffic management'}",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'O-RAN rApps application scenarios network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-5",
+          "tool_name": "search_web",
+          "calling_agent": "researcher_2_agent",
+          "arguments": {
+            "query": "rApps Non-RT RIC use cases network optimization energy efficiency traffic management"
+          },
+          "result": "[Mock Search] Could not import ddgs package. Mock result for 'rApps Non-RT RIC use cases network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity.",
+          "status": "success",
+          "start_time": "2026-04-17T00:34:41.903132",
+          "end_time": "2026-04-17T00:34:41.916598",
+          "duration_ms": 13.466159,
+          "span_id": "f95a5805cf39c8de",
+          "parent_span_id": "a9ca763eac23d4d1",
+          "raw_input": "{'query': 'rApps Non-RT RIC use cases network optimization energy efficiency traffic management'}",
+          "raw_output": "[Mock Search] Could not import ddgs package. Mock result for 'rApps Non-RT RIC use cases network optimization energy efficiency traffic management': AI and quantum computing are rapidly advancing fields with significant implications for cryptography and cybersecurity."
+        },
+        {
+          "invocation_id": "tool-6",
+          "tool_name": "save_research",
+          "calling_agent": "db_saver_agent",
+          "arguments": {
+            "content": "# Unlocking Intelligence in O-RAN: A Comprehensive Guide to rApps and Their Use Cases\n\n## Introduction\n\nAs the telecommunications industry shifts toward Open Radio Access Networks (O-RAN), the transition from hardware-centric to software-defined architectures is accelerating. At the heart of this evolution lies the concept of intelligent automation, driven by specialized software applications. Within the O-RAN framework, these applications are categorized by their control loop latency. While xApps handle near-real-time decisions, **rApps (Non-RT RAN Intelligent Applications)** serve as the high-level \"brain\" of the network. \n\nOperating within the Non-Real-Time RAN Intelligent Controller (Non-RT RIC), rApps manage control loops with latencies greater than one second. This temporal advantage allows them to process massive datasets, train complex machine learning models, and implement long-term strategic optimizations that are impossible at the near-real-time level.\n\n---\n\n## Technical Architecture and Integration\n\nTo understand the utility of rApps, one must first understand the environment in which they reside and how they communicate with the broader network ecosystem.\n\n### The Non-RT RIC Framework\nThe Non-RT RIC is designed for long-term intelligence and management orchestration. Unlike the Near-RT RIC, which focuses on immediate radio resource management, the Non-RT RIC provides the policy guidance and high-level optimization required to maintain network health and efficiency over extended periods.\n\n### Standardized Interfaces: A1 and O1\nThe effectiveness of rApps relies on two critical standardized interfaces that allow them to influence the network:\n\n1.  **The A1 Interface:** This is the primary mechanism for policy-driven control. It connects the Non-RT RIC to the Near-RT RIC. \n    *   **Downlink:** The Non-RT RIC uses the A1 interface to send policy guidance (such as mobility or radio resource management policies) to the Near-RT RIC to guide the execution of xApps.\n    *   **Uplink:** The Near-RT RIC sends performance reports and telemetry data back to the Non-RT RIC, providing the raw material rApps need to analyze trends and update policies.\n2.  **The O1 Interface:** This interface is dedicated to management and orchestration, connecting the Non-RT RIC to O-RAN elements like the O-CU, O-DU, and O-RU. Utilizing protocols such as NETCONF and YANG models, the O1 interface allows rApps to perform configuration, fault management, and performance monitoring across multi-vendor hardware.\n\n### Integration Mechanisms\nTo ensure scalability and vendor interoperability, rApps are integrated using modern cloud-native principles:\n*   **Containerization:** rApps are typically deployed as containerized microservices (e.g., via Docker or Kubernetes), allowing for seamless scaling and lifecycle management.\n*   **Service-Based Architecture (SBA):** The Non-RT RIC provides standardized APIs, enabling rApps to interact with internal services like policy engines and data management systems.\n*   **Data Abstraction:** To prevent vendor lock-in, the Non-RT RIC provides abstracted data models, ensuring rApps can operate across diverse hardware implementations without needing to understand specific proprietary details.\n\n---\n\n## Functional Use Cases\n\nThe intelligence provided by rApps is applied across three primary domains: network optimization, energy efficiency, and traffic management.\n\n### 1. Network Optimization\nrApps drive long-term network health by focusing on high-level policy and configuration rather than immediate radio adjustments.\n*   **Policy Management and Orchestration:** rApps define global policies across entire geographic regions, setting rules for handover thresholds and interference management based on historical data.\n*   **SLA Monitoring and Enforcement:** By analyzing long-term Key Performance Indicators (KPIs), rApps identify when specific services (such as ultra-reliable low-latency communication) are drifting from their targets and suggest configuration changes to rectify them.\n*   **AI/ML Model Training:** A cornerstone of rApp functionality is the machine learning lifecycle. rApps collect massive datasets from the RAN to train sophisticated models, which are then pushed down to xApps for real-time execution.\n*   **Parameter Tuning:** rApps perform long-term optimization of physical and MAC layer parameters, such as antenna tilt and power control, to adapt to changing environmental conditions.\n\n### 2. Energy Efficiency\nAs energy consumption becomes a critical operational expenditure (OPEX), rApps provide the intelligence necessary to balance high performance with sustainability.\n*   **Predictive Sleep Mode Management:** By analyzing historical traffic patterns, rApps can predict low-demand periods and orchestrate \"Cell Sleep Modes,\" instructing hardware to power down specific components during these windows.\n*   **Dynamic MIMO Configuration:** rApps can manage the activation of Massive MIMO antenna elements, reducing the number of active layers during low-traffic periods to conserve power without impacting user experience.\n*   **Load-Based Power Scaling:** Instead of maintaining constant power, rApps implement strategies that scale transmission power based on predicted traffic loads.\n\n### 3. Traffic Management\nrApps manage network resources at a macro level to prevent congestion and support diverse service requirements.\n*   **Network Slicing Management:** In 5G and 6G environments, rApps manage the lifecycle of network slices, ensuring that resources allocated to an IoT slice versus an eMBB (enhanced Mobile Broadband) slice align with business requirements.\n*   **Traffic Steering and Load Balancing:** rApps analyze distribution across frequency bands (e.g., Sub-6GHz vs. mmWave) and implement long-term steering policies to move traffic from congested cells to underutilized ones.\n*   **Predictive Traffic Modeling:** Using machine learning, rApps forecast traffic surges caused by specific events (e.g., concerts or holidays), allowing the network to proactively reconfigure capacity before congestion occurs.\n*   **Congestion Control:** rApps implement policies to reserve bandwidth or priority levels for mission-critical traffic, ensuring service continuity during extreme network loads.\n\n---\n\n## Conclusion\n\nrApps represent a fundamental shift in how Radio Access Networks are managed. By leveraging the Non-RT RIC to handle long-term intelligence, policy orchestration, and complex AI/ML training, rApps transform the RAN from a static infrastructure into a dynamic, self-optimizing, and energy-aware ecosystem. As 5G and 6G continue to evolve, the role of rApps in managing complexity and driving operational efficiency will only become more central to the success of mobile operators worldwide.",
+            "topic": "Search about rApps and its usecases",
+            "score": 9,
+            "sub_topics": "Technical architecture, interfaces (A1/O1), and integration mechanisms of rApps within the O-RAN Non-RT RIC framework, Functional use cases and application scenarios for rApps in network optimization, energy efficiency, and traffic management",
+            "revision_count": 0
+          },
+          "result": "[OK] Research paper saved successfully! Paper ID: #20",
+          "status": "success",
+          "start_time": "2026-04-17T00:37:03.559576",
+          "end_time": "2026-04-17T00:37:03.580606",
+          "duration_ms": 21.029943,
+          "span_id": "e8291c4ecbd6a3f7",
+          "parent_span_id": "b9d99c0aece7b1b8",
+          "raw_input": "{'content': '# Unlocking Intelligence in O-RAN: A Comprehensive Guide to rApps and Their Use Cases\\n\\n## Introduction\\n\\nAs the telecommunications industry shifts toward Open Radio Access Networks (O-RAN), the transition from hardware-centric to software-defined architectures is accelerating. At the heart of this evolution lies the concept of intelligent automation, driven by specialized software applications. Within the O-RAN framework, these applications are categorized by their control loop latency. While xApps handle near-real-time decisions, **rApps (Non-RT RAN Intelligent Applications)** serve as the high-level \"brain\" of the network. \\n\\nOperating within the Non-Real-Time RAN Intelligent Controller (Non-RT RIC), rApps manage control loops with latencies greater than one second. This temporal advantage allows them to process massive datasets, train complex machine learning models, and implement long-term strategic optimizations that are impossible at the near-real-time level.\\n\\n---\\n\\n## Technical Architecture and Integration\\n\\nTo understand the utility of rApps, one must first understand the environment in which they reside and how they communicate with the broader network ecosystem.\\n\\n### The Non-RT RIC Framework\\nThe Non-RT RIC is designed for long-term intelligence and management orchestration. Unlike the Near-RT RIC, which focuses on immediate radio resource management, the Non-RT RIC provides the policy guidance and high-level optimization required to maintain network health and efficiency over extended periods.\\n\\n### Standardized Interfaces: A1 and O1\\nThe effectiveness of rApps relies on two critical standardized interfaces that allow them to influence the network:\\n\\n1.  **The A1 Interface:** This is the primary mechanism for policy-driven control. It connects the Non-RT RIC to the Near-RT RIC. \\n    *   **Downlink:** The Non-RT RIC uses the A1 interface to send policy guidance (such as mobility or radio resource management policies) to the Near-RT RIC to guide the execution of xApps.\\n    *   **Uplink:** The Near-RT RIC sends performance reports and telemetry data back to the Non-RT RIC, providing the raw material rApps need to analyze trends and update policies.\\n2.  **The O1 Interface:** This interface is dedicated to management and orchestration, connecting the Non-RT RIC to O-RAN elements like the O-CU, O-DU, and O-RU. Utilizing protocols such as NETCONF and YANG models, the O1 interface allows rApps to perform configuration, fault management, and performance monitoring across multi-vendor hardware.\\n\\n### Integration Mechanisms\\nTo ensure scalability and vendor interoperability, rApps are integrated using modern cloud-native principles:\\n*   **Containerization:** rApps are typically deployed as containerized microservices (e.g., via Docker or Kubernetes), allowing for seamless scaling and lifecycle management.\\n*   **Service-Based Architecture (SBA):** The Non-RT RIC provides standardized APIs, enabling rApps to interact with internal services like policy engines and data management systems.\\n*   **Data Abstraction:** To prevent vendor lock-in, the Non-RT RIC provides abstracted data models, ensuring rApps can operate across diverse hardware implementations without needing to understand specific proprietary details.\\n\\n---\\n\\n## Functional Use Cases\\n\\nThe intelligence provided by rApps is applied across three primary domains: network optimization, energy efficiency, and traffic management.\\n\\n### 1. Network Optimization\\nrApps drive long-term network health by focusing on high-level policy and configuration rather than immediate radio adjustments.\\n*   **Policy Management and Orchestration:** rApps define global policies across entire geographic regions, setting rules for handover thresholds and interference management based on historical data.\\n*   **SLA Monitoring and Enforcement:** By analyzing long-term Key Performance Indicators (KPIs), rApps identify when specific services (such as ultra-reliable low-latency communication) are drifting from their targets and suggest configuration changes to rectify them.\\n*   **AI/ML Model Training:** A cornerstone of rApp functionality is the machine learning lifecycle. rApps collect massive datasets from the RAN to train sophisticated models, which are then pushed down to xApps for real-time execution.\\n*   **Parameter Tuning:** rApps perform long-term optimization of physical and MAC layer parameters, such as antenna tilt and power control, to adapt to changing environmental conditions.\\n\\n### 2. Energy Efficiency\\nAs energy consumption becomes a critical operational expenditure (OPEX), rApps provide the intelligence necessary to balance high performance with sustainability.\\n*   **Predictive Sleep Mode Management:** By analyzing historical traffic patterns, rApps can predict low-demand periods and orchestrate \"Cell Sleep Modes,\" instructing hardware to power down specific components during these windows.\\n*   **Dynamic MIMO Configuration:** rApps can manage the activation of Massive MIMO antenna elements, reducing the number of active layers during low-traffic periods to conserve power without impacting user experience.\\n*   **Load-Based Power Scaling:** Instead of maintaining constant power, rApps implement strategies that scale transmission power based on predicted traffic loads.\\n\\n### 3. Traffic Management\\nrApps manage network resources at a macro level to prevent congestion and support diverse service requirements.\\n*   **Network Slicing Management:** In 5G and 6G environments, rApps manage the lifecycle of network slices, ensuring that resources allocated to an IoT slice versus an eMBB (enhanced Mobile Broadband) slice align with business requirements.\\n*   **Traffic Steering and Load Balancing:** rApps analyze distribution across frequency bands (e.g., Sub-6GHz vs. mmWave) and implement long-term steering policies to move traffic from congested cells to underutilized ones.\\n*   **Predictive Traffic Modeling:** Using machine learning, rApps forecast traffic surges caused by specific events (e.g., concerts or holidays), allowing the network to proactively reconfigure capacity before congestion occurs.\\n*   **Congestion Control:** rApps implement policies to reserve bandwidth or priority levels for mission-critical traffic, ensuring service continuity during extreme network loads.\\n\\n---\\n\\n## Conclusion\\n\\nrApps represent a fundamental shift in how Radio Access Networks are managed. By leveraging the Non-RT RIC to handle long-term intelligence, policy orchestration, and complex AI/ML training, rApps transform the RAN from a static infrastructure into a dynamic, self-optimizing, and energy-aware ecosystem. As 5G and 6G continue to evolve, the role of rApps in managing complexity and driving operational efficiency will only become more central to the success of mobile operators worldwide.', 'topic': 'Search about rApps and its usecases', 'score': 9, 'sub_topics': 'Technical architecture, interfaces (A1/O1), and integration mechanisms of rApps within the O-RAN Non-RT RIC framework, Functional use cases and application scenarios for rApps in network optimization, energy efficiency, and traffic management', 'revision_count': 0}",
+          "raw_output": "[OK] Research paper saved successfully! Paper ID: #20"
+        }
+      ],
+      "total_invocations": 6,
+      "successful_invocations": 6,
+      "failed_invocations": 0,
+      "total_tool_time_ms": 62.09262
+    }
+  ]
+}

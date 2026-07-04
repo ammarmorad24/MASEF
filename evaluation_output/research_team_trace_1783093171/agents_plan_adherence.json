@@ -1,0 +1,60 @@
+{
+  "metric": "plan_adherence",
+  "generated_at": "2026-07-03T11:40:10.991731",
+  "session_results": [
+    {
+      "session_id": "e097d42289108b2d",
+      "adherence_score": 1.0,
+      "is_fully_conformant": true,
+      "total_declared_edges": 7,
+      "total_required_edges": 5,
+      "total_runtime_edges": 6,
+      "traversed_required": [
+        {
+          "source": "orchestrator_agent",
+          "target": "researcher_1_agent",
+          "edge_type": "parallel"
+        },
+        {
+          "source": "orchestrator_agent",
+          "target": "researcher_2_agent",
+          "edge_type": "parallel"
+        },
+        {
+          "source": "researcher_1_agent",
+          "target": "writer_agent",
+          "edge_type": "sequential"
+        },
+        {
+          "source": "researcher_2_agent",
+          "target": "writer_agent",
+          "edge_type": "sequential"
+        },
+        {
+          "source": "writer_agent",
+          "target": "critic_agent",
+          "edge_type": "sequential"
+        }
+      ],
+      "skipped_required": [],
+      "skipped_required_count": 0,
+      "traversed_conditional": [
+        {
+          "source": "critic_agent",
+          "target": "db_saver_agent",
+          "edge_type": "conditional"
+        }
+      ],
+      "skipped_conditional": [
+        {
+          "source": "critic_agent",
+          "target": "writer_agent",
+          "edge_type": "conditional",
+          "condition": "Draft score < 8 — revision needed"
+        }
+      ],
+      "unexpected_edges": [],
+      "unexpected_count": 0
+    }
+  ]
+}

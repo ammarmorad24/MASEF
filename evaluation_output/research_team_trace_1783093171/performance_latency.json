@@ -78,16 +78,63 @@
   },
   "critical_path": [
     "orchestrator_agent",
-    "researcher_1_agent",
     "researcher_2_agent",
     "writer_agent",
     "critic_agent",
     "db_saver_agent"
   ],
-  "critical_path_ms": 904100.843,
+  "critical_path_span_ids": [
+    "e87f08069f1881a2",
+    "6ed02c36a02996a6",
+    "a10220dd2878a0bf",
+    "eba2ed106661b817",
+    "4886e0cba9f57202",
+    "e14186129251224a",
+    "7e762da778f50a9a"
+  ],
+  "critical_path_ms": 184144.227,
+  "critical_path_method": "span_dag",
   "parallelism_ratio": 4.906,
-  "hotspots": [],
+  "agent_time_to_wall_time_ratio": 4.906,
+  "parallelism_interpretation": "Value represents total agent duration relative to wall-clock time. A value > 1.0 indicates concurrency (either CPU parallelism or asynchronous I/O waiting), not necessarily parallel compute.",
+  "hotspots": [
+    {
+      "agent": "researcher_1_agent",
+      "duration_ms": 168283.161,
+      "critical_path_share": 0.914,
+      "hotspot_type": "critical_path_share",
+      "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade"
+    },
+    {
+      "agent": "researcher_2_agent",
+      "duration_ms": 245573.75,
+      "critical_path_share": 1.334,
+      "hotspot_type": "critical_path_share",
+      "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade"
+    },
+    {
+      "agent": "writer_agent",
+      "duration_ms": 190066.213,
+      "critical_path_share": 1.032,
+      "hotspot_type": "critical_path_share",
+      "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade"
+    },
+    {
+      "agent": "critic_agent",
+      "duration_ms": 98550.327,
+      "critical_path_share": 0.535,
+      "hotspot_type": "critical_path_share",
+      "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade"
+    },
+    {
+      "agent": "db_saver_agent",
+      "duration_ms": 145554.75,
+      "critical_path_share": 0.79,
+      "hotspot_type": "critical_path_share",
+      "recommendation": "Agent consumes >40% of critical path time. Consider prompt optimization or model downgrade"
+    }
+  ],
   "session_id": "e097d42289108b2d",
   "metric": "latency",
-  "generated_at": "2026-04-26T17:25:40.012598"
+  "generated_at": "2026-07-03T18:39:49.538145"
 }
