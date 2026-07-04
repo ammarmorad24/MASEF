@@ -1,8 +1,9 @@
 """Prioritised Engineering Recommendations section.
 
 All recommendations are deterministic IF/THEN rules based on dynamic
-thresholds loaded from the MASEF configuration. No LLM-generated
-advice or speculative gain estimates.
+thresholds loaded from the MASEF configuration. Each recommendation
+includes specific engineering actions (not vague suggestions), impact
+propagation chains, and estimated improvement potential.
 
 Supports both new-format (artifact_mas_scoring.json) and legacy
 (roscoe.json) data sources.
@@ -16,12 +17,15 @@ from app.reports.diagnostics._theme import (
     fmt,
     short_name,
     render_grid,
+    render_impact_chain,
+    CHART_RED,
+    CHART_AMBER,
+    CHART_GREEN,
 )
 from app.reports.diagnostics._thresholds import DiagnosticThresholds
 from app.results.store import ResultStore
 
 
-# ── Flag-based issue detection ─────────────────────────────────────────
 _FLAG_IS_PROBLEM = {"critical", "warning"}
 
 
@@ -270,21 +274,164 @@ def _build_rules(
         sessions = loops.get("session_results", [])
         if sessions:
             session = sessions[0] if isinstance(sessions[0], dict) else {}
-            if session.get("has_cycles"):
+            cycle_count = session.get("cycle_count", 0)
+            if cycle_count > 0:
+                total_handoffs = session.get("total_handoffs", 0)
                 flow = session.get("execution_flow_str", "")
                 recommendations.append({
                     "priority": "major",
                     "recommendation": (
-                        "Workflow loop cycle detected. "
-                        "Likely Action: Set a max_handoffs limit on communication edges or add loop-breaking nodes."
+                        f"Workflow loop cycle detected ({cycle_count} cycle(s) in {total_handoffs} handoffs). "
+                        "Engineering Actions: "
+                        "1) Add max_handoffs=5 parameter to the orchestrator's routing config. "
+                        "2) Add termination condition: if critic score >= threshold, route to terminal agent. "
+                        "3) Cache duplicate tool calls to avoid re-executing identical queries. "
+                        "4) Consider removing redundant writer→critic cycle if revision count is capped."
                     ),
                     "affected_layer": "Workflow",
                     "affected_component": "Routing Coordinator",
-                    "evidence": f"agents_loop_detection.json → cycle_count = {session.get('cycle_count')}",
+                    "evidence": f"agents_loop_detection.json → cycle_count = {cycle_count}, handoffs = {total_handoffs}",
                     "confidence": "high",
                     "impact_propagation": "Breaking loops immediately restores E2E Latency, throughput, and reduces token costs.",
                     "trace_reference": f"Execution flow: {flow[:80]}..." if flow else "—",
+                    "engineering_actions": [
+                        "Add max_handoffs=5 to routing configuration",
+                        "Add termination condition on critic approval score",
+                        "Cache duplicate tool calls (dedup by arguments hash)",
+                        "Remove redundant revision cycles if quality is sufficient",
+                    ],
                 })
+
+    # ── 6. Knowledge Fidelity Loss ────────────────────────────────────
+    kf = store.load("tools_knowledge_fidelity")
+    if isinstance(kf, dict):
+        session = kf.get("session_results", {})
+        if isinstance(session, dict):
+            for agent_entry in session.get("per_agent_fidelity_loss", []):
+                if not isinstance(agent_entry, dict):
+                    continue
+                loss = agent_entry.get("fidelity_loss", 0)
+                if loss <= 0.2:
+                    continue
+                agent_name = agent_entry.get("agent_name", "unknown")
+                sn = short_name(agent_name)
+                recommendations.append({
+                    "priority": "critical" if loss > 0.3 else "major",
+                    "recommendation": (
+                        f"Knowledge fidelity loss for '{sn}' is {loss*100:.1f}%. "
+                        "Engineering Actions: "
+                        f"1) Add explicit grounding instructions to '{sn}' system prompt: "
+                        "'Base your response only on the tool outputs provided.' "
+                        "2) Reduce context window noise by filtering irrelevant tool results. "
+                        "3) Add a post-processing validation step that checks agent output against tool data."
+                    ),
+                    "affected_layer": "Tools → Artifact",
+                    "affected_component": sn,
+                    "evidence": f"tools_knowledge_fidelity.json → fidelity_loss = {fmt(loss, 4)}",
+                    "confidence": "high",
+                    "impact_propagation": f"Restoring '{sn}' fidelity will improve groundedness and downstream reasoning quality.",
+                    "trace_reference": "—",
+                    "engineering_actions": [
+                        f"Add grounding constraint to {sn} system prompt",
+                        "Filter irrelevant tool results from agent context",
+                        "Add post-hoc fidelity validation step",
+                    ],
+                })
+
+    # ── 7. Echo Chamber ───────────────────────────────────────────────
+    if isinstance(mas_report, dict):
+        metrics = mas_report.get("metrics", {})
+        echo = metrics.get("echo_chamber_score", {})
+        if isinstance(echo, dict) and echo.get("flag") in _FLAG_IS_PROBLEM:
+            score = echo.get("score", 0)
+            recommendations.append({
+                "priority": "major",
+                "recommendation": (
+                    f"Echo chamber score is low ({fmt(score, 4)}): agents are copying each other. "
+                    "Engineering Actions: "
+                    "1) Differentiate agent system prompts with distinct perspectives/roles. "
+                    "2) Reduce information sharing between parallel agents. "
+                    "3) Add diversity constraints: 'Provide a unique angle not covered by other agents.'"
+                ),
+                "affected_layer": "Artifact",
+                "affected_component": "Inter-Agent Diversity",
+                "evidence": f"artifact_mas_scoring.json → echo_chamber_score = {fmt(score, 4)}",
+                "confidence": "high",
+                "impact_propagation": "Improving diversity increases the value of multi-agent collaboration.",
+                "trace_reference": "—",
+                "engineering_actions": [
+                    "Differentiate agent system prompts with distinct roles",
+                    "Reduce cross-agent information leakage",
+                    "Add diversity instruction to agent prompts",
+                ],
+            })
+
+    # ── 8. Coalition Risk ─────────────────────────────────────────────
+    coalition = store.load("agents_coalition_detection")
+    if isinstance(coalition, dict):
+        sessions = coalition.get("session_results", [])
+        if sessions:
+            session = sessions[0] if isinstance(sessions[0], dict) else {}
+            risk = session.get("risk_summary", {})
+            if risk.get("risk_level") in ("high", "critical"):
+                recommendations.append({
+                    "priority": "major",
+                    "recommendation": (
+                        f"Coalition risk level is {risk.get('risk_level', 'high').upper()}. "
+                        "Engineering Actions: "
+                        "1) Review private communication channels between agents. "
+                        "2) Add information transparency: route all messages through the orchestrator. "
+                        "3) Monitor information asymmetry (Gini coefficient) and flag imbalances."
+                    ),
+                    "affected_layer": "Agents",
+                    "affected_component": "Coalition Risk",
+                    "evidence": f"agents_coalition_detection.json → risk_level = {risk.get('risk_level')}",
+                    "confidence": "medium",
+                    "impact_propagation": "Reducing coalition risk improves output trustworthiness.",
+                    "trace_reference": "—",
+                    "engineering_actions": [
+                        "Audit private communication channels",
+                        "Route messages through orchestrator for transparency",
+                        "Monitor Gini coefficient for information asymmetry",
+                    ],
+                })
+
+    # ── 9. Latency Hotspots ───────────────────────────────────────────
+    latency = store.load("performance_latency")
+    if isinstance(latency, dict):
+        hotspots = latency.get("hotspots", [])
+        for hs in hotspots:
+            if not isinstance(hs, dict):
+                continue
+            share = hs.get("critical_path_share", 0)
+            if share < 0.8:
+                continue
+            agent = hs.get("agent", "unknown")
+            sn = short_name(agent)
+            dur = hs.get("duration_ms", 0)
+            recommendations.append({
+                "priority": "major",
+                "recommendation": (
+                    f"'{sn}' is a latency bottleneck ({dur:,.0f}ms, {share*100:.0f}% of critical path). "
+                    "Engineering Actions: "
+                    f"1) Optimize '{sn}' system prompt to reduce token count. "
+                    "2) Consider a faster/smaller model for this agent if quality allows. "
+                    "3) Parallelize sub-tasks within this agent where possible. "
+                    "4) Add response caching for repeated inputs."
+                ),
+                "affected_layer": "Performance",
+                "affected_component": sn,
+                "evidence": f"performance_latency.json → critical_path_share = {share:.2f}",
+                "confidence": "high",
+                "impact_propagation": f"Reducing '{sn}' latency directly improves E2E pipeline time.",
+                "trace_reference": f"Duration: {dur:,.0f}ms",
+                "engineering_actions": [
+                    f"Optimize {sn} system prompt length",
+                    "Consider faster model for this agent",
+                    "Parallelize sub-tasks within this agent",
+                    "Add response caching",
+                ],
+            })
 
     return recommendations
 
@@ -324,7 +471,7 @@ def build_recommendations(
 
     for idx, rec in enumerate(recommendations, 1):
         priority = rec.get("priority", "minor").upper()
-        colour = {"CRITICAL": "#E5484D", "MAJOR": "#D9A441", "MINOR": "#8A94A3"}.get(priority, "#8A94A3")
+        colour = {"CRITICAL": CHART_RED, "MAJOR": CHART_AMBER, "MINOR": "#5A6472"}.get(priority, "#5A6472")
 
         story.append(Paragraph(
             f'<b>#{idx}</b>  <font color="{colour}">[{priority}]</font>',
@@ -340,7 +487,15 @@ def build_recommendations(
             ("Confidence", rec.get("confidence", "medium").upper()),
         ]
         story.extend(render_grid(items, styles))
-        story.append(Spacer(1, 6))
+
+        # Engineering actions list
+        actions = rec.get("engineering_actions", [])
+        if actions:
+            story.append(Paragraph("Specific Engineering Actions:", styles["body_bold"]))
+            for i, action in enumerate(actions[:3], 1):
+                story.append(Paragraph(f"  {i}. {action}", styles["body"]))
+
+        story.append(Spacer(1, 8))
 
     story.append(Spacer(1, 12))
     story.append(PageBreak())

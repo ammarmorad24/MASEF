@@ -141,12 +141,22 @@ def update_run_manifest(
     if layout.manifest_path.exists():
         manifest = json.loads(layout.manifest_path.read_text(encoding="utf-8"))
 
+    # Auto-discover layers from existing trace files on disk
+    discovered_layers: list[str] = list(manifest.get("layers") or [])
+    if selected_layers:
+        discovered_layers.extend(selected_layers)
+    known_prefixes = {"artifact", "performance", "agents", "tools"}
+    for prefix in known_prefixes:
+        trace_path = layout.example_dir / f"{prefix}_layer_traces.json"
+        if prefix not in discovered_layers and trace_path.is_file():
+            discovered_layers.append(prefix)
+
     manifest.update(
         {
             "example_name": layout.example_name,
             "updated_at": datetime.now().isoformat(),
             "trace_file": str(trace_file) if trace_file else manifest.get("trace_file"),
-            "layers": sorted(set((manifest.get("layers") or []) + (selected_layers or []))),
+            "layers": sorted(set(discovered_layers)),
             "paths": {
                 "agents": str(layout.agents_output_path),
                 "tools": str(layout.tools_output_path),

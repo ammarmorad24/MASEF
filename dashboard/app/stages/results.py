@@ -27,9 +27,21 @@ def _tab_overview(store: ResultStore) -> None:
     """Overview tab: manifest summary, run pipeline rail, high-level stats."""
     manifest = store.manifest()
     if manifest:
+        # Auto-discover layers from actual files on disk, not just manifest
+        manifest_layers = list(manifest.get("layers", []))
+        known_prefixes = {"artifact", "performance", "agents", "tools"}
+        for prefix in known_prefixes:
+            traces_file = f"{prefix}_layer_traces"
+            if prefix not in manifest_layers and store.load(traces_file) is not None:
+                manifest_layers.append(prefix)
+        # Also check for roscoe.json as artifact layer indicator
+        if "artifact" not in manifest_layers and store.load("roscoe") is not None:
+            manifest_layers.append("artifact")
+        all_layers = sorted(set(manifest_layers))
+
         grid_items = [
             ("Example", manifest.get("example_name", "—"), "blue", "", "The name of the MAS configuration trace scenario being evaluated."),
-            ("Layers", ", ".join(manifest.get("layers", [])) or "—", "orange", "", "The evaluation layers that were processed during this run."),
+            ("Layers", ", ".join(all_layers) or "—", "orange", "", "The evaluation layers that were processed during this run."),
             ("Updated", (manifest.get("updated_at") or "—")[:19], "blue", "", "The timestamp when the evaluation results were last written to disk."),
         ]
         render_grid(grid_items, cols=3)

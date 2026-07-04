@@ -12,13 +12,14 @@ from __future__ import annotations
 
 from reportlab.platypus import Paragraph, Spacer, PageBreak
 
-import plotly.graph_objects as go
-
 from app.reports.diagnostics._theme import (
     fmt,
     short_name,
     render_grid,
     render_fig,
+    render_gauge_row,
+    render_radar,
+    render_metric_card,
     CHART_ORANGE,
     CHART_BLUE,
     CHART_GREEN,
@@ -53,6 +54,16 @@ def build_metrics(
 
     if any(isinstance(d, dict) for d in [latency, cost, throughput]):
         story.append(Paragraph("Performance Metrics", styles["subsection"]))
+
+        # Gauge row for key performance metrics
+        perf_gauges = []
+        if isinstance(latency, dict) and latency.get("parallelism_ratio") is not None:
+            perf_gauges.append((latency["parallelism_ratio"], "Parallelism", 10.0))
+        if isinstance(throughput, dict) and throughput.get("tokens_per_second") is not None:
+            perf_gauges.append((throughput["tokens_per_second"], "Tokens/sec", max(1000, throughput["tokens_per_second"] * 1.5)))
+        if perf_gauges:
+            story.extend(render_gauge_row(perf_gauges, styles))
+
         items = []
         if isinstance(latency, dict):
             items.append(("E2E Latency", f"{fmt(latency.get('e2e_latency_ms'), 0)} ms"))
@@ -82,6 +93,18 @@ def build_metrics(
         headline = mas_report.get("headline", {})
         if headline:
             story.append(Paragraph("Artifact Quality Metrics", styles["subsection"]))
+
+            # Gauge row for headline scores
+            art_gauges = []
+            for key, entry in headline.items():
+                if isinstance(entry, dict) and entry.get("score") is not None:
+                    score = entry["score"]
+                    label = key.replace("mas_", "").replace("_", " ").title()
+                    if 0 <= score <= 1.0:
+                        art_gauges.append((score, label[:18], 1.0))
+            if art_gauges:
+                story.extend(render_gauge_row(art_gauges[:3], styles))
+
             items = []
             for key, entry in headline.items():
                 if not isinstance(entry, dict):
@@ -120,24 +143,7 @@ def build_metrics(
             radar_vals = [scores.get(k, 0) for k in radar_keys]
 
             if any(v > 0 for v in radar_vals):
-                fig = go.Figure(go.Scatterpolar(
-                    r=radar_vals + [radar_vals[0]],
-                    theta=radar_labels + [radar_labels[0]],
-                    fill="toself",
-                    marker_color=CHART_ORANGE,
-                    line_color=CHART_ORANGE,
-                    fillcolor="rgba(242, 146, 74, 0.15)",
-                ))
-                fig.update_layout(
-                    polar=dict(
-                        bgcolor="#12171F",
-                        radialaxis=dict(visible=True, range=[0, 1], gridcolor="#232C37"),
-                        angularaxis=dict(gridcolor="#232C37"),
-                    ),
-                    height=350,
-                    showlegend=False,
-                )
-                img = render_fig(fig)
+                img = render_radar(radar_labels, radar_vals, title="ROSCOE Score Profile")
                 if img:
                     story.append(img)
                     story.append(Spacer(1, 8))

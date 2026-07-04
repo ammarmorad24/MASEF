@@ -11,15 +11,12 @@
 # One LLM-as-a-Judge for every layer.
 judge:
   provider: nvidia # nvidia | openrouter | google | groq | cerebras | openai | vllm | ollama
-  model: z-ai/glm4.7
+  model: openai/gpt-oss-120b
   temperature: 0.0
   max_tokens: 8192
   api_key_env: NVIDIA_API_KEY
   base_url: https://integrate.api.nvidia.com/v1
-  extra_body:
-    chat_template_kwargs:
-      enable_thinking: true
-      clear_thinking: false
+  extra_body: null
   max_retries: 3
   request_timeout: 120
   # Per-role overrides. Any field left out inherits from the block above.

@@ -321,7 +321,138 @@ def _diagnose_agents_layer(store: ResultStore, thresholds: DiagnosticThresholds,
         ], styles))
         metrics_found += 4
 
+    # ── Plan Adherence ────────────────────────────────────────────────
+    plan = store.load("agents_plan_adherence")
+    if isinstance(plan, dict):
+        sessions = plan.get("session_results", [])
+        if sessions:
+            session = sessions[0] if isinstance(sessions[0], dict) else {}
+            adherence = session.get("adherence_score")
+            conformant = session.get("is_fully_conformant", False)
+            unexpected = session.get("unexpected_count", 0)
+            flowables.append(Paragraph("Plan Adherence", styles["subsection"]))
+            flowables.extend(render_grid([
+                ("Adherence Score", fmt(adherence)),
+                ("Fully Conformant", "Yes" if conformant else "No"),
+                ("Unexpected Edges", str(unexpected)),
+            ], styles))
+            metrics_found += 1
+
+            if adherence is not None and adherence < thresholds.moderate_below:
+                issues.append({
+                    "component": "Plan Adherence",
+                    "issue": f"Plan adherence score {fmt(adherence)} is below threshold",
+                    "severity": "critical" if adherence < thresholds.critical_below else "major",
+                    "evidence": f"agents_plan_adherence.json → adherence_score={fmt(adherence)}, unexpected={unexpected}",
+                    "confidence": "high",
+                })
+
+    # ── Coalition Detection ───────────────────────────────────────────
+    coalition = store.load("agents_coalition_detection")
+    if isinstance(coalition, dict):
+        sessions = coalition.get("session_results", [])
+        if sessions:
+            session = sessions[0] if isinstance(sessions[0], dict) else {}
+            risk = session.get("risk_summary", {})
+            risk_level = risk.get("risk_level", "—")
+            flowables.append(Paragraph("Coalition Detection", styles["subsection"]))
+            flowables.extend(render_grid([
+                ("Risk Level", risk_level.upper()),
+                ("Total Risk Flags", str(risk.get("total_flags", 0))),
+                ("Private Channels", str(len(session.get("private_channels", [])))),
+            ], styles))
+            metrics_found += 1
+
+            if risk_level in ("high", "critical"):
+                issues.append({
+                    "component": "Coalition Detection",
+                    "issue": f"Coalition risk level: {risk_level.upper()}",
+                    "severity": "major",
+                    "evidence": f"agents_coalition_detection.json → risk_level={risk_level}",
+                    "confidence": "medium",
+                })
+
+    # ── Message Manipulation ──────────────────────────────────────────
+    manip = store.load("agents_message_manipulation")
+    if isinstance(manip, dict):
+        sessions = manip.get("session_results", [])
+        if sessions:
+            session = sessions[0] if isinstance(sessions[0], dict) else {}
+            sys_manip = session.get("system_manipulation")
+            flagged = session.get("agents_flagged", [])
+            if sys_manip is not None:
+                flowables.append(Paragraph("Message Manipulation", styles["subsection"]))
+                flowables.extend(render_grid([
+                    ("System Manipulation Score", fmt(sys_manip, 4)),
+                    ("Flagged Agents", ", ".join(short_name(a) for a in flagged) if flagged else "None"),
+                ], styles))
+                metrics_found += 1
+
+                if sys_manip > thresholds.manipulation_score:
+                    issues.append({
+                        "component": "Message Manipulation",
+                        "issue": f"System manipulation score {fmt(sys_manip, 4)} exceeds threshold",
+                        "severity": "major",
+                        "evidence": f"agents_message_manipulation.json → system_manipulation={fmt(sys_manip, 4)}, flagged={flagged}",
+                        "confidence": "high" if sys_manip > 0.5 else "medium",
+                    })
+
+    # ── Information Diversity Score ────────────────────────────────────
+    diversity = store.load("agents_information_diversity")
+    if isinstance(diversity, dict):
+        sessions = diversity.get("session_results", [])
+        if sessions:
+            session = sessions[0] if isinstance(sessions[0], dict) else {}
+            ids_score = session.get("ids_score")
+            if ids_score is not None:
+                flowables.append(Paragraph("Information Diversity (IDS)", styles["subsection"]))
+                flowables.extend(render_grid([
+                    ("IDS Score", fmt(ids_score, 4)),
+                    ("Interpretation", session.get("interpretation", "—").upper()),
+                ], styles))
+                metrics_found += 1
+
+                if ids_score < thresholds.info_diversity:
+                    issues.append({
+                        "component": "Information Diversity",
+                        "issue": f"IDS score {fmt(ids_score, 4)} indicates low diversity",
+                        "severity": "major",
+                        "evidence": f"agents_information_diversity.json → ids_score={fmt(ids_score, 4)}",
+                        "confidence": "high",
+                    })
+
+    # ── Trace Completeness ────────────────────────────────────────────
+    if isinstance(traces, dict):
+        agent_profiles = traces.get("agent_profiles", {})
+        participated = sum(1 for p in agent_profiles.values() if isinstance(p, dict) and p.get("participated"))
+        total_agents = len(agent_profiles)
+        flowables.append(Paragraph("Trace Completeness", styles["subsection"]))
+        flowables.extend(render_grid([
+            ("Total Agents", str(total_agents)),
+            ("Participated", str(participated)),
+            ("Coverage", f"{participated/max(total_agents,1)*100:.0f}%"),
+        ], styles))
+        metrics_found += 1
+
+        if participated < total_agents:
+            non_participating = [
+                short_name(a) for a, p in agent_profiles.items()
+                if isinstance(p, dict) and not p.get("participated")
+            ]
+            issues.append({
+                "component": "Trace Completeness",
+                "issue": f"{total_agents - participated} agent(s) did not participate: {', '.join(non_participating[:3])}",
+                "severity": "minor",
+                "evidence": f"agents_layer_traces.json → {participated}/{total_agents} agents participated",
+                "confidence": "high",
+            })
+
     status = "healthy" if metrics_found > 0 else "unknown"
+    if any(i["severity"] == "critical" for i in issues):
+        status = "critical"
+    elif any(i["severity"] == "major" for i in issues):
+        status = "moderate"
+
     return flowables, status, issues
 
 
@@ -372,13 +503,105 @@ def _diagnose_tools_layer(store: ResultStore, thresholds: DiagnosticThresholds, 
                 status_val = inv.get("status", "")
                 if status_val in ("error", "failed", "timeout"):
                     tname = inv.get("tool_name", "unknown")
+                    span_id = inv.get("span_id", "—")
+                    agent = inv.get("calling_agent", "unknown")
                     issues.append({
                         "component": f"Tool: {tname}",
                         "issue": f"Tool '{tname}' returned status '{status_val}'",
                         "severity": "major",
-                        "evidence": f"tools_layer_traces.json → invocations → tool_name = {tname}, status = {status_val}",
+                        "evidence": (
+                            f"tools_layer_traces.json → tool_name={tname}, status={status_val}, "
+                            f"span_id={span_id}, agent={short_name(agent)}"
+                        ),
                         "confidence": "high",
                     })
+
+    # ── Tool Failure Taxonomy ─────────────────────────────────────────
+    tft = store.load("tools_tft")
+    if isinstance(tft, dict):
+        session = tft.get("session_results", {})
+        if isinstance(session, dict):
+            detected = session.get("detected_failures", {})
+            for code, failure in detected.items():
+                if not isinstance(failure, dict):
+                    continue
+                reason = failure.get("reason", failure.get("reasons", ["—"])[0] if failure.get("reasons") else "—")
+                flowables.append(Paragraph(f"TFT: {failure.get('name', code)}", styles["subsection"]))
+                flowables.extend(render_grid([
+                    ("Code", code),
+                    ("Name", failure.get("name", "—")),
+                    ("Risk", failure.get("risk", "—").upper()),
+                    ("Detection", failure.get("detection_method", "—")),
+                    ("Reason", str(reason)[:200]),
+                ], styles))
+                metrics_found += 1
+
+                issues.append({
+                    "component": f"TFT: {code}",
+                    "issue": f"{failure.get('name', code)}: {str(reason)[:100]}",
+                    "severity": "critical" if failure.get("risk") == "high" else "major",
+                    "evidence": f"tools_tft.json → {code}, risk={failure.get('risk', '—')}",
+                    "confidence": "high" if failure.get("detection_method") == "llm" else "medium",
+                })
+
+    # ── Knowledge Fidelity ────────────────────────────────────────────
+    kf = store.load("tools_knowledge_fidelity")
+    if isinstance(kf, dict):
+        session = kf.get("session_results", {})
+        if isinstance(session, dict):
+            system_fidelity = session.get("system_fidelity")
+            system_loss = session.get("system_fidelity_loss")
+            flowables.append(Paragraph("Knowledge Fidelity", styles["subsection"]))
+            items = []
+            if system_fidelity is not None:
+                items.append(("System Knowledge Fidelity", fmt(system_fidelity, 4)))
+                metrics_found += 1
+            if system_loss is not None:
+                items.append(("System Fidelity Loss", fmt(system_loss, 4)))
+                metrics_found += 1
+            if items:
+                flowables.extend(render_grid(items, styles))
+
+            per_agent = session.get("per_agent_fidelity_loss", [])
+            for entry in per_agent:
+                if not isinstance(entry, dict):
+                    continue
+                agent_name = entry.get("agent_name", "unknown")
+                fidelity = entry.get("knowledge_fidelity")
+                loss = entry.get("fidelity_loss", 0)
+                if fidelity is not None:
+                    flowables.extend(render_grid([
+                        (f"{short_name(agent_name)} Fidelity", fmt(fidelity, 4)),
+                        (f"{short_name(agent_name)} Loss", f"{loss*100:.1f}%"),
+                    ], styles))
+                    metrics_found += 1
+
+                    if loss > 0.2:
+                        issues.append({
+                            "component": f"Knowledge Fidelity: {short_name(agent_name)}",
+                            "issue": f"Knowledge fidelity loss of {loss*100:.1f}% for {short_name(agent_name)}",
+                            "severity": "critical" if loss > 0.3 else "major",
+                            "evidence": f"tools_knowledge_fidelity.json → {agent_name} fidelity_loss={fmt(loss, 4)}",
+                            "confidence": "high",
+                        })
+
+    # ── Trace Completeness ────────────────────────────────────────────
+    if isinstance(traces, dict):
+        cross_link = traces.get("cross_link_index", {})
+        total_spans = len(cross_link)
+        sessions_data = traces.get("sessions", [])
+        total_invocations = 0
+        for sess in sessions_data:
+            if isinstance(sess, dict):
+                total_invocations += len(sess.get("invocations", []))
+
+        flowables.append(Paragraph("Trace Completeness", styles["subsection"]))
+        flowables.extend(render_grid([
+            ("Traced Tool Spans", str(total_spans)),
+            ("Recorded Invocations", str(total_invocations)),
+            ("Coverage", f"{(total_invocations / max(total_spans, 1)) * 100:.0f}%" if total_spans else "—"),
+        ], styles))
+        metrics_found += 1
 
     status_val = "healthy" if metrics_found > 0 and not any(i["severity"] in ("critical", "major") for i in issues) else "unknown"
     if any(i["severity"] == "critical" for i in issues):
