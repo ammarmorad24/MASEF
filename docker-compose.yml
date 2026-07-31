@@ -1,0 +1,34 @@
+services:
+  # Interactive Streamlit Dashboard
+  dashboard:
+    build: .
+    container_name: masef_dashboard
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./traces:/app/traces
+      - ./evaluation_output:/app/evaluation_output
+      - hf_cache:/app/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # CLI for trace generation and evaluation
+  cli:
+    build: .
+    container_name: masef_cli
+    env_file:
+      - .env
+    volumes:
+      - ./traces:/app/traces
+      - ./evaluation_output:/app/evaluation_output
+      - hf_cache:/app/.cache/huggingface
+    entrypoint: ["python"]
+
+volumes:
+  hf_cache:
